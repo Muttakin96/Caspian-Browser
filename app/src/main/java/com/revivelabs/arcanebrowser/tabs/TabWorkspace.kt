@@ -48,7 +48,14 @@ class TabWorkspace(context: Context) {
         val removed = tabs.removeAt(index)
         if (tabs.isEmpty()) tabs += newTab(isPrivate = false)
         if (selectedId == id) {
-            selectedId = tabs[(index - 1).coerceAtLeast(0).coerceAtMost(tabs.lastIndex)].id
+            val previousNormalId = if (removed.isPrivate && tabs.none(BrowserTab::isPrivate)) {
+                preferences.getString(KEY_SELECTED_ID, null)
+                    ?.takeIf { savedId -> tabs.any { !it.isPrivate && it.id == savedId } }
+            } else {
+                null
+            }
+            selectedId = previousNormalId
+                ?: tabs[(index - 1).coerceAtLeast(0).coerceAtMost(tabs.lastIndex)].id
         }
         persist()
         return removed
@@ -57,10 +64,12 @@ class TabWorkspace(context: Context) {
     /** Remove all in-memory private tabs when the browser task is finished. */
     fun clearPrivateTabs() {
         val selectedWasPrivate = selectedTab().isPrivate
+        val previousNormalId = preferences.getString(KEY_SELECTED_ID, null)
         tabs.removeAll(BrowserTab::isPrivate)
         if (tabs.isEmpty()) tabs += newTab(isPrivate = false)
         if (selectedWasPrivate || tabs.none { it.id == selectedId }) {
-            selectedId = tabs.first().id
+            selectedId = tabs.firstOrNull { it.id == previousNormalId }?.id
+                ?: tabs.first().id
         }
         persist()
     }
