@@ -494,6 +494,7 @@ class TorrentEngine(
             ratio >= preferences.torrentSeedRatioLimit()
 
         if (timeReached || ratioReached) {
+            handle.unsetFlags(TorrentFlags.AUTO_MANAGED)
             handle.pause()
             pausedIds += id
             pausedStates[id] = "COMPLETED"
