@@ -8,4 +8,5 @@
     <string name="start_page_label">Start page</string>
     <string name="reload">Reload</string>
     <string name="stop_loading">Stop loading</string>
+    <string name="search_engine">Search engine</string>
 </resources>
