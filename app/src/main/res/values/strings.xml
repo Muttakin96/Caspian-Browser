@@ -9,4 +9,11 @@
     <string name="reload">Reload</string>
     <string name="stop_loading">Stop loading</string>
     <string name="search_engine">Search engine</string>
+    <string name="bookmark_page">Bookmark this page</string>
+    <string name="bookmark_saved">Bookmark saved</string>
+    <string name="bookmark_exists">Already bookmarked</string>
+    <string name="bookmarks">Bookmarks</string>
+    <string name="bookmarks_empty">No bookmarks yet.</string>
+    <string name="history">History</string>
+    <string name="history_empty">No browsing history yet.</string>
 </resources>
