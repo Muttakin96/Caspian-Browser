@@ -661,6 +661,7 @@ class MainActivity : AppCompatActivity() {
                 if (record == null) {
                     Toast.makeText(this, R.string.torrent_import_failed, Toast.LENGTH_SHORT).show()
                 } else {
+                    TorrentTransferScheduler.schedule(this)
                     Toast.makeText(this, R.string.torrent_added, Toast.LENGTH_SHORT).show()
                     if (!isFinishing) showDownloads()
                 }
