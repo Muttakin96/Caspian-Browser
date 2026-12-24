@@ -11,9 +11,10 @@ Status labels: **Planned**, **In progress**, **Complete**, **Blocked**. A stage 
 - [x] Select native Android Views with XML layouts; Compose is excluded from the initial plan.
 - [x] Propose application ID: `com.revivelabs.arcanebrowser`.
 - [x] Define a single-app-module starting structure with responsibility-based packages.
-- [ ] Verify Android minimum/target SDK and supported device range against the selected Cefrium release and current Android requirements.
+- [x] Verify Cefrium 0.23.0 documented baseline: minSdk 29, compileSdk 37, JDK 25, Gradle 9.7.1, AGP 9.4; ABIs arm64-v8a, armeabi-v7a, x86_64.
 - [ ] Confirm application ID and versioning policy in project configuration.
-- [ ] Verify Kotlin, JDK, Gradle, and Android Gradle Plugin compatibility as a single toolchain.
+- [ ] Pin and verify the complete Kotlin/AGP/JDK/Gradle toolchain in the project scaffold.
+- [ ] Verify Cefrium 0.23.0 integration and its View-based API against the actual artifact.
 - [ ] Add the approved Arcane artwork as the launcher icon source and generate Android icon assets.
 - [ ] Establish reproducible build and verification instructions.
 
