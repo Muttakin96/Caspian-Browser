@@ -1,19 +1,21 @@
-//! Bounded, profile-correlated HTTP transport primitives for Arcane-owned work.
+//! Asynchronous, profile-correlated HTTP transport primitives for Arcane-owned work.
 //!
 //! This crate deliberately has no cookie jar, credential store, disk cache, or
 //! Android dependency. Callers must not pass browser cookies or authorization
 //! headers until a profile-scoped credential bridge has been explicitly designed.
 
-use std::io::{self, Read};
 use std::time::Duration;
 
-use arcane_core::{CancellationToken, OperationRequest, ProfileId, OperationId};
-use reqwest::blocking::{Client, Response};
+use arcane_core::{CancellationToken, OperationRequest, OperationId, ProfileId};
+use bytes::Bytes;
 use reqwest::header::{HeaderName, HeaderValue};
 use reqwest::redirect::Policy;
-use reqwest::Url;
+use reqwest::{Client, Response, Url};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
+const RESPONSE_HEADER_TIMEOUT: Duration = Duration::from_secs(60);
+const BODY_IDLE_TIMEOUT: Duration = Duration::from_secs(30);
+const CANCELLATION_POLL_INTERVAL: Duration = Duration::from_millis(100);
 const MAX_REDIRECTS: usize = 10;
 const MAX_URL_BYTES: usize = 8 * 1024;
 const MAX_HEADERS: usize = 64;
@@ -62,6 +64,7 @@ pub enum NetworkError {
     InvalidHeader,
     HeaderLimitExceeded,
     Cancelled,
+    Timeout,
     Transport,
 }
 
@@ -74,6 +77,7 @@ impl std::fmt::Display for NetworkError {
             Self::InvalidHeader => "invalid or disallowed HTTP header",
             Self::HeaderLimitExceeded => "HTTP header limits exceeded",
             Self::Cancelled => "operation cancelled",
+            Self::Timeout => "HTTP operation timed out",
             Self::Transport => "HTTP transport failed",
         };
         formatter.write_str(message)
@@ -82,7 +86,8 @@ impl std::fmt::Display for NetworkError {
 
 impl std::error::Error for NetworkError {}
 
-/// Reusable stateless HTTP client. It stores no cookies, credentials, or response cache.
+/// Reusable asynchronous HTTP client. It stores no cookies, credentials, or response cache.
+/// The async runtime is supplied by the caller; this crate does not create or own one.
 pub struct HttpTransport {
     client: Client,
 }
@@ -97,10 +102,9 @@ impl HttpTransport {
         Ok(Self { client })
     }
 
-    /// Executes one profile-correlated request. The response body checks cancellation
-    /// between blocking reads. An in-flight blocking read is not interruptible by the token;
-    /// do not use this prototype for long-running transfers until cancellable I/O is added.
-    pub fn execute(
+    /// Executes one profile-correlated request. Cancellation is observed while waiting
+    /// for response headers and while streaming the body, with a bounded polling interval.
+    pub async fn execute(
         &self,
         request: OperationRequest<HttpRequestInput>,
     ) -> Result<HttpResponse, NetworkError> {
@@ -120,13 +124,12 @@ impl HttpTransport {
             builder = builder.header(name, value);
         }
 
-        let response = builder.send().map_err(|_| {
-            if request.is_cancelled() { NetworkError::Cancelled } else { NetworkError::Transport }
-        })?;
-
-        if request.is_cancelled() {
-            return Err(NetworkError::Cancelled);
-        }
+        let response = tokio::time::timeout(
+            RESPONSE_HEADER_TIMEOUT,
+            await_with_cancellation(builder.send(), request.cancellation.clone()),
+        )
+        .await
+        .map_err(|_| NetworkError::Timeout)??;
 
         let final_url = response.url().as_str().to_owned();
         let status_code = response.status().as_u16();
@@ -148,6 +151,26 @@ impl HttpTransport {
     }
 }
 
+async fn await_with_cancellation<F, T>(
+    future: F,
+    cancellation: CancellationToken,
+) -> Result<T, NetworkError>
+where
+    F: std::future::Future<Output = Result<T, reqwest::Error>>,
+{
+    tokio::pin!(future);
+    loop {
+        if cancellation.is_cancelled() {
+            return Err(NetworkError::Cancelled);
+        }
+
+        tokio::select! {
+            result = &mut future => return result.map_err(|_| NetworkError::Transport),
+            _ = tokio::time::sleep(CANCELLATION_POLL_INTERVAL) => {}
+        }
+    }
+}
+
 pub struct HttpResponse {
     pub profile_id: ProfileId,
     pub operation_id: OperationId,
@@ -155,20 +178,34 @@ pub struct HttpResponse {
     pub final_url: String,
     /// Response metadata only; cookie and authentication challenge headers are omitted.
     pub headers: Vec<(String, String)>,
-    pub body: CancellableBody<Response>,
+    pub body: CancellableBody,
 }
 
-pub struct CancellableBody<R> {
-    inner: R,
+/// Asynchronous response stream with cooperative cancellation and an inactivity timeout.
+/// Consumers choose their own bounded read buffer and must not accumulate the full body.
+pub struct CancellableBody {
+    inner: Response,
     cancellation: CancellationToken,
 }
 
-impl<R: Read> Read for CancellableBody<R> {
-    fn read(&mut self, buffer: &mut [u8]) -> io::Result<usize> {
-        if self.cancellation.is_cancelled() {
-            return Err(io::Error::new(io::ErrorKind::Interrupted, "operation cancelled"));
+impl CancellableBody {
+    pub async fn next_chunk(&mut self) -> Result<Option<Bytes>, NetworkError> {
+        let idle_deadline = tokio::time::Instant::now() + BODY_IDLE_TIMEOUT;
+        loop {
+            if self.cancellation.is_cancelled() {
+                return Err(NetworkError::Cancelled);
+            }
+
+            tokio::select! {
+                result = self.inner.chunk() => {
+                    return result.map_err(|_| NetworkError::Transport);
+                }
+                _ = tokio::time::sleep_until(idle_deadline) => {
+                    return Err(NetworkError::Timeout);
+                }
+                _ = tokio::time::sleep(CANCELLATION_POLL_INTERVAL) => {}
+            }
         }
-        self.inner.read(buffer)
     }
 }
 
