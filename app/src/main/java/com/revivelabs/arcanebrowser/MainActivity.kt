@@ -150,7 +150,8 @@ class MainActivity : AppCompatActivity() {
             workspace.allTabs().any(BrowserTab::isPrivate)
         )
         if (app.torrentStore.records().any {
-                it.state !in setOf("COMPLETED", "PAUSED", "ERROR")
+                it.state !in setOf("COMPLETED", "PAUSED", "ERROR") &&
+                    (it.state != "SEEDING" || preferences.torrentSeedingEnabled())
             }) {
             app.torrentEngine.start()
         }
