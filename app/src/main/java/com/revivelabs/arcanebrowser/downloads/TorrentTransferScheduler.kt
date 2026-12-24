@@ -14,15 +14,17 @@ object TorrentTransferScheduler {
     fun schedule(context: Context) {
         val appContext = context.applicationContext
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            val scheduler = appContext.getSystemService(JobScheduler::class.java) ?: return
-            val job = JobInfo.Builder(
-                JOB_ID,
-                ComponentName(appContext, TorrentTransferJobService::class.java)
-            )
-                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                .setUserInitiated(true)
-                .build()
-            val result = scheduler.schedule(job)
+            val scheduler = appContext.getSystemService(JobScheduler::class.java)
+            val result = runCatching {
+                val job = JobInfo.Builder(
+                    JOB_ID,
+                    ComponentName(appContext, TorrentTransferJobService::class.java)
+                )
+                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                    .setUserInitiated(true)
+                    .build()
+                scheduler?.schedule(job) ?: JobScheduler.RESULT_FAILURE
+            }.getOrDefault(JobScheduler.RESULT_FAILURE)
             if (result != JobScheduler.RESULT_SUCCESS) {
                 ContextCompat.startForegroundService(
                     appContext,
