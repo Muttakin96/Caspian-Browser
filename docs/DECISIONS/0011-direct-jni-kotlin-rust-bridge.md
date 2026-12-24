@@ -36,13 +36,15 @@ Direct JNI avoids introducing a second bridge technology and aligns Arcane with 
 
 The initial source-level integration is now present:
 
-- `arcane-jni` is a Rust `cdylib` crate depending on `arcane-core` and `jni`.
-- Rust exports a native API version and core-name handshake.
+- `arcane-jni` is a Rust `cdylib` crate depending on `arcane-core`, `arcane-net`, `jni`, and Tokio.
+- Rust exports the native API version/core-name handshake and HTTP GET/HEAD operation methods.
 - Kotlin declares matching static native methods and validates the handshake.
-- Application startup invokes the handshake on a short-lived background thread.
+- HTTP responses expose status, final URL, streamed byte chunks, cancellation by identity/handle, and explicit handle close.
+- One process-level Tokio runtime with two worker threads is initialized lazily on the first native HTTP request; the reusable Reqwest client is also initialized on demand.
+- Application startup still performs the compatibility handshake on a short-lived background thread, but does not create Tokio workers.
 - Gradle invokes cargo-ndk for arm64-v8a, armeabi-v7a, and x86_64 and packages the generated libraries.
 
-This bootstrap allocates no long-lived native runtime handle. A native shutdown API will be introduced alongside the first resource-owning native subsystem rather than as a no-op.
+The process owns the runtime for its lifetime; the OS reclaims it at process teardown. Explicit per-operation handles are closed deterministically by Kotlin. A separate runtime shutdown API is not added because the runtime is process-scoped and is not independently restarted.
 
 ## Verification status
 
