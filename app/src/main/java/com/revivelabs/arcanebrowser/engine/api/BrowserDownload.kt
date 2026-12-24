@@ -6,14 +6,15 @@ data class BrowserDownloadRequest(
     val url: String,
     val suggestedName: String,
     val mimeType: String,
-    private val allowAction: (String) -> Unit,
+    private val allowAction: (String?) -> Unit,
     private val cancelAction: () -> Unit
 ) {
-    fun allow(destinationPath: String) = allowAction(destinationPath)
+    /** A null path lets the engine use its own app-private Downloads directory. */
+    fun allow(destinationPath: String? = null) = allowAction(destinationPath)
     fun cancel() = cancelAction()
 }
 
-/** Snapshot of a download after the engine has accepted it. */
+/** Snapshot of an allowed browser download. */
 data class BrowserDownloadUpdate(
     val id: Int,
     val url: String,
@@ -25,6 +26,8 @@ data class BrowserDownloadUpdate(
     val percentComplete: Int,
     val isComplete: Boolean,
     val isCanceled: Boolean,
+    val isPaused: Boolean,
     val isInterrupted: Boolean,
-    val interruptionReason: Int
+    val currentSpeedBytesPerSecond: Long,
+    val interruptionReason: String
 )
