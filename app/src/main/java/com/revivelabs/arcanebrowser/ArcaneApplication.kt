@@ -10,6 +10,7 @@ import com.revivelabs.arcanebrowser.tabs.TabWorkspace
 import com.revivelabs.arcanebrowser.profiles.BrowserProfileStore
 import com.revivelabs.arcanebrowser.storage.BrowserPermissionStore
 import com.revivelabs.arcanebrowser.settings.BrowserPreferences
+import com.revivelabs.arcanebrowser.settings.PrivateContentProtectionState
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -44,8 +45,10 @@ class ArcaneApplication : Application() {
         TabWorkspace(this, profileStore::selectedProfileId)
     }
 
+    val privateContentProtection = PrivateContentProtectionState()
+
     val browserSessions: BrowserSessionManager by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-        BrowserSessionManager(CefriumBrowserEngine(browserPreferences)) { tabId ->
+        BrowserSessionManager(CefriumBrowserEngine(browserPreferences, privateContentProtection)) { tabId ->
             tabWorkspace.setNeedsRecovery(tabId, true)
         }
     }
