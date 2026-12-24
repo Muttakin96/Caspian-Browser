@@ -70,6 +70,7 @@ class TorrentTransferJobService : JobService() {
         finished = true
         mainHandler.removeCallbacks(monitor)
         engine?.setListener(null)
+        engine?.pauseAllForInterruption()
         TorrentTransferScheduler.markStopped()
         activeParams?.let { jobFinished(it, false) }
         activeParams = null
