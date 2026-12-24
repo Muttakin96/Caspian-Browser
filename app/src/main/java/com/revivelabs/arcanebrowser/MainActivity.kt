@@ -449,7 +449,7 @@ class MainActivity : AppCompatActivity() {
             if (pendingDownloadDialog === dialog) pendingDownloadDialog = null
         }
         pendingDownloadDialog = dialog
-        dialog.show()
+        BrowserMotion.showDialog(dialog)
     }
 
     private fun beginDownload(request: BrowserDownloadRequest, destination: Uri?) {
