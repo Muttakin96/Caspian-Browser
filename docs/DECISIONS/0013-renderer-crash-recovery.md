@@ -13,7 +13,7 @@ The recovery state remains attached to the tab while the user switches tabs. The
 
 - The engine-neutral session listener reports renderer termination without exposing Cefrium types outside the adapter.
 - The Cefrium adapter forwards the termination status and process exit code from `CefriumNavigationClient.onRenderProcessTerminated`.
-- The workspace marks the affected tab as needing recovery.
+- The process-owned session manager marks the affected tab as needing recovery before forwarding the event to any Activity listener, so Activity recreation does not lose the crash marker.
 - The browser surface is hidden and an inline message with a Reload page action is shown for the selected tab.
 - Selecting a tab marked for recovery must not trigger a page load.
 - When the user chooses Reload page, Arcane closes the dead browser session, clears the recovery marker, creates a fresh session, and loads the tab's last known URL.
