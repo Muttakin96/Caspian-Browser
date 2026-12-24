@@ -33,7 +33,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var appearanceValue: TextView
     private lateinit var accentValue: TextView
     private lateinit var toolbarValue: TextView
-    private var customizeProfileId = BrowserProfileStore.DEFAULT_PROFILE
+    private var customizeProfileId = "default"
     private lateinit var dataStore: BrowserDataStore
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -381,6 +381,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun refreshCustomizationRows() {
         if (!::customizeProfileValue.isInitialized) return
+        if (profileStore.profiles().none { it.id == customizeProfileId }) customizeProfileId = profileStore.selectedProfileId()
         customizeProfileValue.text = selectedCustomizationProfile().name
         appearanceValue.text = preferences.appearancePalette(customizeProfileId).displayName
         accentValue.text = accentSummary()
