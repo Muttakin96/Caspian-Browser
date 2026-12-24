@@ -1,8 +1,8 @@
 # Arcane Browser implementation roadmap
 
-**Reset status:** The architecture has been corrected to make Rust a first-class part of the project. A minimal Rust workspace/core contract scaffold has been added. Existing source is a reuse candidate, not automatically accepted as the final implementation. Do not delete existing feature code before auditing its behavior and dependencies.
+**Reset status:** The architecture has been corrected to make Rust a first-class part of the project. The platform-independent Rust core, direct JNI bootstrap, Kotlin bridge, and Gradle cargo-ndk source integration now exist. Existing source remains a reuse candidate, not automatically accepted as compliant. Do not delete existing feature code before auditing its behavior and dependencies.
 
-A stage is complete only when implementation, documentation, and verification criteria are complete. As requested, do not run builds or tests until every implementation stage is finished.
+A stage is complete only when implementation, documentation, and verification criteria are complete. As requested, do not run builds or tests until every implementation stage is finished. Source-level checkmarks do not imply build or runtime verification.
 
 ## Stage 0 — Architecture reset and source audit
 **Status: Documentation reset and initial Rust scaffold started; source audit in progress**
@@ -17,21 +17,23 @@ A stage is complete only when implementation, documentation, and verification cr
 - [ ] Audit all existing source files and classify each as retain, adapt, rewrite, or remove.
 - [ ] Map existing feature behavior and persistence before changing implementations.
 - [x] Select direct JNI as the shared Kotlin–Rust bridge standard, matching StreamPortal; do not introduce UniFFI.
-- [ ] Define Rust crate boundaries, Android ABIs, toolchain, native build integration, and reproducible workflow.
-- [ ] Update remaining docs, ADRs, third-party notices, and build instructions as required.
+- [x] Define initial crate boundary, supported Android ABIs, pinned Rust toolchain, cargo-ndk integration, and generated library packaging.
+- [ ] Complete full build/dependency/license and CI documentation audit.
 
 ## Stage 1 — Rust foundation and Kotlin boundary
-**Status: Initial pure-Rust contract scaffold exists; Android integration pending**
+**Status: JNI bootstrap and native build path implemented in source; build/runtime verification deferred**
 
 - [x] Establish initial Rust workspace and platform-independent core crate.
 - [x] Define explicit profile and operation identities.
 - [x] Define typed core error categories and cooperative cancellation.
-- [ ] Add reproducible Rust toolchain and Android native build integration.
-- [ ] Add reproducible Rust toolchain and Android native build integration.
-- [ ] Define stable request/result/event contracts, progress coalescing, and idempotent cancellation.
-- [ ] Define bounded worker, buffer, and concurrency policy.
-- [ ] Document memory ownership, threading, shutdown, panic containment, and error propagation.
-- [ ] Integrate a minimal Kotlin-to-Rust call path.
+- [x] Add pinned Rust toolchain and Android native build integration through cargo-ndk.
+- [x] Add a minimal direct JNI bootstrap crate and Kotlin-to-Rust compatibility handshake.
+- [x] Load and check the native library asynchronously from Application startup.
+- [ ] Define stable request/result/event contracts, progress coalescing, and idempotent cancellation for actual native operations.
+- [ ] Define bounded worker, buffer, and concurrency policy for native operations.
+- [ ] Document and implement native operation ownership, threading, shutdown, panic containment, and error propagation.
+- [ ] Add actual Rust networking, download, and media processing APIs in their planned stages.
+- [ ] Build and verify all configured Android ABIs during Stage 10.
 
 ## Stage 2 — Android shell and browser-engine boundary
 **Status: Existing source candidate; revised audit and integration pending**
