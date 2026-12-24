@@ -11,6 +11,8 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.revivelabs.arcanebrowser.engine.BrowserSessionManager
@@ -30,7 +32,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var browserContent: FrameLayout
     private lateinit var homeContent: View
     private lateinit var addressInput: EditText
+    private lateinit var backButton: ImageView
+    private lateinit var forwardButton: ImageView
+    private lateinit var reloadButton: ImageView
+    private lateinit var pageProgress: ProgressBar
     private var activeSession: BrowserSession? = null
+    private var isLoading = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,6 +53,10 @@ class MainActivity : AppCompatActivity() {
         browserContent = findViewById(R.id.browser_content)
         homeContent = findViewById(R.id.home_content)
         addressInput = findViewById(R.id.address_input)
+        backButton = findViewById(R.id.back_button)
+        forwardButton = findViewById(R.id.forward_button)
+        reloadButton = findViewById(R.id.reload_button)
+        pageProgress = findViewById(R.id.page_progress)
 
         findViewById<View>(R.id.tabs_button).setOnClickListener { showTabs() }
         findViewById<View>(R.id.new_tab_button).setOnClickListener {
@@ -57,8 +68,11 @@ class MainActivity : AppCompatActivity() {
             synchronizePrivateContext()
             showBrowser()
         }
-        findViewById<View>(R.id.back_button).setOnClickListener { activeSession?.goBack() }
-        findViewById<View>(R.id.forward_button).setOnClickListener { activeSession?.goForward() }
+        backButton.setOnClickListener { activeSession?.goBack() }
+        forwardButton.setOnClickListener { activeSession?.goForward() }
+        reloadButton.setOnClickListener {
+            if (isLoading) activeSession?.stopLoading() else activeSession?.reload()
+        }
         findViewById<View>(R.id.home_button).setOnClickListener { showHome() }
         addressInput.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_GO ||
@@ -69,6 +83,9 @@ class MainActivity : AppCompatActivity() {
             } else {
                 false
             }
+        }
+        addressInput.setOnFocusChangeListener { view, hasFocus ->
+            if (hasFocus) addressInput.post { addressInput.selectAll() }
         }
 
         synchronizePrivateContext()
@@ -118,6 +135,12 @@ class MainActivity : AppCompatActivity() {
             )
         )
         addressInput.setText(tab.url.orEmpty())
+        renderNavigationState(BrowserNavigationState(
+            url = tab.url,
+            canGoBack = activeSession!!.canGoBack(),
+            canGoForward = activeSession!!.canGoForward(),
+            isLoading = false
+        ))
         val hasPage = !tab.url.isNullOrBlank()
         activeSession!!.view.visibility = if (hasPage) View.VISIBLE else View.GONE
         homeContent.visibility = if (hasPage) View.GONE else View.VISIBLE
@@ -131,6 +154,7 @@ class MainActivity : AppCompatActivity() {
         override fun onNavigationStateChanged(state: BrowserNavigationState) {
             val tab = currentTab() ?: return
             workspace.updateTab(tabId, state.url, tab.title)
+            renderNavigationState(state)
             if (state.url != null && addressInput.text.toString() != state.url) {
                 addressInput.setText(state.url)
             }
@@ -145,18 +169,30 @@ class MainActivity : AppCompatActivity() {
             workspace.updateTab(tabId, tab.url, title?.takeIf(String::isNotBlank) ?: tab.title)
         }
 
-        override fun onLoadProgressChanged(progress: Int) = Unit
+        override fun onLoadProgressChanged(progress: Int) {
+            if (currentTab() != null) pageProgress.progress = progress.coerceIn(0, 100)
+        }
         override fun onLoadStarted(url: String?) {
             if (currentTab() != null) {
+                isLoading = true
+                renderLoadingState()
                 activeSession?.view?.visibility = View.VISIBLE
                 homeContent.visibility = View.GONE
             }
         }
         override fun onLoadFinished(url: String?) {
             val tab = currentTab() ?: return
+            isLoading = false
+            pageProgress.progress = 100
+            renderLoadingState()
             workspace.updateTab(tabId, url ?: tab.url, tab.title)
         }
-        override fun onLoadFailed(url: String?, errorCode: Int, description: String?) = Unit
+        override fun onLoadFailed(url: String?, errorCode: Int, description: String?) {
+            if (currentTab() != null) {
+                isLoading = false
+                renderLoadingState()
+            }
+        }
     }
 
     private fun navigate(input: String) {
@@ -167,6 +203,9 @@ class MainActivity : AppCompatActivity() {
         workspace.updateTab(tab.id, url, tab.title)
         activeSession?.view?.visibility = View.VISIBLE
         homeContent.visibility = View.GONE
+        isLoading = true
+        pageProgress.progress = 0
+        renderLoadingState()
         activeSession?.loadUrl(url)
     }
 
@@ -174,6 +213,8 @@ class MainActivity : AppCompatActivity() {
         val tab = workspace.selectedTab()
         workspace.updateTab(tab.id, null, "New tab")
         addressInput.setText("")
+        isLoading = false
+        renderLoadingState()
         activeSession?.view?.visibility = View.GONE
         homeContent.visibility = View.VISIBLE
     }
@@ -289,6 +330,26 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderTabCount() {
         tabCount.text = workspace.allTabs().size.toString()
+    }
+
+    private fun renderNavigationState(state: BrowserNavigationState) {
+        backButton.isEnabled = state.canGoBack
+        forwardButton.isEnabled = state.canGoForward
+        backButton.alpha = if (state.canGoBack) 1f else 0.38f
+        forwardButton.alpha = if (state.canGoForward) 1f else 0.38f
+        isLoading = state.isLoading
+        renderLoadingState()
+    }
+
+    private fun renderLoadingState() {
+        reloadButton.setImageResource(
+            if (isLoading) R.drawable.ic_stop else R.drawable.ic_refresh
+        )
+        reloadButton.contentDescription = getString(
+            if (isLoading) R.string.stop_loading else R.string.reload
+        )
+        pageProgress.visibility = if (isLoading) View.VISIBLE else View.GONE
+        if (!isLoading) pageProgress.progress = 0
     }
 
     override fun onBackPressed() {
