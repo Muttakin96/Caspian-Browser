@@ -1,0 +1,116 @@
+package com.revivelabs.arcanebrowser.tabs
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.UUID
+
+/**
+ * Owns durable tab identity and in-memory private tabs.
+ * Engine sessions are deliberately managed separately.
+ */
+class TabWorkspace(context: Context) {
+    private val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+    private val tabs = mutableListOf<BrowserTab>()
+    private var selectedId: String? = null
+
+    init {
+        restoreNormalTabs()
+        if (tabs.isEmpty()) tabs += newTab(isPrivate = false)
+        selectedId = preferences.getString(KEY_SELECTED_ID, null)
+            ?.takeIf { id -> tabs.any { it.id == id } }
+            ?: tabs.first().id
+        persist()
+    }
+
+    fun allTabs(): List<BrowserTab> = tabs.toList()
+
+    fun selectedTab(): BrowserTab = tabs.first { it.id == selectedId }
+
+    fun createTab(isPrivate: Boolean): BrowserTab {
+        val tab = newTab(isPrivate)
+        tabs += tab
+        selectedId = tab.id
+        persist()
+        return tab
+    }
+
+    fun selectTab(id: String): Boolean {
+        if (tabs.none { it.id == id }) return false
+        selectedId = id
+        persist()
+        return true
+    }
+
+    fun closeTab(id: String): BrowserTab? {
+        val index = tabs.indexOfFirst { it.id == id }
+        if (index < 0) return null
+        val removed = tabs.removeAt(index)
+        if (tabs.isEmpty()) {
+            tabs += newTab(isPrivate = false)
+        }
+        if (selectedId == id) {
+            selectedId = tabs[(index - 1).coerceAtLeast(0).coerceAtMost(tabs.lastIndex)].id
+        }
+        persist()
+        return removed
+    }
+
+    fun updateTab(id: String, url: String?, title: String) {
+        val index = tabs.indexOfFirst { it.id == id }
+        if (index < 0) return
+        tabs[index] = tabs[index].copy(url = url, title = title.ifBlank { "New tab" })
+        persist()
+    }
+
+    private fun newTab(isPrivate: Boolean) = BrowserTab(
+        id = UUID.randomUUID().toString(),
+        profileId = if (isPrivate) null else DEFAULT_PROFILE,
+        isPrivate = isPrivate,
+        url = null,
+        title = "New tab"
+    )
+
+    private fun restoreNormalTabs() {
+        val saved = preferences.getString(KEY_TABS, null) ?: return
+        runCatching {
+            val array = JSONArray(saved)
+            for (index in 0 until array.length()) {
+                val item = array.getJSONObject(index)
+                tabs += BrowserTab(
+                    id = item.getString("id"),
+                    profileId = item.optString("profileId", DEFAULT_PROFILE),
+                    isPrivate = false,
+                    url = item.optString("url").takeIf(String::isNotBlank),
+                    title = item.optString("title").ifBlank { "New tab" }
+                )
+            }
+        }.onFailure { tabs.clear() }
+    }
+
+    private fun persist() {
+        val normalTabs = JSONArray()
+        tabs.filterNot { it.isPrivate }.forEach { tab ->
+            normalTabs.put(JSONObject().apply {
+                put("id", tab.id)
+                put("profileId", tab.profileId ?: DEFAULT_PROFILE)
+                put("url", tab.url)
+                put("title", tab.title)
+            })
+        }
+        val selectedNormalId = selectedTabOrNull()?.takeUnless { it.isPrivate }?.id
+        preferences.edit()
+            .putString(KEY_TABS, normalTabs.toString())
+            .putString(KEY_SELECTED_ID, selectedNormalId)
+            .apply()
+    }
+
+    private fun selectedTabOrNull() = tabs.firstOrNull { it.id == selectedId }
+
+    private companion object {
+        const val PREFERENCES = "arcane_tab_workspace"
+        const val KEY_TABS = "normal_tabs"
+        const val KEY_SELECTED_ID = "selected_normal_tab"
+        const val DEFAULT_PROFILE = "default"
+    }
+}
