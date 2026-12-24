@@ -39,6 +39,7 @@ import com.revivelabs.arcanebrowser.engine.api.BrowserSession
 import com.revivelabs.arcanebrowser.engine.api.BrowserSessionListener
 import com.revivelabs.arcanebrowser.tabs.BrowserTab
 import com.revivelabs.arcanebrowser.tabs.TabWorkspace
+import com.revivelabs.arcanebrowser.profiles.BrowserProfileStore
 import com.revivelabs.arcanebrowser.settings.BrowserPreferences
 import com.revivelabs.arcanebrowser.storage.BrowserDataStore
 import com.revivelabs.arcanebrowser.storage.BrowserPermissionStore
@@ -79,6 +80,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var forwardButton: ImageView
     private lateinit var reloadButton: ImageView
     private lateinit var pageProgress: ProgressBar
+    private lateinit var bottomToolbar: View
+    private lateinit var homeButton: ImageView
     private var activeSession: BrowserSession? = null
     private var isLoading = false
 
@@ -104,6 +107,8 @@ class MainActivity : AppCompatActivity() {
         forwardButton = findViewById(R.id.forward_button)
         reloadButton = findViewById(R.id.reload_button)
         pageProgress = findViewById(R.id.page_progress)
+        bottomToolbar = findViewById(R.id.bottom_toolbar)
+        homeButton = findViewById(R.id.home_button)
 
         findViewById<View>(R.id.tabs_button).setOnClickListener { showTabs() }
         findViewById<View>(R.id.menu_button).setOnClickListener { showBrowserMenu(it) }
@@ -153,6 +158,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (::sessions.isInitialized) sessions.onHostResume()
+        if (::workspace.isInitialized) applyProfileCustomization()
     }
 
     override fun onPause() {
@@ -198,6 +204,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun activateSelectedTab() {
         val tab = workspace.selectedTab()
+        applyProfileCustomization()
         synchronizePrivateContext()
         activeSession = sessions.activate(tab, this, createListener(tab.id))
         browserContent.removeView(activeSession!!.view)
@@ -756,6 +763,29 @@ class MainActivity : AppCompatActivity() {
         }
         close.setOnClickListener { closeTab(tab) }
         return card
+    }
+
+
+    private fun applyProfileCustomization() {
+        val profileId = workspace.selectedTab().profileId ?: BrowserProfileStore.DEFAULT_PROFILE
+        val palette = preferences.appearancePalette(profileId)
+        val accent = preferences.customAccentColor(profileId) ?: palette.accentColor
+        browserScreen.setBackgroundColor(palette.backgroundColor)
+        browserContent.setBackgroundColor(palette.backgroundColor)
+        findViewById<View>(R.id.address_bar).background = GradientDrawable().apply {
+            cornerRadius = dp(16).toFloat()
+            setColor(palette.surfaceColor)
+        }
+        bottomToolbar.setBackgroundColor(palette.backgroundColor)
+        homeButton.visibility = if (preferences.showHomeButton(profileId)) View.VISIBLE else View.GONE
+        bottomToolbar.layoutParams = bottomToolbar.layoutParams.apply {
+            height = dp(if (preferences.compactToolbar(profileId)) 54 else 62)
+        }
+        reloadButton.setColorFilter(accent)
+        backButton.setColorFilter(accent)
+        forwardButton.setColorFilter(accent)
+        homeButton.setColorFilter(accent)
+        pageProgress.progressTintList = android.content.res.ColorStateList.valueOf(accent)
     }
 
     private fun renderTabCount() {
