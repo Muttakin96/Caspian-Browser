@@ -294,12 +294,9 @@ class MainActivity : AppCompatActivity() {
                 showSavedPages(dataStore.history(tab.profileId ?: "default"), R.string.history)
                 true
             }
-            menu.add(R.string.site_permissions).apply {
-                isEnabled = !tab.isPrivate
-                setOnMenuItemClickListener {
-                    showSitePermissions(tab.profileId ?: "default")
-                    true
-                }
+            menu.add(R.string.site_permissions).setOnMenuItemClickListener {
+                showSitePermissions(tab.profileId, tab.isPrivate)
+                true
             }
             menu.add(R.string.clear_history).setOnMenuItemClickListener {
                 AlertDialog.Builder(this@MainActivity)
@@ -321,8 +318,8 @@ class MainActivity : AppCompatActivity() {
     }
 
 
-    private fun showSitePermissions(profileId: String) {
-        val entries = permissionStore.entries(profileId)
+    private fun showSitePermissions(profileId: String?, isPrivate: Boolean) {
+        val entries = permissionStore.entries(profileId, isPrivate)
         if (entries.isEmpty()) {
             AlertDialog.Builder(this)
                 .setTitle(R.string.site_permissions)
@@ -350,9 +347,9 @@ class MainActivity : AppCompatActivity() {
                     .setTitle("${entry.origin} · ${permissionLabel(entry.permission)}")
                     .setSingleChoiceItems(options, selected) { dialog, choice ->
                         when (choice) {
-                            0 -> permissionStore.remove(profileId, entry.origin, entry.permission)
+                            0 -> permissionStore.remove(profileId, entry.origin, entry.permission, isPrivate)
                             1 -> permissionStore.save(
-                                profileId, false, entry.origin,
+                                profileId, isPrivate, entry.origin,
                                 setOf(entry.permission), BrowserPermissionDecision.ALLOW
                             )
                             2 -> permissionStore.save(
