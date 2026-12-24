@@ -84,7 +84,7 @@ The selected behavior is to save to the public Android Downloads collection by d
 
 ## Media and torrent transfers
 
-Web-page audio and video remain inside the active Chromium surface. The media integration will use Cefrium 0.23.0's native Android media-session bridge for lock-screen and notification controls; Arcane will not extract media streams or create a parallel player. Media-session lifecycle and metadata callbacks stay inside the Cefrium adapter and are forwarded through engine-neutral app models only where the UI needs them.
+Web-page audio and video remain inside the active Chromium surface. The Cefrium adapter enables Cefrium 0.23.0's native Android media-session bridge for lock-screen and notification controls; Arcane will not extract media streams or create a parallel player. Media-session lifecycle and metadata callbacks stay inside the Cefrium adapter and are forwarded through engine-neutral app models only where the UI needs them.
 
 Torrent transfers are a separate application-owned subsystem, not Cefrium downloads and not browser-engine sessions. The selected engine is libtorrent4j 2.1.0-39, isolated behind an Arcane torrent adapter. The dependency must include native artifacts for every shipped ABI (arm64-v8a, armeabi-v7a, x86_64). The subsystem accepts magnet URIs and Android-opened .torrent files, persists torrent identity and resume data in app-private storage, and stores payload data in app-specific staging until the user-selected destination is published. Torrent records are presented alongside browser downloads but retain torrent-specific controls and transfer state.
 
