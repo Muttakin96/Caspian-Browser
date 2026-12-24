@@ -1,6 +1,7 @@
 package com.revivelabs.arcanebrowser.engine
 
 import android.app.Activity
+import com.revivelabs.arcanebrowser.engine.api.BrowserCookie
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadAction
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadObserver
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRecord
@@ -100,6 +101,12 @@ class BrowserSessionManager(
 
     fun clearSiteData(profileId: String, site: String, callback: () -> Unit) =
         engine.clearSiteData(profileId, site, callback)
+
+    fun listCookies(profileId: String, siteUrl: String, callback: (List<BrowserCookie>) -> Unit) =
+        engine.listCookies(profileId, siteUrl, callback)
+
+    fun deleteCookies(profileId: String, siteUrl: String, name: String, callback: (Int) -> Unit) =
+        engine.deleteCookies(profileId, siteUrl, name, callback)
 
     fun deleteProfile(profileId: String): Boolean = engine.deleteProfile(profileId)
 
