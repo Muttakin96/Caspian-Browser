@@ -13,7 +13,7 @@ Torrent seeding is network sharing after the requested payload has completed. It
 
 - Use Cefrium 0.23.0's native Android media-session bridge for web media metadata and playback controls. Keep media playback in Chromium; do not extract streams or add a separate player.
 - Use libtorrent4j 2.1.0-39 behind an Arcane-owned torrent adapter. Keep all libtorrent types inside the torrent implementation.
-- Support magnet URIs and `.torrent` files. Integrate torrent records into the existing Downloads presentation and destination choices while retaining torrent-specific lifecycle and controls.
+- Support magnet URIs and `.torrent` files. Integrate torrent records into the existing Downloads presentation and destination choices while retaining torrent-specific lifecycle and controls. Default completed payloads to `Downloads/Arcane Browser/<torrent name>`; optionally let the user select one SAF folder for the torrent. Preserve the torrent's relative directory structure in either destination.
 - Seeding is **disabled by default**. Normal peer uploads while a torrent is still downloading are unaffected.
 - When the user enables seeding, stop it when the first enabled limit is reached. Defaults: upload ratio 1.0 and 60 minutes. Ratio and time limits can be enabled independently, but at least one must remain enabled.
 - Seeding preferences are global app settings, not profile settings.
@@ -21,7 +21,7 @@ Torrent seeding is network sharing after the requested payload has completed. It
 
 ## Consequences
 
-The torrent engine and its native lifecycle are independent of Cefrium browser sessions. Torrent payload staging and destination publishing need an explicit bridge to the existing download storage flow. Torrent metadata and resume data must survive process death. Android may stop background work; Arcane must preserve enough state to resume later. The configured seeding limits must be enforced by the torrent coordinator, not merely displayed in Settings.
+The torrent engine and its native lifecycle are independent of Cefrium browser sessions. Torrent payload staging and destination publishing need an explicit bridge to the existing download storage flow. The folder-preserving publisher is implemented as a separate utility; it remains unconnected until the torrent coordinator and destination picker are added. Torrent metadata and resume data must survive process death. Android may stop background work; Arcane must preserve enough state to resume later. The configured seeding limits must be enforced by the torrent coordinator, not merely displayed in Settings.
 
 ## Verification
 
