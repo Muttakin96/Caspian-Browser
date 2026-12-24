@@ -75,7 +75,8 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Manual renderer-crash recovery with per-tab state and explicit user reload.
 - [x] Preserve the last selected normal tab while private browsing; restore it when the final private tab closes, the task finishes, or the process is restored.
 - [x] Ignore malformed or duplicate saved tab entries without discarding other valid normal tabs.
-- [ ] Complete remaining robust tab restore and broader session recovery behavior.
+- [x] Restore normal tab metadata, selected tab, last known URL/title, and manual renderer-recovery marker after process death; recreate the page from its last URL after session eviction.
+- [x] Define the recovery boundary: renderer history stack, JavaScript heap, form input, media playback, and in-page scroll position are not promised across eviction/process death (ADR 0007).
 
 ## Stage 4 — Profiles and customization
 **Status: Planned**
