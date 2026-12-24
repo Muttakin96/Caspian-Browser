@@ -120,8 +120,8 @@ class TorrentEngine(
 
     fun add(recordId: String) {
         worker.execute {
-            ensureStarted()
             val record = store.records().firstOrNull { it.id == recordId } ?: return@execute
+            ensureStarted()
             queueAdd(record)
         }
     }
@@ -129,8 +129,8 @@ class TorrentEngine(
     fun addMagnet(uri: String, onCreated: (TorrentRecord?) -> Unit = {}) {
         worker.execute {
             runCatching {
-                ensureStarted()
                 val record = store.addMagnet(uri)
+                ensureStarted()
                 queueAdd(record)
                 store.records().firstOrNull { it.id == record.id }
             }.onSuccess(onCreated).onFailure { onCreated(null) }
@@ -144,8 +144,8 @@ class TorrentEngine(
     ) {
         worker.execute {
             runCatching {
-                ensureStarted()
                 val record = store.importTorrentFile(uri, displayName)
+                ensureStarted()
                 queueAdd(record)
                 store.records().firstOrNull { it.id == record.id }?.takeIf { it.state != "ERROR" }
             }.onSuccess(onCreated).onFailure { onCreated(null) }
