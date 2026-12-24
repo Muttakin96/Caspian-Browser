@@ -18,6 +18,7 @@ class BrowserDownloadCoordinator(
 ) {
     private val fileStore = DownloadFileStore(context)
     private val records = LinkedHashMap<String, BrowserDownloadRecord>()
+    private val publishingPaths = mutableSetOf<String>()
     private val normalSubscription: BrowserDownloadSubscription
     private var privateSubscription: BrowserDownloadSubscription? = null
 
@@ -51,6 +52,13 @@ class BrowserDownloadCoordinator(
         }
     }
 
+    fun refresh() {
+        sessions.getDownloads("default", false) { downloads ->
+            records.clear()
+            downloads.forEach(::onDownloadChanged)
+        }
+    }
+
     fun records(): List<BrowserDownloadRecord> =
         records.values.sortedByDescending(BrowserDownloadRecord::startTimeMillis)
 
@@ -59,25 +67,31 @@ class BrowserDownloadCoordinator(
             ?: record.filePath.substringAfterLast('/').ifBlank { record.url }
 
     private fun onDownloadChanged(record: BrowserDownloadRecord) {
+        val previous = if (record.isPrivate) null else records[record.id]
         if (!record.isPrivate) records[record.id] = record
 
-        if (record.state == "CANCELED" && record.filePath.isNotBlank()) {
-            fileStore.discard(record.filePath)
+        if (record.state == "CANCELED") {
+            val path = record.filePath.ifBlank { previous?.filePath.orEmpty() }
+            if (path.isNotBlank()) fileStore.discard(path)
             return
         }
         if (record.state != "COMPLETE" || record.filePath.isBlank()) return
         if (!fileStore.hasRememberedDestination(record.filePath)) return
 
         val destination = fileStore.rememberedDestination(record.filePath)
+        if (!publishingPaths.add(record.filePath)) return
         val fileName = fileStore.rememberedFileName(record.filePath)
             ?: record.filePath.substringAfterLast('/')
         publisher.execute {
-            runCatching {
+            val result = runCatching {
                 if (destination == null) {
                     fileStore.publishToDownloads(record.filePath, fileName, record.mimeType)
                 } else {
                     fileStore.publishToUri(record.filePath, destination)
                 }
+            }
+            if (result.isFailure) synchronized(publishingPaths) {
+                publishingPaths.remove(record.filePath)
             }
         }
     }
