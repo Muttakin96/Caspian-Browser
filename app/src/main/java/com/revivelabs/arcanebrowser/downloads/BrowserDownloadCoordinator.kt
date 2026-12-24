@@ -67,6 +67,7 @@ class BrowserDownloadCoordinator(
     }
 
     fun refresh(onComplete: (() -> Unit)? = null) {
+        records.clear()
         syncNormalProfiles()
         val profileIds = profiles.profiles().map { it.id }
         if (profileIds.isEmpty()) {
