@@ -95,3 +95,35 @@ The current regular-download path remains Cefrium -> Kotlin staging/coordination
 | `BrowserProfileStore.kt` and Rust `ProfileId` | Kotlin and Rust accept the same 1–64 ASCII alphanumeric/underscore/hyphen profile ID format and reject the reserved string `null`. Generated IDs conform. | Retain; complete cross-store deletion and isolation audit. |
 
 The UI classes are large, but size alone is not evidence that a rewrite or new module is needed. Keep the current single app module and extract only when a clearly bounded owner or lifecycle requires it.
+
+
+### Profile deletion, regular downloads, and torrent lifecycle inspection
+
+**Profile deletion**
+- `BrowserProfileStore.remove()` removes the profile registry entry and resets the selected profile to Default when needed. It does not itself delete engine or subsystem data.
+- `SettingsActivity.deleteProfile()` refuses deletion while a normal tab references the profile or `BrowserDownloadCoordinator.hasActiveDownloads()` reports an `IN_PROGRESS` record. It then calls `BrowserSessionManager.deleteProfile()` (delegating to `CefriumProfile.delete()`), removes the profile registry entry, and clears profile preferences, website permissions, and browser data.
+- The active-download guard checks only the `IN_PROGRESS` state. Paused or interrupted downloads are not part of that guard; their behavior when the Cefrium profile is deleted remains an engine-contract question requiring Cefrium documentation/runtime verification.
+- `BrowserDownloadCoordinator.removeProfile()` closes the profile's observer subscription and drops its in-memory records, but the Settings deletion path does not call it directly. Normal profile synchronization removes stale subscriptions/records on a subsequent coordinator sync. This is a cleanup-order gap to resolve before changing download ownership.
+- Torrent records and their staging/resume files are app-wide: `TorrentRecord` has no profile ID, and `TorrentStore` uses one application-level preference store and one shared staging root. Profile deletion therefore does not currently delete or reassign torrent records.
+- Rust operation identity exists as a core primitive, but no profile-deletion cancellation/ownership integration is present in the current download path.
+
+**Regular download lifecycle**
+- Cefrium's download callback is surfaced by `CefriumBrowserSession` as an app-owned `BrowserDownloadRequest`. `MainActivity` handles consent/destination selection; `BrowserDownloadCoordinator.beginDownload()` creates a staging path and records the destination before calling the Cefrium callback's `allow(path)`.
+- Cefrium remains the transfer executor and source of download state. `CefriumBrowserEngine` maps Cefrium download records and delegates pause/resume/cancel/remove to the matching Cefrium download object.
+- On completion, the coordinator publishes the staged file to MediaStore Downloads or the selected SAF URI on a publisher executor. Cancellation discards the staging file. Private transfers use in-memory destination tracking and private staging names; ending private context discards un-published private staging, and startup cleanup removes leftover private staging files.
+- The coordinator stores normal destinations and names in SharedPreferences keyed by staging path. The transfer itself is still profile-scoped through Cefrium's profile APIs, but the Rust HTTP transport has no cookie/authentication integration and is not used by this flow.
+- Resume behavior is currently Cefrium's `pause()`, `resume()`, and `canResume()` contract; no app-owned checkpoint or Rust resume implementation exists. Exact persistence and restart guarantees are not established by source inspection alone.
+
+**Torrent lifecycle**
+- `ArcaneApplication` lazily owns one process-level `TorrentEngine`, one `TorrentStore`, and one publisher. `TorrentEngine` owns one libtorrent `SessionManager`; normal session mutations are serialized on a single worker, with a separate single-thread publisher executor.
+- `TorrentStore` persists source, state, progress, metadata path, resume-data path, destination tree, seeding counters, and publication state. Resume metadata and torrent metadata are written atomically. Native handles are not persisted; they are recreated from saved metadata/resume data when records are queued.
+- The engine saves resume data on Activity pause and UI-hidden memory pressure, and on explicit/background interruption paths. Resume snapshots are debounced at 15 seconds. The source does not establish a guaranteed final checkpoint after abrupt process death.
+- On Android 14/API 34 and newer, the scheduler attempts a user-initiated job; older versions or scheduling failure use a foreground data-sync service. Job/service interruption pauses active handles and requests resume data. A user-paused torrent is resumed explicitly from the UI.
+- Completed payload publication is asynchronous and tracked separately from transfer state. Torrent removal waits for libtorrent's removal alert when a handle is active, then removes persisted metadata and optionally payload data.
+- The engine's active-transfer predicate includes queued/adding/downloading records and seeding/finished records while seeding is enabled. Background job/service monitors use that predicate to stop when no active transfer remains.
+
+**Audit implications**
+- Before regular downloads move to Rust, define the exact policy for deleting profiles with paused/interrupted/completed downloads and ensure observer/record/destination metadata cleanup is immediate and deterministic.
+- Keep torrent ownership app-wide unless a separate product decision explicitly introduces profile-scoped torrent records; do not infer profile ownership from the active browser tab.
+- Preserve Cefrium pause/resume behavior until equivalent Rust transfer persistence, cookies/authentication, cancellation, and Android publishing semantics are specified and verified.
+- No implementation changes or builds/tests were performed during this inspection.
