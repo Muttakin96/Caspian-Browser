@@ -17,6 +17,8 @@ interface BrowserSession {
     fun goForward()
     fun reload()
     fun stopLoading()
+    fun setContentProtectionEnabled(enabled: Boolean)
+    fun setContentProtectionExceptions(sites: Set<String>)
 
     fun canGoBack(): Boolean
     fun canGoForward(): Boolean
