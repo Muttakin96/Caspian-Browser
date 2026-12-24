@@ -110,8 +110,7 @@ class TorrentEngine(
             session.addListener(alerts)
             started = true
             store.records().filter { record ->
-                record.state !in setOf("COMPLETED", "PAUSED", "ERROR") &&
-                    (record.state != "SEEDING" || preferences.torrentSeedingEnabled())
+                record.state !in setOf("COMPLETED", "PAUSED", "ERROR")
             }.forEach(::queueAdd)
         }
     }
@@ -282,11 +281,15 @@ class TorrentEngine(
         recordsByPath[staging.absolutePath] = record.id
         val shouldRestorePaused = record.state == "PAUSED" || record.state == "COMPLETED" ||
             (record.state in setOf("SEEDING", "FINISHED") && !preferences.torrentSeedingEnabled())
+        val restoredPausedState = if (
+            record.state in setOf("SEEDING", "FINISHED") && !preferences.torrentSeedingEnabled()
+        ) "COMPLETED" else record.state
         val flags = if (shouldRestorePaused) TorrentFlags.PAUSED else torrent_flags_t()
         if (shouldRestorePaused) {
             pausedIds += record.id
-            pausedStates[record.id] = record.state
-            persistedStates[record.id] = record.state
+            pausedStates[record.id] = restoredPausedState
+            persistedStates[record.id] = restoredPausedState
+            if (restoredPausedState != record.state) store.update(record.id, restoredPausedState)
         }
         try {
             val metadata = record.metadataPath?.let(::File)?.takeIf(File::isFile)
