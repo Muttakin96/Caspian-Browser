@@ -27,12 +27,12 @@ A dismissed prompt is denied for that request but does not create a persistent b
 
 Cefrium 0.23.0 reports website permission requests through `CefriumChromeClient.onPermissionRequest`; unanswered requests can be canceled when the page navigates. Arcane dismisses the corresponding prompt on cancellation.
 
-Cefrium refuses geolocation before delivering the website permission callback when the app lacks coarse/fine location permission or device location is disabled. Therefore, the site-level prompt cannot itself initiate the first Android location permission request. An app-level location-access preauthorization path is still required; this limitation must not be hidden or treated as completed.
+Cefrium refuses geolocation before delivering the website permission callback when the app lacks coarse/fine location permission or device location is disabled. Therefore, the site-level prompt cannot itself initiate the first Android location permission request. Arcane exposes an explicit Location access action in the More menu to request Android location permission before a site asks. Device location must also be enabled. This preauthorization is separate from the per-origin website prompt.
 
 ## Consequences
 
 - Users control first-time website requests and can persist allow/block decisions.
 - Normal and private contexts do not share site permission decisions.
 - Private decisions survive Activity recreation while the process-owned private context remains alive, but do not survive private-context closure or process death.
-- The first implementation covers the prompt, stored decisions, management UI, and Android runtime permission checks for requests that reach the app. Geolocation preauthorization remains an explicit follow-up.
+- The first implementation covers the prompt, stored decisions, management UI, and Android runtime permission checks for requests that reach the app. Geolocation uses the explicit app-level Location access preauthorization action before a site can reach the per-origin prompt.
 - SDK callbacks are experimental and remain isolated inside `engine/cefrium`.
