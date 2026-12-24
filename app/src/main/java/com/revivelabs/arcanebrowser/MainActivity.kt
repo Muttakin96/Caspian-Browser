@@ -5,6 +5,9 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Build
+import android.content.Intent
+import android.provider.Settings
+import android.location.LocationManager
 import android.content.pm.PackageManager
 import android.util.Patterns
 import android.view.Gravity
@@ -313,10 +316,50 @@ class MainActivity : AppCompatActivity() {
                 showSearchEnginePicker()
                 true
             }
+            menu.add(R.string.location_access).setOnMenuItemClickListener {
+                showLocationAccessSetup()
+                true
+            }
             show()
         }
     }
 
+
+    private fun showLocationAccessSetup() {
+        val locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
+        if (!locationManager.isLocationEnabled) {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.location_access)
+                .setMessage(R.string.location_services_disabled)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.open_settings) { _, _ ->
+                    startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+                }
+                .show()
+            return
+        }
+        val hasLocationPermission =
+            checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+            checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        if (hasLocationPermission) {
+            Toast.makeText(this, R.string.location_access_ready, Toast.LENGTH_SHORT).show()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.location_access)
+            .setMessage(R.string.location_access_explanation)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.continue_label) { _, _ ->
+                requestPermissions(
+                    arrayOf(
+                        android.Manifest.permission.ACCESS_FINE_LOCATION,
+                        android.Manifest.permission.ACCESS_COARSE_LOCATION
+                    ),
+                    LOCATION_ACCESS_REQUEST
+                )
+            }
+            .show()
+    }
 
     private fun showSitePermissions(profileId: String?, isPrivate: Boolean) {
         val entries = permissionStore.entries(profileId, isPrivate)
@@ -701,6 +744,16 @@ class MainActivity : AppCompatActivity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == LOCATION_ACCESS_REQUEST) {
+            val granted = checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            Toast.makeText(
+                this,
+                if (granted) R.string.location_access_ready else R.string.location_access_denied,
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
         if (requestCode != WEBSITE_PERMISSION_REQUEST) return
         val pending = pendingOsPermission ?: return
         pendingOsPermission = null
@@ -721,6 +774,7 @@ class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val WEBSITE_PERMISSION_REQUEST = 4207
+        const val LOCATION_ACCESS_REQUEST = 4208
     }
 
     private fun dp(value: Number): Int =
