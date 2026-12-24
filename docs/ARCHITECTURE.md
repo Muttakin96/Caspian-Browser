@@ -73,7 +73,7 @@ Boundary requirements for subsequent native APIs:
 - No callbacks into destroyed Activities, unbounded queues, busy polling, or per-chunk UI callbacks.
 - Bound worker counts, pending work, buffers, and concurrent transfers per subsystem. Select numeric limits from workload/device measurements rather than adding a generic worker pool or arbitrary global limit now.
 - Stable app-level error categories; native implementation errors do not leak into UI.
-- The initial `arcane-net` transport uses Rustls with its default trust roots; compatibility with Android user-installed certificates and Android proxy policy remains unverified. Its asynchronous reads have a 30-second body inactivity deadline and cancellation polling, but this source-level behavior still requires runtime verification. Cookie/authenticated browser downloads are intentionally unsupported until a profile-scoped credential bridge is designed.
+- The `arcane-net` transport uses Rustls with its default trust roots; compatibility with Android user-installed certificates and Android proxy policy remains unverified. The JNI layer lazily creates one process-wide Tokio multi-thread runtime on the first native HTTP request, with two worker threads, and reuses one HTTP client. Response reads have a 30-second body inactivity deadline. Cancellation is available by profile/operation identity while response headers are pending and by native handle after the response opens. This source-level behavior still requires runtime verification. Cookie/authenticated browser downloads are intentionally unsupported until a profile-scoped credential bridge is designed.
 - Rust cannot read another profile's storage, credentials, cache, or transfer state through a caller-supplied path.
 - Paths and output destinations are validated by their owning layer.
 
@@ -111,7 +111,7 @@ Tor is deferred and excluded from the current implementation pass at the user's 
 
 The repository currently contains one Android application module (:app), Kotlin source, XML layouts, Cefrium 0.23.0, and libtorrent4j 2.1.0-39. Existing source includes browser shell/session integration, tabs, profiles, permissions, history/bookmarks, privacy controls, Cefrium downloads, torrent transfers, media-session integration, and split view. These are source-level implementations; final compilation/runtime verification was deferred.
 
-The shared bridge decision is direct JNI, matching StreamPortal. The initial JNI bootstrap and Gradle native build path now exist in source. Networking, download processing, and full cross-profile operation management remain future work.
+The shared bridge decision is direct JNI, matching StreamPortal. The JNI layer now exposes HTTP GET/HEAD response streaming, status/final-URL metadata, operation cancellation, and deterministic handle close. The process-level Tokio runtime and reusable HTTP client are initialized only on the first native HTTP request. This is not yet integrated with Cefrium downloads; authenticated requests, Android trust-store/proxy integration, download processing, and full cross-profile authorization remain future work.
 
 ## Build and verification policy
 
