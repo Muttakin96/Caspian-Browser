@@ -9,7 +9,7 @@ import java.util.UUID
  * Owns durable tab identity and in-memory private tabs.
  * Engine sessions are deliberately managed separately.
  */
-class TabWorkspace(context: Context) {
+class TabWorkspace(context: Context, private val selectedProfileId: () -> String = { DEFAULT_PROFILE }) {
     private val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
     private val tabs = mutableListOf<BrowserTab>()
     private var selectedId: String? = null
@@ -27,8 +27,8 @@ class TabWorkspace(context: Context) {
 
     fun selectedTab(): BrowserTab = tabs.first { it.id == selectedId }
 
-    fun createTab(isPrivate: Boolean): BrowserTab {
-        val tab = newTab(isPrivate)
+    fun createTab(isPrivate: Boolean, profileId: String = selectedProfileId()): BrowserTab {
+        val tab = newTab(isPrivate, profileId)
         tabs += tab
         selectedId = tab.id
         persist()
@@ -88,9 +88,9 @@ class TabWorkspace(context: Context) {
         persist()
     }
 
-    private fun newTab(isPrivate: Boolean) = BrowserTab(
+    private fun newTab(isPrivate: Boolean, profileId: String = selectedProfileId()) = BrowserTab(
         id = UUID.randomUUID().toString(),
-        profileId = if (isPrivate) null else DEFAULT_PROFILE,
+        profileId = if (isPrivate) null else profileId,
         isPrivate = isPrivate,
         url = null,
         title = "New tab"
