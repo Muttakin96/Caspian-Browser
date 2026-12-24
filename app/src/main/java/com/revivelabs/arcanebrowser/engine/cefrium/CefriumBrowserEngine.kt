@@ -4,6 +4,8 @@ import android.app.Activity
 import com.cefrium.CefriumBrowser
 import com.cefrium.CefriumProfile
 import com.revivelabs.arcanebrowser.settings.BrowserPreferences
+import com.cefrium.CefriumCookie
+import com.revivelabs.arcanebrowser.engine.api.BrowserCookie
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadAction
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadObserver
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRecord
@@ -88,6 +90,26 @@ class CefriumBrowserEngine(private val preferences: BrowserPreferences) : Browse
     override fun clearSiteData(profileId: String, site: String, callback: () -> Unit) {
         resolveProfile(profileId, false).clearSiteData(site, callback)
     }
+
+    override fun listCookies(profileId: String, siteUrl: String, callback: (List<BrowserCookie>) -> Unit) {
+        resolveProfile(profileId, false).cookieManager.getCookies(siteUrl) { cookies ->
+            callback(cookies.map { it.toBrowserCookie() })
+        }
+    }
+
+    override fun deleteCookies(profileId: String, siteUrl: String, name: String, callback: (Int) -> Unit) {
+        resolveProfile(profileId, false).cookieManager.removeCookies(siteUrl, name, callback)
+    }
+
+    private fun CefriumCookie.toBrowserCookie() = BrowserCookie(
+        name = getName(),
+        domain = getDomain(),
+        path = getPath(),
+        expiresAtMillis = getExpiresAtMillis(),
+        isSecure = isSecure(),
+        isHttpOnly = isHttpOnly(),
+        sameSite = getSameSite().name
+    )
 
     override fun deleteProfile(profileId: String): Boolean =
         CefriumProfile.delete(profileId)
