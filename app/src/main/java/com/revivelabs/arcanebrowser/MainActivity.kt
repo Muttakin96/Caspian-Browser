@@ -59,7 +59,6 @@ class MainActivity : AppCompatActivity() {
     private val downloadRecords = linkedMapOf<String, BrowserDownloadRecord>()
     private var normalDownloadSubscription: BrowserDownloadSubscription? = null
     private var privateDownloadSubscription: BrowserDownloadSubscription? = null
-    private var pendingDestinationRequest: BrowserDownloadRequest? = null
     private val chooseDownloadDestination =
         registerForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
             val app = application as ArcaneApplication
@@ -189,6 +188,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun synchronizePrivateContext() {
         val hasPrivateTabs = workspace.allTabs().any(BrowserTab::isPrivate)
+        if (!hasPrivateTabs) {
+            privateDownloadSubscription?.close()
+            privateDownloadSubscription = null
+        }
         sessions.synchronizePrivateContext(
             hasPrivateTabs = hasPrivateTabs,
             activity = this
@@ -199,9 +202,6 @@ class MainActivity : AppCompatActivity() {
                 true,
                 BrowserDownloadObserver(::onProfileDownloadChanged)
             )
-        } else if (!hasPrivateTabs) {
-            privateDownloadSubscription?.close()
-            privateDownloadSubscription = null
         }
     }
 
@@ -251,7 +251,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         override fun onDownloadUpdated(update: BrowserDownloadUpdate) {
-            handleDownloadUpdate(update, tabId)
+            handleDownloadUpdate(update)
         }
 
         override fun onRendererTerminated(status: String, errorCode: Int) {
@@ -445,14 +445,14 @@ class MainActivity : AppCompatActivity() {
         val path = downloadFileStore.stagingPath(request.id, request.suggestedName)
         downloadTargets[request.id] = DownloadTarget(path, destination)
         if (destination != null) runCatching {
-            contentResolver.takePersistableUriPermission(uri = destination, modeFlags = Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            contentResolver.takePersistableUriPermission(destination, Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         }
         downloadFileStore.rememberDestination(path, destination)
         request.allow(path)
         Toast.makeText(this, R.string.download_started, Toast.LENGTH_SHORT).show()
     }
 
-    private fun handleDownloadUpdate(update: BrowserDownloadUpdate, tabId: String) {
+    private fun handleDownloadUpdate(update: BrowserDownloadUpdate) {
         val target = downloadTargets[update.id] ?: return
         if (update.isCanceled) {
             downloadFileStore.discard(target.stagingPath)
