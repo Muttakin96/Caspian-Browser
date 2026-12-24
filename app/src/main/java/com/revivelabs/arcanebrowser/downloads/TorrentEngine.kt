@@ -112,9 +112,11 @@ class TorrentEngine(
             session.start()
             session.addListener(alerts)
             started = true
-            store.records().filter { record ->
+            val activeRecords = store.records().filter { record ->
                 record.state !in setOf("COMPLETED", "PAUSED", "ERROR")
-            }.forEach(::queueAdd)
+            }
+            activeRecords.forEach(::queueAdd)
+            if (activeRecords.isEmpty()) stopSessionIfIdle()
         }
     }
 
@@ -170,6 +172,7 @@ class TorrentEngine(
             pausedStates[recordId] = "PAUSED"
             persistState(recordId, "PAUSED")
             publishSnapshots()
+            stopSessionIfIdle()
         }
     }
 
@@ -343,6 +346,7 @@ class TorrentEngine(
             } else {
                 persistState(id, "ERROR")
             }
+            stopSessionIfIdle()
             return
         }
         handles[id] = handle
@@ -456,6 +460,21 @@ class TorrentEngine(
                 listener?.onChanged(snapshot)
             }
         }
+        stopSessionIfIdle()
+    }
+
+    private fun stopSessionIfIdle() {
+        if (!started || hasActiveTransfers()) return
+        runCatching { session.stop() }
+        started = false
+        handles.clear()
+        recordsByPath.clear()
+        pausedIds.clear()
+        pausedStates.clear()
+        persistedStates.clear()
+        persistedNames.clear()
+        latestSnapshots.clear()
+        pendingRemovalDeletePayload.clear()
     }
 
     private fun publishCompleted(id: String) {
