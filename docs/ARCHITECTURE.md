@@ -52,7 +52,11 @@ The current source uses libtorrent4j 2.1.0-39 with Android native artifacts. Pre
 
 ## Kotlin–Rust boundary
 
-The exact binding technology (JNI/C ABI, UniFFI, or another supported bridge) remains open pending a focused integration spike. Compare build/toolchain complexity, API safety, callbacks, cancellation, binary size, and maintenance before selecting it.
+The shared Kotlin–Rust bridge standard is **direct JNI**. This is the same bridge technology already implemented by StreamPortal. Do not introduce UniFFI or a second binding framework in Arcane Browser.
+
+Arcane's JNI integration must use a narrow, stable native API with explicit handle ownership, profile/operation identity, cancellation, structured errors, bounded callbacks/events, and deterministic shutdown. Keep JNI entry points thin; move networking and processing logic into Rust. Avoid per-chunk or per-frame JNI calls where batching is practical. Kotlin owns Android lifecycle and authorization; Rust must not retain Activity, View, or Context references.
+
+Use the `jni` Rust crate and Android `System.loadLibrary`/Kotlin `external` declarations, with exported symbols and signatures kept synchronized. Native library packaging and supported ABIs must be handled by the Android build integration. Do not claim the bridge is integrated until the native build, load path, method signatures, lifecycle, and error/cancellation paths are implemented and later verified.
 
 Boundary requirements:
 - Every profile-scoped request carries explicit ProfileId and OperationId.
@@ -99,7 +103,7 @@ Tor is deferred and excluded from the current implementation pass at the user's 
 
 The repository currently contains one Android application module (:app), Kotlin source, XML layouts, Cefrium 0.23.0, and libtorrent4j 2.1.0-39. Existing source includes browser shell/session integration, tabs, profiles, permissions, history/bookmarks, privacy controls, Cefrium downloads, torrent transfers, media-session integration, and split view. These are source-level implementations; final compilation/runtime verification was deferred.
 
-The repository had no Rust source, Cargo workspace, Rust build integration, JNI bridge, or UniFFI setup. The initial Cargo workspace/core scaffold has now been added, but Android integration is still absent.
+The repository initially had no Rust source or native bridge. A Cargo workspace/core scaffold has since been added. The shared bridge decision is now direct JNI, matching StreamPortal; Arcane's JNI source, Android native build integration, and Kotlin call path remain pending.
 
 Audit existing Kotlin implementations subsystem by subsystem:
 1. Retain code that satisfies revised ownership, profile-isolation, lifecycle, and performance rules.
