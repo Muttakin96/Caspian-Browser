@@ -66,7 +66,7 @@ class BrowserSessionManager(
         sessions[tab.id] = session
         listeners[tab.id] = listenerProxy
         activeTabId = tab.id
-        tab.url?.let(session::loadUrl)
+        tab.url?.takeUnless { tab.needsRecovery }?.let(session::loadUrl)
         return session
     }
 
