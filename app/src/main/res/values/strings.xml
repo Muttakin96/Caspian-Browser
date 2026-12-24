@@ -107,6 +107,8 @@
     <string name="download_save_failed">Could not save the downloaded file</string>
     <string name="downloads">Downloads</string>
     <string name="torrent_add_file">Open torrent file</string>
+    <string name="torrent_choose_folder">Choose destination folder</string>
+    <string name="torrent_destination_saved">Torrent destination saved</string>
     <string name="torrent_added">Torrent added</string>
     <string name="torrent_import_failed">Could not open this torrent file.</string>
     <string name="torrent_pause">Pause torrent</string>
