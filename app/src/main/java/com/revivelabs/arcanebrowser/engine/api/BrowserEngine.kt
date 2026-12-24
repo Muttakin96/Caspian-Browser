@@ -12,4 +12,16 @@ interface BrowserEngine {
         configuration: BrowserSessionConfiguration,
         listener: BrowserSessionListener
     ): BrowserSession
+
+    fun observeDownloads(
+        profileId: String?,
+        isPrivate: Boolean,
+        observer: BrowserDownloadObserver
+    ): BrowserDownloadSubscription
+
+    fun getDownloads(
+        profileId: String?,
+        isPrivate: Boolean,
+        callback: (List<BrowserDownloadRecord>) -> Unit
+    )
 }
