@@ -37,9 +37,4 @@ class ArcaneApplication : Application() {
     val downloadCoordinator: BrowserDownloadCoordinator by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         BrowserDownloadCoordinator(this, browserSessions, downloadExecutor)
     }
-
-    override fun onCreate() {
-        super.onCreate()
-        downloadCoordinator
-    }
 }
