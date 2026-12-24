@@ -493,7 +493,9 @@ class MainActivity : AppCompatActivity() {
                     record.id,
                     actions[index].second
                 ) { changed ->
-                    if (!changed) {
+                    if (changed) {
+                        downloadCoordinator.refresh()
+                    } else {
                         Toast.makeText(this, R.string.download_action_failed, Toast.LENGTH_SHORT).show()
                     }
                 }
