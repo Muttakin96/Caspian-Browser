@@ -5,8 +5,16 @@ import com.revivelabs.arcanebrowser.engine.BrowserSessionManager
 import com.revivelabs.arcanebrowser.engine.cefrium.CefriumBrowserEngine
 import com.revivelabs.arcanebrowser.tabs.TabWorkspace
 import com.revivelabs.arcanebrowser.storage.BrowserPermissionStore
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 class ArcaneApplication : Application() {
+    val downloadExecutor: ExecutorService by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        Executors.newSingleThreadExecutor { runnable ->
+            Thread(runnable, "ArcaneDownloadPublisher").apply { isDaemon = true }
+        }
+    }
+
     val tabWorkspace: TabWorkspace by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         TabWorkspace(this)
     }
