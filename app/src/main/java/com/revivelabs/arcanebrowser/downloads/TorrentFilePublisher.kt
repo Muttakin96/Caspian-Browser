@@ -134,7 +134,7 @@ class TorrentFilePublisher(context: Context) {
         current: File,
         publishFile: (File, String) -> Unit
     ) {
-        val children = current.listFiles()?.sortedBy(File::getName)
+        val children = current.listFiles()?.sortedBy { it.name }
             ?: throw IOException("Could not read torrent staging directory")
         children.forEach { child ->
             if (child.isDirectory) {
