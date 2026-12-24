@@ -11,7 +11,6 @@ import com.cefrium.CefriumNavigationClient
 import com.cefrium.CefriumPermission
 import com.cefrium.CefriumPermissionRequest
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
-import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadUpdate
 import com.revivelabs.arcanebrowser.engine.api.BrowserNavigationState
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionRequest
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionType
@@ -135,7 +134,6 @@ internal class CefriumBrowserSession(
             ) {
                 listener.onDownloadRequested(
                     BrowserDownloadRequest(
-                        id = item.getId(),
                         url = item.getUrl(),
                         suggestedName = item.getSuggestedName(),
                         mimeType = item.getMimeType(),
@@ -145,29 +143,7 @@ internal class CefriumBrowserSession(
                 )
             }
 
-            override fun onDownloadUpdated(
-                browser: CefriumBrowser,
-                item: CefriumBrowser.DownloadItem
-            ) {
-                listener.onDownloadUpdated(
-                    BrowserDownloadUpdate(
-                        id = item.getId(),
-                        url = item.getUrl(),
-                        fileName = item.getSuggestedName(),
-                        mimeType = item.getMimeType(),
-                        destinationPath = item.getFullPath(),
-                        receivedBytes = item.getReceivedBytes(),
-                        totalBytes = item.getTotalBytes(),
-                        percentComplete = item.getPercentComplete(),
-                        isComplete = item.isComplete(),
-                        isCanceled = item.isCanceled(),
-                        isPaused = item.isPaused(),
-                        isInterrupted = item.isInterrupted(),
-                        currentSpeedBytesPerSecond = item.getCurrentSpeed(),
-                        interruptionReason = item.getInterruption().name
-                    )
-                )
-            }
+
         })
     }
 
