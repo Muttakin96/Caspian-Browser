@@ -38,8 +38,8 @@ data class TorrentSnapshot(
 
 /**
  * Owns one native libtorrent session. Session mutations run on its worker.
- * Listener callbacks arrive on libtorrent's alert thread and must be dispatched
- * before touching Android views.
+ * Alert callbacks are marshalled onto the worker. Listener callbacks also run
+ * on that worker and must be dispatched before touching Android views.
  */
 class TorrentEngine(
     private val store: TorrentStore,
