@@ -30,6 +30,7 @@ class TorrentTransferService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        TorrentTransferScheduler.markStarted()
         createNotificationChannel()
         startForeground(NOTIFICATION_ID, buildNotification())
 
@@ -50,6 +51,7 @@ class TorrentTransferService : Service() {
         mainHandler.removeCallbacks(monitor)
         engine?.setListener(null)
         engine?.pauseAllForInterruption()
+        TorrentTransferScheduler.markStopped()
         super.onDestroy()
     }
 
