@@ -3,6 +3,7 @@ package com.revivelabs.arcanebrowser.engine.cefrium
 import android.app.Activity
 import com.cefrium.CefriumBrowser
 import com.cefrium.CefriumProfile
+import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadAction
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadObserver
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRecord
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadSubscription
@@ -51,6 +52,28 @@ class CefriumBrowserEngine : BrowserEngine {
     ) {
         resolveProfile(profileId, isPrivate).getDownloads { downloads ->
             callback(downloads.map { it.toRecord(profileId, isPrivate) })
+        }
+    }
+
+
+    override fun controlDownload(
+        profileId: String?,
+        isPrivate: Boolean,
+        downloadId: String,
+        action: BrowserDownloadAction,
+        callback: (Boolean) -> Unit
+    ) {
+        resolveProfile(profileId, isPrivate).getDownloads { downloads ->
+            val download = downloads.firstOrNull { it.getGuid() == downloadId }
+            val changed = when {
+                download == null -> false
+                action == BrowserDownloadAction.PAUSE -> download.pause()
+                action == BrowserDownloadAction.RESUME -> download.resume()
+                action == BrowserDownloadAction.CANCEL -> download.cancel()
+                action == BrowserDownloadAction.REMOVE -> download.remove()
+                else -> false
+            }
+            callback(changed)
         }
     }
 
