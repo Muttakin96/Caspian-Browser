@@ -4,7 +4,7 @@ Notable project changes are recorded here. Entries describe repository changes, 
 
 ## Unreleased
 
-- Added the initial `arcane-net` Rust HTTP transport crate with profile/operation-correlated GET/HEAD requests, bounded redirects/headers, conservative timeouts, default TLS verification, and cooperative body-read cancellation. It is not yet connected to JNI or Cefrium downloads; authentication and Android trust/proxy integration remain pending.
+- Added the initial `arcane-net` Rust HTTP transport crate with profile/operation-correlated GET/HEAD requests, bounded redirects/headers, a connect timeout, default TLS verification, and cancellation checks between blocking body reads. Interruptible reads remain a prerequisite for transfer integration. It is not yet connected to JNI or Cefrium downloads; authentication and Android trust/proxy integration remain pending.
 
 - Standardized the Kotlin–Rust bridge decision on direct JNI across StreamPortal and Arcane Browser; Arcane's JNI bootstrap and Android native build integration are implemented in source, with build/runtime verification deferred.
 
