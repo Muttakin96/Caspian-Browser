@@ -64,8 +64,8 @@ class BrowserSessionManager(
 
     /**
      * Synchronize the keeper with TabWorkspace after tab creation or closure.
-     * Pass true while any private tab exists. The Activity is used only when
-     * creating the keeper; the session adapter must not retain it strongly.
+     * Pass true while any private tab exists. The Activity is used to create
+     * or rebind the keeper; the session adapter must not retain it strongly.
      *
      * When the final private tab is closed, close its page session first, then
      * call this with false so the keeper is the final incognito browser closed.
