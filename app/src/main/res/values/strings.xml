@@ -57,6 +57,8 @@
     <string name="history_empty">No browsing history yet.</string>
     <string name="clear_history">Clear history</string>
     <string name="clear_history_confirmation">Clear browsing history for this profile?</string>
+    <string name="clear_private_session">Clear private session</string>
+    <string name="clear_private_session_confirmation">Close all private tabs and clear the private browsing session, including its temporary site data, permissions, and unfinished downloads?</string>
     <string name="clear">Clear</string>
     <string name="site_permissions">Site permissions</string>
     <string name="site_permissions_empty">No saved website permission decisions.</string>
