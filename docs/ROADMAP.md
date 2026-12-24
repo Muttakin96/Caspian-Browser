@@ -69,10 +69,11 @@ A stage is complete only when implementation, documentation, and verification cr
 - [ ] Maintain accessible touch targets, keyboard/focus behavior, and compact familiar browser controls.
 
 ## Stage 5 — Rust networking core
-**Status: Initial HTTP transport primitive implemented in source; JNI integration and platform policy verification pending**
+**Status: Initial blocking HTTP transport prototype implemented in source; cancellable I/O, JNI integration, and platform policy verification pending**
 
 - [x] Define the initial Rust HTTP request contract with explicit profile and operation identity.
-- [x] Add blocking HTTP GET/HEAD execution with bounded redirects, URL/header validation, connect/read inactivity timeouts, and cooperative body-read cancellation.
+- [x] Add HTTP GET/HEAD execution with bounded redirects, URL/header validation, a connect timeout, and cancellation checks between body reads.
+- [ ] Replace or extend blocking response I/O with an interruptible/cancellable read path before integrating long-running transfers.
 - [x] Keep TLS certificate verification enabled by default; reject URL credentials and caller-supplied Cookie/Authorization headers; do not persist cookies, credentials, or response cache.
 - [ ] Verify Android trust-store/user-certificate and proxy-policy compatibility; define profile-scoped cookies/authentication before supporting authenticated browser downloads.
 - [ ] Prevent cross-profile cookie, credential, cache, and temporary-file access.
