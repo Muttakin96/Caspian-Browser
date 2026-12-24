@@ -25,6 +25,10 @@ interface BrowserEngine {
         callback: (List<BrowserDownloadRecord>) -> Unit
     )
 
+    fun listSiteData(profileId: String, callback: (List<BrowserSiteData>) -> Unit)
+
+    fun clearSiteData(profileId: String, site: String, callback: () -> Unit)
+
     /** Deletes persistent engine-owned profile data; false means deletion is deferred by the engine. */
     fun deleteProfile(profileId: String): Boolean
 
