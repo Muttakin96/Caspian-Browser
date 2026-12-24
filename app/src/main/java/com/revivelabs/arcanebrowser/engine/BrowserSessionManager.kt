@@ -105,8 +105,8 @@ class BrowserSessionManager(
     fun listCookies(profileId: String, siteUrl: String, callback: (List<BrowserCookie>) -> Unit) =
         engine.listCookies(profileId, siteUrl, callback)
 
-    fun deleteCookies(profileId: String, siteUrl: String, name: String, callback: (Int) -> Unit) =
-        engine.deleteCookies(profileId, siteUrl, name, callback)
+    fun deleteCookie(profileId: String, siteUrl: String, cookie: BrowserCookie, callback: (Int) -> Unit) =
+        engine.deleteCookie(profileId, siteUrl, cookie, callback)
 
     fun deleteProfile(profileId: String): Boolean = engine.deleteProfile(profileId)
 
