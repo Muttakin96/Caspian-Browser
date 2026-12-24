@@ -108,6 +108,7 @@
     <string name="downloads">Downloads</string>
     <string name="torrent_add_file">Open torrent file</string>
     <string name="torrent_choose_folder">Choose destination folder</string>
+    <string name="torrent_publish">Save completed torrent</string>
     <string name="torrent_destination_saved">Torrent destination saved</string>
     <string name="torrent_added">Torrent added</string>
     <string name="torrent_transfer_channel">Torrent transfers</string>
