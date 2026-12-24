@@ -1,0 +1,15 @@
+[versions]
+agp = "9.4.0"
+cefrium = "0.23.0"
+appcompat = "1.7.0"
+mediarouter = "1.7.0"
+androidx-core = "1.16.0"
+androidx-browser = "1.8.0"
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+[libraries]
+cefrium-sdk = { module = "com.cefrium:cefrium-sdk", version.ref = "cefrium" }
+androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
+androidx-mediarouter = { module = "androidx.mediarouter:mediarouter", version.ref = "mediarouter" }
+androidx-core = { module = "androidx.core:core", version.ref = "androidx-core" }
+androidx-browser = { module = "androidx.browser:browser", version.ref = "androidx-browser" }

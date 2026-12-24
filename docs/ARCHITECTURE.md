@@ -1,65 +1,46 @@
 # Architecture
 
-**Status:** Initial constraints; detailed architecture remains to be designed and reviewed.
+**Status:** Initial Android scaffold; browser-domain and engine lifecycle architecture remain to be designed.
 
 ## Goals
-
 - Android-first delivery.
 - High performance and predictable resource use.
-- Modular responsibilities with minimal unnecessary abstraction.
-- Extensive browser customization without coupling unrelated subsystems.
+- Modular responsibilities without unnecessary abstraction.
+- Extensive customization without unrelated subsystem coupling.
 - A genuinely engine-agnostic browser boundary.
 - Privacy and profile isolation designed into ownership boundaries.
 
+## Android baseline
+
+One Gradle application module (`:app`), Kotlin, and native Android Views/XML. Application ID: `com.revivelabs.arcanebrowser`; initial version: `0.1.0` / code `1`. Baseline: minSdk 29, compileSdk 37, targetSdk 37, JDK 25, Gradle 9.7.1, AGP 9.4.0. AGP 9 built-in Kotlin support is used; the legacy `org.jetbrains.kotlin.android` plugin is not applied. App-owned bytecode initially targets JVM 17; JDK 25 is required to read Cefrium's published Java 25 classes.
+
+Cefrium SDK/plugin are pinned to `0.23.0`. Documented ABIs: `arm64-v8a`, `armeabi-v7a`, `x86_64`. Maven repository: `https://maven.cefrium.com`. Recheck requirements before upgrades. Cefrium is pre-1.0 and its public API may change between minor releases.
+
 ## Engine boundary
 
-Cefrium is the selected initial engine. The verified current candidate is `0.23.0`, published through `https://maven.cefrium.com`. Pin the SDK and its Gradle plugin to the same version. Its documented baseline is JDK 25, Gradle 9.7.1, AGP 9.4, `compileSdk 37`, and `minSdk 29`. Supported ABIs are `arm64-v8a`, `armeabi-v7a`, and `x86_64`. Recheck the official requirements before upgrading. Cefrium remains pre-1.0, so its public API may change between minor releases. It must be integrated behind a browser-engine contract owned by the application architecture.
+Cefrium is the selected initial engine, not the architecture itself. Keep it behind an application-owned browser-engine contract. Cefrium-specific classes, lifecycle behavior, storage formats, and assumptions must not leak into browser-domain or UI code. Engine-specific behavior belongs inside its adapter or an explicitly capability-gated extension.
 
-The contract must not assume Cefrium-specific classes, lifecycle behavior, storage formats, or capabilities as universal browser concepts. Engine-specific behavior belongs inside the Cefrium adapter or an explicitly capability-gated extension.
-
-Future engines must be evaluated on capabilities, Android compatibility, web compatibility, performance, security, licensing, and maintenance. No future engine is preselected.
+Future engines must be evaluated on capabilities, Android/web compatibility, performance, security, licensing, and maintenance. No future engine is preselected.
 
 ## UI technology
 
-The initial UI direction is native Android Views with XML layouts, consistent with the established approach in the user's Android projects. Jetpack Compose is not included in the initial stack. Custom visual components and animations should be implemented with native Views where practical, without introducing unnecessary rendering or lifecycle complexity.
+Use native Android Views with XML layouts. Jetpack Compose is not part of the initial stack. Prefer native Views for custom components and animations without unnecessary rendering or lifecycle complexity.
 
-## Proposed initial source organization
+## Initial source organization
 
-Start with one Android application module and organize code by responsibility. This is a package layout, not a commitment to create a separate Gradle module for every feature:
-
-- `app`: application setup and dependency wiring.
+Keep one app module. Organize by responsibility as implementation grows:
 - `browser`: browser-level state and navigation coordination.
 - `engine/api`: application-owned engine contracts and capability definitions.
-- `engine/cefrium`: Cefrium adapter implementation.
-- `tabs`, `profiles`, `bookmarks`, `history`, `downloads`, `privacy`, `settings`, `storage`: feature and data responsibilities.
+- `engine/cefrium`: Cefrium adapter.
+- `tabs`, `profiles`, `bookmarks`, `history`, `downloads`, `privacy`, `settings`, `storage`: feature/data responsibilities.
 - `ui`: screens, reusable Views, XML layouts, and presentation resources.
 
-Extract Gradle modules only when a concrete dependency, build-time, or isolation benefit is established.
-
-## Candidate responsibility areas
-
-These are responsibility areas, not a finalized Gradle module list:
-
-- **Application/UI:** screens, user interaction, and presentation.
-- **Browser domain:** tabs, navigation intent, profiles, and browser-level state.
-- **Engine integration:** engine contract, Cefrium adapter, and engine lifecycle.
-- **Storage:** bookmarks, history, preferences, and browser data ownership.
-- **Networking/privacy policy:** content filtering, proxy policy, and privacy controls.
-- **Downloads/media:** download lifecycle and supported media workflows.
-
-The initial module boundaries should be kept as small as practical. Split into Gradle modules only when there is a concrete benefit in dependency control, build performance, isolation, or maintainability.
+These are package responsibilities, not a commitment to create a Gradle module per feature. Extract modules only for a concrete dependency, build-time, isolation, or maintainability benefit.
 
 ## State and lifecycle
 
-State ownership, process-death recovery, tab restoration, profile data boundaries, and engine instance lifecycle require explicit design before implementation. Avoid duplicate sources of truth and unnecessary background work.
+Cefrium's View API creates a surface-backed browser with `CefriumBrowser.createWithSurface(activity)`. Its documented lifecycle requires forwarding `onPause()` / `onResume()` and calling `close()` when finished; browser methods are UI-thread-only. Do not instantiate it in the initial activity shell. Define ownership and cleanup around tabs, profiles, activity recreation, and process death before wiring it into UI.
 
-## Open decisions
+## Current implementation boundary
 
-- Application ID and versioning.
-- Minimum and target Android SDK.
-- Kotlin/Gradle/Android Gradle Plugin versions.
-- UI toolkit and navigation approach.
-- Initial Gradle module structure.
-- Cefrium artifact/distribution and exact supported API surface.
-- Storage technology and migration policy.
-- Profile isolation model.
+The initial activity is a visual shell only. It does not create a browser, navigate, or persist state. Cefrium is declared as a dependency but is not yet invoked.

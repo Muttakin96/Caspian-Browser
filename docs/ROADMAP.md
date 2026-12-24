@@ -1,44 +1,39 @@
 # Arcane Browser implementation roadmap
 
-Status labels: **Planned**, **In progress**, **Complete**, **Blocked**. A stage is complete only when its exit criteria are verified and its documentation is current.
+A stage is complete only when its exit criteria are verified and documentation is current.
 
 ## Stage 0 — Foundation
 **Status: In progress**
 
-- [x] Establish project identity and repository baseline.
-- [x] Record the selected initial engine and engine-agnostic requirement.
-- [x] Establish continuous documentation requirements.
-- [x] Select native Android Views with XML layouts; Compose is excluded from the initial plan.
-- [x] Propose application ID: `com.revivelabs.arcanebrowser`.
-- [x] Define a single-app-module starting structure with responsibility-based packages.
-- [x] Verify Cefrium 0.23.0 documented baseline: minSdk 29, compileSdk 37, JDK 25, Gradle 9.7.1, AGP 9.4; ABIs arm64-v8a, armeabi-v7a, x86_64.
-- [ ] Confirm application ID and versioning policy in project configuration.
-- [ ] Pin and verify the complete Kotlin/AGP/JDK/Gradle toolchain in the project scaffold.
-- [ ] Verify Cefrium 0.23.0 integration and its View-based API against the actual artifact.
-- [ ] Add the approved Arcane artwork as the launcher icon source and generate Android icon assets.
-- [ ] Establish reproducible build and verification instructions.
+- [x] Establish project identity, private repository, and documentation baseline.
+- [x] Record Cefrium as initial engine and preserve an engine-agnostic boundary.
+- [x] Select Kotlin with native Android Views and XML; exclude Compose.
+- [x] Establish one `:app` module.
+- [x] Pin application ID `com.revivelabs.arcanebrowser` and version `0.1.0`.
+- [x] Add Gradle settings, version catalog, app configuration, manifest, activity, and layout.
+- [x] Add Cefrium `0.23.0` and documented AndroidX runtime dependencies.
+- [x] Generate adaptive launcher resources from project artwork.
+- [ ] Add and verify Gradle wrapper for `9.7.1`.
+- [ ] Build and verify scaffold in an authorized environment.
+- [ ] Verify Cefrium artifact resolution and View API against the resolved artifact.
+- [ ] Establish reproducible build/CI instructions.
 
-**Exit criteria:** The project baseline and unresolved decisions are documented; the Android project structure and launcher identity are established; setup/build steps are reproducible.
+**Exit criteria:** The project builds reproducibly, launcher identity is established, and setup is documented and verified.
 
-## Stage 1 — Browser architecture and application shell
+## Stage 1 — Browser architecture and shell
 **Status: Planned**
 
 - Define browser-domain state and lifecycle ownership.
-- Define the engine contract and adapter boundary.
-- Separate UI, browser state, storage, networking policy, and engine integration.
-- Build the initial navigation and browser shell.
-
-**Exit criteria:** The application shell works without leaking engine-specific types into browser-domain or UI contracts.
+- Define engine contract and capability model.
+- Implement Cefrium adapter without leaking engine types into UI/domain contracts.
+- Design tab/profile lifecycle before creating engine instances.
 
 ## Stage 2 — Cefrium integration
 **Status: Planned**
 
-- Verify Cefrium distribution, Android compatibility, licensing, and integration requirements.
-- Implement the Cefrium engine adapter.
-- Connect navigation, rendering, loading state, permissions, and lifecycle handling.
+- Verify distribution, Android compatibility, licensing, and integration requirements.
+- Connect navigation, rendering, loading state, permissions, and lifecycle.
 - Verify recovery and error behavior.
-
-**Exit criteria:** Real websites load reliably through the engine adapter on the agreed Android baseline.
 
 ## Stage 3 — Core browsing
 **Status: Planned**
@@ -46,63 +41,40 @@ Status labels: **Planned**, **In progress**, **Complete**, **Blocked**. A stage 
 - Address bar and search/URL resolution.
 - Back, forward, reload, and stop.
 - Tabs and tab switching.
-- Bookmarks and history.
-- Site permissions and essential settings.
-
-**Exit criteria:** The browser supports ordinary daily browsing with predictable state persistence.
+- Bookmarks, history, permissions, and essential settings.
 
 ## Stage 4 — Profiles and customization
 **Status: Planned**
 
 - Independent profiles and profile-specific data.
-- Appearance, toolbar, and control customization.
-- Per-profile preferences.
-
-**Exit criteria:** Profile isolation is verified and customization does not cause avoidable performance overhead.
+- Appearance, toolbar, controls, and per-profile preferences.
 
 ## Stage 5 — Privacy and content control
 **Status: Planned**
 
-- Content/ad filtering and tracking protection.
-- Cookie and site-data controls.
-- Permission controls and private browsing.
-- Per-profile privacy configuration.
-
-**Exit criteria:** Privacy controls work as documented without unnecessarily breaking ordinary sites.
+- Content/ad filtering, tracking protection, cookie/site-data controls.
+- Permissions, private browsing, and per-profile privacy configuration.
 
 ## Stage 6 — Media and downloads
 **Status: Planned**
 
-- Media detection where supported.
-- Download manager and progress.
-- Background download behavior and file handling.
-
-**Exit criteria:** Downloads are reliable, observable, and correctly managed across lifecycle changes.
+- Supported media detection, download manager, progress, and lifecycle handling.
 
 ## Stage 7 — Advanced capabilities
 **Status: Planned**
 
-- Split-window browsing.
-- Advanced tab management.
-- Optional Tor routing per profile, with fail-closed behavior.
-- Further advanced browser controls.
-
-**Exit criteria:** Advanced features are verified independently, including profile isolation and routing failure behavior.
+- Split-window browsing and advanced tab management.
+- Optional per-profile Tor routing with fail-closed behavior.
 
 ## Stage 8 — Optimization and release
 **Status: Planned**
 
 - CPU, memory, startup, page-load, and battery profiling.
-- Stability, lifecycle, security, and privacy verification.
-- Android compatibility testing.
-- Release packaging and release documentation.
-
-**Exit criteria:** A stable release candidate meets documented performance, compatibility, and security criteria.
+- Stability, lifecycle, security, privacy, compatibility, and release verification.
 
 ## Working rules
 
-- Complete and verify a stage before treating its exit criteria as satisfied.
-- Keep investigations scoped to a concrete question and a practical stopping point.
+- Keep investigations scoped and stop when the decision is supported.
 - Prefer minimal, evidence-based changes over speculative abstractions.
-- Do not claim a feature is complete without verification.
-- No build or release is implied by planning work; builds require explicit authorization.
+- Do not claim features complete without verification.
+- Do not run builds or releases without explicit authorization.

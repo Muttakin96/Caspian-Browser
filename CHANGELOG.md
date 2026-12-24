@@ -4,6 +4,8 @@ Notable project changes are recorded here. Entries describe repository changes, 
 
 ## Unreleased
 
-- Established the Arcane Browser project documentation baseline.
-- Recorded the initial staged implementation roadmap.
-- Recorded the engine-agnostic boundary decision with Cefrium as the initial engine.
+- Added the initial Android application scaffold using Kotlin, native Views, and XML.
+- Pinned the initial Android/Gradle/Cefrium toolchain baseline and documented the lack of build verification.
+- Added Cefrium SDK and documented AndroidX runtime dependencies; engine browser creation remains unimplemented.
+- Added generated Arcane portal artwork in adaptive Android launcher resource format.
+- Added ADR 0004 and updated architecture, roadmap, testing, and setup documentation.

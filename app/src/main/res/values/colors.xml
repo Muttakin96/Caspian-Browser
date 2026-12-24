@@ -1,0 +1,5 @@
+<resources>
+    <color name="arcane_background">#08090E</color>
+    <color name="arcane_text">#FFFFFF</color>
+    <color name="arcane_icon_background">#08070E</color>
+</resources>
