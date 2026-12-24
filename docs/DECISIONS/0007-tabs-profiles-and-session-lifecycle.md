@@ -18,14 +18,16 @@ Separate durable tab/profile metadata from live engine sessions.
 
 Use a global maximum of **two live Cefrium browser instances** as the initial resource budget.
 
-- When there are no private tabs, both slots may be used by tab sessions: active plus one recently used inactive tab.
+- When there are no private tabs, both slots may be used by normal page sessions. The default single-tab mode retains the active tab plus one recently used inactive tab; split mode uses both slots for two simultaneously visible normal tabs.
+- Split mode is persisted by normal tab IDs and is restored after Activity/process recreation when both tabs still exist. Each pane has independent navigation and focus; the shared address/navigation controls operate on the focused pane.
+- Split mode is unavailable whenever any private tab exists. Opening a private tab first exits split mode and returns to one normal page session.
 - While one or more private tabs exist, reserve one slot for a hidden private-context keeper browser. This browser remains open without attaching its surface, keeping Cefrium's shared in-memory incognito context alive while private tabs remain.
-- The other slot is available to the currently active tab session. In this mode, inactive tab sessions are evicted rather than retained warm; they are restored from their last known URL when revisited.
+- The other slot is available to the currently active private page session. In this mode, inactive private tab sessions are evicted rather than retained warm; they are restored from their last known URL when revisited.
 - Create the keeper when the first private tab is opened. Close it only after the final private tab is closed.
 - The keeper is not a user-visible tab and must not navigate to user content. It exists only to preserve the shared incognito context lifetime.
 - If Cefrium's actual runtime behavior does not support an unattached keeper browser reliably, stop and reassess rather than silently weakening private data continuity.
 
-This policy deliberately trades one warm page slot for private-context continuity. It keeps the total browser-instance budget at two rather than allowing unbounded private sessions. Validate memory and process behavior on device before release.
+This policy deliberately trades one warm page slot for private-context continuity. It keeps the total browser-instance budget at two rather than allowing unbounded private sessions. Split mode uses the same two-slot budget only when the private keeper is absent. Validate memory and process behavior on device before release.
 
 ### Profiles and private tabs
 - Normal tabs reference a named app-owned persistent profile. The default profile is default.
