@@ -21,6 +21,9 @@ class DownloadFileStore(context: Context) {
     ).apply { mkdirs() }
 
     fun stagingPath(suggestedName: String): String {
+        if (!stagingDirectory.exists() && !stagingDirectory.mkdirs()) {
+            throw IOException("Could not create download staging directory")
+        }
         val safeName = suggestedName
             .substringAfterLast('/')
             .substringAfterLast('\\')
@@ -29,12 +32,11 @@ class DownloadFileStore(context: Context) {
         return File(stagingDirectory, "${UUID.randomUUID()}_${safeName}").absolutePath
     }
 
-    fun rememberDestination(stagingPath: String, destination: Uri?, fileName: String) {
+    fun rememberDestination(stagingPath: String, destination: Uri?, fileName: String): Boolean =
         preferences.edit()
             .putString(stagingPath, destination?.toString() ?: "")
             .putString("$stagingPath#name", fileName)
-            .apply()
-    }
+            .commit()
 
     fun rememberedFileName(stagingPath: String): String? =
         preferences.getString("$stagingPath#name", null)
