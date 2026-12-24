@@ -119,7 +119,7 @@ A stage is complete only when its implementation, required documentation, and fi
 - [ ] Final privacy, filtering, and isolation verification (deferred).
 
 ## Stage 6 — Media and downloads
-**Status: Download flow implemented in source; verification deferred; media and torrent support planned**
+**Status: Browser downloads, media bridge, and torrent engine foundation implemented in source; UI/background integration and verification deferred**
 
 - [x] Per-download destination choice: public Downloads default or Android document picker.
 - [x] App-specific staging and MediaStore/SAF publishing without broad storage permissions.
@@ -131,8 +131,11 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Define seeding policy: disabled by default; when enabled, stop at the first enabled limit (default ratio 1.0 or 60 minutes). Both limits are independently configurable; at least one must remain enabled (ADR 0022).
 - [x] Add folder-preserving torrent destination publishing for the public Downloads collection or a user-selected SAF folder; keep torrent payloads in app-specific staging until publication.
 - [x] Add durable app-private torrent records, imported `.torrent` metadata copies, per-torrent staging directories, and destination-tree persistence.
-- [ ] Persist and restore libtorrent fast-resume data; recover active native sessions after process restart.
-- [ ] Implement torrent session ownership, persistent metadata/resume data, download-list integration, destination selection, pause/resume/remove, and safe lifecycle recovery.
+- [x] Implement app-owned libtorrent session ownership, asynchronous magnet and `.torrent` addition, alert-driven status snapshots, and pause/resume/remove engine controls.
+- [x] Persist libtorrent fast-resume bytes and magnet metadata; request saves when paused or the app backgrounds, and restore active transfers on browser startup.
+- [x] Enforce seeding disabled-by-default and configured ratio/time limits in the torrent engine; normal peer uploads during download remain unaffected.
+- [ ] Connect magnet and `.torrent` ingestion, torrent controls, status/progress, destination picker, and folder publisher to the Downloads UI.
+- [ ] Verify native session lifecycle, fast-resume, seeding enforcement, and process-death recovery (deferred).
 - [ ] Implement Android user-initiated transfer execution on API 34+ and a compatible fallback for API 29–33; handle system stops and API 35+ execution limits.
 
 ## Stage 7 — Advanced capabilities
