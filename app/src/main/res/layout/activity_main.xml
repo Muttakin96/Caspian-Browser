@@ -16,6 +16,11 @@
         </LinearLayout>
         <ProgressBar android:id="@+id/page_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="2dp" android:max="100" android:progress="0" android:progressTint="@color/arcane_accent" android:progressBackgroundTint="@color/arcane_separator" android:visibility="gone" />
         <FrameLayout android:id="@+id/browser_content" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+            <LinearLayout android:id="@+id/recovery_content" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center" android:orientation="vertical" android:paddingStart="32dp" android:paddingEnd="32dp" android:visibility="gone">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/renderer_crashed_title" android:textColor="@color/arcane_text" android:textSize="19sp" android:textStyle="bold" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:gravity="center" android:text="@string/renderer_crashed_message" android:textColor="@color/arcane_muted" android:textSize="13sp" />
+                <Button android:id="@+id/recover_page_button" android:layout_width="wrap_content" android:layout_height="46dp" android:layout_marginTop="20dp" android:minWidth="140dp" android:text="@string/reload_page" />
+            </LinearLayout>
             <LinearLayout android:id="@+id/home_content" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center" android:orientation="vertical" android:paddingStart="34dp" android:paddingEnd="34dp" android:paddingBottom="22dp">
                 <ImageView android:layout_width="112dp" android:layout_height="112dp" android:contentDescription="@null" android:src="@drawable/ic_portal" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="25dp" android:letterSpacing="0.015" android:text="@string/home_title" android:textColor="@color/arcane_text" android:textSize="23sp" />
