@@ -3,6 +3,7 @@ package com.revivelabs.arcanebrowser.downloads
 import android.content.Context
 import android.net.Uri
 import android.os.Environment
+import android.provider.OpenableColumns
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -72,6 +73,13 @@ class TorrentStore(context: Context) {
     @Throws(IOException::class)
     fun importTorrentFile(uri: Uri, displayName: String?): TorrentRecord {
         val id = UUID.randomUUID().toString()
+        val resolvedDisplayName = displayName ?: appContext.contentResolver.query(
+            uri,
+            arrayOf(OpenableColumns.DISPLAY_NAME),
+            null,
+            null,
+            null
+        )?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
         val directory = createTorrentDirectory(id)
         val payload = createPayloadDirectory(directory)
         val metadata = File(directory, "metadata.torrent")
@@ -91,7 +99,7 @@ class TorrentStore(context: Context) {
             id = id,
             sourceType = TorrentSourceType.TORRENT_FILE,
             source = "",
-            name = displayName?.substringAfterLast('/')?.substringAfterLast('\\')
+            name = resolvedDisplayName?.substringAfterLast('/')?.substringAfterLast('\\')
                 ?.substringBeforeLast('.')
                 ?.takeIf(String::isNotBlank) ?: "Torrent",
             stagingPath = payload.absolutePath,
