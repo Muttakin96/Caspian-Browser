@@ -41,6 +41,9 @@ internal class NativeCoreBridge private constructor() {
         private external fun nativeHttpCancel(handle: Long): Boolean
 
         @JvmStatic
+        private external fun nativeHttpCancelById(profileId: String, operationId: String): Boolean
+
+        @JvmStatic
         private external fun nativeHttpClose(handle: Long)
 
         @Synchronized
@@ -85,6 +88,11 @@ internal class NativeCoreBridge private constructor() {
         internal fun readHttp(handle: Long): ByteArray? = nativeHttpRead(handle)
 
         internal fun cancelHttp(handle: Long): Boolean = nativeHttpCancel(handle)
+
+        fun cancelHttp(profileId: String, operationId: String): Boolean {
+            initialize()
+            return nativeHttpCancelById(profileId, operationId)
+        }
 
         internal fun closeHttp(handle: Long) = nativeHttpClose(handle)
     }
