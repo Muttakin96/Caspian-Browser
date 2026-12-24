@@ -2,7 +2,7 @@
 
 ## 2026-12-24
 
-- Added profile-scoped site-data inventory in Settings, showing per-site storage size and cookie counts, with explicit per-site clearing through the engine-neutral API. Individual cookie controls remain pending because Cefrium's cookie manager is experimental. No builds or tests run.
+- Added profile-scoped site-data inventory and per-site clearing in Settings. Added per-site cookie inspection and deletion through Cefrium's experimental profile cookie manager; cookie values are never displayed. No builds or tests run.
 
 - Added EasyList and EasyPrivacy loading through Cefrium, with ads/tracker blocking enabled by default per normal profile. Added profile-specific enable/disable controls, site exceptions, a current-site More-menu toggle, and exception management in Settings. Private sessions keep protection enabled and do not persist exceptions.
 - Added torrent downloads to the Stage 6 plan: magnet links and .torrent files integrated with the download manager. Engine/library choice, seeding policy, and Android background execution remain design decisions.
