@@ -10,7 +10,10 @@ mod operation;
 
 pub use error::{CoreError, CoreResult};
 pub use identity::{OperationId, ProfileId};
-pub use operation::CancellationToken;
+pub use operation::{
+    CancellationToken, OperationEvent, OperationEventKind, OperationProgress, OperationRequest,
+    OperationResult,
+};
 
 /// Version of the Kotlin-facing native API contract.
 pub const NATIVE_API_VERSION: u32 = 1;
