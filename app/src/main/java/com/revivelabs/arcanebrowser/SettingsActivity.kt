@@ -258,7 +258,7 @@ class SettingsActivity : AppCompatActivity() {
                 refreshProfileLabels()
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .showWithMotion()
     }
 
     private fun confirmDeleteProfile(profile: BrowserProfile) {
@@ -430,7 +430,7 @@ class SettingsActivity : AppCompatActivity() {
                     preferences.setCustomAccentColor(color, customizeProfileId)
                     refreshCustomizationRows()
                 }
-            }.setNegativeButton(android.R.string.cancel, null).show()
+            }.setNegativeButton(android.R.string.cancel, null).showWithMotion()
     }
 
     private fun showToolbarOptions() {
