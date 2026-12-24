@@ -134,7 +134,8 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Add torrent records to the Downloads list with progress, pause/resume, remove, and per-torrent destination-folder selection.
 - [x] Add durable app-private torrent records, imported `.torrent` metadata copies, per-torrent staging directories, and destination-tree persistence.
 - [x] Implement app-owned libtorrent session ownership, asynchronous magnet and `.torrent` addition, alert-driven status snapshots, and pause/resume/remove engine controls.
-- [x] Persist libtorrent fast-resume bytes and magnet metadata; request saves when paused or the app backgrounds, and restore active transfers on browser startup.
+- [x] Persist libtorrent fast-resume bytes, magnet metadata, and last-known paused progress; request saves when paused or the app backgrounds, and restore active transfers on browser startup.
+- [x] Stop the native session when all transfers are paused or complete; restart it on the next add/resume to avoid idle background DHT/session work.
 - [x] Enforce seeding disabled-by-default and configured ratio/time limits in the torrent engine; normal peer uploads during download remain unaffected.
 - [ ] Verify torrent ingestion, folder publishing, native session lifecycle, fast-resume, seeding enforcement, and process-death recovery (deferred).
 - [x] Add Android 14+ user-initiated data-transfer jobs with required network and job notification; schedule only from visible user actions and fall back to a data-sync foreground service if scheduling fails.
