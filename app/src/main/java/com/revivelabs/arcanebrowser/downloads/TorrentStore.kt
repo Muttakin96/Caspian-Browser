@@ -36,6 +36,7 @@ data class TorrentRecord(
 class TorrentStore(context: Context) {
     private val appContext = context.applicationContext
     private val preferences = appContext.getSharedPreferences("arcane_torrents", Context.MODE_PRIVATE)
+    @Volatile private var cachedRecords: List<TorrentRecord>? = null
     private val root = File(
         appContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: appContext.filesDir,
         ".arcane-torrents"
@@ -191,6 +192,7 @@ class TorrentStore(context: Context) {
         val record = find(id) ?: return false
         val remaining = readRecords().filterNot { it.id == id }
         if (!preferences.edit().putString(KEY_RECORDS, encode(remaining)).commit()) return false
+        cachedRecords = remaining
         runCatching {
             val payload = File(record.stagingPath).canonicalFile
             val directory = payload.parentFile
@@ -239,18 +241,23 @@ class TorrentStore(context: Context) {
         check(preferences.edit().putString(KEY_RECORDS, encode(records)).commit()) {
             "Could not persist torrent record"
         }
+        cachedRecords = records
     }
 
     private fun readRecords(): List<TorrentRecord> {
+        cachedRecords?.let { return it }
         val array = runCatching {
             JSONArray(preferences.getString(KEY_RECORDS, "[]"))
-        }.getOrElse { return emptyList() }
+        }.getOrElse {
+            emptyList<TorrentRecord>().also { cachedRecords = it }
+            return cachedRecords.orEmpty()
+        }
         return buildList {
             for (index in 0 until array.length()) {
                 val item = array.optJSONObject(index) ?: continue
                 runCatching { decode(item) }.getOrNull()?.let(::add)
             }
-        }
+        }.also { cachedRecords = it }
     }
 
     private fun encode(records: List<TorrentRecord>): String = JSONArray().apply {
