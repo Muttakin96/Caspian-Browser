@@ -117,10 +117,11 @@ class TabWorkspace(context: Context) {
             })
         }
         val selectedNormalId = selectedTabOrNull()?.takeUnless { it.isPrivate }?.id
-        preferences.edit()
-            .putString(KEY_TABS, normalTabs.toString())
-            .putString(KEY_SELECTED_ID, selectedNormalId)
-            .apply()
+        preferences.edit().apply {
+            putString(KEY_TABS, normalTabs.toString())
+            // A private selection must not erase the last restorable normal tab.
+            if (selectedNormalId != null) putString(KEY_SELECTED_ID, selectedNormalId)
+        }.apply()
     }
 
     private fun selectedTabOrNull() = tabs.firstOrNull { it.id == selectedId }
