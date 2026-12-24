@@ -26,6 +26,16 @@
     <string name="protection_disabled_for_site">Protection disabled for this site in this profile.</string>
     <string name="protection_enabled_for_site">Protection enabled for this site.</string>
     <string name="settings_site_permissions_summary">Manage saved website access decisions</string>
+    <string name="site_data">Site data</string>
+    <string name="site_data_summary">Review storage and cookies saved by websites</string>
+    <string name="site_data_empty">No site data is currently recorded for this profile.</string>
+    <string name="site_data_cookie_count">%1$d cookies</string>
+    <string name="site_data_bytes">%1$d bytes</string>
+    <string name="site_data_kilobytes">%.1f KB</string>
+    <string name="site_data_megabytes">%.1f MB</string>
+    <string name="clear_site_data">Clear site data?</string>
+    <string name="clear_site_data_confirmation">Clear cookies and stored data for %1$s? This may sign you out and reset the site.</string>
+    <string name="site_data_cleared">Site data cleared.</string>
     <string name="bookmark_page">Bookmark this page</string>
     <string name="bookmark_saved">Bookmark saved</string>
     <string name="bookmark_exists">Already bookmarked</string>
