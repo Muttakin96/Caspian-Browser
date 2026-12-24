@@ -4,6 +4,8 @@ Notable project changes are recorded here. Entries describe repository changes, 
 
 ## Unreleased
 
+- Standardized the Kotlin–Rust bridge decision on direct JNI across StreamPortal and Arcane Browser; Arcane JNI implementation and Android native build integration remain pending.
+
 - Added the initial Android application scaffold using Kotlin, native Views, and XML.
 - Pinned the initial Android/Gradle/Cefrium toolchain baseline and documented the lack of build verification.
 - Added Cefrium SDK and documented AndroidX runtime dependencies.
