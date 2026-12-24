@@ -178,8 +178,8 @@ class TorrentEngine(
     }
 
     fun hasActiveTransfers(): Boolean = store.records().any { record ->
-        record.state in setOf("QUEUED", "ADDING", "DOWNLOADING", "SEEDING") &&
-            (record.state != "SEEDING" || preferences.torrentSeedingEnabled())
+        record.state in setOf("QUEUED", "ADDING", "DOWNLOADING", "SEEDING", "FINISHED") &&
+            (record.state !in setOf("SEEDING", "FINISHED") || preferences.torrentSeedingEnabled())
     }
 
     fun pauseAllForInterruption() {
@@ -260,7 +260,7 @@ class TorrentEngine(
         val staging = store.stagingDirectory(record)
         recordsByPath[staging.absolutePath] = record.id
         val shouldRestorePaused = record.state == "PAUSED" || record.state == "COMPLETED" ||
-            (record.state == "SEEDING" && !preferences.torrentSeedingEnabled())
+            (record.state in setOf("SEEDING", "FINISHED") && !preferences.torrentSeedingEnabled())
         val flags = if (shouldRestorePaused) TorrentFlags.PAUSED else torrent_flags_t()
         if (shouldRestorePaused) {
             pausedIds += record.id
