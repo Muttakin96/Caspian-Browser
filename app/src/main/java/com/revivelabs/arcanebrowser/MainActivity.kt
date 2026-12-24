@@ -649,8 +649,11 @@ class MainActivity : AppCompatActivity() {
     private fun addTorrentMagnet(uri: String) {
         (application as ArcaneApplication).torrentEngine.addMagnet(uri) { record ->
             runOnUiThread {
-                if (record == null) {
+                if (record == null || record.state == "ERROR") {
                     Toast.makeText(this, R.string.torrent_import_failed, Toast.LENGTH_SHORT).show()
+                    if (record != null && !isFinishing &&
+                        lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                    ) showDownloads()
                 } else {
                     if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                         TorrentTransferScheduler.schedule(this)
@@ -665,8 +668,11 @@ class MainActivity : AppCompatActivity() {
     private fun importTorrentFile(uri: Uri) {
         (application as ArcaneApplication).torrentEngine.importTorrentFile(uri, null) { record ->
             runOnUiThread {
-                if (record == null) {
+                if (record == null || record.state == "ERROR") {
                     Toast.makeText(this, R.string.torrent_import_failed, Toast.LENGTH_SHORT).show()
+                    if (record != null && !isFinishing &&
+                        lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+                    ) showDownloads()
                 } else {
                     if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                         TorrentTransferScheduler.schedule(this)
