@@ -8,7 +8,6 @@ import android.os.Bundle
 import android.os.Build
 import android.content.Intent
 import android.provider.Settings
-import android.provider.OpenableColumns
 import android.location.LocationManager
 import android.content.pm.PackageManager
 import android.util.Patterns
@@ -614,7 +613,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             Intent.ACTION_SEND -> {
-                val uri = incoming.getParcelableExtra<Uri>(Intent.EXTRA_STREAM) ?: return
+                @Suppress("DEPRECATION")\n                val uri = incoming.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri ?: return
                 importTorrentFile(uri)
             }
         }
@@ -634,16 +633,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun importTorrentFile(uri: Uri) {
-        val displayName = contentResolver.query(
-            uri,
-            arrayOf(OpenableColumns.DISPLAY_NAME),
-            null,
-            null,
-            null
-        )?.use { cursor ->
-            if (cursor.moveToFirst()) cursor.getString(0) else null
-        }
-        (application as ArcaneApplication).torrentEngine.importTorrentFile(uri, displayName) { record ->
+        (application as ArcaneApplication).torrentEngine.importTorrentFile(uri, null) { record ->
             runOnUiThread {
                 if (record == null) {
                     Toast.makeText(this, R.string.torrent_import_failed, Toast.LENGTH_SHORT).show()
