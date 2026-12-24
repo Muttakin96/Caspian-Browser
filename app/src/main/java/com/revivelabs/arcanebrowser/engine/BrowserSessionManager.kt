@@ -19,7 +19,8 @@ import java.util.LinkedHashMap
  */
 class BrowserSessionManager(
     private val engine: BrowserEngine,
-    private val maxLiveSessions: Int = DEFAULT_MAX_LIVE_SESSIONS
+    private val maxLiveSessions: Int = DEFAULT_MAX_LIVE_SESSIONS,
+    private val onRendererTerminated: (String) -> Unit = {}
 ) {
     private val sessions = LinkedHashMap<String, BrowserSession>(4, 0.75f, true)
     private val listeners = mutableMapOf<String, SessionListenerProxy>()
@@ -53,7 +54,7 @@ class BrowserSessionManager(
         }
 
         evictToCapacity(pageCapacity - 1, protectedTabId = tab.id)
-        val listenerProxy = SessionListenerProxy(listener)
+        val listenerProxy = SessionListenerProxy(tab.id, listener, onRendererTerminated)
         val session = engine.createSession(
             activity,
             BrowserSessionConfiguration(
@@ -161,10 +162,14 @@ class BrowserSessionManager(
     }
 
     private class SessionListenerProxy(
-        var delegate: BrowserSessionListener
+        private val tabId: String,
+        var delegate: BrowserSessionListener,
+        private val onRendererTerminated: (String) -> Unit
     ) : BrowserSessionListener {
-        override fun onRendererTerminated(status: String, errorCode: Int) =
+        override fun onRendererTerminated(status: String, errorCode: Int) {
+            onRendererTerminated(tabId)
             delegate.onRendererTerminated(status, errorCode)
+        }
         override fun onPermissionRequest(request: BrowserPermissionRequest) =
             delegate.onPermissionRequest(request)
         override fun onPermissionRequestCanceled(requestId: String) =
