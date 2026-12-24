@@ -12,6 +12,7 @@ import com.revivelabs.arcanebrowser.engine.api.BrowserEngine
 import com.revivelabs.arcanebrowser.engine.api.BrowserSession
 import com.revivelabs.arcanebrowser.engine.api.BrowserSessionConfiguration
 import com.revivelabs.arcanebrowser.engine.api.BrowserSessionListener
+import com.revivelabs.arcanebrowser.engine.api.BrowserSiteData
 
 /** Cefrium implementation kept behind the app-owned engine contract. */
 class CefriumBrowserEngine(private val preferences: BrowserPreferences) : BrowserEngine {
@@ -76,6 +77,16 @@ class CefriumBrowserEngine(private val preferences: BrowserPreferences) : Browse
             }
             callback(changed)
         }
+    }
+
+    override fun listSiteData(profileId: String, callback: (List<BrowserSiteData>) -> Unit) {
+        resolveProfile(profileId, false).listSiteData { sites ->
+            callback(sites.map { BrowserSiteData(it.site, it.storageBytes, it.cookieCount) })
+        }
+    }
+
+    override fun clearSiteData(profileId: String, site: String, callback: () -> Unit) {
+        resolveProfile(profileId, false).clearSiteData(site, callback)
     }
 
     override fun deleteProfile(profileId: String): Boolean =
