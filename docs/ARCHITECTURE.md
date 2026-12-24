@@ -62,6 +62,8 @@ Cefrium loads the EasyList and EasyPrivacy filter lists through its daily-cached
 
 Torrent downloads are planned for Stage 6. The planned scope includes magnet links and .torrent files integrated with Arcane's download UI; the BitTorrent engine/library, seeding policy, and Android background execution model remain undecided.
 
+The application-owned session contract also exposes content-protection enablement and profile exception updates without exposing Cefrium types. The Cefrium adapter maps these controls to per-browser blocking and the profile's site-exception collection.
+
 ## Website permissions
 
 Website permission requests use an application-owned request model; Cefrium request objects and permission enums remain isolated in `engine/cefrium`. The first-request prompt offers Allow this time, Always allow, and Block. Normal-profile decisions are stored by profile, exact origin, and permission type. Private decisions are process-memory-only and are cleared when the final private tab closes. The Settings screen's Site permissions view lets users return a saved decision to Ask every time or change it to Allow or Block for the selected profile.
