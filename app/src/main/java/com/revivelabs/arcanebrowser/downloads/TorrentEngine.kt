@@ -1,6 +1,7 @@
 package com.revivelabs.arcanebrowser.downloads
 
 import android.net.Uri
+import android.os.SystemClock
 import com.revivelabs.arcanebrowser.settings.BrowserPreferences
 import org.libtorrent4j.AddTorrentParams
 import org.libtorrent4j.AlertListener
@@ -69,6 +70,7 @@ class TorrentEngine(
     }
 
     @Volatile private var started = false
+    @Volatile private var lastResumeSnapshotRequestAt = 0L
     @Volatile private var listener: Listener? = null
 
     private val alerts = object : AlertListener {
@@ -170,6 +172,9 @@ class TorrentEngine(
     }
 
     fun saveAllResumeData() {
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastResumeSnapshotRequestAt < RESUME_SNAPSHOT_DEBOUNCE_MS) return
+        lastResumeSnapshotRequestAt = now
         worker.execute {
             handles.values.forEach { handle ->
                 if (handle.isValid) runCatching { handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT) }
@@ -491,5 +496,9 @@ class TorrentEngine(
         } else {
             persistState(id, "SEEDING")
         }
+    }
+
+    private companion object {
+        const val RESUME_SNAPSHOT_DEBOUNCE_MS = 15_000L
     }
 }
