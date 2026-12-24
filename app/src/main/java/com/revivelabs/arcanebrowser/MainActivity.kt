@@ -444,7 +444,7 @@ class MainActivity : AppCompatActivity() {
         ))
         val focusedId = workspace.selectedTab().id.takeIf { it in ids.toList() } ?: ids.first
         focusSplitTab(focusedId)
-        BrowserMotion.enter(root)
+        splitPaneHeaders[focusedId]?.let { BrowserMotion.enter(it) }
     }
 
     private fun focusSplitTab(tabId: String) {
@@ -604,11 +604,13 @@ class MainActivity : AppCompatActivity() {
             workspace.setNeedsRecovery(tabId, true)
             updatePane(tab.copy(needsRecovery = true))
             splitLoadingStates[tabId] = false
-            if (isFocused() && !isSplitRendered) {
+            if (isFocused()) {
                 isLoading = false
-                activeSession?.view?.visibility = View.GONE
-                recoveryContent.visibility = View.VISIBLE
-                homeContent.visibility = View.GONE
+                if (!isSplitRendered) {
+                    activeSession?.view?.visibility = View.GONE
+                    recoveryContent.visibility = View.VISIBLE
+                    homeContent.visibility = View.GONE
+                }
                 renderNavigationState(BrowserNavigationState(tab.url, false, false, false))
             }
         }
@@ -1243,10 +1245,17 @@ ${it.url}" }.toTypedArray()) { _, index ->
         renderLoadingState()
         if (isSplitRendered) {
             workspace.setNeedsRecovery(tab.id, false)
+            if (tab.needsRecovery) {
+                sessions.closeTab(tab.id)
+                activeSession = null
+                renderSplitView()
+                return
+            }
             activeSession?.view?.visibility = View.GONE
             splitPaneHomeViews[tab.id]?.visibility = View.VISIBLE
             splitPaneRecoveryViews[tab.id]?.visibility = View.GONE
             splitPaneHeaders[tab.id]?.text = getString(R.string.start_page_label)
+            splitLoadingStates[tab.id] = false
             return
         }
         recoveryContent.visibility = View.GONE
@@ -1362,8 +1371,13 @@ ${it.url}" }.toTypedArray()) { _, index ->
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
+        val isSplitMember = workspace.splitTabIds()?.let { tab.id in it.toList() } == true
         val type = TextView(this).apply {
-            text = if (tab.isPrivate) getString(R.string.private_tab_label) else getString(R.string.tabs_title)
+            text = when {
+                tab.isPrivate -> getString(R.string.private_tab_label)
+                isSplitMember -> getString(R.string.split_view)
+                else -> getString(R.string.tabs_title)
+            }
             textSize = 10f
             letterSpacing = 0.08f
             setTextColor(if (tab.isPrivate) Color.rgb(177, 138, 232) else tabAccent)
