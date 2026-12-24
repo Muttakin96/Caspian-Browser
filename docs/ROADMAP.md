@@ -79,7 +79,7 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Define the recovery boundary: renderer history stack, JavaScript heap, form input, media playback, and in-page scroll position are not promised across eviction/process death (ADR 0007).
 
 ## Stage 4 — Profiles and customization
-**Status: Profile management implemented in source; customization and verification remain**
+**Status: Profile management and initial motion foundation implemented in source; customization and motion polish remain**
 
 - [x] Persistent profile registry with stable engine IDs and editable display names.
 - [x] Create, rename, select, and delete profiles from the dedicated Settings screen.
@@ -90,6 +90,8 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Remove Arcane bookmarks, history, search preferences, and saved website permissions when deleting a profile.
 - [x] Scope search provider preference and download observation/history by profile.
 - [ ] Appearance, toolbar, controls, and remaining per-profile preferences.
+- [x] Establish shared restrained motion primitives for screen transitions and screen entrance; extend consistently to tab cards, dialogs, and control feedback.
+- [ ] Complete motion polish and reduced-motion/accessibility verification.
 - [ ] Final profile isolation, deletion, and persistence verification (deferred).
 
 ## Stage 5 — Privacy and content control
