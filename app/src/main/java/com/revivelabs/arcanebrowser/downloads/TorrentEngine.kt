@@ -304,7 +304,7 @@ class TorrentEngine(
             if (restoredPausedState != record.state) store.update(record.id, restoredPausedState)
         }
         try {
-            val metadata = record.metadataPath?.let(::File)?.takeIf(File::isFile)
+            val metadata = record.metadataPath?.let(::File)?.takeIf { it.isFile }
             val resume = File(record.resumeDataPath).takeIf(File::isFile)
             if (metadata != null) {
                 session.download(TorrentInfo(metadata), staging, resume, null, null, flags)
