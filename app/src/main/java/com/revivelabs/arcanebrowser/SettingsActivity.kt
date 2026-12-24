@@ -15,6 +15,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionDecision
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionType
+import com.revivelabs.arcanebrowser.engine.api.BrowserSiteData
 import com.revivelabs.arcanebrowser.profiles.BrowserProfile
 import com.revivelabs.arcanebrowser.profiles.BrowserProfileStore
 import com.revivelabs.arcanebrowser.settings.AppearancePalette
@@ -119,6 +120,10 @@ class SettingsActivity : AppCompatActivity() {
         protectionExceptionsValue = addRow(content, R.string.protection_exceptions, protectionExceptionsSummary()) {
             showProtectionExceptions()
         }
+        addRow(
+            content, R.string.site_data,
+            getString(R.string.site_data_summary)
+        ) { showSiteData() }
         addRow(
             content, R.string.site_permissions,
             getString(R.string.settings_site_permissions_summary)
@@ -332,6 +337,51 @@ class SettingsActivity : AppCompatActivity() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .showWithMotion()
+    }
+
+    private fun showSiteData() {
+        val profileId = profileStore.selectedProfileId()
+        (application as ArcaneApplication).browserSessions.listSiteData(profileId) { sites ->
+            if (sites.isEmpty()) {
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.site_data)
+                    .setMessage(R.string.site_data_empty)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .showWithMotion()
+                return@listSiteData
+            }
+            showSiteDataList(profileId, sites)
+        }
+    }
+
+    private fun showSiteDataList(profileId: String, sites: List<BrowserSiteData>) {
+        val labels = sites.map { site ->
+            "${site.site}\n${formatStorageSize(site.storageBytes)} · ${getString(R.string.site_data_cookie_count, site.cookieCount)}"
+        }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.site_data)
+            .setItems(labels) { _, index ->
+                val site = sites[index]
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.clear_site_data)
+                    .setMessage(getString(R.string.clear_site_data_confirmation, site.site))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(R.string.clear) { _, _ ->
+                        (application as ArcaneApplication).browserSessions.clearSiteData(profileId, site.site) {
+                            Toast.makeText(this, R.string.site_data_cleared, Toast.LENGTH_SHORT).show()
+                            showSiteData()
+                        }
+                    }
+                    .showWithMotion()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .showWithMotion()
+    }
+
+    private fun formatStorageSize(bytes: Long): String = when {
+        bytes < 1024L -> getString(R.string.site_data_bytes, bytes)
+        bytes < 1024L * 1024L -> getString(R.string.site_data_kilobytes, bytes / 1024.0)
+        else -> getString(R.string.site_data_megabytes, bytes / (1024.0 * 1024.0))
     }
 
     private fun showSitePermissions() {
