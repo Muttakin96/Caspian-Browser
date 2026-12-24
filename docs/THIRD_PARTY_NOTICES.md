@@ -1,0 +1,16 @@
+# Third-party notices
+
+## EasyList and EasyPrivacy
+
+Arcane Browser uses the EasyList and EasyPrivacy filter subscriptions for ad and tracker request blocking. The subscriptions are fetched and cached by Cefrium at runtime; Arcane Browser does not bundle modified copies of the filter files.
+
+**Attribution:** The EasyList authors — https://easylist.to/
+
+**Licensing:** The EasyList repository states that its contents, including EasyList and EasyPrivacy, are dual-licensed under either the GNU General Public License version 3 or any later version, or the Creative Commons Attribution-ShareAlike 3.0 Unported license or any later version. The applicable license files and terms are published by the maintainers.
+
+- EasyList: https://easylist.to/easylist/easylist.txt
+- EasyPrivacy: https://easylist.to/easylist/easyprivacy.txt
+- License terms: https://easylist.to/pages/licence.html
+- Maintainer credits: https://easylist.to/pages/about.html
+
+Arcane Browser uses the subscriptions as published and does not claim authorship of their rules.
