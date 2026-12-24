@@ -24,6 +24,6 @@ class CefriumBrowserEngine : BrowserEngine {
                 )
             else -> CefriumBrowser.createWithSurface(activity)
         }
-        return CefriumBrowserSession(browser, listener)
+        return CefriumBrowserSession(browser, activity, listener)
     }
 }
