@@ -50,6 +50,7 @@ class TorrentFilePublisher(context: Context) {
                         append("/")
                         append(relativeDirectory)
                     }
+                    append("/")
                 }
                 val values = ContentValues().apply {
                     put(MediaStore.MediaColumns.DISPLAY_NAME, displayName)
