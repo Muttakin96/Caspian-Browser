@@ -1,0 +1,74 @@
+package com.revivelabs.arcanebrowser.storage
+
+import android.content.ContentValues
+import android.content.Context
+import android.net.Uri
+import android.os.Environment
+import android.provider.MediaStore
+import java.io.File
+import java.io.FileInputStream
+import java.io.IOException
+
+/** Bridges Cefrium's filesystem destination to Android's Downloads and SAF destinations. */
+class DownloadFileStore(context: Context) {
+    private val appContext = context.applicationContext
+    private val stagingDirectory = File(appContext.filesDir, "downloads/staging").apply {
+        mkdirs()
+    }
+
+    fun stagingPath(downloadId: Int, suggestedName: String): String {
+        val safeName = suggestedName
+            .substringAfterLast('/')
+            .substringAfterLast('\\')
+            .replace(Regex("[^A-Za-z0-9._ -]"), "_")
+            .ifBlank { "download" }
+        return File(stagingDirectory, "${downloadId}_${safeName}").absolutePath
+    }
+
+    @Throws(IOException::class)
+    fun publishToDownloads(stagingPath: String, fileName: String, mimeType: String): Uri {
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, uniqueDisplayName(fileName))
+            put(MediaStore.MediaColumns.MIME_TYPE, mimeType.ifBlank { "application/octet-stream" })
+            put(
+                MediaStore.MediaColumns.RELATIVE_PATH,
+                Environment.DIRECTORY_DOWNLOADS + "/Arcane Browser"
+            )
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val uri = appContext.contentResolver.insert(
+            MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+            values
+        ) ?: throw IOException("Could not create Downloads entry")
+        try {
+            appContext.contentResolver.openOutputStream(uri, "w")?.use { output ->
+                FileInputStream(stagingPath).use { input -> input.copyTo(output) }
+            } ?: throw IOException("Could not open Downloads destination")
+            values.clear()
+            values.put(MediaStore.MediaColumns.IS_PENDING, 0)
+            appContext.contentResolver.update(uri, values, null, null)
+            File(stagingPath).delete()
+            return uri
+        } catch (error: Exception) {
+            appContext.contentResolver.delete(uri, null, null)
+            throw error
+        }
+    }
+
+    @Throws(IOException::class)
+    fun publishToUri(stagingPath: String, destination: Uri) {
+        appContext.contentResolver.openOutputStream(destination, "w")?.use { output ->
+            FileInputStream(stagingPath).use { input -> input.copyTo(output) }
+        } ?: throw IOException("Could not open selected destination")
+        File(stagingPath).delete()
+    }
+
+    fun discard(stagingPath: String) {
+        File(stagingPath).delete()
+    }
+
+    private fun uniqueDisplayName(fileName: String): String =
+        fileName.substringAfterLast('/').substringAfterLast('\\')
+            .replace(Regex("[\\\\/:*?\\"<>|]"), "_")
+            .ifBlank { "download" }
+}
