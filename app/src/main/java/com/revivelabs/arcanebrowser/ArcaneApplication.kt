@@ -6,6 +6,8 @@ import com.revivelabs.arcanebrowser.engine.BrowserSessionManager
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
 import com.revivelabs.arcanebrowser.engine.cefrium.CefriumBrowserEngine
 import com.revivelabs.arcanebrowser.downloads.BrowserDownloadCoordinator
+import com.revivelabs.arcanebrowser.downloads.TorrentEngine
+import com.revivelabs.arcanebrowser.downloads.TorrentStore
 import com.revivelabs.arcanebrowser.tabs.TabWorkspace
 import com.revivelabs.arcanebrowser.profiles.BrowserProfileStore
 import com.revivelabs.arcanebrowser.storage.BrowserPermissionStore
@@ -59,5 +61,13 @@ class ArcaneApplication : Application() {
 
     val downloadCoordinator: BrowserDownloadCoordinator by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         BrowserDownloadCoordinator(this, browserSessions, profileStore, downloadExecutor)
+    }
+
+    val torrentStore: TorrentStore by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        TorrentStore(this)
+    }
+
+    val torrentEngine: TorrentEngine by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        TorrentEngine(torrentStore)
     }
 }
