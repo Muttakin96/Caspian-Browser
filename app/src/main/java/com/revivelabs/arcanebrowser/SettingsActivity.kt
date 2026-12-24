@@ -424,8 +424,8 @@ class SettingsActivity : AppCompatActivity() {
                     .setMessage(getString(R.string.remove_cookie_confirmation, cookie.name, site))
                     .setNegativeButton(android.R.string.cancel, null)
                     .setPositiveButton(R.string.remove) { _, _ ->
-                        (application as ArcaneApplication).browserSessions.deleteCookies(
-                            profileId, site, cookie.name
+                        (application as ArcaneApplication).browserSessions.deleteCookie(
+                            profileId, site, cookie
                         ) { removed ->
                             Toast.makeText(
                                 this,
