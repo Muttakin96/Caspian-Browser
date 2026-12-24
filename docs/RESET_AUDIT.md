@@ -139,3 +139,35 @@ The UI classes are large, but size alone is not evidence that a rewrite or new m
 - Torrent publication copies completed files/directories to MediaStore Downloads or a selected document tree. The publisher tracks created destination entries and attempts to remove partial output if publication fails; the source staging directory remains owned by the store/removal lifecycle.
 
 These are source-level observations. Android scheduling restrictions, Cefrium profile deletion semantics, and actual persistence across process death still require Stage 8 verification.
+
+
+### Website permission callback and download storage audit
+
+**Website permission flow**
+- Cefrium permission callbacks are converted to engine-neutral `BrowserPermissionRequest` objects. The adapter tracks pending Cefrium request objects by identity and removes them on grant, deny, engine cancellation, renderer termination, session detach, and close.
+- `MainActivity` resolves saved per-origin decisions first, then displays a prompt. Persistent ALLOW/BLOCK decisions are profile-scoped; private decisions are memory-only. Android runtime permissions are requested only when needed.
+- Closing a tab dismisses its permission dialog and marks a matching pending Android permission request as canceled. Closing the private context clears private decisions.
+- **Lifecycle risk identified for follow-up:** adapter-driven denial during `detachFromHost()` / renderer termination clears the adapter's pending-request map but does not notify the Activity through `onPermissionRequestCanceled`. If an Android runtime permission prompt is already outstanding, its callback may still see `PendingWebsitePermission.canceled == false` and attempt to grant the already-denied Cefrium request. This needs confirmation against Cefrium's one-shot request behavior and should be addressed before relying on Activity recreation/session-detach flows. No fix applied during this audit.
+- The permission request model currently exposes unrestricted `grant()` and `deny()` closures; one-shot enforcement is delegated to the Cefrium request object rather than enforced by the app-owned wrapper.
+
+**Download storage**
+- Normal download destination URI and display name are persisted in SharedPreferences, keyed by the absolute staging path. The selected SAF write permission is retained before transfer and released after successful publishing or discard.
+- Downloads staging lives under app-specific external Downloads storage, falling back to internal files storage. Completed files are copied to MediaStore or the selected SAF URI, then staging is deleted.
+- On successful MediaStore publication, the destination metadata cleanup currently removes the destination key but not the separate `#name` key. On SAF publication, the same `forgetDestination()` path leaves the `#name` key as well. This creates stale display-name preference entries; it is a bounded metadata cleanup issue, not a transfer correctness conclusion.
+- If a publisher copy fails, the staging file and remembered destination remain available for retry, while a partially created MediaStore item is deleted. SAF publication failure may leave a partially written user-selected document; the app does not delete that document on failure.
+- Private staging files are deleted on coordinator initialization and when private context ends, except paths currently marked as publishing. Private destination metadata remains memory-only.
+
+### Native build task and reproducibility audit
+
+- `:app:preBuild` depends on one `buildRustAndroid` Exec task. It invokes `cargo ndk` for arm64-v8a, armeabi-v7a, and x86_64, builds `arcane-jni` in release mode, and writes output to `app/src/main/jniLibs`.
+- The task declares inputs for root `Cargo.toml`, `rust/**`, and `rust-toolchain.toml`, and declares the whole `jniLibs` directory as its output. The task does not explicitly declare Cargo.lock as an input; no root Cargo.lock is present in the inspected repository tree. Dependency resolution therefore is not fully locked by a committed workspace lockfile.
+- The task assumes `cargo` and `cargo-ndk` are available on PATH. No explicit executable discovery or actionable missing-tool check is present in the task.
+- All Android variants share the same native release output task, which is appropriate for the current single release native artifact, but variant-specific build behavior has not been verified.
+- The generated `jniLibs` directory is git-ignored. No build was run, so task up-to-date behavior, ABI output contents, packaging, and reproducibility remain unverified.
+- The repository currently has no Gradle wrapper files or wrapper properties. The AGP version is pinned in the version catalog, but the Gradle distribution version cannot be confirmed from a checked-in wrapper.
+
+**Audit implications**
+- Before modifying permission flow, verify Cefrium cancellation semantics and preserve immediate denial on detach/renderer loss while ensuring an outstanding Android permission callback cannot grant a stale request.
+- Correct stale download display-name metadata cleanup as part of the narrowly scoped download-storage lifecycle work, not as a broad storage rewrite.
+- Add and commit a Cargo.lock after dependency resolution is deliberately established; include it as a native task input and use locked dependency resolution. Do this as a planned build-system change, not during this source-only audit.
+- Native build reproducibility still requires a pinned Gradle wrapper and documented cargo-ndk installation/version. Defer actual build validation to Stage 8.
