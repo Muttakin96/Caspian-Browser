@@ -71,6 +71,25 @@ class MainActivity : AppCompatActivity() {
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) importTorrentFile(uri)
         }
+    private val chooseTorrentDestination =
+        registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+            val app = application as ArcaneApplication
+            val torrentId = app.pendingTorrentDestinationId
+            app.pendingTorrentDestinationId = null
+            if (uri != null && torrentId != null) {
+                runCatching { app.torrentStore.setDestinationTree(torrentId, uri) }
+                    .onSuccess {
+                        val record = app.torrentStore.records().firstOrNull { it.id == torrentId }
+                        if (record?.state in setOf("COMPLETED", "SEEDING")) {
+                            app.torrentEngine.publishNow(torrentId)
+                        }
+                        Toast.makeText(this, R.string.torrent_destination_saved, Toast.LENGTH_SHORT).show()
+                    }
+                    .onFailure {
+                        Toast.makeText(this, R.string.download_save_failed, Toast.LENGTH_SHORT).show()
+                    }
+            }
+        }
     private var pendingOsPermission: PendingWebsitePermission? = null
     private lateinit var browserScreen: View
     private lateinit var tabOverview: View
@@ -689,6 +708,10 @@ Torrent · ${record.state.lowercase().replace('_', ' ')}"
         }
         if (record.state == "PAUSED") {
             actions += getString(R.string.torrent_resume) to { app.torrentEngine.resume(record.id) }
+        }
+        actions += getString(R.string.torrent_choose_folder) to {
+            app.pendingTorrentDestinationId = record.id
+            chooseTorrentDestination.launch(null)
         }
         actions += getString(R.string.torrent_remove) to {
             AlertDialog.Builder(this)
