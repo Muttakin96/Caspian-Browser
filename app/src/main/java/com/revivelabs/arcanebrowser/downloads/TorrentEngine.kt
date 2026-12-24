@@ -43,6 +43,7 @@ data class TorrentSnapshot(
 class TorrentEngine(
     private val store: TorrentStore,
     private val preferences: BrowserPreferences,
+    private val publisher: TorrentFilePublisher,
     private val worker: ExecutorService = Executors.newSingleThreadExecutor { task ->
         Thread(task, "ArcaneTorrentEngine").apply { isDaemon = true }
     }
@@ -57,6 +58,11 @@ class TorrentEngine(
     private val pausedIds = ConcurrentHashMap.newKeySet<String>()
     private val pausedStates = ConcurrentHashMap<String, String>()
     private val persistedStates = ConcurrentHashMap<String, String>()
+    private val publishingIds = ConcurrentHashMap.newKeySet<String>()
+    private val publicationFailedIds = ConcurrentHashMap.newKeySet<String>()
+    private val publicationExecutor = Executors.newSingleThreadExecutor { task ->
+        Thread(task, "ArcaneTorrentPublisher").apply { isDaemon = true }
+    }
 
     @Volatile private var started = false
     @Volatile private var listener: Listener? = null
@@ -132,7 +138,7 @@ class TorrentEngine(
         }
     }
 
-    fun pause(recordId: String) {
+    fun publishNow(recordId: String) {\n        worker.execute {\n            publicationFailedIds -= recordId\n            publishCompleted(recordId)\n        }\n    }\n\n    fun pause(recordId: String) {
         worker.execute {
             handles[recordId]?.takeIf(TorrentHandle::isValid)?.let {
                 it.pause()
@@ -269,7 +275,7 @@ class TorrentEngine(
             if (!handle.isValid) return@forEach
             runCatching {
                 val status = handle.status(true)
-                if (status.isSeeding()) {
+                if ((status.isSeeding() || status.isFinished()) && status.progress() >= 1f) {\n                    publishCompleted(id)\n                }\n                if (status.isSeeding()) {
                     enforceSeedingPolicy(id, handle, status)
                 }
 
@@ -288,6 +294,25 @@ class TorrentEngine(
                 )
                 if (!paused) persistState(id, status.state().name)
                 listener?.onChanged(snapshot)
+            }
+        }
+    }
+
+    private fun publishCompleted(id: String) {
+        val record = store.records().firstOrNull { it.id == id } ?: return
+        if (record.publishedAtMillis > 0L || id in publicationFailedIds || !publishingIds.add(id)) return
+        publicationExecutor.execute {
+            try {
+                publisher.publish(
+                    store.stagingDirectory(record),
+                    record.name,
+                    record.destinationTree?.let(Uri::parse)
+                )
+                store.markPublished(id)
+            } catch (error: Exception) {
+                publicationFailedIds += id
+            } finally {
+                publishingIds -= id
             }
         }
     }
