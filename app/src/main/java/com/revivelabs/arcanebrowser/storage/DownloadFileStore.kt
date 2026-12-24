@@ -47,6 +47,10 @@ class DownloadFileStore(context: Context) {
         preferences.contains(stagingPath)
 
     fun forgetDestination(stagingPath: String) {
+        preferences.edit().remove(stagingPath).apply()
+    }
+
+    private fun forgetDownload(stagingPath: String) {
         preferences.edit().remove(stagingPath).remove("$stagingPath#name").apply()
     }
 
@@ -92,7 +96,7 @@ class DownloadFileStore(context: Context) {
 
     fun discard(stagingPath: String) {
         File(stagingPath).delete()
-        forgetDestination(stagingPath)
+        forgetDownload(stagingPath)
     }
 
     private fun uniqueDisplayName(fileName: String): String =
