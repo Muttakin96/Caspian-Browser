@@ -158,6 +158,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         if (::sessions.isInitialized) sessions.onHostResume()
         if (::workspace.isInitialized) applyProfileCustomization()
+        if (::workspace.isInitialized && activeSession != null) applyContentProtectionPreferences()
     }
 
     override fun onPause() {
@@ -206,6 +207,7 @@ class MainActivity : AppCompatActivity() {
         applyProfileCustomization()
         synchronizePrivateContext()
         activeSession = sessions.activate(tab, this, createListener(tab.id))
+        applyContentProtectionPreferences()
         browserContent.removeView(activeSession!!.view)
         browserContent.removeView(recoveryContent)
         browserContent.removeView(homeContent)
@@ -365,6 +367,22 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
             }
+            if (!tab.isPrivate) {
+                val profileId = tab.profileId ?: "default"
+                val site = runCatching { Uri.parse(tab.url.orEmpty()).host?.lowercase() }.getOrNull()
+                if (!site.isNullOrBlank()) {
+                    val exceptions = preferences.adBlockExceptions(profileId)
+                    val isException = site in exceptions
+                    menu.add(if (isException) R.string.enable_protection_for_site else R.string.disable_protection_for_site)
+                        .setOnMenuItemClickListener {
+                            val updated = exceptions.toMutableSet().apply { if (isException) remove(site) else add(site) }
+                            preferences.setAdBlockExceptions(updated, profileId)
+                            activeSession?.setContentProtectionExceptions(updated)
+                            Toast.makeText(this@MainActivity, if (isException) R.string.protection_enabled_for_site else R.string.protection_disabled_for_site, Toast.LENGTH_SHORT).show()
+                            true
+                        }
+                }
+            }
             menu.add(R.string.bookmarks).setOnMenuItemClickListener {
                 showSavedPages(dataStore.bookmarks(tab.profileId ?: "default"), R.string.bookmarks)
                 true
@@ -400,6 +418,19 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+
+    private fun applyContentProtectionPreferences() {
+        val tab = workspace.selectedTab()
+        val session = activeSession ?: return
+        if (tab.isPrivate) {
+            session.setContentProtectionEnabled(true)
+            session.setContentProtectionExceptions(emptySet())
+        } else {
+            val profileId = tab.profileId ?: "default"
+            session.setContentProtectionEnabled(preferences.adBlockingEnabled(profileId))
+            session.setContentProtectionExceptions(preferences.adBlockExceptions(profileId))
+        }
+    }
 
     private fun handleDownloadRequest(request: BrowserDownloadRequest) {
         val app = application as ArcaneApplication
