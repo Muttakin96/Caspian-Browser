@@ -81,7 +81,7 @@ class MainActivity : AppCompatActivity() {
                 runCatching { app.torrentStore.setDestinationTree(torrentId, uri) }
                     .onSuccess {
                         val record = app.torrentStore.records().firstOrNull { it.id == torrentId }
-                        if (record != null && record.state in setOf("COMPLETED", "SEEDING")) {
+                        if (record != null && record.state in setOf("COMPLETED", "SEEDING", "FINISHED")) {
                             app.torrentEngine.publishNow(torrentId)
                         }
                         Toast.makeText(this, R.string.torrent_destination_saved, Toast.LENGTH_SHORT).show()
@@ -709,7 +709,7 @@ class MainActivity : AppCompatActivity() {
     private fun showTorrentActions(record: com.revivelabs.arcanebrowser.downloads.TorrentRecord) {
         val app = application as ArcaneApplication
         val actions = mutableListOf<Pair<String, () -> Unit>>()
-        if (record.state in setOf("ADDING", "QUEUED", "DOWNLOADING", "SEEDING")) {
+        if (record.state in setOf("ADDING", "QUEUED", "DOWNLOADING", "SEEDING", "FINISHED")) {
             actions += getString(R.string.torrent_pause) to { app.torrentEngine.pause(record.id) }
         }
         if (record.state == "PAUSED") {
