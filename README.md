@@ -9,6 +9,8 @@ An Android-first browser project focused on performance, flexibility, customizat
 - **Initial platform:** Android
 - **Selected initial browser engine:** Cefrium
 - **Engine architecture:** Engine-agnostic boundary; Cefrium is the first implementation, not the architecture itself.
+- **UI approach:** Native Android Views with XML layouts; Jetpack Compose is not part of the initial plan.
+- **Proposed application ID:** `com.revivelabs.arcanebrowser`.
 - **Backend:** No backend is currently planned.
 - **iOS:** A possible future platform, not part of the initial implementation scope.
 
