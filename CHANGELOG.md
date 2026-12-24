@@ -18,5 +18,6 @@ Notable project changes are recorded here. Entries describe repository changes, 
 - Added a two-column tab overview with selection, close, and normal/private tab creation controls.
 - Documented tab workspace persistence and current engine-integration limits in ADR 0008.
 - Added the initial Cefrium 0.23.0 surface adapter, including profile selection, navigation/loading/title callbacks, lifecycle forwarding, and Activity surface transfer.
-- Added ADR 0010 documenting the Cefrium adapter boundary and its verified public API assumptions.
+- Reviewed the adapter's used Cefrium 0.23.0 public API names and signatures against the official API reference; binary compilation and runtime behavior remain unverified.
+- Added ADR 0010 documenting the Cefrium adapter boundary, API evidence, and verification limits.
 - Updated architecture and roadmap documentation; adapter source has not been build-verified.
