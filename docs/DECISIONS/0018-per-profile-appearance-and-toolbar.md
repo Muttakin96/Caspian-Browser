@@ -21,4 +21,4 @@ Browser profiles isolate browsing data and search preferences. Appearance and to
 
 ## Consequences
 
-Customization is predictable across tabs belonging to the same profile and does not silently change new-tab behavior. The initial implementation applies palette colors to the main browser shell; tab overview and all component surfaces still require consistent palette coverage and final visual verification. No build or runtime verification is claimed at this stage.
+Customization is predictable across tabs belonging to the same profile and does not silently change new-tab behavior. Runtime palette application covers the active browser shell, address field, navigation and toolbar accents, tab-overview surface/actions, and each tab card using that tab's own profile palette. Settings remains a neutral management surface; the selected tab's profile appearance is applied when returning to the browser. No build or runtime verification is claimed at this stage.
