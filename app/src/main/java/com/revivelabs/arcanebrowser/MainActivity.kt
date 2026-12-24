@@ -31,6 +31,7 @@ import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadAction
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRecord
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
 import com.revivelabs.arcanebrowser.downloads.BrowserDownloadCoordinator
+import com.revivelabs.arcanebrowser.downloads.TorrentTransferScheduler
 import com.revivelabs.arcanebrowser.engine.api.BrowserNavigationState
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionDecision
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionRequest
@@ -177,6 +178,7 @@ class MainActivity : AppCompatActivity() {
                     (it.state != "SEEDING" || preferences.torrentSeedingEnabled())
             }) {
             app.torrentEngine.start()
+            TorrentTransferScheduler.schedule(this)
         }
         if (app.pendingDownloadRequest != null && !app.isPickingDownloadDestination) {
             showDownloadDestinationDialog(app.pendingDownloadRequest!!)
@@ -645,6 +647,7 @@ class MainActivity : AppCompatActivity() {
                 if (record == null) {
                     Toast.makeText(this, R.string.torrent_import_failed, Toast.LENGTH_SHORT).show()
                 } else {
+                    TorrentTransferScheduler.schedule(this)
                     Toast.makeText(this, R.string.torrent_added, Toast.LENGTH_SHORT).show()
                     if (!isFinishing) showDownloads()
                 }
@@ -709,7 +712,10 @@ class MainActivity : AppCompatActivity() {
             actions += getString(R.string.torrent_pause) to { app.torrentEngine.pause(record.id) }
         }
         if (record.state == "PAUSED") {
-            actions += getString(R.string.torrent_resume) to { app.torrentEngine.resume(record.id) }
+            actions += getString(R.string.torrent_resume) to {
+                app.torrentEngine.resume(record.id)
+                TorrentTransferScheduler.schedule(this)
+            }
         }
         actions += getString(R.string.torrent_choose_folder) to {
             app.pendingTorrentDestinationId = record.id
