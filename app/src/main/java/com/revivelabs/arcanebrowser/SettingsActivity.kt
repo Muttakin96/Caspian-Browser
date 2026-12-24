@@ -17,6 +17,7 @@ import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionDecision
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionType
 import com.revivelabs.arcanebrowser.profiles.BrowserProfile
 import com.revivelabs.arcanebrowser.profiles.BrowserProfileStore
+import com.revivelabs.arcanebrowser.settings.AppearancePalette
 import com.revivelabs.arcanebrowser.settings.BrowserPreferences
 import com.revivelabs.arcanebrowser.settings.SearchEngine
 import com.revivelabs.arcanebrowser.storage.BrowserDataStore
@@ -28,6 +29,11 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var profileStore: BrowserProfileStore
     private lateinit var profileValue: TextView
     private lateinit var searchValue: TextView
+    private lateinit var customizeProfileValue: TextView
+    private lateinit var appearanceValue: TextView
+    private lateinit var accentValue: TextView
+    private lateinit var toolbarValue: TextView
+    private var customizeProfileId = BrowserProfileStore.DEFAULT_PROFILE
     private lateinit var dataStore: BrowserDataStore
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,6 +42,7 @@ class SettingsActivity : AppCompatActivity() {
         preferences = BrowserPreferences(this)
         permissionStore = app.browserPermissionStore
         profileStore = app.profileStore
+        customizeProfileId = profileStore.selectedProfileId()
         dataStore = BrowserDataStore(this)
 
         val root = LinearLayout(this).apply {
@@ -82,6 +89,14 @@ class SettingsActivity : AppCompatActivity() {
             showProfileManager()
         }
 
+        addSection(content, R.string.settings_appearance)
+        customizeProfileValue = addRow(content, R.string.customize_profile, selectedCustomizationProfile().name) { showCustomizeProfilePicker() }
+        appearanceValue = addRow(content, R.string.appearance_palette, preferences.appearancePalette(customizeProfileId).displayName) { showAppearancePicker() }
+        accentValue = addRow(content, R.string.custom_accent, accentSummary()) { showAccentPicker() }
+
+        addSection(content, R.string.settings_toolbar)
+        toolbarValue = addRow(content, R.string.toolbar_options, toolbarSummary()) { showToolbarOptions() }
+
         addSection(content, R.string.settings_browsing)
         searchValue = addRow(
             content, R.string.search_engine,
@@ -103,6 +118,7 @@ class SettingsActivity : AppCompatActivity() {
         if (::searchValue.isInitialized) {
             searchValue.text = preferences.searchEngine(profileStore.selectedProfileId()).displayName
             profileValue.text = selectedProfile().name
+            refreshCustomizationRows()
         }
     }
 
@@ -349,6 +365,80 @@ class SettingsActivity : AppCompatActivity() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+
+    private fun selectedCustomizationProfile(): BrowserProfile =
+        profileStore.profiles().firstOrNull { it.id == customizeProfileId } ?: profileStore.profiles().first()
+
+    private fun accentSummary(): String =
+        preferences.customAccentColor(customizeProfileId)?.let { String.format("#%06X", 0xFFFFFF and it) }
+            ?: getString(R.string.accent_from_palette)
+
+    private fun toolbarSummary(): String =
+        getString(if (preferences.showHomeButton(customizeProfileId)) R.string.toolbar_home_visible else R.string.toolbar_home_hidden) +
+            " · " + getString(if (preferences.compactToolbar(customizeProfileId)) R.string.toolbar_compact else R.string.toolbar_comfortable)
+
+    private fun refreshCustomizationRows() {
+        if (!::customizeProfileValue.isInitialized) return
+        customizeProfileValue.text = selectedCustomizationProfile().name
+        appearanceValue.text = preferences.appearancePalette(customizeProfileId).displayName
+        accentValue.text = accentSummary()
+        toolbarValue.text = toolbarSummary()
+    }
+
+    private fun showCustomizeProfilePicker() {
+        val profiles = profileStore.profiles()
+        AlertDialog.Builder(this).setTitle(R.string.customize_profile)
+            .setSingleChoiceItems(profiles.map(BrowserProfile::name).toTypedArray(), profiles.indexOfFirst { it.id == customizeProfileId }) { dialog, index ->
+                customizeProfileId = profiles[index].id
+                refreshCustomizationRows()
+                dialog.dismiss()
+            }.setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    private fun showAppearancePicker() {
+        val palettes = AppearancePalette.values()
+        AlertDialog.Builder(this).setTitle(R.string.appearance_palette)
+            .setSingleChoiceItems(palettes.map(AppearancePalette::displayName).toTypedArray(), palettes.indexOf(preferences.appearancePalette(customizeProfileId))) { dialog, index ->
+                preferences.setAppearancePalette(palettes[index], customizeProfileId)
+                refreshCustomizationRows()
+                dialog.dismiss()
+            }.setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    private fun showAccentPicker() {
+        val field = EditText(this).apply {
+            setSingleLine(true)
+            hint = "#9562D8"
+            preferences.customAccentColor(customizeProfileId)?.let { setText(String.format("#%06X", 0xFFFFFF and it)) }
+        }
+        AlertDialog.Builder(this).setTitle(R.string.custom_accent).setMessage(R.string.custom_accent_hint)
+            .setView(field)
+            .setNeutralButton(R.string.use_palette_accent) { _, _ ->
+                preferences.setCustomAccentColor(null, customizeProfileId)
+                refreshCustomizationRows()
+            }
+            .setPositiveButton(R.string.save) { _, _ ->
+                val color = runCatching { Color.parseColor(field.text.toString().trim().let { if (it.startsWith("#")) it else "#$it" }) }.getOrNull()
+                if (color == null) Toast.makeText(this, R.string.invalid_accent, Toast.LENGTH_SHORT).show()
+                else {
+                    preferences.setCustomAccentColor(color, customizeProfileId)
+                    refreshCustomizationRows()
+                }
+            }.setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    private fun showToolbarOptions() {
+        val labels = arrayOf(getString(R.string.toolbar_show_home), getString(R.string.toolbar_compact))
+        val checked = booleanArrayOf(preferences.showHomeButton(customizeProfileId), preferences.compactToolbar(customizeProfileId))
+        AlertDialog.Builder(this).setTitle(R.string.toolbar_options)
+            .setMultiChoiceItems(labels, checked) { _, which, selected -> checked[which] = selected }
+            .setPositiveButton(R.string.save) { _, _ ->
+                preferences.setShowHomeButton(checked[0], customizeProfileId)
+                preferences.setCompactToolbar(checked[1], customizeProfileId)
+                refreshCustomizationRows()
+            }.setNegativeButton(android.R.string.cancel, null).show()
     }
 
     private fun permissionLabel(permission: BrowserPermissionType): String =
