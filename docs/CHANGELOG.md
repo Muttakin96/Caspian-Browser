@@ -2,6 +2,10 @@
 
 ## 2026-12-24
 
+- Added a confirmed Clear private session action to More. It closes all private tabs and their page sessions before the incognito keeper, clears temporary private permissions and protection exceptions, cancels pending private download consent, and discards unfinished private staging data. Normal tabs and persistent profile data are retained.
+
+## 2026-12-24
+
 - Added profile-scoped site-data inventory and per-site clearing in Settings. Added per-site cookie inspection and deletion through Cefrium's experimental profile cookie manager; cookie values are never displayed.
 - Added in-memory private-session site exceptions for content protection. They are shared across private tabs and cleared when the final private tab closes, the task finishes, or the process dies.
 - Added an in-app Filter list credits notice and `docs/THIRD_PARTY_NOTICES.md` for EasyList/EasyPrivacy attribution and dual-license terms. No builds or tests run.
