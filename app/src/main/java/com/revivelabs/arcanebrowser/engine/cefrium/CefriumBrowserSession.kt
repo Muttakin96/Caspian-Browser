@@ -7,10 +7,15 @@ import com.cefrium.CefriumBrowser
 import com.cefrium.CefriumChromeClient
 import com.cefrium.CefriumLoadError
 import com.cefrium.CefriumNavigationClient
+import com.cefrium.CefriumPermission
+import com.cefrium.CefriumPermissionRequest
 import com.revivelabs.arcanebrowser.engine.api.BrowserNavigationState
+import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionRequest
+import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionType
 import com.revivelabs.arcanebrowser.engine.api.BrowserSession
 import com.revivelabs.arcanebrowser.engine.api.BrowserSessionListener
 import java.lang.ref.WeakReference
+import java.util.IdentityHashMap
 
 /** Surface-mode Cefrium session. All calls and callbacks are UI-thread confined. */
 internal class CefriumBrowserSession(
@@ -21,6 +26,8 @@ internal class CefriumBrowserSession(
     private var hostActivity = WeakReference(activity)
     private var surface = browser.surfaceContainer
     private var closed = false
+    private var nextPermissionRequestId = 0L
+    private val pendingPermissionRequests = IdentityHashMap<CefriumPermissionRequest, String>()
 
     override val view: View
         get() = surface
@@ -63,6 +70,50 @@ internal class CefriumBrowserSession(
             override fun onTitleChanged(browser: CefriumBrowser, title: String) {
                 listener.onPageTitleChanged(title)
             }
+
+            override fun onPermissionRequest(
+                browser: CefriumBrowser,
+                request: CefriumPermissionRequest
+            ) {
+                val requestId = (++nextPermissionRequestId).toString()
+                pendingPermissionRequests[request] = requestId
+                val permissions = request.getPermissions().mapNotNull { permission ->
+                    when (permission) {
+                        CefriumPermission.CAMERA -> BrowserPermissionType.CAMERA
+                        CefriumPermission.CLIPBOARD_READ -> BrowserPermissionType.CLIPBOARD_READ
+                        CefriumPermission.GEOLOCATION -> BrowserPermissionType.GEOLOCATION
+                        CefriumPermission.MICROPHONE -> BrowserPermissionType.MICROPHONE
+                        CefriumPermission.NFC -> BrowserPermissionType.NFC
+                        CefriumPermission.NOTIFICATIONS -> BrowserPermissionType.NOTIFICATIONS
+                        CefriumPermission.OTHER -> BrowserPermissionType.OTHER
+                        else -> null
+                    }
+                }.toSet()
+                listener.onPermissionRequest(
+                    BrowserPermissionRequest(
+                        id = requestId,
+                        origin = request.getOrigin(),
+                        permissions = permissions,
+                        grantAction = {
+                            pendingPermissionRequests.remove(request)
+                            request.grant()
+                        },
+                        denyAction = {
+                            pendingPermissionRequests.remove(request)
+                            request.deny()
+                        }
+                    )
+                )
+            }
+
+            override fun onPermissionRequestCanceled(
+                browser: CefriumBrowser,
+                request: CefriumPermissionRequest
+            ) {
+                pendingPermissionRequests.remove(request)?.let(
+                    listener::onPermissionRequestCanceled
+                )
+            }
         })
     }
 
@@ -98,6 +149,8 @@ internal class CefriumBrowserSession(
     override fun close() {
         if (closed) return
         detachFromHost()
+        pendingPermissionRequests.keys.toList().forEach { it.deny() }
+        pendingPermissionRequests.clear()
         browser.close()
         hostActivity.clear()
         closed = true
