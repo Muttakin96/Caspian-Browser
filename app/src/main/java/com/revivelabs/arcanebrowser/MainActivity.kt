@@ -51,6 +51,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var dataStore: BrowserDataStore
     private lateinit var permissionStore: BrowserPermissionStore
     private val permissionDialogs = mutableMapOf<String, AlertDialog>()
+    private val permissionDialogTabIds = mutableMapOf<String, String>()
     private lateinit var downloadCoordinator: BrowserDownloadCoordinator
     private var pendingDownloadDialog: AlertDialog? = null
     private val chooseDownloadDestination =
@@ -466,8 +467,10 @@ class MainActivity : AppCompatActivity() {
             pendingDownloadDialog = null
         }
 
-        permissionDialogs.values.forEach(AlertDialog::dismiss)
-        permissionDialogs.clear()
+        permissionDialogTabIds.filterValues { it in privateTabIds }.keys.toList().forEach { requestId ->
+            permissionDialogs.remove(requestId)?.dismiss()
+            permissionDialogTabIds.remove(requestId)
+        }
         permissionStore.clearPrivateDecisions()
         app.privateContentProtection.clear()
         synchronizePrivateContext()
@@ -981,7 +984,11 @@ class MainActivity : AppCompatActivity() {
             .create()
         dialog.setOnCancelListener { request.deny() }
         permissionDialogs[request.id] = dialog
-        dialog.setOnDismissListener { permissionDialogs.remove(request.id) }
+        permissionDialogTabIds[request.id] = tab.id
+        dialog.setOnDismissListener {
+            permissionDialogs.remove(request.id)
+            permissionDialogTabIds.remove(request.id)
+        }
         dialog.showWithMotion()
     }
 
