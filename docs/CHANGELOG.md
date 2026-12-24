@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-24 — Initial Rust HTTP transport
+
+- Added the `arcane-net` crate with reusable profile/operation-correlated HTTP GET/HEAD execution.
+- Added HTTP/HTTPS-only URL validation, rejection of URL credentials and Cookie/Authorization request headers, bounded request headers and redirects, 15-second connect timeout, and 30-second read-inactivity timeout.
+- Kept TLS certificate verification enabled through Reqwest/Rustls defaults; no cookie jar, credential store, response cache, Android API, downloader, or JNI operation entry point was added.
+- Response bodies check cooperative cancellation between reads. An in-flight read is bounded by the configured inactivity timeout.
+- Android trust-store/user-certificate and proxy compatibility remain unverified. Cefrium-triggered downloads and libtorrent4j torrent transfers are unchanged.
+- No builds or tests were run.
+
 ## 2026-12-24 — Native operation contracts
 
 - Added reusable Rust request/result/event contracts carrying explicit profile and operation identities.
