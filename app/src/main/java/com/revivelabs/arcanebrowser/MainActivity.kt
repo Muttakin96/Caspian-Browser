@@ -149,6 +149,11 @@ class MainActivity : AppCompatActivity() {
         downloadCoordinator.setPrivateContextActive(
             workspace.allTabs().any(BrowserTab::isPrivate)
         )
+        if (app.torrentStore.records().any {
+                it.state !in setOf("COMPLETED", "PAUSED", "ERROR")
+            }) {
+            app.torrentEngine.start()
+        }
         if (app.pendingDownloadRequest != null && !app.isPickingDownloadDestination) {
             showDownloadDestinationDialog(app.pendingDownloadRequest!!)
         }
