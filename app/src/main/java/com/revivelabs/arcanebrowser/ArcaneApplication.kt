@@ -6,6 +6,7 @@ import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
 import com.revivelabs.arcanebrowser.engine.cefrium.CefriumBrowserEngine
 import com.revivelabs.arcanebrowser.downloads.BrowserDownloadCoordinator
 import com.revivelabs.arcanebrowser.tabs.TabWorkspace
+import com.revivelabs.arcanebrowser.profiles.BrowserProfileStore
 import com.revivelabs.arcanebrowser.storage.BrowserPermissionStore
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -20,8 +21,12 @@ class ArcaneApplication : Application() {
         }
     }
 
+    val profileStore: BrowserProfileStore by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        BrowserProfileStore(this)
+    }
+
     val tabWorkspace: TabWorkspace by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-        TabWorkspace(this)
+        TabWorkspace(this, profileStore::selectedProfileId)
     }
 
     val browserSessions: BrowserSessionManager by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
