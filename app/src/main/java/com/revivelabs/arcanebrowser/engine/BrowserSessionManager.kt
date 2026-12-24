@@ -10,7 +10,8 @@ import com.revivelabs.arcanebrowser.tabs.BrowserTab
 import java.util.LinkedHashMap
 
 /**
- * Process-owned live-session cache. It never retains an Activity.
+ * Process-owned live-session cache. It never retains an Activity or a destroyed
+ * Activity's listener.
  *
  * All methods must be called on the main thread because engine sessions and
  * their Views are UI-thread confined.
@@ -20,6 +21,7 @@ class BrowserSessionManager(
     private val maxLiveSessions: Int = DEFAULT_MAX_LIVE_SESSIONS
 ) {
     private val sessions = LinkedHashMap<String, BrowserSession>(4, 0.75f, true)
+    private val listeners = mutableMapOf<String, SessionListenerProxy>()
     private var activeTabId: String? = null
     private var privateContextKeeper: BrowserSession? = null
 
@@ -43,22 +45,27 @@ class BrowserSessionManager(
         val pageCapacity = pageSessionCapacity()
         val existing = sessions[tab.id]
         if (existing != null) {
+            listeners.getValue(tab.id).delegate = listener
             activeTabId = tab.id
             existing.attachToHost(activity)
             return existing
         }
 
         evictToCapacity(pageCapacity - 1, protectedTabId = tab.id)
+        val listenerProxy = SessionListenerProxy(listener)
         val session = engine.createSession(
             activity,
             BrowserSessionConfiguration(
                 profileId = tab.profileId,
                 isPrivate = tab.isPrivate
             ),
-            listener
+            listenerProxy
         )
+        session.attachToHost(activity)
         sessions[tab.id] = session
+        listeners[tab.id] = listenerProxy
         activeTabId = tab.id
+        tab.url?.let(session::loadUrl)
         return session
     }
 
@@ -80,6 +87,7 @@ class BrowserSessionManager(
     }
 
     fun closeTab(tabId: String) {
+        listeners.remove(tabId)?.delegate = NO_OP_LISTENER
         sessions.remove(tabId)?.close()
         if (activeTabId == tabId) activeTabId = null
     }
@@ -94,15 +102,18 @@ class BrowserSessionManager(
         privateContextKeeper?.onHostResume()
     }
 
-    /** Detach surfaces before an Activity is destroyed; sessions remain cached. */
+    /** Detach surfaces and release Activity-owned listeners before recreation. */
     fun detachFromHost() {
         sessions.values.forEach(BrowserSession::detachFromHost)
+        listeners.values.forEach { it.delegate = NO_OP_LISTENER }
         privateContextKeeper?.detachFromHost()
     }
 
     fun closeAll() {
         sessions.values.forEach(BrowserSession::close)
         sessions.clear()
+        listeners.values.forEach { it.delegate = NO_OP_LISTENER }
+        listeners.clear()
         privateContextKeeper?.close()
         privateContextKeeper = null
         activeTabId = null
@@ -126,12 +137,7 @@ class BrowserSessionManager(
             return
         }
 
-        // Free the reserved slot before creating the keeper; never exceed the
-        // configured browser-instance budget, even transiently.
-        evictToCapacity(
-            capacity = 1,
-            protectedTabId = activeTabId
-        )
+        evictToCapacity(capacity = 1, protectedTabId = activeTabId)
         privateContextKeeper = engine.createSession(
             activity,
             BrowserSessionConfiguration(profileId = null, isPrivate = true),
@@ -144,12 +150,30 @@ class BrowserSessionManager(
 
     private fun evictToCapacity(capacity: Int, protectedTabId: String?) {
         while (sessions.size > capacity) {
-            val eldestEvictable = sessions.entries.firstOrNull { it.key != protectedTabId }
+            val eldest = sessions.entries.firstOrNull { it.key != protectedTabId }
                 ?: error("No inactive browser session available for eviction")
-            sessions.remove(eldestEvictable.key)
-            if (activeTabId == eldestEvictable.key) activeTabId = null
-            eldestEvictable.value.close()
+            sessions.remove(eldest.key)
+            listeners.remove(eldest.key)?.delegate = NO_OP_LISTENER
+            if (activeTabId == eldest.key) activeTabId = null
+            eldest.value.close()
         }
+    }
+
+    private class SessionListenerProxy(
+        var delegate: BrowserSessionListener
+    ) : BrowserSessionListener {
+        override fun onNavigationStateChanged(state: BrowserNavigationState) =
+            delegate.onNavigationStateChanged(state)
+        override fun onPageTitleChanged(title: String?) =
+            delegate.onPageTitleChanged(title)
+        override fun onLoadProgressChanged(progress: Int) =
+            delegate.onLoadProgressChanged(progress)
+        override fun onLoadStarted(url: String?) =
+            delegate.onLoadStarted(url)
+        override fun onLoadFinished(url: String?) =
+            delegate.onLoadFinished(url)
+        override fun onLoadFailed(url: String?, errorCode: Int, description: String?) =
+            delegate.onLoadFailed(url, errorCode, description)
     }
 
     private companion object {
