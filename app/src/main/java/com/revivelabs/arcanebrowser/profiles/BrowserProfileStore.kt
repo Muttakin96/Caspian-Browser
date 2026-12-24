@@ -67,8 +67,9 @@ class BrowserProfileStore(context: Context) {
 
     fun remove(profileId: String): Boolean {
         if (profileId == DEFAULT_ID || profiles().none { it.id == profileId }) return false
+        val wasSelected = selectedProfileId() == profileId
         saveProfiles(profiles().drop(1).filterNot { it.id == profileId })
-        if (selectedProfileId() == profileId) select(DEFAULT_ID)
+        if (wasSelected) select(DEFAULT_ID)
         return true
     }
 
