@@ -34,7 +34,7 @@ A stage is complete only when implementation, documentation, and verification cr
 - [x] Define process-level native runtime ownership: lazily initialize one two-worker Tokio runtime on first HTTP use; reuse it for native HTTP operations. Process teardown owns final runtime destruction.
 - [x] Add native HTTP operation handles with profile/operation identity, response metadata, streaming reads, cancellation, panic containment at JNI exports, and explicit close.
 - [ ] Define broader native subsystem shutdown, callback/event delivery, and error propagation beyond the initial HTTP stream API.
-- [ ] Add JNI operation entry points and native lifecycle/error propagation; implement transfer management and media processing in their planned stages.
+- [x] Add initial JNI HTTP operation entry points and native stream-handle lifecycle; broader transfer management and media processing remain in their planned stages.
 - [ ] Build and verify all configured Android ABIs during Stage 10.
 
 ## Stage 2 — Android shell and browser-engine boundary
