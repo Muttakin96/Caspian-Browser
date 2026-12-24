@@ -5,5 +5,6 @@ data class BrowserTab(
     val profileId: String?,
     val isPrivate: Boolean,
     val url: String?,
-    val title: String
+    val title: String,
+    val needsRecovery: Boolean = false
 )
