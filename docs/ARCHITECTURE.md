@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Initial Android scaffold, application-owned engine contract, and first visual browser shell; Cefrium adapter and browser lifecycle remain to be implemented.
+**Status:** Initial Android scaffold, application-owned engine contract, first visual browser shell, and tab/profile lifecycle decisions; Cefrium adapter and workspace implementation remain to be implemented.
 
 ## Goals
 - Android-first delivery.
@@ -12,13 +12,13 @@
 
 ## Android baseline
 
-One Gradle application module (`:app`), Kotlin, and native Android Views/XML. Application ID: `com.revivelabs.arcanebrowser`; initial version: `0.1.0` / code `1`. Baseline: minSdk 29, compileSdk 37, targetSdk 37, JDK 25, Gradle 9.7.1, AGP 9.4.0. AGP 9 built-in Kotlin support is used; the legacy `org.jetbrains.kotlin.android` plugin is not applied. App-owned bytecode initially targets JVM 17; JDK 25 is required to read Cefrium's published Java 25 classes.
+One Gradle application module (:app), Kotlin, and native Android Views/XML. Application ID: com.revivelabs.arcanebrowser; initial version: 0.1.0 / code 1. Baseline: minSdk 29, compileSdk 37, targetSdk 37, JDK 25, Gradle 9.7.1, AGP 9.4.0. AGP 9 built-in Kotlin support is used; the legacy org.jetbrains.kotlin.android plugin is not applied. App-owned bytecode initially targets JVM 17; JDK 25 is required to read Cefrium's published Java 25 classes.
 
-Cefrium SDK/plugin are pinned to `0.23.0`. Documented ABIs: `arm64-v8a`, `armeabi-v7a`, `x86_64`. Maven repository: `https://maven.cefrium.com`. Recheck requirements before upgrades. Cefrium is pre-1.0 and its public API may change between minor releases.
+Cefrium SDK/plugin are pinned to 0.23.0. Documented ABIs: arm64-v8a, armeabi-v7a, x86_64. Maven repository: https://maven.cefrium.com. Recheck requirements before upgrades. Cefrium is pre-1.0 and its public API may change between minor releases.
 
 ## Engine boundary
 
-Cefrium is the selected initial engine, not the architecture itself. The application-owned contract lives in `engine/api`; Cefrium-specific classes, lifecycle behavior, storage formats, and assumptions must not leak into browser-domain or UI code. The contract currently covers session creation, rendering View, navigation, loading/navigation state, host pause/resume, and close. Add capabilities only when a feature needs them.
+Cefrium is the selected initial engine, not the architecture itself. The application-owned contract lives in engine/api; Cefrium-specific classes, lifecycle behavior, storage formats, and assumptions must not leak into browser-domain or UI code. The contract currently covers session creation, rendering View, navigation, loading/navigation state, host pause/resume, and close. Add capabilities only when a feature needs them.
 
 Future engines must be evaluated on capabilities, Android/web compatibility, performance, security, licensing, and maintenance. No future engine is preselected.
 
@@ -28,21 +28,29 @@ Use native Android Views with XML layouts. Jetpack Compose is not part of the in
 
 The approved direction is Arcane identity with premium minimalism: near-black cool surfaces, restrained violet accents, low-contrast separation, compact familiar browser controls, and portal-inspired identity used selectively. Avoid pervasive glow, neon, decorative gradients, and visual clutter. The first shell uses a compact brand/profile row, address/search field, spacious home canvas, and bottom navigation.
 
+Tab overview direction: a dedicated two-column card grid on phones, quiet page previews/placeholders, subtle violet active-tab cue, compact close affordances, and a clear new-tab action. Private tabs are visually distinguishable but retain the same overall visual system.
+
+## Tabs, profiles, and lifecycle
+
+Durable tab metadata is separate from live engine sessions. A tab has an app-owned ID, profile context, private flag, last known URL/title, and ordering/selection metadata. A live session is an expendable resource owned by the workspace, not the durable identity of the tab.
+
+Start with a global budget of two live sessions: active tab plus one recently used inactive tab. Evict the least-recently-used inactive session before creating another. Eviction closes the native browser; restoration recreates it from the last known URL and cannot preserve JavaScript heap, forms, media, or in-page state. Revisit the budget after device profiling.
+
+Normal tabs use named persistent profiles; the default ID is default. Private tabs use an isolated in-memory engine context and are excluded from durable tab restore storage. Persistent profile deletion closes all sessions using that profile before deleting engine-owned data. The app must never edit or delete Cefrium profile directories directly.
+
+A retained workspace owner coordinates metadata and sessions. Activities attach/detach the visible surface and forward pause/resume. On Activity recreation, the adapter rebinds the surface when supported; Cefrium's current moveToActivity(Activity) is experimental and remains adapter-specific. Process death destroys live sessions; restore metadata and recreate normal pages from last URLs.
+
 ## Initial source organization
 
 Keep one app module. Organize by responsibility:
-- `engine/api`: application-owned engine contracts and navigation state.
-- `engine/cefrium`: future Cefrium adapter.
-- `browser`: browser-level state and navigation coordination.
-- `tabs`, `profiles`, `bookmarks`, `history`, `downloads`, `privacy`, `settings`, `storage`: feature/data responsibilities.
-- `ui`: screens, reusable Views, XML layouts, and presentation resources.
+- engine/api: application-owned engine contracts and navigation state.
+- engine/cefrium: future Cefrium adapter.
+- browser: browser-level state and navigation coordination.
+- tabs, profiles, bookmarks, history, downloads, privacy, settings, storage: feature/data responsibilities.
+- ui: screens, reusable Views, XML layouts, and presentation resources.
 
 These are package responsibilities, not a commitment to create a Gradle module per feature. Extract modules only for a concrete dependency, build-time, isolation, or maintainability benefit.
 
-## State and lifecycle
-
-Cefrium's surface API creates a browser with `CefriumBrowser.createWithSurface(activity)`; the browser exposes a surface container and requires host pause/resume forwarding and explicit `close()`. Its public API is UI-thread-only. Do not instantiate it in the activity shell. Define ownership and cleanup around tabs, profiles, activity recreation, and process death before wiring it into UI.
-
 ## Current implementation boundary
 
-The activity currently renders a presentation-only home shell. The address field and navigation/profile/privacy affordances are not wired to actions. The engine contract is defined but no adapter or browser session exists. Cefrium is declared as a dependency but is not yet invoked.
+The activity currently renders a presentation-only home shell. The address field and navigation/profile/privacy affordances are not wired to actions. The engine contract is defined but no adapter or browser session exists. Cefrium is declared as a dependency but is not yet invoked. Tab/profile lifecycle is documented but not implemented.

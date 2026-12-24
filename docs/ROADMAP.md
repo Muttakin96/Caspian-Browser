@@ -8,12 +8,12 @@ A stage is complete only when its exit criteria are verified and documentation i
 - [x] Establish project identity, private repository, and documentation baseline.
 - [x] Record Cefrium as initial engine and preserve an engine-agnostic boundary.
 - [x] Select Kotlin with native Android Views and XML; exclude Compose.
-- [x] Establish one `:app` module.
-- [x] Pin application ID `com.revivelabs.arcanebrowser` and version `0.1.0`.
+- [x] Establish one :app module.
+- [x] Pin application ID com.revivelabs.arcanebrowser and version 0.1.0.
 - [x] Add Gradle settings, version catalog, app configuration, manifest, activity, and layout.
-- [x] Add Cefrium `0.23.0` and documented AndroidX runtime dependencies.
+- [x] Add Cefrium 0.23.0 and documented AndroidX runtime dependencies.
 - [x] Generate adaptive launcher resources from project artwork.
-- [ ] Add and verify Gradle wrapper for `9.7.1`.
+- [ ] Add and verify Gradle wrapper for 9.7.1.
 - [ ] Build and verify scaffold in an authorized environment.
 - [ ] Verify Cefrium artifact resolution and View API against the resolved artifact.
 - [ ] Establish reproducible build/CI instructions.
@@ -24,10 +24,13 @@ A stage is complete only when its exit criteria are verified and documentation i
 **Status: In progress**
 
 - [x] Define initial application-owned browser engine/session contract.
-- [ ] Define tab and profile ownership/lifecycle.
+- [x] Define tab, profile, and live-session ownership/lifecycle policy.
+- [ ] Implement retained workspace and tab metadata persistence.
+- [ ] Implement bounded live-session manager.
 - [ ] Implement Cefrium adapter against the resolved SDK API.
 - [x] Approve Arcane identity with premium-minimal visual direction.
 - [x] Implement first presentation-only browser shell in native XML.
+- [ ] Implement tab overview UI and connect it to real tab state.
 - [ ] Verify layout and assets on device after an authorized build.
 
 ## Stage 2 — Cefrium integration

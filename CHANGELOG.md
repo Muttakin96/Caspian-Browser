@@ -11,4 +11,5 @@ Notable project changes are recorded here. Entries describe repository changes, 
 - Added the application-owned browser engine/session contract without Cefrium types.
 - Added the first Arcane-identity premium-minimal browser shell in native XML, with a restrained violet palette and custom vector assets.
 - Recorded the approved visual direction and presentation-only interaction boundary in ADR 0006.
+- Defined app-owned tab/profile/session ownership, a two-live-session starting budget, LRU eviction, Activity reattachment, and process-death restoration behavior in ADR 0007.
 - Updated architecture and roadmap documentation.
