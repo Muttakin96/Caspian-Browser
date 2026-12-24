@@ -267,6 +267,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun activateSelectedTab() {
+        val wasSplitRendered = isSplitRendered
         isSplitRendered = false
         splitSessions.clear()
         splitPaneHomeViews.clear()
@@ -277,6 +278,7 @@ class MainActivity : AppCompatActivity() {
         val tab = workspace.selectedTab()
         applyProfileCustomization()
         synchronizePrivateContext()
+        if (wasSplitRendered) sessions.retainOnly(tab.id)
         activeSession = sessions.activate(tab, this, createListener(tab.id))
         applyContentProtectionPreferences()
         browserContent.removeView(activeSession!!.view)
@@ -501,7 +503,6 @@ class MainActivity : AppCompatActivity() {
     private fun exitSplitView() {
         if (!isSplitRendered && workspace.splitTabIds() == null) return
         workspace.clearSplitTabs()
-        isSplitRendered = false
         splitSessions.clear()
         splitPaneHomeViews.clear()
         splitPaneRecoveryViews.clear()
