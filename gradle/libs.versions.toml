@@ -1,6 +1,7 @@
 [versions]
 agp = "9.4.0"
 cefrium = "0.23.0"
+libtorrent4j = "2.1.0-39"
 appcompat = "1.7.0"
 mediarouter = "1.7.0"
 androidx-core = "1.16.0"
@@ -9,6 +10,10 @@ androidx-browser = "1.8.0"
 android-application = { id = "com.android.application", version.ref = "agp" }
 [libraries]
 cefrium-sdk = { module = "com.cefrium:cefrium-sdk", version.ref = "cefrium" }
+libtorrent4j = { module = "org.libtorrent4j:libtorrent4j", version.ref = "libtorrent4j" }
+libtorrent4j-android-arm = { module = "org.libtorrent4j:libtorrent4j-android-arm", version.ref = "libtorrent4j" }
+libtorrent4j-android-arm64 = { module = "org.libtorrent4j:libtorrent4j-android-arm64", version.ref = "libtorrent4j" }
+libtorrent4j-android-x86_64 = { module = "org.libtorrent4j:libtorrent4j-android-x86_64", version.ref = "libtorrent4j" }
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 androidx-mediarouter = { module = "androidx.mediarouter:mediarouter", version.ref = "mediarouter" }
 androidx-core = { module = "androidx.core:core", version.ref = "androidx-core" }
