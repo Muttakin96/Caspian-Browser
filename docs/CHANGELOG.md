@@ -1,3 +1,5 @@
+- Hardened normal-tab metadata restoration to skip malformed entries and duplicate or missing tab IDs while retaining other valid saved tabs.
+
 - Extended private-tab exit handling to return to the previously selected normal tab when the final private tab closes or the browser task finishes, provided that normal tab still exists.
 
 - Preserved the last selected normal tab when a private tab becomes active. Private selection remains memory-only, while process restoration can return to the previous normal tab. Source-only change; verification remains deferred.
