@@ -6,6 +6,7 @@ import org.libtorrent4j.SessionManager
 import org.libtorrent4j.TorrentHandle
 import org.libtorrent4j.TorrentInfo
 import org.libtorrent4j.TorrentStatus
+import org.libtorrent4j.TorrentFlags
 import org.libtorrent4j.alerts.AddTorrentAlert
 import org.libtorrent4j.alerts.Alert
 import org.libtorrent4j.alerts.AlertType
@@ -48,6 +49,7 @@ class TorrentEngine(
     private val handles = ConcurrentHashMap<String, TorrentHandle>()
     private val recordsByPath = ConcurrentHashMap<String, String>()
     private val pausedIds = ConcurrentHashMap.newKeySet<String>()
+    private val pausedStates = ConcurrentHashMap<String, String>()
     private val persistedStates = ConcurrentHashMap<String, String>()
 
     @Volatile private var started = false
@@ -101,6 +103,7 @@ class TorrentEngine(
         worker.execute {
             handles[recordId]?.takeIf(TorrentHandle::isValid)?.pause()
             pausedIds += recordId
+            pausedStates[recordId] = "PAUSED"
             persistState(recordId, "PAUSED")
             publishSnapshots()
         }
@@ -110,6 +113,7 @@ class TorrentEngine(
         worker.execute {
             handles[recordId]?.takeIf(TorrentHandle::isValid)?.resume()
             pausedIds -= recordId
+            pausedStates.remove(recordId)
             persistState(recordId, "DOWNLOADING")
             publishSnapshots()
         }
@@ -119,6 +123,7 @@ class TorrentEngine(
         worker.execute {
             handles.remove(recordId)?.takeIf(TorrentHandle::isValid)?.let { session.remove(it) }
             pausedIds -= recordId
+            pausedStates.remove(recordId)
             persistedStates.remove(recordId)
             recordsByPath.entries.removeAll { it.value == recordId }
             store.remove(recordId, deletePayload)
@@ -136,20 +141,28 @@ class TorrentEngine(
     private fun queueAdd(record: TorrentRecord) {
         val staging = store.stagingDirectory(record)
         recordsByPath[staging.absolutePath] = record.id
+        val shouldRestorePaused = record.state == "PAUSED" || record.state == "COMPLETED" ||
+            (record.state == "SEEDING" && !preferences.torrentSeedingEnabled())
+        val flags = if (shouldRestorePaused) TorrentFlags.PAUSED else torrent_flags_t()
+        if (shouldRestorePaused) {
+            pausedIds += record.id
+            pausedStates[record.id] = record.state
+            persistedStates[record.id] = record.state
+        }
         try {
             when (record.sourceType) {
                 TorrentSourceType.MAGNET -> session.download(
                     record.source,
                     staging,
-                    torrent_flags_t()
+                    flags
                 )
                 TorrentSourceType.TORRENT_FILE -> {
                     val metadata = record.metadataPath?.let(::File)
                         ?: throw IllegalStateException("Torrent metadata is missing")
-                    session.download(TorrentInfo(metadata), staging)
+                    session.download(TorrentInfo(metadata), staging, null, null, null, flags)
                 }
             }
-            persistState(record.id, "ADDING")
+            if (!shouldRestorePaused) persistState(record.id, "ADDING")
         } catch (error: Exception) {
             recordsByPath.remove(staging.absolutePath)
             persistState(record.id, "ERROR")
@@ -165,7 +178,12 @@ class TorrentEngine(
             return
         }
         handles[id] = handle
-        persistState(id, "DOWNLOADING", params.name().takeIf(String::isNotBlank))
+        if (id in pausedIds) {
+            handle.pause()
+            persistState(id, pausedStates[id] ?: "PAUSED")
+        } else {
+            persistState(id, "DOWNLOADING", params.name().takeIf(String::isNotBlank))
+        }
         publishSnapshots()
     }
 
@@ -181,7 +199,7 @@ class TorrentEngine(
             if (!handle.isValid) return@forEach
             runCatching {
                 val status = handle.status(true)
-                if (status.isSeeding() || status.isFinished()) {
+                if (status.isSeeding()) {
                     enforceSeedingPolicy(id, handle, status)
                 }
 
@@ -214,6 +232,7 @@ class TorrentEngine(
         if (!preferences.torrentSeedingEnabled()) {
             handle.pause()
             pausedIds += id
+            pausedStates[id] = "COMPLETED"
             persistState(id, "COMPLETED")
             return
         }
@@ -246,6 +265,7 @@ class TorrentEngine(
         if (timeReached || ratioReached) {
             handle.pause()
             pausedIds += id
+            pausedStates[id] = "COMPLETED"
             persistState(id, "COMPLETED")
         } else {
             persistState(id, "SEEDING")
