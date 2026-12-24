@@ -1,5 +1,6 @@
 package com.revivelabs.arcanebrowser.downloads
 
+import android.net.Uri
 import com.revivelabs.arcanebrowser.settings.BrowserPreferences
 import org.libtorrent4j.AddTorrentParams
 import org.libtorrent4j.AlertListener
@@ -106,6 +107,28 @@ class TorrentEngine(
             ensureStarted()
             val record = store.records().firstOrNull { it.id == recordId } ?: return@execute
             queueAdd(record)
+        }
+    }
+
+    fun addMagnet(uri: String, onCreated: (TorrentRecord?) -> Unit = {}) {
+        worker.execute {
+            runCatching {
+                ensureStarted()
+                store.addMagnet(uri).also { queueAdd(it) }
+            }.onSuccess(onCreated).onFailure { onCreated(null) }
+        }
+    }
+
+    fun importTorrentFile(
+        uri: Uri,
+        displayName: String?,
+        onCreated: (TorrentRecord?) -> Unit = {}
+    ) {
+        worker.execute {
+            runCatching {
+                ensureStarted()
+                store.importTorrentFile(uri, displayName).also { queueAdd(it) }
+            }.onSuccess(onCreated).onFailure { onCreated(null) }
         }
     }
 
