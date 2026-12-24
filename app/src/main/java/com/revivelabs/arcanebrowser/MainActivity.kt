@@ -164,6 +164,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         if (::sessions.isInitialized) sessions.onHostPause()
+        (application as ArcaneApplication).saveTorrentResumeDataIfStarted()
         super.onPause()
     }
 
