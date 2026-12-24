@@ -381,7 +381,7 @@ class MainActivity : AppCompatActivity() {
                 text = getString(R.string.home_title)
                 textSize = 14f
                 gravity = Gravity.CENTER
-                setTextColor(palette.mutedColor)
+                setTextColor(Color.rgb(133, 130, 146))
             }
             content.addView(home, FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
