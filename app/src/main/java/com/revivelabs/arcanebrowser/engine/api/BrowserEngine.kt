@@ -25,6 +25,9 @@ interface BrowserEngine {
         callback: (List<BrowserDownloadRecord>) -> Unit
     )
 
+    /** Deletes persistent engine-owned profile data; false means deletion is deferred by the engine. */
+    fun deleteProfile(profileId: String): Boolean
+
     fun controlDownload(
         profileId: String?,
         isPrivate: Boolean,
