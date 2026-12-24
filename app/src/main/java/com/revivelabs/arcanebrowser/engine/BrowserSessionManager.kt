@@ -3,6 +3,7 @@ package com.revivelabs.arcanebrowser.engine
 import android.app.Activity
 import com.revivelabs.arcanebrowser.engine.api.BrowserEngine
 import com.revivelabs.arcanebrowser.engine.api.BrowserNavigationState
+import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionRequest
 import com.revivelabs.arcanebrowser.engine.api.BrowserSession
 import com.revivelabs.arcanebrowser.engine.api.BrowserSessionConfiguration
 import com.revivelabs.arcanebrowser.engine.api.BrowserSessionListener
