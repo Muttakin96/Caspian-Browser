@@ -112,7 +112,7 @@ class CefriumBrowserEngine(private val preferences: BrowserPreferences) : Browse
         val scheme = if (cookie.isSecure) "https" else base.scheme ?: "https"
         val cookieUrl = base.buildUpon()
             .scheme(scheme)
-            .encodedPath(cookie.path.ifBlank { "/" })
+            .path(cookie.path.ifBlank { "/" })
             .build()
             .toString()
         resolveProfile(profileId, false).cookieManager.removeCookies(cookieUrl, cookie.name, callback)
