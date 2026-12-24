@@ -55,9 +55,10 @@ class BrowserPermissionStore(context: Context) {
     }
 
 
-    fun entries(profileId: String?): List<StoredBrowserPermission> {
+    fun entries(profileId: String?, isPrivate: Boolean = false): List<StoredBrowserPermission> {
         val selectedProfile = profileId ?: "default"
-        return preferences.all.mapNotNull { (key, value) ->
+        val source = if (isPrivate) privateDecisions.mapValues { it.value.name } else preferences.all
+        return source.mapNotNull { (key, value) ->
             val parts = key.split('|', limit = 3)
             if (parts.size != 3 || parts[0] != selectedProfile || value !is String) {
                 return@mapNotNull null
@@ -72,10 +73,15 @@ class BrowserPermissionStore(context: Context) {
         }.sortedWith(compareBy({ it.origin }, { it.permission.name }))
     }
 
-    fun remove(profileId: String?, origin: String, permission: BrowserPermissionType) {
-        preferences.edit()
-            .remove(key(profileId, origin, permission))
-            .apply()
+    fun remove(
+        profileId: String?,
+        origin: String,
+        permission: BrowserPermissionType,
+        isPrivate: Boolean = false
+    ) {
+        val key = key(profileId, origin, permission)
+        if (isPrivate) privateDecisions.remove(key)
+        else preferences.edit().remove(key).apply()
     }
 
     fun clearPrivateDecisions() {
