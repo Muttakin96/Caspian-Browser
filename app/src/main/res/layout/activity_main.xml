@@ -8,7 +8,7 @@
             </LinearLayout>
             <ImageView android:layout_width="38dp" android:layout_height="38dp" android:background="@drawable/bg_icon_button" android:contentDescription="@string/profile" android:padding="10dp" android:src="@drawable/ic_profile" android:tint="@color/arcane_icon" />
         </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:background="@drawable/bg_address_field" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="15dp" android:paddingEnd="9dp">
+        <LinearLayout android:id="@+id/address_bar" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:background="@drawable/bg_address_field" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="15dp" android:paddingEnd="9dp">
             <ImageView android:layout_width="19dp" android:layout_height="19dp" android:contentDescription="@null" android:src="@drawable/ic_search" android:tint="@color/arcane_accent_soft" />
             <EditText android:id="@+id/address_input" android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="11dp" android:layout_weight="1" android:background="@null" android:ellipsize="start" android:hint="@string/address_hint" android:imeOptions="actionGo" android:inputType="textUri" android:maxLines="1" android:padding="0dp" android:singleLine="true" android:textColor="@color/arcane_text" android:textColorHint="@color/arcane_muted" android:textSize="14sp" />
             <ImageView android:id="@+id/reload_button" android:layout_width="34dp" android:layout_height="34dp" android:background="@drawable/bg_icon_button" android:contentDescription="@string/reload" android:padding="10dp" android:src="@drawable/ic_refresh" android:tint="@color/arcane_icon" />
@@ -28,7 +28,7 @@
             </LinearLayout>
         </FrameLayout>
         <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/arcane_separator" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="62dp" android:gravity="center" android:orientation="horizontal" android:paddingStart="10dp" android:paddingEnd="10dp">
+        <LinearLayout android:id="@+id/bottom_toolbar" android:layout_width="match_parent" android:layout_height="62dp" android:gravity="center" android:orientation="horizontal" android:paddingStart="10dp" android:paddingEnd="10dp">
             <ImageView android:id="@+id/back_button" android:layout_width="48dp" android:layout_height="48dp" android:contentDescription="@string/back" android:padding="14dp" android:src="@drawable/ic_back" android:tint="@color/arcane_icon" />
             <ImageView android:id="@+id/forward_button" android:layout_width="48dp" android:layout_height="48dp" android:contentDescription="@string/forward" android:padding="14dp" android:src="@drawable/ic_forward" android:tint="@color/arcane_icon" />
             <ImageView android:id="@+id/home_button" android:layout_width="48dp" android:layout_height="48dp" android:contentDescription="@string/home" android:padding="13dp" android:src="@drawable/ic_home" android:tint="@color/arcane_accent_soft" />
