@@ -59,7 +59,7 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Add process-owned download coordination and persistent-profile restore after process restart.
 - [x] Add download list with pause, resume, cancel, and remove-from-list actions.
 - [ ] Verify downloads, SAF providers, process restart, and private-context lifecycle after all stages.
-- [ ] Implement media integration.
+- [x] Enable Cefrium native Android media-session integration for browser audio/video playback and system media controls; media remains inside Chromium.
 
 ## Stage 3 — Core browsing
 **Status: In progress; Google default and provider selection implemented in source**
@@ -126,7 +126,7 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Process-owned profile observation, persistent-profile restore, and independent download lifecycle.
 - [x] Download list and pause/resume/cancel/remove controls.
 - [ ] Verify normal and private downloads, interrupted/resumed downloads, storage-provider behavior, and process restart (deferred).
-- [ ] Supported media detection and integration through Cefrium native media-session support; keep media playback in Chromium rather than extracting streams or creating a second player.
+- [x] Enable Cefrium native Android media-session integration for browser audio/video playback and system media controls; media remains inside Chromium.
 - [x] Select libtorrent4j as the isolated native torrent engine; support magnet links and .torrent files across the configured Android ABIs.
 - [x] Define seeding policy: disabled by default; when enabled, stop at the first enabled limit (default ratio 1.0 or 60 minutes). Both limits are independently configurable; at least one must remain enabled (ADR 0022).
 - [ ] Implement torrent session ownership, persistent metadata/resume data, download-list integration, destination selection, pause/resume/remove, and safe lifecycle recovery.
