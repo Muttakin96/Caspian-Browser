@@ -26,7 +26,8 @@ A stage is complete only when its exit criteria are verified and documentation i
 - [x] Define initial application-owned browser engine/session contract.
 - [x] Define tab, profile, and live-session ownership/lifecycle policy.
 - [x] Implement process-retained workspace and normal-tab metadata persistence; keep private metadata memory-only.
-- [ ] Implement bounded live-session manager and LRU eviction.
+- [x] Implement application-owned two-session live-session manager and inactive-session LRU eviction.
+- [ ] Wire the manager into the retained application workspace after the engine adapter is available.
 - [ ] Implement Cefrium adapter against the resolved SDK API.
 - [x] Approve Arcane identity with premium-minimal visual direction.
 - [x] Implement first presentation-only browser shell in native XML.
