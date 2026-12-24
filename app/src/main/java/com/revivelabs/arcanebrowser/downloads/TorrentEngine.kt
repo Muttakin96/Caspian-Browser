@@ -232,6 +232,7 @@ class TorrentEngine(
             pausedIds -= recordId
             pausedStates.remove(recordId)
             persistedStates.remove(recordId)
+            persistedNames.remove(recordId)
             publishSnapshots()
         }
     }
@@ -245,6 +246,7 @@ class TorrentEngine(
         pausedIds -= id
         pausedStates.remove(id)
         persistedStates.remove(id)
+        persistedNames.remove(id)
         latestSnapshots.remove(id)
         store.remove(id, deletePayload)
         publishSnapshots()
