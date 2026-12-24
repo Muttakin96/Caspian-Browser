@@ -119,7 +119,7 @@ A stage is complete only when its implementation, required documentation, and fi
 - [ ] Final privacy, filtering, and isolation verification (deferred).
 
 ## Stage 6 — Media and downloads
-**Status: Browser downloads, media bridge, and torrent engine foundation implemented in source; UI/background integration and verification deferred**
+**Status: Browser downloads, media bridge, torrent UI, native engine, and background execution implemented in source; final verification deferred**
 
 - [x] Per-download destination choice: public Downloads default or Android document picker.
 - [x] App-specific staging and MediaStore/SAF publishing without broad storage permissions.
