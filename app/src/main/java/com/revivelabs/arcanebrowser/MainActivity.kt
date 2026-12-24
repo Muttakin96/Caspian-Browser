@@ -700,13 +700,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun createTabCard(tab: BrowserTab, isSelected: Boolean): View {
+        val tabProfileId = tab.profileId ?: "default"
+        val tabPalette = preferences.appearancePalette(tabProfileId)
+        val tabAccent = preferences.customAccentColor(tabProfileId) ?: tabPalette.accentColor
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.TOP
             setPadding(dp(13), dp(12), dp(11), dp(10))
-            val tabProfileId = tab.profileId ?: "default"
-            val tabPalette = preferences.appearancePalette(tabProfileId)
-            val tabAccent = preferences.customAccentColor(tabProfileId) ?: tabPalette.accentColor
             background = GradientDrawable().apply {
                 cornerRadius = dp(16).toFloat()
                 setColor(tabPalette.surfaceColor)
@@ -795,6 +795,10 @@ class MainActivity : AppCompatActivity() {
         backButton.setColorFilter(accent)
         forwardButton.setColorFilter(accent)
         homeButton.setColorFilter(accent)
+        findViewById<ImageView>(R.id.privacy_button).setColorFilter(accent)
+        findViewById<ImageView>(R.id.profile_button).setColorFilter(accent)
+        findViewById<ImageView>(R.id.tabs_icon).setColorFilter(accent)
+        findViewById<ImageView>(R.id.menu_button).setColorFilter(accent)
         pageProgress.progressTintList = android.content.res.ColorStateList.valueOf(accent)
     }
 
