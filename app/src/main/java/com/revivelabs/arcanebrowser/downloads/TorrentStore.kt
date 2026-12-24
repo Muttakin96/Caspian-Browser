@@ -309,9 +309,9 @@ class TorrentStore(context: Context) {
         source = item.optString("source"),
         name = item.optString("name", "Torrent"),
         stagingPath = item.getString("stagingPath"),
-        metadataPath = item.optString("metadataPath").takeIf(String::isNotBlank),
+        metadataPath = nullableString(item, "metadataPath"),
         resumeDataPath = item.getString("resumeDataPath"),
-        destinationTree = item.optString("destinationTree").takeIf(String::isNotBlank),
+        destinationTree = nullableString(item, "destinationTree"),
         state = item.optString("state", "QUEUED"),
         addedAtMillis = item.optLong("addedAtMillis"),
         seedingStartedAtMillis = item.optLong("seedingStartedAtMillis"),
@@ -320,6 +320,12 @@ class TorrentStore(context: Context) {
         totalBytes = item.optLong("totalBytes"),
         downloadedBytes = item.optLong("downloadedBytes")
     )
+
+    private fun nullableString(item: JSONObject, key: String): String? {
+        val value = item.opt(key) ?: return null
+        if (value == JSONObject.NULL) return null
+        return value.toString().takeIf(String::isNotBlank)
+    }
 
     private fun magnetDisplayName(uri: String): String? =
         Regex("(?:^|&)dn=([^&]+)", RegexOption.IGNORE_CASE).find(uri.substringAfter('?'))
