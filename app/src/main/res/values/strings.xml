@@ -34,4 +34,11 @@
     <string name="permission_nfc">NFC</string>
     <string name="permission_notifications">Notifications</string>
     <string name="permission_other">Other device capability</string>
+    <string name="location_access">Location access</string>
+    <string name="location_services_disabled">Turn on device location to let websites request your location. Websites will still need individual approval.</string>
+    <string name="location_access_explanation">Allow Arcane to use device location. Websites will still need your separate approval before receiving it.</string>
+    <string name="location_access_ready">Device location access is ready. Websites will still ask separately.</string>
+    <string name="location_access_denied">Device location access was not granted.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="continue_label">Continue</string>
 </resources>
