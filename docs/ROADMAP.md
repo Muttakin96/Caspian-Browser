@@ -89,7 +89,10 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Delete Cefrium-owned profile data through its public API; honor deferred deletion when the engine has already opened the profile during this process.
 - [x] Remove Arcane bookmarks, history, search preferences, and saved website permissions when deleting a profile.
 - [x] Scope search provider preference and download observation/history by profile.
-- [ ] Appearance, toolbar, controls, and remaining per-profile preferences.
+- [x] Add an independent Customize profile selector that does not change the profile inherited by new tabs.
+- [x] Add per-profile Arcane Violet, Midnight Blue, and Obsidian palettes plus optional custom accent color.
+- [x] Add per-profile Home shortcut visibility and compact toolbar spacing while retaining back/forward, tabs, and More.
+- [ ] Extend palette application to all browser and tab-overview surfaces; complete visual polish and verification.
 - [x] Establish shared restrained motion primitives for screen transitions and screen entrance; extend consistently to tab cards, dialogs, and control feedback.
 - [ ] Complete motion polish and reduced-motion/accessibility verification.
 - [ ] Final profile isolation, deletion, and persistence verification (deferred).
