@@ -25,7 +25,7 @@ This preserves shared private cookies and site storage across page-session evict
 
 ## Source implementation
 
-`BrowserSessionManager` now owns the keeper separately from tab sessions, creates it through the engine-neutral `BrowserEngine` contract with a private configuration and no-op listener, detaches its surface immediately, reserves one page-session slot, and includes it in lifecycle forwarding and live-session accounting. Callers must synchronize keeper presence with `TabWorkspace`; the final private page session must close before the keeper is released.
+`BrowserSessionManager` now owns the keeper separately from tab sessions, creates it through the engine-neutral `BrowserEngine` contract with a private configuration and no-op listener, detaches its surface immediately, reserves one page-session slot, and includes it in lifecycle forwarding and live-session accounting. Synchronization also rebinds the detached keeper to a recreated Activity by briefly attaching and detaching its surface. Callers must synchronize keeper presence with `TabWorkspace`; the final private page session must close before the keeper is released.
 
 ## Verification gate
 
