@@ -61,6 +61,7 @@ class TorrentEngine(
     private val pausedIds = ConcurrentHashMap.newKeySet<String>()
     private val pausedStates = ConcurrentHashMap<String, String>()
     private val persistedStates = ConcurrentHashMap<String, String>()
+    private val persistedNames = ConcurrentHashMap<String, String>()
     private val publishingIds = ConcurrentHashMap.newKeySet<String>()
     private val publicationFailedIds = ConcurrentHashMap.newKeySet<String>()
     private val publicationExecutor = Executors.newSingleThreadExecutor { task ->
@@ -339,9 +340,11 @@ class TorrentEngine(
     }
 
     private fun persistState(id: String, state: String, name: String? = null) {
-        if (persistedStates[id] != state || name != null) {
-            store.update(id, state, name)
+        val normalizedName = name?.takeIf(String::isNotBlank)
+        if (persistedStates[id] != state || (normalizedName != null && persistedNames[id] != normalizedName)) {
+            store.update(id, state, normalizedName)
             persistedStates[id] = state
+            if (normalizedName != null) persistedNames[id] = normalizedName
         }
     }
 
@@ -380,7 +383,7 @@ class TorrentEngine(
                     isPaused = paused
                 )
                 latestSnapshots[id] = snapshot
-                if (!paused) persistState(id, status.state().name)
+                if (!paused) persistState(id, status.state().name, status.name())
                 listener?.onChanged(snapshot)
             }
         }
