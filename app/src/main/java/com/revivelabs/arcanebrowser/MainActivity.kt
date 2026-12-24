@@ -682,11 +682,12 @@ class MainActivity : AppCompatActivity() {
             val progress = if (record.totalBytes > 0) {
                 " · ${(record.receivedBytes * 100 / record.totalBytes).coerceIn(0, 100)}%"
             } else ""
-            "$name\
-${record.state.lowercase().replace('_', ' ')}$progress"
+            "$name\n${record.state.lowercase().replace('_', ' ')}$progress"
         } + torrents.map { record ->
-            "${record.name}\
-Torrent · ${record.state.lowercase().replace('_', ' ')}"
+            val snapshot = app.torrentSnapshot(record.id)
+            val percent = snapshot?.let { " · ${(it.progress * 100).toInt()}%" }
+                ?: if (record.state in setOf("COMPLETED", "SEEDING")) " · 100%" else ""
+            "${record.name}\nTorrent · ${record.state.lowercase().replace('_', ' ')}$percent"
         }
         AlertDialog.Builder(this)
             .setTitle(R.string.downloads)
