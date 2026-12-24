@@ -53,6 +53,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var permissionStore: BrowserPermissionStore
     private val permissionDialogs = mutableMapOf<String, AlertDialog>()
     private lateinit var downloadCoordinator: BrowserDownloadCoordinator
+    private var pendingDownloadDialog: AlertDialog? = null
     private val chooseDownloadDestination =
         registerForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
             val app = application as ArcaneApplication
@@ -411,7 +412,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showDownloadDestinationDialog(request: BrowserDownloadRequest) {
-        AlertDialog.Builder(this)
+        val app = application as ArcaneApplication
+        val dialog = AlertDialog.Builder(this)
             .setTitle(R.string.download_title)
             .setMessage(request.suggestedName)
             .setItems(
@@ -420,7 +422,6 @@ class MainActivity : AppCompatActivity() {
                     getString(R.string.download_choose_location)
                 )
             ) { _, choice ->
-                val app = application as ArcaneApplication
                 when (choice) {
                     0 -> {
                         app.pendingDownloadRequest = null
@@ -436,14 +437,18 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
-            .setOnCancelListener {
-                val app = application as ArcaneApplication
-                if (app.pendingDownloadRequest === request) {
-                    app.pendingDownloadRequest = null
-                    request.cancel()
-                }
+            .create()
+        dialog.setOnCancelListener {
+            if (app.pendingDownloadRequest === request) {
+                app.pendingDownloadRequest = null
+                request.cancel()
             }
-            .show()
+        }
+        dialog.setOnDismissListener {
+            if (pendingDownloadDialog === dialog) pendingDownloadDialog = null
+        }
+        pendingDownloadDialog = dialog
+        dialog.show()
     }
 
     private fun beginDownload(request: BrowserDownloadRequest, destination: Uri?) {
@@ -715,6 +720,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun closeTab(tab: BrowserTab) {
+        val app = application as ArcaneApplication
+        if (app.pendingDownloadRequest?.tabId == tab.id) {
+            app.pendingDownloadRequest?.cancel()
+            app.pendingDownloadRequest = null
+            app.isPickingDownloadDestination = false
+            pendingDownloadDialog?.dismiss()
+        }
         sessions.closeTab(tab.id)
         workspace.closeTab(tab.id)
         synchronizePrivateContext()
