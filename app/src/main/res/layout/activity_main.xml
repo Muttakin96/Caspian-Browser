@@ -31,7 +31,7 @@
                 <ImageView android:layout_width="48dp" android:layout_height="48dp" android:padding="14dp" android:src="@drawable/ic_tabs" android:tint="@color/arcane_icon" />
                 <TextView android:id="@+id/tab_count" android:layout_width="15dp" android:layout_height="15dp" android:layout_gravity="top|end" android:layout_marginTop="8dp" android:layout_marginEnd="6dp" android:background="@drawable/bg_tab_count" android:gravity="center" android:text="1" android:textColor="@color/arcane_text" android:textSize="8sp" android:textStyle="bold" />
             </FrameLayout>
-            <ImageView android:layout_width="48dp" android:layout_height="48dp" android:contentDescription="@string/menu" android:padding="14dp" android:src="@drawable/ic_more" android:tint="@color/arcane_icon" />
+            <ImageView android:layout_width="48dp" android:layout_height="48dp" android:id="@+id/menu_button" android:contentDescription="@string/menu" android:padding="14dp" android:src="@drawable/ic_more" android:tint="@color/arcane_icon" />
         </LinearLayout>
     </LinearLayout>
     <include layout="@layout/view_tab_overview" />
