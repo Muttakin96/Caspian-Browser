@@ -41,7 +41,7 @@ class SettingsActivity : AppCompatActivity() {
             textSize = 34f
             setTextColor(Color.rgb(182, 178, 194))
             gravity = Gravity.CENTER
-            contentDescription = getString(android.R.string.cancel)
+            contentDescription = getString(R.string.back)
             setOnClickListener { finish() }
         }
         header.addView(back, LinearLayout.LayoutParams(dp(42), dp(44)))
