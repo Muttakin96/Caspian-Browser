@@ -7,6 +7,7 @@ import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadObserver
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRecord
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadSubscription
+import com.revivelabs.arcanebrowser.profiles.BrowserProfileStore
 import com.revivelabs.arcanebrowser.storage.DownloadFileStore
 import java.util.concurrent.ExecutorService
 
@@ -14,6 +15,7 @@ import java.util.concurrent.ExecutorService
 class BrowserDownloadCoordinator(
     context: Context,
     private val sessions: BrowserSessionManager,
+    private val profiles: BrowserProfileStore,
     private val publisher: ExecutorService
 ) {
     private val fileStore = DownloadFileStore(context)
@@ -21,22 +23,17 @@ class BrowserDownloadCoordinator(
     private val publishingPaths = mutableSetOf<String>()
     private val privatePaths = mutableMapOf<String, String>()
     private val privateDestinations = mutableMapOf<String, PrivateDestination>()
-    private val normalSubscription: BrowserDownloadSubscription
+    private val normalSubscriptions = mutableMapOf<String, BrowserDownloadSubscription>()
     private var privateSubscription: BrowserDownloadSubscription? = null
 
     init {
         fileStore.cleanupPrivateStaging()
-        normalSubscription = sessions.observeDownloads(
-            "default",
-            false,
-            BrowserDownloadObserver(::onDownloadChanged)
-        )
-        sessions.getDownloads("default", false) { downloads ->
-            downloads.forEach(::onDownloadChanged)
-        }
+        syncNormalProfiles()
+        refresh()
     }
 
     fun beginDownload(request: BrowserDownloadRequest, destination: Uri?): Boolean {
+        syncNormalProfiles()
         val stagingPath = runCatching {
             fileStore.stagingPath(request.suggestedName, request.isPrivate)
         }.getOrElse {
@@ -56,9 +53,7 @@ class BrowserDownloadCoordinator(
     fun setPrivateContextActive(active: Boolean) {
         if (active && privateSubscription == null) {
             privateSubscription = sessions.observeDownloads(
-                null,
-                true,
-                BrowserDownloadObserver(::onDownloadChanged)
+                null, true, BrowserDownloadObserver(::onDownloadChanged)
             )
         } else if (!active) {
             privateSubscription?.close()
@@ -72,12 +67,31 @@ class BrowserDownloadCoordinator(
     }
 
     fun refresh(onComplete: (() -> Unit)? = null) {
-        sessions.getDownloads("default", false) { downloads ->
-            records.clear()
-            downloads.forEach(::onDownloadChanged)
+        syncNormalProfiles()
+        val profileIds = profiles.profiles().map { it.id }
+        if (profileIds.isEmpty()) {
             onComplete?.invoke()
+            return
+        }
+        var remaining = profileIds.size
+        profileIds.forEach { profileId ->
+            sessions.getDownloads(profileId, false) { downloads ->
+                downloads.forEach(::onDownloadChanged)
+                remaining--
+                if (remaining == 0) onComplete?.invoke()
+            }
         }
     }
+
+    fun removeProfile(profileId: String) {
+        normalSubscriptions.remove(profileId)?.close()
+        records.entries.removeAll { it.value.profileId == profileId }
+    }
+
+    fun hasActiveDownloads(profileId: String): Boolean =
+        records.values.any {
+            it.profileId == profileId && it.state == "IN_PROGRESS"
+        }
 
     fun records(): List<BrowserDownloadRecord> =
         records.values.sortedByDescending(BrowserDownloadRecord::startTimeMillis)
@@ -90,16 +104,31 @@ class BrowserDownloadCoordinator(
         fileStore.forgetDisplayName(record.filePath)
     }
 
+    private fun syncNormalProfiles() {
+        profiles.profiles().forEach { profile ->
+            if (normalSubscriptions.containsKey(profile.id)) return@forEach
+            normalSubscriptions[profile.id] = sessions.observeDownloads(
+                profile.id, false, BrowserDownloadObserver(::onDownloadChanged)
+            )
+        }
+        val validIds = profiles.profiles().mapTo(mutableSetOf()) { it.id }
+        normalSubscriptions.keys.toList().filterNot(validIds::contains).forEach(::removeProfile)
+    }
+
+    private fun recordKey(record: BrowserDownloadRecord) =
+        "${record.profileId ?: "default"}|${record.id}"
+
     private fun onDownloadChanged(record: BrowserDownloadRecord) {
+        val key = recordKey(record)
         val previousPath = if (record.isPrivate) {
             privatePaths[record.id].orEmpty()
         } else {
-            records[record.id]?.filePath.orEmpty()
+            records[key]?.filePath.orEmpty()
         }
         if (record.isPrivate) {
             if (record.filePath.isNotBlank()) privatePaths[record.id] = record.filePath
         } else {
-            records[record.id] = record
+            records[key] = record
         }
 
         if (record.state == "CANCELED") {
@@ -133,12 +162,8 @@ class BrowserDownloadCoordinator(
                     fileStore.publishToUri(record.filePath, target.destination)
                 }
             }
-            synchronized(publishingPaths) {
-                publishingPaths.remove(record.filePath)
-            }
-            if (result.isFailure && record.isPrivate) {
-                fileStore.discard(record.filePath)
-            }
+            synchronized(publishingPaths) { publishingPaths.remove(record.filePath) }
+            if (result.isFailure && record.isPrivate) fileStore.discard(record.filePath)
         }
     }
 
