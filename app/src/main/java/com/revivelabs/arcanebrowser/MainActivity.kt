@@ -206,7 +206,7 @@ class MainActivity : AppCompatActivity() {
     private fun navigate(input: String) {
         val value = input.trim()
         if (value.isEmpty()) return
-        val url = if (value.contains("://")) value else "https://$value"
+        val url = resolveDestination(value)
         val tab = workspace.selectedTab()
         workspace.updateTab(tab.id, url, tab.title)
         activeSession?.view?.visibility = View.VISIBLE
