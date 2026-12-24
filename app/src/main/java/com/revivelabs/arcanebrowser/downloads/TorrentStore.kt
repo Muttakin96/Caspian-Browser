@@ -1,0 +1,234 @@
+package com.revivelabs.arcanebrowser.downloads
+
+import android.content.Context
+import android.net.Uri
+import android.os.Environment
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.io.IOException
+import java.util.UUID
+
+enum class TorrentSourceType { MAGNET, TORRENT_FILE }
+
+data class TorrentRecord(
+    val id: String,
+    val sourceType: TorrentSourceType,
+    val source: String,
+    val name: String,
+    val stagingPath: String,
+    val metadataPath: String?,
+    val resumeDataPath: String,
+    val destinationTree: String?,
+    val state: String,
+    val addedAtMillis: Long,
+    val seedingStartedAtMillis: Long,
+    val uploadedBytesAtSeedStart: Long
+)
+
+/**
+ * Durable app-owned torrent metadata and private staging paths.
+ * Native libtorrent handles are deliberately not persisted here.
+ */
+class TorrentStore(context: Context) {
+    private val appContext = context.applicationContext
+    private val preferences = appContext.getSharedPreferences("arcane_torrents", Context.MODE_PRIVATE)
+    private val root = File(
+        appContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: appContext.filesDir,
+        ".arcane-torrents"
+    ).apply {
+        if (!exists() && !mkdirs()) throw IllegalStateException("Could not create torrent storage")
+    }
+
+    @Synchronized
+    fun records(): List<TorrentRecord> = readRecords().sortedByDescending(TorrentRecord::addedAtMillis)
+
+    @Synchronized
+    @Throws(IOException::class)
+    fun addMagnet(uri: String): TorrentRecord {
+        val normalized = uri.trim()
+        require(normalized.startsWith("magnet:?", ignoreCase = true)) { "Invalid magnet URI" }
+        val id = UUID.randomUUID().toString()
+        val directory = createTorrentDirectory(id)
+        return TorrentRecord(
+            id = id,
+            sourceType = TorrentSourceType.MAGNET,
+            source = normalized,
+            name = magnetDisplayName(normalized) ?: "Magnet download",
+            stagingPath = directory.absolutePath,
+            metadataPath = null,
+            resumeDataPath = File(directory, "resume.dat").absolutePath,
+            destinationTree = null,
+            state = "QUEUED",
+            addedAtMillis = System.currentTimeMillis(),
+            seedingStartedAtMillis = 0L,
+            uploadedBytesAtSeedStart = 0L
+        ).also(::put)
+    }
+
+    @Synchronized
+    @Throws(IOException::class)
+    fun importTorrentFile(uri: Uri, displayName: String?): TorrentRecord {
+        val id = UUID.randomUUID().toString()
+        val directory = createTorrentDirectory(id)
+        val metadata = File(directory, "metadata.torrent")
+        try {
+            val input = appContext.contentResolver.openInputStream(uri)
+                ?: throw IOException("Could not open torrent file")
+            input.use { source ->
+                metadata.outputStream().use { output -> source.copyTo(output) }
+            }
+            if (metadata.length() == 0L) throw IOException("Torrent file is empty")
+        } catch (error: Exception) {
+            directory.deleteRecursively()
+            if (error is IOException) throw error
+            throw IOException("Could not import torrent file", error)
+        }
+        return TorrentRecord(
+            id = id,
+            sourceType = TorrentSourceType.TORRENT_FILE,
+            source = "",
+            name = displayName?.substringAfterLast('/')?.substringAfterLast('\\')
+                ?.substringBeforeLast('.')
+                ?.takeIf(String::isNotBlank) ?: "Torrent",
+            stagingPath = directory.absolutePath,
+            metadataPath = metadata.absolutePath,
+            resumeDataPath = File(directory, "resume.dat").absolutePath,
+            destinationTree = null,
+            state = "QUEUED",
+            addedAtMillis = System.currentTimeMillis(),
+            seedingStartedAtMillis = 0L,
+            uploadedBytesAtSeedStart = 0L
+        ).also(::put)
+    }
+
+    @Synchronized
+    fun setDestinationTree(id: String, uri: Uri?) {
+        val record = find(id) ?: return
+        if (uri != null) {
+            appContext.contentResolver.takePersistableUriPermission(
+                uri,
+                android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                    android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            )
+        }
+        put(record.copy(destinationTree = uri?.toString()))
+    }
+
+    @Synchronized
+    fun update(
+        id: String,
+        state: String,
+        name: String? = null,
+        seedingStartedAtMillis: Long? = null,
+        uploadedBytesAtSeedStart: Long? = null
+    ) {
+        val record = find(id) ?: return
+        put(record.copy(
+            state = state,
+            name = name ?: record.name,
+            seedingStartedAtMillis = seedingStartedAtMillis ?: record.seedingStartedAtMillis,
+            uploadedBytesAtSeedStart = uploadedBytesAtSeedStart ?: record.uploadedBytesAtSeedStart
+        ))
+    }
+
+    @Synchronized
+    fun remove(id: String, deletePayload: Boolean): Boolean {
+        val record = find(id) ?: return false
+        val remaining = readRecords().filterNot { it.id == id }
+        if (!preferences.edit().putString(KEY_RECORDS, encode(remaining)).commit()) return false
+        runCatching {
+            val directory = File(record.stagingPath).canonicalFile
+            if (directory.parentFile == root.canonicalFile) {
+                if (deletePayload) directory.deleteRecursively()
+                else {
+                    File(record.resumeDataPath).delete()
+                    record.metadataPath?.let(::File)?.delete()
+                }
+            }
+        }
+        record.destinationTree?.let { value ->
+            runCatching {
+                appContext.contentResolver.releasePersistableUriPermission(
+                    Uri.parse(value),
+                    android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                        android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
+            }
+        }
+        return true
+    }
+
+    fun stagingDirectory(record: TorrentRecord): File =
+        File(record.stagingPath).canonicalFile.also {
+            require(it.parentFile == root.canonicalFile) { "Invalid torrent staging path" }
+        }
+
+    private fun createTorrentDirectory(id: String): File =
+        File(root, id).also {
+            if (!it.mkdirs()) throw IOException("Could not create torrent staging directory")
+        }
+
+    private fun find(id: String): TorrentRecord? = readRecords().firstOrNull { it.id == id }
+
+    private fun put(record: TorrentRecord) {
+        val records = readRecords().filterNot { it.id == record.id } + record
+        check(preferences.edit().putString(KEY_RECORDS, encode(records)).commit()) {
+            "Could not persist torrent record"
+        }
+    }
+
+    private fun readRecords(): List<TorrentRecord> {
+        val array = runCatching {
+            JSONArray(preferences.getString(KEY_RECORDS, "[]"))
+        }.getOrElse { return emptyList() }
+        return buildList {
+            for (index in 0 until array.length()) {
+                val item = array.optJSONObject(index) ?: continue
+                runCatching { decode(item) }.getOrNull()?.let(::add)
+            }
+        }
+    }
+
+    private fun encode(records: List<TorrentRecord>): String = JSONArray().apply {
+        records.forEach { record ->
+            put(JSONObject().apply {
+                put("id", record.id)
+                put("sourceType", record.sourceType.name)
+                put("source", record.source)
+                put("name", record.name)
+                put("stagingPath", record.stagingPath)
+                put("metadataPath", record.metadataPath)
+                put("resumeDataPath", record.resumeDataPath)
+                put("destinationTree", record.destinationTree)
+                put("state", record.state)
+                put("addedAtMillis", record.addedAtMillis)
+                put("seedingStartedAtMillis", record.seedingStartedAtMillis)
+                put("uploadedBytesAtSeedStart", record.uploadedBytesAtSeedStart)
+            })
+        }
+    }.toString()
+
+    private fun decode(item: JSONObject) = TorrentRecord(
+        id = item.getString("id"),
+        sourceType = TorrentSourceType.valueOf(item.getString("sourceType")),
+        source = item.optString("source"),
+        name = item.optString("name", "Torrent"),
+        stagingPath = item.getString("stagingPath"),
+        metadataPath = item.optString("metadataPath").takeIf(String::isNotBlank),
+        resumeDataPath = item.getString("resumeDataPath"),
+        destinationTree = item.optString("destinationTree").takeIf(String::isNotBlank),
+        state = item.optString("state", "QUEUED"),
+        addedAtMillis = item.optLong("addedAtMillis"),
+        seedingStartedAtMillis = item.optLong("seedingStartedAtMillis"),
+        uploadedBytesAtSeedStart = item.optLong("uploadedBytesAtSeedStart")
+    )
+
+    private fun magnetDisplayName(uri: String): String? =
+        Regex("(?:^|&)dn=([^&]+)", RegexOption.IGNORE_CASE).find(uri.substringAfter('?'))
+            ?.groupValues?.getOrNull(1)?.replace('+', ' ')
+
+    private companion object {
+        const val KEY_RECORDS = "records_json"
+    }
+}
