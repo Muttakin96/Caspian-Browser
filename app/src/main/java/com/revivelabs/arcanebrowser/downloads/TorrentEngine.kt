@@ -90,8 +90,8 @@ class TorrentEngine(
                 AlertType.METADATA_RECEIVED -> captureMetadataSave(alert as TorrentAlert<*>)
                 AlertType.SAVE_RESUME_DATA -> persistResumeData(alert as SaveResumeDataAlert)
                 AlertType.TORRENT_REMOVED -> captureTorrentRemoved(alert as TorrentRemovedAlert)
+                AlertType.TORRENT_FINISHED -> captureTorrentFinished(alert as TorrentAlert<*>)
                 AlertType.STATE_UPDATE,
-                AlertType.TORRENT_FINISHED,
                 AlertType.METADATA_FAILED -> worker.execute(::publishSnapshots)
                 else -> Unit
             }
@@ -358,6 +358,28 @@ class TorrentEngine(
             persistState(id, "DOWNLOADING", name)
         }
         publishSnapshots()
+    }
+
+    private fun captureTorrentFinished(alert: TorrentAlert<*>) {
+        val handle = alert.handle()
+        val id = runCatching { recordsByPath[File(handle.savePath()).absolutePath] }.getOrNull()
+        if (id != null && !preferences.torrentSeedingEnabled()) {
+            runCatching {
+                handle.unsetFlags(TorrentFlags.AUTO_MANAGED)
+                handle.pause()
+            }
+            worker.execute {
+                pausedIds += id
+                pausedStates[id] = "COMPLETED"
+                persistState(id, "COMPLETED")
+                if (handle.isValid) runCatching {
+                    handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT)
+                }
+                publishSnapshots()
+            }
+        } else {
+            worker.execute(::publishSnapshots)
+        }
     }
 
     private fun captureMetadataSave(alert: TorrentAlert<*>) {
