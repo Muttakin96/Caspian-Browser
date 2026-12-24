@@ -77,6 +77,9 @@ class CefriumBrowserEngine : BrowserEngine {
         }
     }
 
+    override fun deleteProfile(profileId: String): Boolean =
+        CefriumProfile.delete(profileId)
+
     private fun resolveProfile(profileId: String?, isPrivate: Boolean): CefriumProfile =
         when {
             isPrivate -> CefriumProfile.incognito()
