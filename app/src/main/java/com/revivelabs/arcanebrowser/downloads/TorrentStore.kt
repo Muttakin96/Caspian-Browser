@@ -119,12 +119,15 @@ class TorrentStore(context: Context) {
     @Synchronized
     fun setDestinationTree(id: String, uri: Uri?) {
         val record = find(id) ?: return
-        if (uri != null) {
-            appContext.contentResolver.takePersistableUriPermission(
-                uri,
-                android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                    android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-            )
+        val flags = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
+            android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        if (uri != null && uri.toString() != record.destinationTree) {
+            appContext.contentResolver.takePersistableUriPermission(uri, flags)
+        }
+        record.destinationTree?.takeIf { it != uri?.toString() }?.let { previous ->
+            runCatching {
+                appContext.contentResolver.releasePersistableUriPermission(Uri.parse(previous), flags)
+            }
         }
         put(record.copy(destinationTree = uri?.toString(), publishedAtMillis = 0L))
     }
