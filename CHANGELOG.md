@@ -8,4 +8,6 @@ Notable project changes are recorded here. Entries describe repository changes, 
 - Pinned the initial Android/Gradle/Cefrium toolchain baseline and documented the lack of build verification.
 - Added Cefrium SDK and documented AndroidX runtime dependencies; engine browser creation remains unimplemented.
 - Added generated Arcane portal artwork in adaptive Android launcher resource format.
-- Added ADR 0004 and updated architecture, roadmap, testing, and setup documentation.
+- Added the application-owned browser engine/session contract without Cefrium types.
+- Recorded that the overall UI direction remains undecided pending design approval.
+- Updated architecture, roadmap, testing, and decision records.

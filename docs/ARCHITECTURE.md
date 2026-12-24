@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Initial Android scaffold; browser-domain and engine lifecycle architecture remain to be designed.
+**Status:** Initial Android scaffold and application-owned engine contract; Cefrium adapter and browser lifecycle remain to be implemented.
 
 ## Goals
 - Android-first delivery.
@@ -18,20 +18,20 @@ Cefrium SDK/plugin are pinned to `0.23.0`. Documented ABIs: `arm64-v8a`, `armeab
 
 ## Engine boundary
 
-Cefrium is the selected initial engine, not the architecture itself. Keep it behind an application-owned browser-engine contract. Cefrium-specific classes, lifecycle behavior, storage formats, and assumptions must not leak into browser-domain or UI code. Engine-specific behavior belongs inside its adapter or an explicitly capability-gated extension.
+Cefrium is the selected initial engine, not the architecture itself. The application-owned contract lives in `engine/api`; Cefrium-specific classes, lifecycle behavior, storage formats, and assumptions must not leak into browser-domain or UI code. The contract currently covers session creation, rendering View, navigation, loading/navigation state, host pause/resume, and close. Add capabilities only when a feature needs them.
 
 Future engines must be evaluated on capabilities, Android/web compatibility, performance, security, licensing, and maintenance. No future engine is preselected.
 
 ## UI technology
 
-Use native Android Views with XML layouts. Jetpack Compose is not part of the initial stack. Prefer native Views for custom components and animations without unnecessary rendering or lifecycle complexity.
+Use native Android Views with XML layouts. Jetpack Compose is not part of the initial stack. The overall visual design and browser screen layout are not yet finalized; the current activity is only a placeholder shell.
 
 ## Initial source organization
 
-Keep one app module. Organize by responsibility as implementation grows:
+Keep one app module. Organize by responsibility:
+- `engine/api`: application-owned engine contracts and navigation state.
+- `engine/cefrium`: future Cefrium adapter.
 - `browser`: browser-level state and navigation coordination.
-- `engine/api`: application-owned engine contracts and capability definitions.
-- `engine/cefrium`: Cefrium adapter.
 - `tabs`, `profiles`, `bookmarks`, `history`, `downloads`, `privacy`, `settings`, `storage`: feature/data responsibilities.
 - `ui`: screens, reusable Views, XML layouts, and presentation resources.
 
@@ -39,8 +39,8 @@ These are package responsibilities, not a commitment to create a Gradle module p
 
 ## State and lifecycle
 
-Cefrium's View API creates a surface-backed browser with `CefriumBrowser.createWithSurface(activity)`. Its documented lifecycle requires forwarding `onPause()` / `onResume()` and calling `close()` when finished; browser methods are UI-thread-only. Do not instantiate it in the initial activity shell. Define ownership and cleanup around tabs, profiles, activity recreation, and process death before wiring it into UI.
+Cefrium's surface API creates a browser with `CefriumBrowser.createWithSurface(activity)`; the browser exposes a surface container and requires host pause/resume forwarding and explicit `close()`. Its public API is UI-thread-only. Do not instantiate it in the activity shell. Define ownership and cleanup around tabs, profiles, activity recreation, and process death before wiring it into UI.
 
 ## Current implementation boundary
 
-The initial activity is a visual shell only. It does not create a browser, navigate, or persist state. Cefrium is declared as a dependency but is not yet invoked.
+The initial activity is a visual shell only. The engine contract is defined but no adapter or browser session exists. Cefrium is declared as a dependency but is not yet invoked.

@@ -21,12 +21,13 @@ A stage is complete only when its exit criteria are verified and documentation i
 **Exit criteria:** The project builds reproducibly, launcher identity is established, and setup is documented and verified.
 
 ## Stage 1 — Browser architecture and shell
-**Status: Planned**
+**Status: In progress**
 
-- Define browser-domain state and lifecycle ownership.
-- Define engine contract and capability model.
-- Implement Cefrium adapter without leaking engine types into UI/domain contracts.
-- Design tab/profile lifecycle before creating engine instances.
+- [x] Define initial application-owned browser engine/session contract.
+- [ ] Define tab and profile ownership/lifecycle.
+- [ ] Implement Cefrium adapter against the resolved SDK API.
+- [ ] Finalize overall UI direction and browser screen structure.
+- [ ] Implement browser shell after design approval.
 
 ## Stage 2 — Cefrium integration
 **Status: Planned**
