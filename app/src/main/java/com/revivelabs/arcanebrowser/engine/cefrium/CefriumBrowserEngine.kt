@@ -28,7 +28,7 @@ class CefriumBrowserEngine : BrowserEngine {
                 )
             else -> CefriumBrowser.createWithSurface(activity)
         }
-        return CefriumBrowserSession(browser, activity, listener)
+        return CefriumBrowserSession(browser, activity, listener, configuration.isPrivate)
     }
     override fun observeDownloads(
         profileId: String?,
