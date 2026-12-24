@@ -161,6 +161,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        if (isFinishing) {
+            val app = application as ArcaneApplication
+            app.pendingDownloadRequest?.cancel()
+            app.pendingDownloadRequest = null
+            app.isPickingDownloadDestination = false
+        }
         if (::sessions.isInitialized) {
             if (isFinishing && ::downloadCoordinator.isInitialized) {
                 downloadCoordinator.setPrivateContextActive(false)
