@@ -421,7 +421,10 @@ class SettingsActivity : AppCompatActivity() {
                 refreshCustomizationRows()
             }
             .setPositiveButton(R.string.save) { _, _ ->
-                val color = runCatching { Color.parseColor(field.text.toString().trim().let { if (it.startsWith("#")) it else "#$it" }) }.getOrNull()
+                val raw = field.text.toString().trim()
+                val color = if (Regex("^#?[0-9A-Fa-f]{6}$").matches(raw)) {
+                    runCatching { Color.parseColor(if (raw.startsWith("#")) raw else "#$raw") }.getOrNull()
+                } else null
                 if (color == null) Toast.makeText(this, R.string.invalid_accent, Toast.LENGTH_SHORT).show()
                 else {
                     preferences.setCustomAccentColor(color, customizeProfileId)
