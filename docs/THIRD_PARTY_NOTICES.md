@@ -14,3 +14,10 @@ Arcane Browser uses the EasyList and EasyPrivacy filter subscriptions for ad and
 - Maintainer credits: https://easylist.to/pages/about.html
 
 Arcane Browser uses the subscriptions as published and does not claim authorship of their rules.
+
+## libtorrent4j
+
+Arcane Browser uses libtorrent4j 2.1.0-39, including its Android native ABI artifacts, for BitTorrent protocol support. It is licensed under the MIT License.
+
+- Project: https://github.com/aldenml/libtorrent4j
+- License: https://github.com/aldenml/libtorrent4j/blob/master/LICENSE.md
