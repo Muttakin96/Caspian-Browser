@@ -84,13 +84,13 @@ class TorrentEngine(
 
         override fun alert(alert: Alert<*>) {
             when (alert.type()) {
-                AlertType.ADD_TORRENT -> onTorrentAdded(alert as AddTorrentAlert)
-                AlertType.METADATA_RECEIVED -> requestMetadataSave(alert as TorrentAlert<*>)
+                AlertType.ADD_TORRENT -> captureTorrentAdded(alert as AddTorrentAlert)
+                AlertType.METADATA_RECEIVED -> captureMetadataSave(alert as TorrentAlert<*>)
                 AlertType.SAVE_RESUME_DATA -> persistResumeData(alert as SaveResumeDataAlert)
-                AlertType.TORRENT_REMOVED -> onTorrentRemoved(alert as TorrentRemovedAlert)
+                AlertType.TORRENT_REMOVED -> captureTorrentRemoved(alert as TorrentRemovedAlert)
                 AlertType.STATE_UPDATE,
                 AlertType.TORRENT_FINISHED,
-                AlertType.METADATA_FAILED -> publishSnapshots()
+                AlertType.METADATA_FAILED -> worker.execute(::publishSnapshots)
                 else -> Unit
             }
         }
@@ -254,8 +254,12 @@ class TorrentEngine(
         }
     }
 
-    private fun onTorrentRemoved(alert: TorrentRemovedAlert) {
+    private fun captureTorrentRemoved(alert: TorrentRemovedAlert) {
         val removedHandle = alert.handle()
+        worker.execute { onTorrentRemoved(removedHandle) }
+    }
+
+    private fun onTorrentRemoved(removedHandle: TorrentHandle) {
         val id = handles.entries.firstOrNull { it.value == removedHandle }?.key ?: return
         handles.remove(id)
         val deletePayload = pendingRemovalDeletePayload.remove(id) ?: false
@@ -313,10 +317,16 @@ class TorrentEngine(
         }
     }
 
-    private fun onTorrentAdded(alert: AddTorrentAlert) {
+    private fun captureTorrentAdded(alert: AddTorrentAlert) {
         val params = alert.params()
-        val id = recordsByPath[File(params.getSavePath()).absolutePath] ?: return
+        val savePath = File(params.getSavePath()).absolutePath
+        val name = params.name().takeIf(String::isNotBlank)
         val handle = alert.handle()
+        worker.execute { onTorrentAdded(savePath, name, handle) }
+    }
+
+    private fun onTorrentAdded(savePath: String, name: String?, handle: TorrentHandle) {
+        val id = recordsByPath[savePath] ?: return
         if (!handle.isValid) {
             val deleteAfterFailedAdd = pendingRemovalDeletePayload.remove(id)
             if (deleteAfterFailedAdd != null) {
@@ -337,14 +347,16 @@ class TorrentEngine(
             handle.pause()
             persistState(id, pausedStates[id] ?: "PAUSED")
         } else {
-            persistState(id, "DOWNLOADING", params.name().takeIf(String::isNotBlank))
+            persistState(id, "DOWNLOADING", name)
         }
         publishSnapshots()
     }
 
-    private fun requestMetadataSave(alert: TorrentAlert<*>) {
+    private fun captureMetadataSave(alert: TorrentAlert<*>) {
         val handle = alert.handle()
-        if (handle.isValid) runCatching { handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT) }
+        worker.execute {
+            if (handle.isValid) runCatching { handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT) }
+        }
     }
 
     private fun persistResumeData(alert: SaveResumeDataAlert) {
