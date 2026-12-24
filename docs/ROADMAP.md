@@ -69,7 +69,7 @@ A stage is complete only when implementation, documentation, and verification cr
 - [ ] Maintain accessible touch targets, keyboard/focus behavior, and compact familiar browser controls.
 
 ## Stage 5 — Rust networking core
-**Status: Initial asynchronous HTTP transport implemented in source; JNI integration and platform policy verification pending**
+**Status: Initial asynchronous HTTP transport implemented in source; runtime verification, JNI integration, and platform policy verification pending**
 
 - [x] Define the initial Rust HTTP request contract with explicit profile and operation identity.
 - [x] Add asynchronous HTTP GET/HEAD execution with bounded redirects, URL/header validation, a 15-second connect timeout, a 60-second response-header deadline, and a 30-second body inactivity timeout.
