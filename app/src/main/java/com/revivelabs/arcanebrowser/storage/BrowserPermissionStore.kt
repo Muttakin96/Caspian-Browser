@@ -88,6 +88,13 @@ class BrowserPermissionStore(context: Context) {
         privateDecisions.clear()
     }
 
+    fun deleteProfile(profileId: String) {
+        val prefix = "$profileId|"
+        preferences.edit().apply {
+            preferences.all.keys.filter { it.startsWith(prefix) }.forEach { remove(it) }
+        }.apply()
+    }
+
     private fun key(
         profileId: String?,
         origin: String,
