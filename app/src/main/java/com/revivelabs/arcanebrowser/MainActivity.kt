@@ -55,7 +55,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var permissionStore: BrowserPermissionStore
     private val permissionDialogs = mutableMapOf<String, AlertDialog>()
     private lateinit var downloadFileStore: DownloadFileStore
-    private val downloadTargets = mutableMapOf<Int, DownloadTarget>()
     private val downloadRecords = linkedMapOf<String, BrowserDownloadRecord>()
     private var normalDownloadSubscription: BrowserDownloadSubscription? = null
     private var privateDownloadSubscription: BrowserDownloadSubscription? = null
@@ -250,10 +249,6 @@ class MainActivity : AppCompatActivity() {
             handleDownloadRequest(request)
         }
 
-        override fun onDownloadUpdated(update: BrowserDownloadUpdate) {
-            handleDownloadUpdate(update)
-        }
-
         override fun onRendererTerminated(status: String, errorCode: Int) {
             if (workspace.selectedTab().id == tabId) {
                 isLoading = false
@@ -443,40 +438,27 @@ class MainActivity : AppCompatActivity() {
 
     private fun beginDownload(request: BrowserDownloadRequest, destination: Uri?) {
         val path = downloadFileStore.stagingPath(request.id, request.suggestedName)
-        downloadTargets[request.id] = DownloadTarget(path, destination)
         if (destination != null) runCatching {
             contentResolver.takePersistableUriPermission(destination, Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         }
-        downloadFileStore.rememberDestination(path, destination)
+        downloadFileStore.rememberDestination(path, destination, request.suggestedName)
         request.allow(path)
         Toast.makeText(this, R.string.download_started, Toast.LENGTH_SHORT).show()
-    }
-
-    private fun handleDownloadUpdate(update: BrowserDownloadUpdate) {
-        val target = downloadTargets[update.id] ?: return
-        if (update.isCanceled) {
-            downloadFileStore.discard(target.stagingPath)
-            downloadTargets.remove(update.id)
-            return
-        }
-        // Completion is handled by the profile observer, which survives tab eviction.
-        // Private-profile downloads are observed only while the private context exists.
     }
 
     private fun onProfileDownloadChanged(record: BrowserDownloadRecord) {
         if (!record.isPrivate) downloadRecords[record.id] = record
         if (record.state == "CANCELED" && record.filePath.isNotBlank()) {
             downloadFileStore.discard(record.filePath)
-            downloadTargets.entries.removeAll { it.value.stagingPath == record.filePath }
             return
         }
         if (record.state != "COMPLETE" || record.filePath.isBlank()) return
         if (!downloadFileStore.hasRememberedDestination(record.filePath)) return
         val destination = downloadFileStore.rememberedDestination(record.filePath)
-        downloadTargets.entries.removeAll { it.value.stagingPath == record.filePath }
         publishCompletedDownload(
             record.filePath,
-            record.filePath.substringAfterLast('/'),
+            downloadFileStore.rememberedFileName(record.filePath)
+                ?: record.filePath.substringAfterLast('/'),
             record.mimeType,
             destination
         )
@@ -529,11 +511,6 @@ class MainActivity : AppCompatActivity() {
             .setPositiveButton(android.R.string.ok, null)
             .show()
     }
-
-    private data class DownloadTarget(
-        val stagingPath: String,
-        val destination: Uri?
-    )
 
     private fun showLocationAccessSetup() {
         val locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
