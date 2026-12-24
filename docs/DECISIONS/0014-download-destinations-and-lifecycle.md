@@ -14,14 +14,16 @@ Cefrium 0.23.0 exposes a per-browser `CefriumDownloadClient` for the initial dec
 - Keep Cefrium types inside the Cefrium adapter and expose engine-neutral download request/update events.
 - Default downloads to the public Android Downloads collection, grouped under an Arcane folder.
 - Offer a per-download destination action that launches Android's document creation picker.
-- Download to an app-private staging file first. After completion, publish it through MediaStore for the default destination or copy it to the selected SAF URI.
+- Download to an app-specific external-storage staging file first. After completion, publish it through MediaStore for the default destination or copy it to the selected SAF URI. This avoids broad storage permission and keeps large staging files out of the app's internal data partition.
 - Do not request broad storage permissions.
-- Track download state independently of the initiating tab so tab eviction or closure does not silently discard an accepted download.
+- Track download state in an Application-owned coordinator through Cefrium's profile observer, independently of the initiating tab, Activity, or live browser session. Load the persistent profile's download list on process startup so interrupted downloads can be resumed.
+- Expose pause, resume, cancel, and remove-from-list actions in the Downloads view.
+- Keep private-profile observation in memory only while a private context exists; private download records are not shown in persistent download history.
 - Keep the initial download manager local; no backend or external service.
 
 ## Consequences
 
-The storage bridge must copy the completed staged file into the selected destination. This uses temporary local storage but avoids invalidly passing a content URI to an API that requires a filesystem path. Profile-level observer integration is required for reliable progress after the initiating browser closes and for restoring persistent-profile downloads after process restart.
+The storage bridge copies the completed staged file into the selected destination. This uses temporary app-specific external storage but avoids invalidly passing a content URI to an API that requires a filesystem path. The process-owned coordinator observes profile downloads independently of browser lifetime and restores persistent-profile download state after process restart. The UI and adapter remain engine-neutral; Cefrium profile observation and controls are confined to the adapter.
 
 ## Verification
 
