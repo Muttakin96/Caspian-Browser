@@ -57,3 +57,10 @@ fun interface BrowserDownloadObserver {
 fun interface BrowserDownloadSubscription {
     fun close()
 }
+
+enum class BrowserDownloadAction {
+    PAUSE,
+    RESUME,
+    CANCEL,
+    REMOVE
+}
