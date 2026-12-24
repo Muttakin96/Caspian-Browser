@@ -38,6 +38,9 @@
     <string name="clear_site_data">Clear site data?</string>
     <string name="clear_site_data_confirmation">Clear cookies and stored data for %1$s? This may sign you out and reset the site.</string>
     <string name="site_data_cleared">Site data cleared.</string>
+    <string name="filter_list_credits">Filter list credits</string>
+    <string name="filter_list_credits_summary">Sources and licenses for ad and tracker blocking</string>
+    <string name="filter_list_credits_message">Arcane Browser uses the EasyList and EasyPrivacy filter subscriptions for ad and tracker request blocking. The lists are maintained by The EasyList authors (https://easylist.to/).\n\nEasyList and EasyPrivacy are dual-licensed under the GNU General Public License version 3 or later, or the Creative Commons Attribution-ShareAlike 3.0 Unported license or later.\n\nEasyList: https://easylist.to/easylist/easylist.txt\nEasyPrivacy: https://easylist.to/easylist/easyprivacy.txt\nLicense: https://easylist.to/pages/licence.html</string>
     <string name="view_cookies">View cookies</string>
     <string name="site_cookies">Cookies for this site</string>
     <string name="site_cookies_empty">No cookies are stored for this site host.</string>
