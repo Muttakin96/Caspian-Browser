@@ -101,7 +101,7 @@ A stage is complete only when its implementation, required documentation, and fi
 - [ ] Final profile isolation, deletion, and persistence verification (deferred).
 
 ## Stage 5 — Privacy and content control
-**Status: Ad/tracker protection and profile site-data inventory/clearing implemented in source; cookie-level controls remain planned**
+**Status: Ad/tracker protection, site-data management, and cookie inspection/deletion implemented in source; private privacy controls remain planned**
 
 - [x] Load EasyList and EasyPrivacy through Cefrium's daily-cached filter-list loader.
 - [x] Enable request blocking by default for each normal profile, with a per-profile off switch.
@@ -112,7 +112,7 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Keep private browsing protected by default without persisting private site exceptions.
 - [ ] Add private-session-only site exceptions and complete private privacy controls.
 - [x] Add profile-scoped site-data inventory and per-site clear actions using Cefrium's profile API.
-- [ ] Add individual cookie inspection/deletion controls through Cefrium's experimental cookie manager API.
+- [x] Add per-site cookie inspection/deletion through Cefrium's experimental profile cookie manager; display metadata only, never cookie values.
 - [x] Profile-scoped website permission decisions; private decisions are ephemeral.
 - [ ] Final privacy, filtering, and isolation verification (deferred).
 
