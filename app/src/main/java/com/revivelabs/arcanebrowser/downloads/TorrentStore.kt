@@ -50,12 +50,13 @@ class TorrentStore(context: Context) {
         require(normalized.startsWith("magnet:?", ignoreCase = true)) { "Invalid magnet URI" }
         val id = UUID.randomUUID().toString()
         val directory = createTorrentDirectory(id)
+        val payload = createPayloadDirectory(directory)
         return TorrentRecord(
             id = id,
             sourceType = TorrentSourceType.MAGNET,
             source = normalized,
             name = magnetDisplayName(normalized) ?: "Magnet download",
-            stagingPath = directory.absolutePath,
+            stagingPath = payload.absolutePath,
             metadataPath = null,
             resumeDataPath = File(directory, "resume.dat").absolutePath,
             destinationTree = null,
@@ -71,6 +72,7 @@ class TorrentStore(context: Context) {
     fun importTorrentFile(uri: Uri, displayName: String?): TorrentRecord {
         val id = UUID.randomUUID().toString()
         val directory = createTorrentDirectory(id)
+        val payload = createPayloadDirectory(directory)
         val metadata = File(directory, "metadata.torrent")
         try {
             val input = appContext.contentResolver.openInputStream(uri)
@@ -91,7 +93,7 @@ class TorrentStore(context: Context) {
             name = displayName?.substringAfterLast('/')?.substringAfterLast('\\')
                 ?.substringBeforeLast('.')
                 ?.takeIf(String::isNotBlank) ?: "Torrent",
-            stagingPath = directory.absolutePath,
+            stagingPath = payload.absolutePath,
             metadataPath = metadata.absolutePath,
             resumeDataPath = File(directory, "resume.dat").absolutePath,
             destinationTree = null,
@@ -138,8 +140,9 @@ class TorrentStore(context: Context) {
         val remaining = readRecords().filterNot { it.id == id }
         if (!preferences.edit().putString(KEY_RECORDS, encode(remaining)).commit()) return false
         runCatching {
-            val directory = File(record.stagingPath).canonicalFile
-            if (directory.parentFile == root.canonicalFile) {
+            val payload = File(record.stagingPath).canonicalFile
+            val directory = payload.parentFile
+            if (payload.name == "payload" && directory?.parentFile == root.canonicalFile) {
                 if (deletePayload) directory.deleteRecursively()
                 else {
                     File(record.resumeDataPath).delete()
@@ -161,12 +164,20 @@ class TorrentStore(context: Context) {
 
     fun stagingDirectory(record: TorrentRecord): File =
         File(record.stagingPath).canonicalFile.also {
-            require(it.parentFile == root.canonicalFile) { "Invalid torrent staging path" }
+            require(
+                it.name == "payload" &&
+                    it.parentFile?.parentFile == root.canonicalFile
+            ) { "Invalid torrent staging path" }
         }
 
     private fun createTorrentDirectory(id: String): File =
         File(root, id).also {
             if (!it.mkdirs()) throw IOException("Could not create torrent staging directory")
+        }
+
+    private fun createPayloadDirectory(parent: File): File =
+        File(parent, "payload").also {
+            if (!it.mkdirs()) throw IOException("Could not create torrent payload directory")
         }
 
     private fun find(id: String): TorrentRecord? = readRecords().firstOrNull { it.id == id }
