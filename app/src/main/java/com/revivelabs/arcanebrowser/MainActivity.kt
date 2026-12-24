@@ -502,6 +502,9 @@ class MainActivity : AppCompatActivity() {
                     actions[index].second
                 ) { changed ->
                     if (changed) {
+                        if (actions[index].second == BrowserDownloadAction.REMOVE) {
+                            downloadCoordinator.forgetRecord(record)
+                        }
                         downloadCoordinator.refresh()
                     } else {
                         Toast.makeText(this, R.string.download_action_failed, Toast.LENGTH_SHORT).show()
