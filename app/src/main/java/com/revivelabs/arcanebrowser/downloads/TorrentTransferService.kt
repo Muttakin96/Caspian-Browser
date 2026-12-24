@@ -1,0 +1,83 @@
+package com.revivelabs.arcanebrowser.downloads
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.Service
+import android.content.Intent
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import com.revivelabs.arcanebrowser.ArcaneApplication
+import com.revivelabs.arcanebrowser.R
+
+class TorrentTransferService : Service() {
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var engine: TorrentEngine? = null
+
+    private val monitor = object : Runnable {
+        override fun run() {
+            val current = engine ?: return
+            if (!current.hasActiveTransfers()) {
+                stopSelf()
+            } else {
+                mainHandler.postDelayed(this, CHECK_INTERVAL_MS)
+            }
+        }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        createNotificationChannel()
+        startForeground(NOTIFICATION_ID, buildNotification())
+
+        val app = application as ArcaneApplication
+        engine = app.torrentEngine
+        engine?.setListener {
+            mainHandler.post {
+                if (engine?.hasActiveTransfers() == false) stopSelf(startId)
+            }
+        }
+        engine?.start()
+        mainHandler.removeCallbacks(monitor)
+        mainHandler.postDelayed(monitor, INITIAL_CHECK_MS)
+        return START_NOT_STICKY
+    }
+
+    override fun onDestroy() {
+        mainHandler.removeCallbacks(monitor)
+        engine?.setListener(null)
+        engine?.saveAllResumeData()
+        super.onDestroy()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    private fun createNotificationChannel() {
+        val manager = getSystemService(NotificationManager::class.java) ?: return
+        if (manager.getNotificationChannel(CHANNEL_ID) == null) {
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    CHANNEL_ID,
+                    getString(R.string.torrent_transfer_channel),
+                    NotificationManager.IMPORTANCE_LOW
+                )
+            )
+        }
+    }
+
+    private fun buildNotification(): Notification =
+        Notification.Builder(this, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setContentTitle(getString(R.string.torrent_transfer_title))
+            .setContentText(getString(R.string.torrent_transfer_message))
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .build()
+
+    companion object {
+        private const val CHANNEL_ID = "arcane_torrent_transfers"
+        private const val NOTIFICATION_ID = 4102
+        private const val INITIAL_CHECK_MS = 2_000L
+        private const val CHECK_INTERVAL_MS = 5_000L
+    }
+}
