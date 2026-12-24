@@ -8,9 +8,12 @@ Status labels: **Planned**, **In progress**, **Complete**, **Blocked**. A stage 
 - [x] Establish project identity and repository baseline.
 - [x] Record the selected initial engine and engine-agnostic requirement.
 - [x] Establish continuous documentation requirements.
-- [ ] Confirm Android minimum/target SDK and supported device range.
-- [ ] Confirm application ID and versioning policy.
-- [ ] Define the initial module layout and dependency rules.
+- [x] Select native Android Views with XML layouts; Compose is excluded from the initial plan.
+- [x] Propose application ID: `com.revivelabs.arcanebrowser`.
+- [x] Define a single-app-module starting structure with responsibility-based packages.
+- [ ] Verify Android minimum/target SDK and supported device range against the selected Cefrium release and current Android requirements.
+- [ ] Confirm application ID and versioning policy in project configuration.
+- [ ] Verify Kotlin, JDK, Gradle, and Android Gradle Plugin compatibility as a single toolchain.
 - [ ] Add the approved Arcane artwork as the launcher icon source and generate Android icon assets.
 - [ ] Establish reproducible build and verification instructions.
 
