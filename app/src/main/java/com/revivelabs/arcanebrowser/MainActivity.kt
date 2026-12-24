@@ -704,8 +704,13 @@ class MainActivity : AppCompatActivity() {
             "$name\n${record.state.lowercase().replace('_', ' ')}$progress"
         } + torrents.map { record ->
             val snapshot = app.torrentSnapshot(record.id)
-            val percent = snapshot?.let { " · ${(it.progress * 100).toInt()}%" }
-                ?: if (record.state in setOf("COMPLETED", "SEEDING", "FINISHED")) " · 100%" else ""
+            val totalBytes = snapshot?.totalBytes ?: record.totalBytes
+            val downloadedBytes = snapshot?.downloadedBytes ?: record.downloadedBytes
+            val percent = if (totalBytes > 0L) {
+                " · ${(downloadedBytes * 100 / totalBytes).coerceIn(0, 100)}%"
+            } else if (record.state in setOf("COMPLETED", "SEEDING", "FINISHED")) {
+                " · 100%"
+            } else ""
             "${record.name}\nTorrent · ${record.state.lowercase().replace('_', ' ')}$percent"
         }
         AlertDialog.Builder(this)
