@@ -92,14 +92,17 @@ class CefriumBrowserEngine(private val preferences: BrowserPreferences) : Browse
     }
 
     override fun listCookies(profileId: String, siteUrl: String, callback: (List<BrowserCookie>) -> Unit) {
-        resolveProfile(profileId, false).cookieManager.getCookies(siteUrl) { cookies ->
+        resolveProfile(profileId, false).cookieManager.getCookies(siteUrl.toCookieUrl()) { cookies ->
             callback(cookies.map { it.toBrowserCookie() })
         }
     }
 
     override fun deleteCookies(profileId: String, siteUrl: String, name: String, callback: (Int) -> Unit) {
-        resolveProfile(profileId, false).cookieManager.removeCookies(siteUrl, name, callback)
+        resolveProfile(profileId, false).cookieManager.removeCookies(siteUrl.toCookieUrl(), name, callback)
     }
+
+    private fun String.toCookieUrl(): String =
+        if (contains("://")) this else "https://$this"
 
     private fun CefriumCookie.toBrowserCookie() = BrowserCookie(
         name = getName(),
