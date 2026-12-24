@@ -79,10 +79,18 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Define the recovery boundary: renderer history stack, JavaScript heap, form input, media playback, and in-page scroll position are not promised across eviction/process death (ADR 0007).
 
 ## Stage 4 — Profiles and customization
-**Status: Planned**
+**Status: Profile management implemented in source; customization and verification remain**
 
-- Independent profiles and profile-specific data.
-- Appearance, toolbar, controls, and per-profile preferences.
+- [x] Persistent profile registry with stable engine IDs and editable display names.
+- [x] Create, rename, select, and delete profiles from the dedicated Settings screen.
+- [x] New normal tabs inherit the selected profile; existing tabs retain their assigned profile.
+- [x] Keep the built-in Default profile protected from deletion and renaming.
+- [x] Block deletion while tabs or active downloads use the profile.
+- [x] Delete Cefrium-owned profile data through its public API; honor deferred deletion when the engine has already opened the profile during this process.
+- [x] Remove Arcane bookmarks, history, search preferences, and saved website permissions when deleting a profile.
+- [x] Scope search provider preference and download observation/history by profile.
+- [ ] Appearance, toolbar, controls, and remaining per-profile preferences.
+- [ ] Final profile isolation, deletion, and persistence verification (deferred).
 
 ## Stage 5 — Privacy and content control
 **Status: Planned**
