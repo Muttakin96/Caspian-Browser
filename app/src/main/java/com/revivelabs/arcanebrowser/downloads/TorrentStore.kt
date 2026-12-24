@@ -117,7 +117,9 @@ class TorrentStore(context: Context) {
             addedAtMillis = System.currentTimeMillis(),
             seedingStartedAtMillis = 0L,
             uploadedBytesAtSeedStart = 0L,
-            publishedAtMillis = 0L
+            publishedAtMillis = 0L,
+            totalBytes = 0L,
+            downloadedBytes = 0L
         ).also(::put)
     }
 
