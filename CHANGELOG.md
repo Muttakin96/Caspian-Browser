@@ -20,4 +20,5 @@ Notable project changes are recorded here. Entries describe repository changes, 
 - Added the initial Cefrium 0.23.0 surface adapter, including profile selection, navigation/loading/title callbacks, lifecycle forwarding, and Activity surface transfer.
 - Reviewed the adapter's used Cefrium 0.23.0 public API names and signatures against the official API reference; binary compilation and runtime behavior remain unverified.
 - Added ADR 0010 documenting the Cefrium adapter boundary, API evidence, and verification limits.
+- Accepted a private-context keeper policy: while private tabs exist, reserve one of the two browser-instance slots for a hidden incognito keeper so private cookies/storage survive page-session eviction. Manager implementation and runtime verification remain pending.
 - Updated architecture and roadmap documentation; adapter source has not been build-verified.
