@@ -3,6 +3,7 @@ package com.revivelabs.arcanebrowser.engine.cefrium
 import android.app.Activity
 import com.cefrium.CefriumBrowser
 import com.cefrium.CefriumProfile
+import com.revivelabs.arcanebrowser.settings.BrowserPreferences
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadAction
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadObserver
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRecord
@@ -13,22 +14,22 @@ import com.revivelabs.arcanebrowser.engine.api.BrowserSessionConfiguration
 import com.revivelabs.arcanebrowser.engine.api.BrowserSessionListener
 
 /** Cefrium implementation kept behind the app-owned engine contract. */
-class CefriumBrowserEngine : BrowserEngine {
+class CefriumBrowserEngine(private val preferences: BrowserPreferences) : BrowserEngine {
     override fun createSession(
         activity: Activity,
         configuration: BrowserSessionConfiguration,
         listener: BrowserSessionListener
     ): BrowserSession {
+        val profileId = configuration.profileId ?: "default"
+        val profile = if (configuration.isPrivate) CefriumProfile.incognito() else CefriumProfile.get(profileId)
+        if (!configuration.isPrivate) profile.setAdBlockExceptions(preferences.adBlockExceptions(profileId))
         val browser = when {
             configuration.isPrivate -> CefriumBrowser.createWithSurface(activity, true)
-            configuration.profileId != null ->
-                CefriumBrowser.createWithSurface(
-                    activity,
-                    CefriumProfile.get(configuration.profileId)
-                )
+            configuration.profileId != null -> CefriumBrowser.createWithSurface(activity, profile)
             else -> CefriumBrowser.createWithSurface(activity)
         }
-        return CefriumBrowserSession(browser, activity, listener, configuration.isPrivate)
+        browser.setAdBlockEnabled(if (configuration.isPrivate) true else preferences.adBlockingEnabled(profileId))
+        return CefriumBrowserSession(browser, activity, listener, configuration.isPrivate, profile)
     }
     override fun observeDownloads(
         profileId: String?,
