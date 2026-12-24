@@ -36,6 +36,7 @@ class ArcaneApplication : Application() {
 
     var pendingDownloadRequest: BrowserDownloadRequest? = null
     var isPickingDownloadDestination: Boolean = false
+    var pendingTorrentDestinationId: String? = null
 
     val downloadExecutor: ExecutorService by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         Executors.newSingleThreadExecutor { runnable ->
