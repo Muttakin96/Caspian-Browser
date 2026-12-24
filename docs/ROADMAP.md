@@ -101,14 +101,21 @@ A stage is complete only when its implementation, required documentation, and fi
 - [ ] Final profile isolation, deletion, and persistence verification (deferred).
 
 ## Stage 5 — Privacy and content control
-**Status: Planned**
+**Status: Initial ad/tracker protection implemented in source; site-data and cookie controls remain planned**
 
-- Content/ad filtering, tracking protection, cookie/site-data controls.
+- [x] Load EasyList and EasyPrivacy through Cefrium's daily-cached filter-list loader.
+- [x] Enable request blocking by default for each normal profile, with a per-profile off switch.
+- [x] Persist per-profile site exceptions and provide a current-site toggle in More.
+- [x] Manage and remove site exceptions from Settings.
+- [x] Keep private browsing protected by default without persisting private site exceptions.
+- [ ] Add private-session-only site exceptions and complete private privacy controls.
+- [ ] Add profile-scoped site-data inventory and clear-site-data actions using Cefrium's profile API.
+- [ ] Add cookie inspection/deletion controls where supported by the public API.
 - [x] Profile-scoped website permission decisions; private decisions are ephemeral.
-- [ ] Remaining private-browsing and per-profile privacy controls.
+- [ ] Final privacy, filtering, and isolation verification (deferred).
 
 ## Stage 6 — Media and downloads
-**Status: Download flow implemented in source; verification deferred; media planned**
+**Status: Download flow implemented in source; verification deferred; media and torrent support planned**
 
 - [x] Per-download destination choice: public Downloads default or Android document picker.
 - [x] App-specific staging and MediaStore/SAF publishing without broad storage permissions.
@@ -116,6 +123,7 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Download list and pause/resume/cancel/remove controls.
 - [ ] Verify normal and private downloads, interrupted/resumed downloads, storage-provider behavior, and process restart (deferred).
 - [ ] Supported media detection and integration.
+- [ ] Torrent download support: magnet links and .torrent files, integrated with the download manager, destination selection, progress, pause/resume, and lifecycle handling. Engine/library choice, seeding policy, and Android background constraints require a later design decision.
 
 ## Stage 7 — Advanced capabilities
 **Status: Planned**
