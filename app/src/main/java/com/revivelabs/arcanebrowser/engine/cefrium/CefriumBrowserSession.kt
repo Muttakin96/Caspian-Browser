@@ -15,9 +15,10 @@ import java.lang.ref.WeakReference
 /** Surface-mode Cefrium session. All calls and callbacks are UI-thread confined. */
 internal class CefriumBrowserSession(
     private val browser: CefriumBrowser,
+    activity: Activity,
     private val listener: BrowserSessionListener
 ) : BrowserSession {
-    private var hostActivity = WeakReference<Activity>(null)
+    private var hostActivity = WeakReference(activity)
     private var surface = browser.surfaceContainer
     private var closed = false
 
