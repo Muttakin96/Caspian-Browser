@@ -21,9 +21,9 @@ The existing Android project baseline is JDK 25, Gradle 9.7.1, AGP 9.4.0, compil
 
 ## Reset and native integration status
 
-The original source is being audited for selective reuse. The root Cargo workspace contains a platform-independent `arcane-core` crate and a separate `arcane-jni` Android bridge crate. Kotlin loads the JNI library through one bridge class; the application performs a version/name compatibility handshake on a short-lived background thread.
+The original source is being audited for selective reuse. The root Cargo workspace contains a platform-independent `arcane-core` crate, an `arcane-net` HTTP transport crate, and a separate `arcane-jni` Android bridge crate. Kotlin loads the JNI library through one bridge class; the application performs a version/name compatibility handshake on a short-lived background thread.
 
-Gradle invokes pinned `cargo-ndk` for arm64-v8a, armeabi-v7a, and x86_64 and packages the generated libraries from the app's `jniLibs` directory. This is source-level integration only: no build, ABI packaging, library load, or device verification has been run. The JNI surface currently provides only a bootstrap compatibility handshake; networking, transfers, operation handles, and native worker lifecycle remain future stages.
+Gradle invokes pinned `cargo-ndk` for arm64-v8a, armeabi-v7a, and x86_64 and packages the generated libraries from the app's `jniLibs` directory. This is source-level integration only: no build, ABI packaging, library load, or device verification has been run. The JNI surface currently provides only a bootstrap compatibility handshake. `arcane-net` now contains an initial source-level HTTP GET/HEAD transport primitive, but it is not yet exposed through JNI or connected to Cefrium downloads. Authenticated requests, Android trust-store/proxy integration, transfer management, and native worker lifecycle remain future stages.
 
 ## Native build prerequisites
 
