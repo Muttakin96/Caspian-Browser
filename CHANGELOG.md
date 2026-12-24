@@ -13,6 +13,8 @@ Notable project changes are recorded here. Entries describe repository changes, 
 - Recorded the approved visual direction and presentation-only interaction boundary in ADR 0006.
 - Defined app-owned tab/profile/session ownership, a two-live-session starting budget, LRU eviction, Activity reattachment, and process-death restoration behavior in ADR 0007.
 - Added an Application-retained tab workspace, normal-tab metadata persistence, and process-memory-only private tabs.
+- Added the engine-neutral session attach/detach lifecycle seam and a two-session access-ordered LRU manager.
+- Added ADR 0009 documenting session cache ownership, eviction, host lifecycle, and adapter dependencies.
 - Added a two-column tab overview with selection, close, and normal/private tab creation controls.
 - Documented tab workspace persistence and current engine-integration limits in ADR 0008.
 - Updated architecture and roadmap documentation.
