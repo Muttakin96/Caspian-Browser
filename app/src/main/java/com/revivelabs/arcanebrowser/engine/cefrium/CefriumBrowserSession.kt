@@ -177,6 +177,10 @@ internal class CefriumBrowserSession(
     override fun goForward() = browser.goForward()
     override fun reload() = browser.reload()
     override fun stopLoading() = browser.stopLoading()
+    override fun setContentProtectionEnabled(enabled: Boolean) = browser.setAdBlockEnabled(enabled)
+    override fun setContentProtectionExceptions(sites: Set<String>) {
+        profile.setAdBlockExceptions(sites)
+    }
     override fun canGoBack(): Boolean = browser.canGoBack()
     override fun canGoForward(): Boolean = browser.canGoForward()
     override fun onHostPause() = browser.onPause()
