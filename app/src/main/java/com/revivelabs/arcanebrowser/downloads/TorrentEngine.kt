@@ -173,6 +173,27 @@ class TorrentEngine(
         }
     }
 
+    fun hasActiveTransfers(): Boolean = store.records().any { record ->
+        record.state in setOf("QUEUED", "ADDING", "DOWNLOADING", "SEEDING") &&
+            (record.state != "SEEDING" || preferences.torrentSeedingEnabled())
+    }
+
+    fun pauseAllForInterruption() {
+        worker.execute {
+            handles.forEach { (id, handle) ->
+                if (handle.isValid) {
+                    runCatching {
+                        handle.pause()
+                        handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT)
+                    }
+                    pausedIds += id
+                    pausedStates[id] = "PAUSED"
+                    persistState(id, "PAUSED")
+                }
+            }
+        }
+    }
+
     fun resume(recordId: String) {
         worker.execute {
             pausedIds -= recordId
