@@ -1,9 +1,16 @@
 package com.revivelabs.arcanebrowser.engine.api
 
+import android.app.Activity
 import android.view.View
 
 interface BrowserSession {
     val view: View
+
+    /** Rebinds the engine surface to the current Activity without changing page state. */
+    fun attachToHost(activity: Activity): View
+
+    /** Releases Activity/View references while keeping the browser session alive. */
+    fun detachFromHost()
 
     fun loadUrl(url: String)
     fun goBack()
