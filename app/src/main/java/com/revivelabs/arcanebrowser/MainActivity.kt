@@ -92,6 +92,7 @@ class MainActivity : AppCompatActivity() {
                 sessions.detachFromHost()
             } else if (isFinishing) {
                 sessions.closeAll()
+                workspace.clearPrivateTabs()
             }
         }
         super.onDestroy()
