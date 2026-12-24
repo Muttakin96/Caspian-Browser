@@ -2,13 +2,14 @@
 
 ## 2026-12-24 — Architecture reset
 
-- Began an architectural reset after identifying that the original architecture and roadmap omitted the user's explicit Rust requirement.
-- Re-established Kotlin + native Android Views/XML for Android UI, platform APIs, tabs, profile registry, and lifecycle.
-- Re-established Rust as a required core for performance-sensitive networking, regular HTTP/HTTPS download processing, network utilities, and media/stream/playlist processing.
+- Began an architectural reset after identifying that the original baseline omitted the user's explicit Rust requirement.
+- Re-established Kotlin + native Android Views/XML for UI, Android platform APIs, tabs, profile registry, and lifecycle.
+- Re-established Rust as a required core for performance-sensitive networking, regular HTTP/HTTPS download processing, reusable network utilities, and media/stream/playlist processing.
 - Kept Cefrium/Chromium behind an engine-neutral browser adapter; browser rendering and page execution are not moving into Rust.
-- Recorded complete profile isolation across Kotlin and Rust, including explicit profile IDs on every Rust operation and no global active-profile routing state.
+- Recorded strict profile isolation across Kotlin and Rust, with explicit profile identity on every Rust operation and no global active-profile routing state.
 - Recorded one shared tab collection for normal and split-window browsing.
-- Added the shared Download Acceleration setting to the plan: HTTP Range segmentation for regular downloads with safe single-stream fallback, and independent torrent peer/connection concurrency tuning.
-- Deferred Tor completely for this implementation pass: no Arti, Orbot, bundled Tor daemon, settings, or routing code.
-- Existing Kotlin/Cefrium/libtorrent4j source is now a candidate for audit and selective reuse, not automatically accepted as the revised architecture.
-- No source implementation, build, or test was performed in this documentation pass.
+- Added the shared Download Acceleration plan: HTTP Range segmentation with safe single-stream fallback for regular downloads, and independent torrent peer/connection/piece concurrency tuning.
+- Deferred Tor completely for this implementation pass: no Arti, Orbot, bundled daemon, settings, or routing code.
+- Added a root Cargo workspace and minimal rust/arcane-core crate with validated profile/operation IDs, typed errors, and cooperative cancellation. This is a pure-Rust foundation only; Android binding and native build integration are pending.
+- Existing Kotlin/Cefrium/libtorrent4j source is now an audit/reuse candidate, not automatically accepted as compliant with the revised architecture.
+- No builds or tests were run.
