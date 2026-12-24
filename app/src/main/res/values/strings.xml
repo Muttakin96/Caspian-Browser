@@ -41,4 +41,7 @@
     <string name="location_access_denied">Device location access was not granted.</string>
     <string name="open_settings">Open settings</string>
     <string name="continue_label">Continue</string>
+    <string name="renderer_crashed_title">This page stopped unexpectedly</string>
+    <string name="renderer_crashed_message">The page is no longer available. Reload it when you are ready.</string>
+    <string name="reload_page">Reload page</string>
 </resources>
