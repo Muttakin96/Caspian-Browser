@@ -544,7 +544,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .showWithMotion()
     }
 
     private fun showLocationAccessSetup() {
