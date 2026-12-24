@@ -100,14 +100,26 @@ class TabWorkspace(context: Context) {
         val saved = preferences.getString(KEY_TABS, null) ?: return
         runCatching {
             val array = JSONArray(saved)
+            val restoredIds = mutableSetOf<String>()
             for (index in 0 until array.length()) {
-                val item = array.getJSONObject(index)
+                val item = array.optJSONObject(index) ?: continue
+                val id = item.optString("id")
+                    .takeIf { it.isNotBlank() && it != "null" && restoredIds.add(it) }
+                    ?: continue
+                val profileId = item.optString("profileId", DEFAULT_PROFILE)
+                    .takeIf { it.isNotBlank() && it != "null" }
+                    ?: DEFAULT_PROFILE
+                val url = item.optString("url")
+                    .takeIf { it.isNotBlank() && it != "null" }
+                val title = item.optString("title")
+                    .takeIf { it.isNotBlank() && it != "null" }
+                    ?: "New tab"
                 tabs += BrowserTab(
-                    id = item.getString("id"),
-                    profileId = item.optString("profileId", DEFAULT_PROFILE),
+                    id = id,
+                    profileId = profileId,
                     isPrivate = false,
-                    url = item.optString("url").takeIf(String::isNotBlank),
-                    title = item.optString("title").ifBlank { "New tab" },
+                    url = url,
+                    title = title,
                     needsRecovery = item.optBoolean("needsRecovery", false)
                 )
             }
