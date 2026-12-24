@@ -423,6 +423,19 @@ class MainActivity : AppCompatActivity() {
                     .showWithMotion()
                 true
             }
+            if (workspace.allTabs().any(BrowserTab::isPrivate)) {
+                menu.add(R.string.clear_private_session).setOnMenuItemClickListener {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle(R.string.clear_private_session)
+                        .setMessage(R.string.clear_private_session_confirmation)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(R.string.clear) { _, _ ->
+                            clearPrivateSession()
+                        }
+                        .showWithMotion()
+                    true
+                }
+            }
             menu.add(R.string.settings_title).setOnMenuItemClickListener {
                 startActivity(Intent(this@MainActivity, SettingsActivity::class.java))
                 true
@@ -435,6 +448,32 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+
+    private fun clearPrivateSession() {
+        val app = application as ArcaneApplication
+        val privateTabIds = workspace.allTabs()
+            .filter(BrowserTab::isPrivate)
+            .map(BrowserTab::id)
+
+        privateTabIds.forEach(sessions::closeTab)
+        workspace.clearPrivateTabs()
+
+        app.pendingDownloadRequest?.takeIf { it.isPrivate }?.let { request ->
+            request.cancel()
+            app.pendingDownloadRequest = null
+            app.isPickingDownloadDestination = false
+            pendingDownloadDialog?.dismiss()
+            pendingDownloadDialog = null
+        }
+
+        permissionDialogs.values.forEach(AlertDialog::dismiss)
+        permissionDialogs.clear()
+        permissionStore.clearPrivateDecisions()
+        app.privateContentProtection.clear()
+        synchronizePrivateContext()
+        activateSelectedTab()
+        showBrowser()
+    }
 
     private fun applyContentProtectionPreferences() {
         val tab = workspace.selectedTab()
