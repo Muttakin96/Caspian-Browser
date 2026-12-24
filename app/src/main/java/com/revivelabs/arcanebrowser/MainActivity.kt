@@ -22,9 +22,12 @@ import android.widget.PopupMenu
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.revivelabs.arcanebrowser.engine.BrowserSessionManager
+import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
+import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadUpdate
 import com.revivelabs.arcanebrowser.engine.api.BrowserNavigationState
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionDecision
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionRequest
@@ -36,6 +39,7 @@ import com.revivelabs.arcanebrowser.tabs.TabWorkspace
 import com.revivelabs.arcanebrowser.settings.BrowserPreferences
 import com.revivelabs.arcanebrowser.settings.SearchEngine
 import com.revivelabs.arcanebrowser.storage.BrowserDataStore
+import com.revivelabs.arcanebrowser.storage.DownloadFileStore
 import com.revivelabs.arcanebrowser.storage.BrowserPermissionStore
 import com.revivelabs.arcanebrowser.storage.SavedPage
 
@@ -46,6 +50,20 @@ class MainActivity : AppCompatActivity() {
     private lateinit var dataStore: BrowserDataStore
     private lateinit var permissionStore: BrowserPermissionStore
     private val permissionDialogs = mutableMapOf<String, AlertDialog>()
+    private lateinit var downloadFileStore: DownloadFileStore
+    private val downloadTargets = mutableMapOf<Int, DownloadTarget>()
+    private var pendingDestinationRequest: BrowserDownloadRequest? = null
+    private val chooseDownloadDestination =
+        registerForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
+            val request = pendingDestinationRequest
+            pendingDestinationRequest = null
+            if (request == null) return@registerForActivityResult
+            if (uri == null) {
+                request.cancel()
+            } else {
+                beginDownload(request, uri)
+            }
+        }
     private var pendingOsPermission: PendingWebsitePermission? = null
     private lateinit var browserScreen: View
     private lateinit var tabOverview: View
@@ -71,6 +89,7 @@ class MainActivity : AppCompatActivity() {
         sessions = app.browserSessions
         preferences = BrowserPreferences(this)
         dataStore = BrowserDataStore(this)
+        downloadFileStore = DownloadFileStore(this)
         permissionStore = app.browserPermissionStore
         browserScreen = findViewById(R.id.browser_screen)
         tabOverview = findViewById(R.id.tab_overview)
@@ -197,6 +216,14 @@ class MainActivity : AppCompatActivity() {
         private fun currentTab(): BrowserTab? =
             if (workspace.selectedTab().id == tabId) workspace.allTabs().firstOrNull { it.id == tabId }
             else null
+
+        override fun onDownloadRequested(request: BrowserDownloadRequest) {
+            handleDownloadRequest(request)
+        }
+
+        override fun onDownloadUpdated(update: BrowserDownloadUpdate) {
+            handleDownloadUpdate(update)
+        }
 
         override fun onRendererTerminated(status: String, errorCode: Int) {
             if (workspace.selectedTab().id == tabId) {
@@ -351,6 +378,79 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+
+    private fun handleDownloadRequest(request: BrowserDownloadRequest) {
+        if (pendingDestinationRequest != null) {
+            request.cancel()
+            Toast.makeText(this, R.string.download_destination_busy, Toast.LENGTH_SHORT).show()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.download_title)
+            .setMessage(request.suggestedName)
+            .setItems(
+                arrayOf(
+                    getString(R.string.download_to_arcane_downloads),
+                    getString(R.string.download_choose_location)
+                )
+            ) { _, choice ->
+                when (choice) {
+                    0 -> beginDownload(request, null)
+                    1 -> {
+                        pendingDestinationRequest = request
+                        chooseDownloadDestination.launch(request.suggestedName)
+                    }
+                    else -> request.cancel()
+                }
+            }
+            .setOnCancelListener { request.cancel() }
+            .show()
+    }
+
+    private fun beginDownload(request: BrowserDownloadRequest, destination: Uri?) {
+        val path = downloadFileStore.stagingPath(request.id, request.suggestedName)
+        downloadTargets[request.id] = DownloadTarget(path, destination)
+        request.allow(path)
+        Toast.makeText(this, R.string.download_started, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun handleDownloadUpdate(update: BrowserDownloadUpdate) {
+        val target = downloadTargets[update.id] ?: return
+        if (update.isCanceled) {
+            downloadFileStore.discard(target.stagingPath)
+            downloadTargets.remove(update.id)
+            return
+        }
+        if (update.isInterrupted || update.isPaused || !update.isComplete) return
+        downloadTargets.remove(update.id)
+        val sourcePath = update.destinationPath.ifBlank { target.stagingPath }
+        (application as ArcaneApplication).downloadExecutor.execute {
+            val result = runCatching {
+                if (target.destination == null) {
+                    downloadFileStore.publishToDownloads(
+                        sourcePath,
+                        update.fileName,
+                        update.mimeType
+                    )
+                } else {
+                    downloadFileStore.publishToUri(sourcePath, target.destination)
+                }
+            }
+            runOnUiThread {
+                Toast.makeText(
+                    this,
+                    if (result.isSuccess) R.string.download_saved
+                    else R.string.download_save_failed,
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
+    private data class DownloadTarget(
+        val stagingPath: String,
+        val destination: Uri?
+    )
 
     private fun showLocationAccessSetup() {
         val locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
