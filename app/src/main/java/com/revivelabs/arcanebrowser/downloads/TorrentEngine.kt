@@ -94,7 +94,7 @@ class TorrentEngine(
             session.start()
             session.addListener(alerts)
             started = true
-            store.records().forEach(::queueAdd)
+            store.records().filter { record ->\n                record.state !in setOf("COMPLETED", "PAUSED", "ERROR") &&\n                    (record.state != "SEEDING" || preferences.torrentSeedingEnabled())\n            }.forEach(::queueAdd)
         }
     }
 
@@ -168,18 +168,14 @@ class TorrentEngine(
             persistedStates[record.id] = record.state
         }
         try {
-            when (record.sourceType) {
-                TorrentSourceType.MAGNET -> session.download(
-                    record.source,
-                    staging,
-                    flags
-                )
-                TorrentSourceType.TORRENT_FILE -> {
-                    val metadata = record.metadataPath?.let(::File)
-                        ?: throw IllegalStateException("Torrent metadata is missing")
-                    val resume = File(record.resumeDataPath).takeIf(File::isFile)
-                    session.download(TorrentInfo(metadata), staging, resume, null, null, flags)
-                }
+            val metadata = record.metadataPath?.let(::File)?.takeIf(File::isFile)
+            val resume = File(record.resumeDataPath).takeIf(File::isFile)
+            if (metadata != null) {
+                session.download(TorrentInfo(metadata), staging, resume, null, null, flags)
+            } else if (record.sourceType == TorrentSourceType.MAGNET) {
+                session.download(record.source, staging, flags)
+            } else {
+                throw IllegalStateException("Torrent metadata is missing")
             }
             if (!shouldRestorePaused) persistState(record.id, "ADDING")
         } catch (error: Exception) {
