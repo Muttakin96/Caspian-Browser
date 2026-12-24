@@ -52,6 +52,7 @@ class BrowserSessionManager(
         if (tab.isPrivate) ensurePrivateContextKeeper(activity)
 
         val pageCapacity = pageSessionCapacity()
+        evictToCapacity(pageCapacity - 1, protectedTabId = tab.id)
         val existing = sessions[tab.id]
         if (existing != null) {
             listeners.getValue(tab.id).delegate = listener
@@ -59,8 +60,6 @@ class BrowserSessionManager(
             existing.attachToHost(activity)
             return existing
         }
-
-        evictToCapacity(pageCapacity - 1, protectedTabId = tab.id)
         val listenerProxy = SessionListenerProxy(tab.id, listener, onRendererTerminated)
         val session = engine.createSession(
             activity,
@@ -76,6 +75,56 @@ class BrowserSessionManager(
         activeTabId = tab.id
         tab.url?.takeUnless { tab.needsRecovery }?.let(session::loadUrl)
         return session
+    }
+
+    /**
+     * Keep exactly two normal page sessions live for split-window browsing.
+     * Private tabs and the private-context keeper are incompatible with split mode.
+     */
+    fun activateSplit(
+        first: BrowserTab,
+        second: BrowserTab,
+        activity: Activity,
+        firstListener: BrowserSessionListener,
+        secondListener: BrowserSessionListener
+    ): Map<String, BrowserSession> {
+        require(first.id != second.id && !first.isPrivate && !second.isPrivate) {
+            "Split view requires two distinct normal tabs"
+        }
+        require(privateContextKeeper == null) {
+            "Split view is unavailable while the private context is active"
+        }
+        require(maxLiveSessions >= 2) { "The browser session budget cannot support split view" }
+
+        val requestedIds = setOf(first.id, second.id)
+        activeTabId?.takeIf { it !in requestedIds }?.let { sessions[it]?.detachFromHost() }
+        sessions.keys.filter { it !in requestedIds }.toList().forEach(::closeTab)
+
+        fun obtain(tab: BrowserTab, listener: BrowserSessionListener): BrowserSession {
+            val existing = sessions[tab.id]
+            if (existing != null) {
+                listeners.getValue(tab.id).delegate = listener
+                existing.attachToHost(activity)
+                return existing
+            }
+            check(sessions.size < maxLiveSessions) { "Browser session budget exceeded" }
+            val proxy = SessionListenerProxy(tab.id, listener, onRendererTerminated)
+            val session = engine.createSession(
+                activity,
+                BrowserSessionConfiguration(profileId = tab.profileId, isPrivate = false),
+                proxy
+            )
+            session.attachToHost(activity)
+            sessions[tab.id] = session
+            listeners[tab.id] = proxy
+            tab.url?.takeUnless { tab.needsRecovery }?.let(session::loadUrl)
+            return session
+        }
+
+        val firstSession = obtain(first, firstListener)
+        val secondSession = obtain(second, secondListener)
+        activeTabId = first.id
+        return mapOf(first.id to firstSession, second.id to secondSession)
     }
 
     /**
