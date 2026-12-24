@@ -372,10 +372,6 @@ class MainActivity : AppCompatActivity() {
                 showDownloads()
                 true
             }
-            menu.add(R.string.site_permissions).setOnMenuItemClickListener {
-                showSitePermissions(tab.profileId, tab.isPrivate)
-                true
-            }
             menu.add(R.string.clear_history).setOnMenuItemClickListener {
                 AlertDialog.Builder(this@MainActivity)
                     .setTitle(R.string.clear_history)
@@ -387,8 +383,8 @@ class MainActivity : AppCompatActivity() {
                     .show()
                 true
             }
-            menu.add(R.string.search_engine).setOnMenuItemClickListener {
-                showSearchEnginePicker()
+            menu.add(R.string.settings_title).setOnMenuItemClickListener {
+                startActivity(Intent(this@MainActivity, SettingsActivity::class.java))
                 true
             }
             menu.add(R.string.location_access).setOnMenuItemClickListener {
@@ -582,54 +578,6 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun showSitePermissions(profileId: String?, isPrivate: Boolean) {
-        val entries = permissionStore.entries(profileId, isPrivate)
-        if (entries.isEmpty()) {
-            AlertDialog.Builder(this)
-                .setTitle(R.string.site_permissions)
-                .setMessage(R.string.site_permissions_empty)
-                .setPositiveButton(android.R.string.ok, null)
-                .show()
-            return
-        }
-        AlertDialog.Builder(this)
-            .setTitle(R.string.site_permissions)
-            .setItems(entries.map {
-                "${it.origin}\n${permissionLabel(it.permission)} · ${it.decision.name}"
-            }.toTypedArray()) { _, index ->
-                val entry = entries[index]
-                val options = arrayOf(
-                    getString(R.string.permission_ask),
-                    getString(R.string.permission_always_allow),
-                    getString(R.string.permission_block)
-                )
-                val selected = when (entry.decision) {
-                    BrowserPermissionDecision.ALLOW -> 1
-                    BrowserPermissionDecision.BLOCK -> 2
-                }
-                AlertDialog.Builder(this)
-                    .setTitle("${entry.origin} · ${permissionLabel(entry.permission)}")
-                    .setSingleChoiceItems(options, selected) { dialog, choice ->
-                        when (choice) {
-                            0 -> permissionStore.remove(profileId, entry.origin, entry.permission, isPrivate)
-                            1 -> permissionStore.save(
-                                profileId, isPrivate, entry.origin,
-                                setOf(entry.permission), BrowserPermissionDecision.ALLOW
-                            )
-                            2 -> permissionStore.save(
-                                profileId, isPrivate, entry.origin,
-                                setOf(entry.permission), BrowserPermissionDecision.BLOCK
-                            )
-                        }
-                        dialog.dismiss()
-                    }
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show()
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
-    }
-
     private fun showSavedPages(pages: List<SavedPage>, title: Int) {
         if (pages.isEmpty()) {
             AlertDialog.Builder(this)
@@ -666,22 +614,6 @@ class MainActivity : AppCompatActivity() {
         pageProgress.progress = 0
         renderLoadingState()
         activeSession?.loadUrl(url)
-    }
-
-    private fun showSearchEnginePicker() {
-        val engines = SearchEngine.values()
-        val selectedIndex = engines.indexOf(preferences.searchEngine())
-        AlertDialog.Builder(this)
-            .setTitle(R.string.search_engine)
-            .setSingleChoiceItems(
-                engines.map(SearchEngine::displayName).toTypedArray(),
-                selectedIndex
-            ) { dialog, which ->
-                preferences.setSearchEngine(engines[which])
-                dialog.dismiss()
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
     }
 
     private fun showHome() {
