@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.os.Build
 import android.content.Intent
 import android.provider.Settings
+import android.provider.OpenableColumns
 import android.location.LocationManager
 import android.content.pm.PackageManager
 import android.util.Patterns
@@ -66,6 +67,10 @@ class MainActivity : AppCompatActivity() {
             } else {
                 beginDownload(request, uri)
             }
+        }
+    private val chooseTorrentFile =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) importTorrentFile(uri)
         }
     private var pendingOsPermission: PendingWebsitePermission? = null
     private lateinit var browserScreen: View
@@ -159,6 +164,13 @@ class MainActivity : AppCompatActivity() {
             showDownloadDestinationDialog(app.pendingDownloadRequest!!)
         }
         renderTabCount()
+        if (savedInstanceState == null) handleIncomingTorrentIntent(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingTorrentIntent(intent)
     }
 
     override fun onResume() {
@@ -336,6 +348,10 @@ class MainActivity : AppCompatActivity() {
     private fun navigate(input: String) {
         val value = input.trim()
         if (value.isEmpty()) return
+        if (value.startsWith("magnet:?", ignoreCase = true)) {
+            addTorrentMagnet(value)
+            return
+        }
         val url = resolveDestination(value)
         navigateToUrl(url)
     }
@@ -418,6 +434,10 @@ class MainActivity : AppCompatActivity() {
             }
             menu.add(R.string.downloads).setOnMenuItemClickListener {
                 showDownloads()
+                true
+            }
+            menu.add(R.string.torrent_add_file).setOnMenuItemClickListener {
+                chooseTorrentFile.launch(arrayOf("application/x-bittorrent", "application/octet-stream"))
                 true
             }
             menu.add(R.string.clear_history).setOnMenuItemClickListener {
@@ -580,9 +600,65 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun handleIncomingTorrentIntent(incoming: Intent?) {
+        if (incoming == null) return
+        when (incoming.action) {
+            Intent.ACTION_VIEW -> {
+                val uri = incoming.data ?: return
+                if (uri.scheme.equals("magnet", ignoreCase = true)) {
+                    addTorrentMagnet(uri.toString())
+                } else if (incoming.type == "application/x-bittorrent" ||
+                    uri.toString().endsWith(".torrent", ignoreCase = true)
+                ) {
+                    importTorrentFile(uri)
+                }
+            }
+            Intent.ACTION_SEND -> {
+                val uri = incoming.getParcelableExtra<Uri>(Intent.EXTRA_STREAM) ?: return
+                importTorrentFile(uri)
+            }
+        }
+    }
+
+    private fun addTorrentMagnet(uri: String) {
+        (application as ArcaneApplication).torrentEngine.addMagnet(uri) { record ->
+            runOnUiThread {
+                if (record == null) {
+                    Toast.makeText(this, R.string.torrent_import_failed, Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this, R.string.torrent_added, Toast.LENGTH_SHORT).show()
+                    if (!isFinishing) showDownloads()
+                }
+            }
+        }
+    }
+
+    private fun importTorrentFile(uri: Uri) {
+        val displayName = contentResolver.query(
+            uri,
+            arrayOf(OpenableColumns.DISPLAY_NAME),
+            null,
+            null,
+            null
+        )?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }
+        (application as ArcaneApplication).torrentEngine.importTorrentFile(uri, displayName) { record ->
+            runOnUiThread {
+                if (record == null) {
+                    Toast.makeText(this, R.string.torrent_import_failed, Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this, R.string.torrent_added, Toast.LENGTH_SHORT).show()
+                    if (!isFinishing) showDownloads()
+                }
+            }
+        }
+    }
+
     private fun showDownloadList() {
         val records = downloadCoordinator.records()
-        if (records.isEmpty()) {
+        val torrents = (application as ArcaneApplication).torrentStore.records()
+        if (records.isEmpty() && torrents.isEmpty()) {
             AlertDialog.Builder(this)
                 .setTitle(R.string.downloads)
                 .setMessage(R.string.downloads_empty)
@@ -590,18 +666,54 @@ class MainActivity : AppCompatActivity() {
                 .showWithMotion()
             return
         }
+        val entries = records.map { record ->
+            val name = downloadCoordinator.displayName(record)
+            val progress = if (record.totalBytes > 0) {
+                " · ${(record.receivedBytes * 100 / record.totalBytes).coerceIn(0, 100)}%"
+            } else ""
+            "$name\\n${record.state.lowercase().replace('_', ' ')}$progress"
+        } + torrents.map { record ->
+            "${record.name}\\nTorrent · ${record.state.lowercase().replace('_', ' ')}"
+        }
         AlertDialog.Builder(this)
             .setTitle(R.string.downloads)
-            .setItems(records.map { record ->
-                val name = downloadCoordinator.displayName(record)
-                val progress = if (record.totalBytes > 0) {
-                    " · ${(record.receivedBytes * 100 / record.totalBytes).coerceIn(0, 100)}%"
-                } else ""
-                "$name\\n${record.state.lowercase().replace('_', ' ')}$progress"
-            }.toTypedArray()) { _, index ->
-                showDownloadActions(records[index])
+            .setItems(entries.toTypedArray()) { _, index ->
+                if (index < records.size) {
+                    showDownloadActions(records[index])
+                } else {
+                    showTorrentActions(torrents[index - records.size])
+                }
             }
             .setPositiveButton(android.R.string.ok, null)
+            .showWithMotion()
+    }
+
+    private fun showTorrentActions(record: com.revivelabs.arcanebrowser.downloads.TorrentRecord) {
+        val app = application as ArcaneApplication
+        val actions = mutableListOf<Pair<String, () -> Unit>>()
+        if (record.state in setOf("ADDING", "QUEUED", "DOWNLOADING", "SEEDING")) {
+            actions += getString(R.string.torrent_pause) to { app.torrentEngine.pause(record.id) }
+        }
+        if (record.state == "PAUSED") {
+            actions += getString(R.string.torrent_resume) to { app.torrentEngine.resume(record.id) }
+        }
+        actions += getString(R.string.torrent_remove) to {
+            AlertDialog.Builder(this)
+                .setTitle(R.string.torrent_remove)
+                .setMessage(R.string.torrent_remove_confirmation)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.remove) { _, _ ->
+                    app.torrentEngine.remove(record.id, deletePayload = true)
+                    Toast.makeText(this, R.string.remove, Toast.LENGTH_SHORT).show()
+                }
+                .showWithMotion()
+        }
+        AlertDialog.Builder(this)
+            .setTitle(record.name)
+            .setItems(actions.map { it.first }.toTypedArray()) { _, index ->
+                actions[index].second.invoke()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
             .showWithMotion()
     }
 
