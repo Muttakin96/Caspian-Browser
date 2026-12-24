@@ -199,7 +199,7 @@ class BrowserSessionManager(
             delegate.onRendererTerminated(status, errorCode)
         }
         override fun onDownloadRequested(request: BrowserDownloadRequest) =
-            delegate.onDownloadRequested(request)
+            delegate.onDownloadRequested(request.copy(tabId = tabId))
         override fun onPermissionRequest(request: BrowserPermissionRequest) =
             delegate.onPermissionRequest(request)
         override fun onPermissionRequestCanceled(requestId: String) =
