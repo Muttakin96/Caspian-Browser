@@ -51,6 +51,10 @@ class DownloadFileStore(context: Context) {
         preferences.edit().remove(stagingPath).apply()
     }
 
+    fun forgetDisplayName(stagingPath: String) {
+        preferences.edit().remove("$stagingPath#name").apply()
+    }
+
     private fun forgetDownload(stagingPath: String) {
         preferences.edit().remove(stagingPath).remove("$stagingPath#name").apply()
     }
