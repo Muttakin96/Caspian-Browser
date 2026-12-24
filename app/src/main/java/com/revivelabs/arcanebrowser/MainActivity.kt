@@ -714,7 +714,12 @@ class MainActivity : AppCompatActivity() {
             } else if (record.state in setOf("COMPLETED", "SEEDING", "FINISHED")) {
                 " · 100%"
             } else ""
-            "${record.name}\nTorrent · ${record.state.lowercase().replace('_', ' ')}$percent"
+            val publication = when {
+                record.publishedAtMillis > 0L -> " · saved"
+                record.state in setOf("COMPLETED", "SEEDING", "FINISHED") -> " · not saved"
+                else -> ""
+            }
+            "${record.name}\nTorrent · ${record.state.lowercase().replace('_', ' ')}$percent$publication"
         }
         AlertDialog.Builder(this)
             .setTitle(R.string.downloads)
@@ -740,6 +745,13 @@ class MainActivity : AppCompatActivity() {
                 app.torrentEngine.resume(record.id)
                 TorrentTransferScheduler.schedule(this)
             }
+        }
+        if (record.publishedAtMillis == 0L && (
+                record.state in setOf("COMPLETED", "SEEDING", "FINISHED") ||
+                    (record.totalBytes > 0L && record.downloadedBytes >= record.totalBytes)
+            )
+        ) {
+            actions += getString(R.string.torrent_publish) to { app.torrentEngine.publishNow(record.id) }
         }
         actions += getString(R.string.torrent_choose_folder) to {
             app.pendingTorrentDestinationId = record.id
