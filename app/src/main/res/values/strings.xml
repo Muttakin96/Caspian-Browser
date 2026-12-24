@@ -79,4 +79,19 @@
     <string name="profile_delete_failed">The profile could not be deleted. No profile data was removed.</string>
     <string name="profile_deleted">Profile deleted.</string>
     <string name="profile_delete_deferred">Profile removed from Arcane. Cefrium will finish deleting its data after the next app restart.</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_toolbar">Toolbar</string>
+    <string name="customize_profile">Customize profile</string>
+    <string name="appearance_palette">Color theme</string>
+    <string name="custom_accent">Custom accent</string>
+    <string name="accent_from_palette">Use selected theme accent</string>
+    <string name="custom_accent_hint">Enter a six-digit hex color, for example #9562D8.</string>
+    <string name="use_palette_accent">Use theme accent</string>
+    <string name="invalid_accent">Enter a valid hex color.</string>
+    <string name="toolbar_options">Toolbar layout</string>
+    <string name="toolbar_show_home">Show Home shortcut</string>
+    <string name="toolbar_compact">Compact toolbar</string>
+    <string name="toolbar_comfortable">Comfortable spacing</string>
+    <string name="toolbar_home_visible">Home shortcut visible</string>
+    <string name="toolbar_home_hidden">Home shortcut hidden</string>
 </resources>
