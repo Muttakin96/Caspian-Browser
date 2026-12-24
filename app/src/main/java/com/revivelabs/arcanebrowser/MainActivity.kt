@@ -116,7 +116,7 @@ class MainActivity : AppCompatActivity() {
             text = tab.title
             textSize = 14f
             maxLines = 2
-            setTypeface(typeface, Typeface.MEDIUM)
+            setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL))
             setTextColor(Color.rgb(245, 243, 250))
             setPadding(0, dp(9), 0, 0)
         }
