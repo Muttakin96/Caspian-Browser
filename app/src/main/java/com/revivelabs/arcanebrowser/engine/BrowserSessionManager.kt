@@ -1,6 +1,9 @@
 package com.revivelabs.arcanebrowser.engine
 
 import android.app.Activity
+import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadObserver
+import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRecord
+import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadSubscription
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadUpdate
 import com.revivelabs.arcanebrowser.engine.api.BrowserEngine
@@ -89,6 +92,20 @@ class BrowserSessionManager(
             privateContextKeeper = null
         }
     }
+
+
+    fun observeDownloads(
+        profileId: String?,
+        isPrivate: Boolean,
+        observer: BrowserDownloadObserver
+    ): BrowserDownloadSubscription =
+        engine.observeDownloads(profileId, isPrivate, observer)
+
+    fun getDownloads(
+        profileId: String?,
+        isPrivate: Boolean,
+        callback: (List<BrowserDownloadRecord>) -> Unit
+    ) = engine.getDownloads(profileId, isPrivate, callback)
 
     fun closeTab(tabId: String) {
         listeners.remove(tabId)?.delegate = NO_OP_LISTENER
