@@ -8,6 +8,7 @@ import com.revivelabs.arcanebrowser.engine.cefrium.CefriumBrowserEngine
 import com.revivelabs.arcanebrowser.downloads.BrowserDownloadCoordinator
 import com.revivelabs.arcanebrowser.downloads.TorrentEngine
 import com.revivelabs.arcanebrowser.downloads.TorrentStore
+import com.revivelabs.arcanebrowser.downloads.TorrentFilePublisher
 import com.revivelabs.arcanebrowser.tabs.TabWorkspace
 import com.revivelabs.arcanebrowser.profiles.BrowserProfileStore
 import com.revivelabs.arcanebrowser.storage.BrowserPermissionStore
@@ -18,7 +19,7 @@ import java.util.concurrent.Executors
 
 class ArcaneApplication : Application() {
     private val torrentEngineDelegate = lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-        TorrentEngine(torrentStore, browserPreferences)
+        TorrentEngine(torrentStore, browserPreferences, torrentFilePublisher)
     }
     private val browserPreferences by lazy(LazyThreadSafetyMode.SYNCHRONIZED) { BrowserPreferences(this) }
 
@@ -68,6 +69,10 @@ class ArcaneApplication : Application() {
 
     val torrentStore: TorrentStore by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         TorrentStore(this)
+    }
+
+    val torrentFilePublisher: TorrentFilePublisher by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        TorrentFilePublisher(this)
     }
 
     val torrentEngine: TorrentEngine by torrentEngineDelegate
