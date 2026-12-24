@@ -15,7 +15,8 @@ A stage is complete only when its exit criteria are verified and documentation i
 - [x] Generate adaptive launcher resources from project artwork.
 - [ ] Add and verify Gradle wrapper for 9.7.1.
 - [ ] Build and verify scaffold in an authorized environment.
-- [ ] Verify Cefrium artifact resolution and View API against the resolved artifact.
+- [x] Review Cefrium 0.23.0 public API signatures used by the adapter against official API documentation.
+- [ ] Verify Cefrium artifact resolution and adapter compilation against the resolved artifact.
 - [ ] Establish reproducible build/CI instructions.
 
 **Exit criteria:** The project builds reproducibly, launcher identity is established, and setup is documented and verified.
@@ -27,7 +28,7 @@ A stage is complete only when its exit criteria are verified and documentation i
 - [x] Define tab, profile, and live-session ownership/lifecycle policy.
 - [x] Implement process-retained workspace and normal-tab metadata persistence; keep private metadata memory-only.
 - [x] Implement application-owned two-session live-session manager and inactive-session LRU eviction.
-- [x] Implement initial Cefrium 0.23.0 adapter behind the engine-neutral contract.
+- [x] Implement initial Cefrium 0.23.0 adapter behind the engine-neutral contract (source implementation; compile verification pending).
 - [ ] Wire the manager into the retained application workspace.
 - [x] Approve Arcane identity with premium-minimal visual direction.
 - [x] Implement first presentation-only browser shell in native XML.
@@ -38,9 +39,9 @@ A stage is complete only when its exit criteria are verified and documentation i
 ## Stage 2 — Cefrium integration
 **Status: In progress**
 
-- [x] Create surface-mode browsers for normal and private tabs.
-- [x] Map URL, title, loading, progress, and main-frame load errors to app-owned callbacks.
-- [x] Map browser navigation and host lifecycle methods.
+- [x] Create surface-mode browsers for normal and private tabs (source implementation; compile/runtime verification pending).
+- [x] Map URL, title, loading, progress, and main-frame load errors to app-owned callbacks; method signatures reviewed against official 0.23.0 API docs.
+- [x] Map browser navigation and host lifecycle methods; public method signatures reviewed against official 0.23.0 API docs.
 - [x] Keep Cefrium SDK types isolated in the adapter package.
 - [ ] Verify adapter compilation against the resolved 0.23.0 artifact.
 - [ ] Wire sessions into Activity content and browser controls.
