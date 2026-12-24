@@ -80,6 +80,18 @@ class BrowserDataStore(context: Context) :
         writableDatabase.delete("history", "profile_id = ?", arrayOf(profileId))
     }
 
+    fun deleteProfile(profileId: String) {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            db.delete("bookmarks", "profile_id = ?", arrayOf(profileId))
+            db.delete("history", "profile_id = ?", arrayOf(profileId))
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
     private fun readPages(table: String, timeColumn: String, profileId: String): List<SavedPage> {
         val result = mutableListOf<SavedPage>()
         readableDatabase.query(
