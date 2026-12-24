@@ -1,3 +1,5 @@
+- Preserved the last selected normal tab when a private tab becomes active. Private selection remains memory-only, while process restoration can return to the previous normal tab. Source-only change; verification remains deferred.
+
 # Changelog
 
 ## 2026-12-24
