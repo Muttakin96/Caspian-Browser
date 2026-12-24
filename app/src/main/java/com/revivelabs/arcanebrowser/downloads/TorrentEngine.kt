@@ -27,7 +27,7 @@ import java.util.concurrent.Executors
 data class TorrentSnapshot(
     val id: String,
     val name: String,
-    val state: TorrentStatus.State,
+    val state: String,
     val progress: Float,
     val totalBytes: Long,
     val downloadedBytes: Long,
@@ -465,7 +465,7 @@ class TorrentEngine(
                 val snapshot = TorrentSnapshot(
                     id = id,
                     name = status.name(),
-                    state = status.state(),
+                    state = status.state().name,
                     progress = status.progress().coerceIn(0f, 1f),
                     totalBytes = status.totalWanted(),
                     downloadedBytes = status.totalWantedDone(),
