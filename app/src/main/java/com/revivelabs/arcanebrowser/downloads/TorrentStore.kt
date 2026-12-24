@@ -26,7 +26,9 @@ data class TorrentRecord(
     val addedAtMillis: Long,
     val seedingStartedAtMillis: Long,
     val uploadedBytesAtSeedStart: Long,
-    val publishedAtMillis: Long
+    val publishedAtMillis: Long,
+    val totalBytes: Long,
+    val downloadedBytes: Long
 )
 
 /**
@@ -68,7 +70,9 @@ class TorrentStore(context: Context) {
             addedAtMillis = System.currentTimeMillis(),
             seedingStartedAtMillis = 0L,
             uploadedBytesAtSeedStart = 0L,
-            publishedAtMillis = 0L
+            publishedAtMillis = 0L,
+            totalBytes = 0L,
+            downloadedBytes = 0L
         ).also(::put)
     }
 
@@ -162,6 +166,15 @@ class TorrentStore(context: Context) {
             temporary.delete()
             throw IOException("Could not save " + target.name)
         }
+    }
+
+    @Synchronized
+    fun updateProgress(id: String, totalBytes: Long, downloadedBytes: Long) {
+        val record = find(id) ?: return
+        put(record.copy(
+            totalBytes = totalBytes.coerceAtLeast(0L),
+            downloadedBytes = downloadedBytes.coerceIn(0L, totalBytes.coerceAtLeast(0L))
+        ))
     }
 
     @Synchronized
@@ -276,6 +289,8 @@ class TorrentStore(context: Context) {
                 put("seedingStartedAtMillis", record.seedingStartedAtMillis)
                 put("uploadedBytesAtSeedStart", record.uploadedBytesAtSeedStart)
                 put("publishedAtMillis", record.publishedAtMillis)
+                put("totalBytes", record.totalBytes)
+                put("downloadedBytes", record.downloadedBytes)
             })
         }
     }.toString()
@@ -293,7 +308,9 @@ class TorrentStore(context: Context) {
         addedAtMillis = item.optLong("addedAtMillis"),
         seedingStartedAtMillis = item.optLong("seedingStartedAtMillis"),
         uploadedBytesAtSeedStart = item.optLong("uploadedBytesAtSeedStart"),
-        publishedAtMillis = item.optLong("publishedAtMillis")
+        publishedAtMillis = item.optLong("publishedAtMillis"),
+        totalBytes = item.optLong("totalBytes"),
+        downloadedBytes = item.optLong("downloadedBytes")
     )
 
     private fun magnetDisplayName(uri: String): String? =
