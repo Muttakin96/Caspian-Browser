@@ -46,6 +46,7 @@ object TorrentTransferScheduler {
             context.getSystemService(JobScheduler::class.java)?.cancel(JOB_ID)
         }
         context.stopService(Intent(context, TorrentTransferService::class.java))
+        markStopped()
     }
 
     fun markStarted() {
