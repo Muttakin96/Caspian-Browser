@@ -8,6 +8,12 @@ import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionType
  * Stores normal-profile decisions persistently and private decisions only in memory.
  * Decisions are scoped to exact web origins and individual permission types.
  */
+data class StoredBrowserPermission(
+    val origin: String,
+    val permission: BrowserPermissionType,
+    val decision: BrowserPermissionDecision
+)
+
 class BrowserPermissionStore(context: Context) {
     private val preferences = context.getSharedPreferences(
         "arcane_site_permissions",
@@ -46,6 +52,30 @@ class BrowserPermissionStore(context: Context) {
                 keys.forEach { putString(it, decision.name) }
             }.apply()
         }
+    }
+
+
+    fun entries(profileId: String?): List<StoredBrowserPermission> {
+        val selectedProfile = profileId ?: "default"
+        return preferences.all.mapNotNull { (key, value) ->
+            val parts = key.split('|', limit = 3)
+            if (parts.size != 3 || parts[0] != selectedProfile || value !is String) {
+                return@mapNotNull null
+            }
+            val permission = runCatching {
+                BrowserPermissionType.valueOf(parts[2])
+            }.getOrNull() ?: return@mapNotNull null
+            val decision = runCatching {
+                BrowserPermissionDecision.valueOf(value)
+            }.getOrNull() ?: return@mapNotNull null
+            StoredBrowserPermission(parts[1], permission, decision)
+        }.sortedWith(compareBy({ it.origin }, { it.permission.name }))
+    }
+
+    fun remove(profileId: String?, origin: String, permission: BrowserPermissionType) {
+        preferences.edit()
+            .remove(key(profileId, origin, permission))
+            .apply()
     }
 
     fun clearPrivateDecisions() {
