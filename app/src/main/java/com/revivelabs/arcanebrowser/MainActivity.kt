@@ -764,6 +764,7 @@ class MainActivity : AppCompatActivity() {
             showBrowser()
         }
         close.setOnClickListener { closeTab(tab) }
+        if (isSelected) BrowserMotion.enter(card)
         return card
     }
 
