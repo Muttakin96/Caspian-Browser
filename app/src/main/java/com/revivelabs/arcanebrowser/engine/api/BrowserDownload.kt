@@ -2,6 +2,7 @@ package com.revivelabs.arcanebrowser.engine.api
 
 /** Engine-neutral request raised before a website download starts. */
 data class BrowserDownloadRequest(
+    val isPrivate: Boolean,
     val url: String,
     val suggestedName: String,
     val mimeType: String,
