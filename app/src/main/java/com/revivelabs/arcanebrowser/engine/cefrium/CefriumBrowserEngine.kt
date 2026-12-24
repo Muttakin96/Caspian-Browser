@@ -5,6 +5,7 @@ import android.net.Uri
 import com.cefrium.CefriumBrowser
 import com.cefrium.CefriumProfile
 import com.revivelabs.arcanebrowser.settings.BrowserPreferences
+import com.revivelabs.arcanebrowser.settings.PrivateContentProtectionState
 import com.cefrium.CefriumCookie
 import com.revivelabs.arcanebrowser.engine.api.BrowserCookie
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadAction
@@ -18,7 +19,10 @@ import com.revivelabs.arcanebrowser.engine.api.BrowserSessionListener
 import com.revivelabs.arcanebrowser.engine.api.BrowserSiteData
 
 /** Cefrium implementation kept behind the app-owned engine contract. */
-class CefriumBrowserEngine(private val preferences: BrowserPreferences) : BrowserEngine {
+class CefriumBrowserEngine(
+    private val preferences: BrowserPreferences,
+    private val privateProtection: PrivateContentProtectionState
+) : BrowserEngine {
     override fun createSession(
         activity: Activity,
         configuration: BrowserSessionConfiguration,
@@ -26,7 +30,8 @@ class CefriumBrowserEngine(private val preferences: BrowserPreferences) : Browse
     ): BrowserSession {
         val profileId = configuration.profileId ?: "default"
         val profile = if (configuration.isPrivate) CefriumProfile.incognito() else CefriumProfile.get(profileId)
-        if (!configuration.isPrivate) profile.setAdBlockExceptions(preferences.adBlockExceptions(profileId))
+        if (configuration.isPrivate) profile.setAdBlockExceptions(privateProtection.sites())
+        else profile.setAdBlockExceptions(preferences.adBlockExceptions(profileId))
         val browser = when {
             configuration.isPrivate -> CefriumBrowser.createWithSurface(activity, true)
             configuration.profileId != null -> CefriumBrowser.createWithSurface(activity, profile)
