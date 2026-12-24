@@ -53,6 +53,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tabCount: TextView
     private lateinit var browserContent: FrameLayout
     private lateinit var homeContent: View
+    private lateinit var recoveryContent: View
     private lateinit var addressInput: EditText
     private lateinit var backButton: ImageView
     private lateinit var forwardButton: ImageView
@@ -77,6 +78,7 @@ class MainActivity : AppCompatActivity() {
         tabCount = findViewById(R.id.tab_count)
         browserContent = findViewById(R.id.browser_content)
         homeContent = findViewById(R.id.home_content)
+        recoveryContent = findViewById(R.id.recovery_content)
         addressInput = findViewById(R.id.address_input)
         backButton = findViewById(R.id.back_button)
         forwardButton = findViewById(R.id.forward_button)
@@ -97,8 +99,11 @@ class MainActivity : AppCompatActivity() {
         backButton.setOnClickListener { activeSession?.goBack() }
         forwardButton.setOnClickListener { activeSession?.goForward() }
         reloadButton.setOnClickListener {
-            if (isLoading) activeSession?.stopLoading() else activeSession?.reload()
+            val tab = workspace.selectedTab()
+            if (tab.needsRecovery) recoverSelectedTab()
+            else if (isLoading) activeSession?.stopLoading() else activeSession?.reload()
         }
+        findViewById<View>(R.id.recover_page_button).setOnClickListener { recoverSelectedTab() }
         findViewById<View>(R.id.home_button).setOnClickListener { showHome() }
         addressInput.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_GO ||
@@ -156,7 +161,9 @@ class MainActivity : AppCompatActivity() {
         val tab = workspace.selectedTab()
         synchronizePrivateContext()
         activeSession = sessions.activate(tab, this, createListener(tab.id))
-        browserContent.removeAllViews()
+        browserContent.removeView(activeSession!!.view)
+        browserContent.removeView(recoveryContent)
+        browserContent.removeView(homeContent)
         browserContent.addView(
             activeSession!!.view,
             FrameLayout.LayoutParams(
@@ -164,7 +171,17 @@ class MainActivity : AppCompatActivity() {
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
         )
+        browserContent.addView(recoveryContent)
+        browserContent.addView(homeContent)
         addressInput.setText(tab.url.orEmpty())
+        if (tab.needsRecovery) {
+            activeSession!!.view.visibility = View.GONE
+            recoveryContent.visibility = View.VISIBLE
+            homeContent.visibility = View.GONE
+            renderNavigationState(BrowserNavigationState(tab.url, false, false, false))
+            return
+        }
+        recoveryContent.visibility = View.GONE
         renderNavigationState(BrowserNavigationState(
             url = tab.url,
             canGoBack = activeSession!!.canGoBack(),
@@ -180,6 +197,17 @@ class MainActivity : AppCompatActivity() {
         private fun currentTab(): BrowserTab? =
             if (workspace.selectedTab().id == tabId) workspace.allTabs().firstOrNull { it.id == tabId }
             else null
+
+        override fun onRendererTerminated(status: String, errorCode: Int) {
+            workspace.setNeedsRecovery(tabId, true)
+            if (workspace.selectedTab().id == tabId) {
+                isLoading = false
+                activeSession?.view?.visibility = View.GONE
+                recoveryContent.visibility = View.VISIBLE
+                homeContent.visibility = View.GONE
+                renderLoadingState()
+            }
+        }
 
         override fun onPermissionRequest(request: BrowserPermissionRequest) {
             val tab = currentTab()
@@ -431,8 +459,16 @@ class MainActivity : AppCompatActivity() {
         val tab = workspace.selectedTab()
         workspace.updateTab(tab.id, url, tab.title)
         addressInput.setText(url)
-        activeSession?.view?.visibility = View.VISIBLE
+        recoveryContent.visibility = View.GONE
         homeContent.visibility = View.GONE
+        if (tab.needsRecovery) {
+            workspace.setNeedsRecovery(tab.id, false)
+            sessions.closeTab(tab.id)
+            activeSession = null
+            activateSelectedTab()
+            return
+        }
+        activeSession?.view?.visibility = View.VISIBLE
         isLoading = true
         pageProgress.progress = 0
         renderLoadingState()
@@ -461,8 +497,26 @@ class MainActivity : AppCompatActivity() {
         addressInput.setText("")
         isLoading = false
         renderLoadingState()
-        activeSession?.view?.visibility = View.GONE
-        homeContent.visibility = View.VISIBLE
+        recoveryContent.visibility = View.GONE
+        if (tab.needsRecovery) {
+            workspace.setNeedsRecovery(tab.id, false)
+            sessions.closeTab(tab.id)
+            activeSession = null
+            activateSelectedTab()
+        } else {
+            activeSession?.view?.visibility = View.GONE
+            homeContent.visibility = View.VISIBLE
+        }
+    }
+
+    private fun recoverSelectedTab() {
+        val tab = workspace.selectedTab()
+        if (!tab.needsRecovery) return
+        workspace.setNeedsRecovery(tab.id, false)
+        sessions.closeTab(tab.id)
+        activeSession = null
+        recoveryContent.visibility = View.GONE
+        activateSelectedTab()
     }
 
     private fun showTabs() {
