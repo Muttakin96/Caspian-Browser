@@ -173,7 +173,7 @@ class TorrentEngine(
 
     fun saveAllResumeData() {
         val now = SystemClock.elapsedRealtime()
-        if (now - lastResumeSnapshotRequestAt < RESUME_SNAPSHOT_DEBOUNCE_MS) return
+        if (lastResumeSnapshotRequestAt != 0L && now - lastResumeSnapshotRequestAt < RESUME_SNAPSHOT_DEBOUNCE_MS) return
         lastResumeSnapshotRequestAt = now
         worker.execute {
             handles.values.forEach { handle ->
