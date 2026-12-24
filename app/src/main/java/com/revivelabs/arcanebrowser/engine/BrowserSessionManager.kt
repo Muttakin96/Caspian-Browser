@@ -163,6 +163,10 @@ class BrowserSessionManager(
     private class SessionListenerProxy(
         var delegate: BrowserSessionListener
     ) : BrowserSessionListener {
+        override fun onPermissionRequest(request: BrowserPermissionRequest) =
+            delegate.onPermissionRequest(request)
+        override fun onPermissionRequestCanceled(requestId: String) =
+            delegate.onPermissionRequestCanceled(requestId)
         override fun onNavigationStateChanged(state: BrowserNavigationState) =
             delegate.onNavigationStateChanged(state)
         override fun onPageTitleChanged(title: String?) =
@@ -181,6 +185,8 @@ class BrowserSessionManager(
         const val DEFAULT_MAX_LIVE_SESSIONS = 2
 
         val NO_OP_LISTENER = object : BrowserSessionListener {
+            override fun onPermissionRequest(request: BrowserPermissionRequest) = request.deny()
+            override fun onPermissionRequestCanceled(requestId: String) = Unit
             override fun onNavigationStateChanged(state: BrowserNavigationState) = Unit
             override fun onPageTitleChanged(title: String?) = Unit
             override fun onLoadProgressChanged(progress: Int) = Unit
