@@ -10,6 +10,7 @@ import com.cefrium.CefriumLoadError
 import com.cefrium.CefriumNavigationClient
 import com.cefrium.CefriumPermission
 import com.cefrium.CefriumPermissionRequest
+import com.cefrium.CefriumProfile
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
 import com.revivelabs.arcanebrowser.engine.api.BrowserNavigationState
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionRequest
@@ -24,7 +25,8 @@ internal class CefriumBrowserSession(
     private val browser: CefriumBrowser,
     activity: Activity,
     private val listener: BrowserSessionListener,
-    private val isPrivate: Boolean
+    private val isPrivate: Boolean,
+    private val profile: CefriumProfile
 ) : BrowserSession {
     private var hostActivity = WeakReference(activity)
     private var surface = browser.surfaceContainer
