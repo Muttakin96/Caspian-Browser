@@ -108,7 +108,10 @@ class TorrentEngine(
 
     fun pause(recordId: String) {
         worker.execute {
-            handles[recordId]?.takeIf(TorrentHandle::isValid)?.let {\n                it.pause()\n                it.saveResumeData(TorrentHandle.SAVE_INFO_DICT)\n            }
+            handles[recordId]?.takeIf(TorrentHandle::isValid)?.let {
+                it.pause()
+                it.saveResumeData(TorrentHandle.SAVE_INFO_DICT)
+            }
             pausedIds += recordId
             pausedStates[recordId] = "PAUSED"
             persistState(recordId, "PAUSED")
@@ -116,7 +119,15 @@ class TorrentEngine(
         }
     }
 
-    fun saveAllResumeData() {\n        worker.execute {\n            handles.values.forEach { handle ->\n                if (handle.isValid) runCatching { handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT) }\n            }\n        }\n    }\n\n    fun resume(recordId: String) {
+    fun saveAllResumeData() {
+        worker.execute {
+            handles.values.forEach { handle ->
+                if (handle.isValid) runCatching { handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT) }
+            }
+        }
+    }
+
+    fun resume(recordId: String) {
         worker.execute {
             handles[recordId]?.takeIf(TorrentHandle::isValid)?.resume()
             pausedIds -= recordId
@@ -166,7 +177,8 @@ class TorrentEngine(
                 TorrentSourceType.TORRENT_FILE -> {
                     val metadata = record.metadataPath?.let(::File)
                         ?: throw IllegalStateException("Torrent metadata is missing")
-                    val resume = File(record.resumeDataPath).takeIf(File::isFile)\n                    session.download(TorrentInfo(metadata), staging, resume, null, null, flags)
+                    val resume = File(record.resumeDataPath).takeIf(File::isFile)
+                    session.download(TorrentInfo(metadata), staging, resume, null, null, flags)
                 }
             }
             if (!shouldRestorePaused) persistState(record.id, "ADDING")
@@ -194,7 +206,27 @@ class TorrentEngine(
         publishSnapshots()
     }
 
-    private fun requestMetadataSave(alert: TorrentAlert<*>) {\n        val handle = alert.handle()\n        if (handle.isValid) runCatching { handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT) }\n    }\n\n    private fun persistResumeData(alert: SaveResumeDataAlert) {\n        val handle = alert.handle()\n        val id = recordsByPath[File(handle.savePath()).absolutePath] ?: return\n        runCatching {\n            val params = alert.params()\n            val resumeBytes = AddTorrentParams.writeResumeDataBuf(params)\n            val torrentBytes = Vectors.byte_vector2bytes(\n                libtorrent.write_torrent_file_buf_ex(params.swig())\n            )\n            worker.execute {\n                runCatching { store.saveNativeState(id, torrentBytes, resumeBytes) }\n            }\n        }\n    }\n\n    private fun persistState(id: String, state: String, name: String? = null) {
+    private fun requestMetadataSave(alert: TorrentAlert<*>) {
+        val handle = alert.handle()
+        if (handle.isValid) runCatching { handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT) }
+    }
+
+    private fun persistResumeData(alert: SaveResumeDataAlert) {
+        val handle = alert.handle()
+        val id = recordsByPath[File(handle.savePath()).absolutePath] ?: return
+        runCatching {
+            val params = alert.params()
+            val resumeBytes = AddTorrentParams.writeResumeDataBuf(params)
+            val torrentBytes = Vectors.byte_vector2bytes(
+                libtorrent.write_torrent_file_buf_ex(params.swig())
+            )
+            worker.execute {
+                runCatching { store.saveNativeState(id, torrentBytes, resumeBytes) }
+            }
+        }
+    }
+
+    private fun persistState(id: String, state: String, name: String? = null) {
         if (persistedStates[id] != state || name != null) {
             store.update(id, state, name)
             persistedStates[id] = state
