@@ -15,9 +15,10 @@ import java.util.UUID
 class DownloadFileStore(context: Context) {
     private val appContext = context.applicationContext
     private val preferences: SharedPreferences = appContext.getSharedPreferences("download_destinations", Context.MODE_PRIVATE)
-    private val stagingDirectory = File(appContext.filesDir, "downloads/staging").apply {
-        mkdirs()
-    }
+    private val stagingDirectory = File(
+        appContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: appContext.filesDir,
+        ".arcane-staging"
+    ).apply { mkdirs() }
 
     fun stagingPath(downloadId: Int, suggestedName: String): String {
         val safeName = suggestedName
