@@ -48,7 +48,7 @@ class BrowserSessionManager(
             return existing
         }
 
-        evictUntilCapacity(pageCapacity, protectedTabId = tab.id)
+        evictToCapacity(pageCapacity - 1, protectedTabId = tab.id)
         val session = engine.createSession(
             activity,
             BrowserSessionConfiguration(
@@ -119,7 +119,7 @@ class BrowserSessionManager(
 
         // Free the reserved slot before creating the keeper; never exceed the
         // configured browser-instance budget, even transiently.
-        evictUntilCapacity(
+        evictToCapacity(
             capacity = maxLiveSessions - 1,
             protectedTabId = activeTabId
         )
@@ -127,17 +127,18 @@ class BrowserSessionManager(
             activity,
             BrowserSessionConfiguration(profileId = null, isPrivate = true),
             NO_OP_LISTENER
-        ).also(BrowserSession::detachFromHost)
+        ).also { it.detachFromHost() }
     }
 
     private fun pageSessionCapacity(): Int =
         maxLiveSessions - if (privateContextKeeper != null) 1 else 0
 
-    private fun evictUntilCapacity(capacity: Int, protectedTabId: String?) {
-        while (sessions.size >= capacity) {
+    private fun evictToCapacity(capacity: Int, protectedTabId: String?) {
+        while (sessions.size > capacity) {
             val eldestEvictable = sessions.entries.firstOrNull { it.key != protectedTabId }
                 ?: error("No inactive browser session available for eviction")
             sessions.remove(eldestEvictable.key)
+            if (activeTabId == eldestEvictable.key) activeTabId = null
             eldestEvictable.value.close()
         }
     }
