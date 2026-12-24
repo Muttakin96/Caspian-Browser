@@ -63,7 +63,9 @@ class BrowserDownloadCoordinator(
         } else if (!active) {
             privateSubscription?.close()
             privateSubscription = null
-            privateDestinations.keys.toList().forEach(fileStore::discard)
+            privateDestinations.keys.toList()
+                .filterNot { path -> synchronized(publishingPaths) { path in publishingPaths } }
+                .forEach(fileStore::discard)
             privateDestinations.clear()
             privatePaths.clear()
         }
