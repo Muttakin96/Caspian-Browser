@@ -62,8 +62,9 @@ class MainActivity : AppCompatActivity() {
     private var pendingDestinationRequest: BrowserDownloadRequest? = null
     private val chooseDownloadDestination =
         registerForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
-            val request = pendingDestinationRequest
-            pendingDestinationRequest = null
+            val app = application as ArcaneApplication
+            val request = app.pendingDownloadRequest
+            app.pendingDownloadRequest = null
             if (request == null) return@registerForActivityResult
             if (uri == null) {
                 request.cancel()
@@ -169,6 +170,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        normalDownloadSubscription?.close()
+        privateDownloadSubscription?.close()
         if (::sessions.isInitialized) {
             if (isChangingConfigurations) {
                 sessions.detachFromHost()
@@ -180,8 +183,6 @@ class MainActivity : AppCompatActivity() {
         permissionDialogs.values.forEach(AlertDialog::dismiss)
         permissionDialogs.clear()
         if (isFinishing && ::permissionStore.isInitialized) permissionStore.clearPrivateDecisions()
-        normalDownloadSubscription?.close()
-        privateDownloadSubscription?.close()
         if (::dataStore.isInitialized) dataStore.close()
         super.onDestroy()
     }
@@ -250,7 +251,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         override fun onDownloadUpdated(update: BrowserDownloadUpdate) {
-            handleDownloadUpdate(update)
+            handleDownloadUpdate(update, tabId)
         }
 
         override fun onRendererTerminated(status: String, errorCode: Int) {
@@ -412,7 +413,8 @@ class MainActivity : AppCompatActivity() {
 
 
     private fun handleDownloadRequest(request: BrowserDownloadRequest) {
-        if (pendingDestinationRequest != null) {
+        val app = application as ArcaneApplication
+        if (app.pendingDownloadRequest != null) {
             request.cancel()
             Toast.makeText(this, R.string.download_destination_busy, Toast.LENGTH_SHORT).show()
             return
@@ -429,7 +431,7 @@ class MainActivity : AppCompatActivity() {
                 when (choice) {
                     0 -> beginDownload(request, null)
                     1 -> {
-                        pendingDestinationRequest = request
+                        app.pendingDownloadRequest = request
                         chooseDownloadDestination.launch(request.suggestedName)
                     }
                     else -> request.cancel()
@@ -442,33 +444,36 @@ class MainActivity : AppCompatActivity() {
     private fun beginDownload(request: BrowserDownloadRequest, destination: Uri?) {
         val path = downloadFileStore.stagingPath(request.id, request.suggestedName)
         downloadTargets[request.id] = DownloadTarget(path, destination)
+        if (destination != null) runCatching {
+            contentResolver.takePersistableUriPermission(uri = destination, modeFlags = Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        }
         downloadFileStore.rememberDestination(path, destination)
         request.allow(path)
         Toast.makeText(this, R.string.download_started, Toast.LENGTH_SHORT).show()
     }
 
-    private fun handleDownloadUpdate(update: BrowserDownloadUpdate) {
+    private fun handleDownloadUpdate(update: BrowserDownloadUpdate, tabId: String) {
         val target = downloadTargets[update.id] ?: return
         if (update.isCanceled) {
             downloadFileStore.discard(target.stagingPath)
             downloadTargets.remove(update.id)
             return
         }
-        if (!update.isComplete || !workspace.allTabs().any(BrowserTab::isPrivate)) return
-        downloadTargets.remove(update.id)
-        publishCompletedDownload(
-            target.stagingPath,
-            update.fileName,
-            update.mimeType,
-            target.destination
-        )
+        // Completion is handled by the profile observer, which survives tab eviction.
+        // Private-profile downloads are observed only while the private context exists.
     }
 
     private fun onProfileDownloadChanged(record: BrowserDownloadRecord) {
         if (!record.isPrivate) downloadRecords[record.id] = record
+        if (record.state == "CANCELED" && record.filePath.isNotBlank()) {
+            downloadFileStore.discard(record.filePath)
+            downloadTargets.entries.removeAll { it.value.stagingPath == record.filePath }
+            return
+        }
         if (record.state != "COMPLETE" || record.filePath.isBlank()) return
         if (!downloadFileStore.hasRememberedDestination(record.filePath)) return
         val destination = downloadFileStore.rememberedDestination(record.filePath)
+        downloadTargets.entries.removeAll { it.value.stagingPath == record.filePath }
         publishCompletedDownload(
             record.filePath,
             record.filePath.substringAfterLast('/'),
