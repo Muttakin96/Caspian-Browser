@@ -6,6 +6,7 @@ import android.os.Environment
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.util.UUID
 
@@ -115,6 +116,41 @@ class TorrentStore(context: Context) {
             )
         }
         put(record.copy(destinationTree = uri?.toString()))
+    }
+
+    @Synchronized
+    @Throws(IOException::class)
+    fun saveNativeState(id: String, metadataBytes: ByteArray, resumeBytes: ByteArray) {
+        val record = find(id) ?: throw IOException("Torrent record no longer exists")
+        val payload = File(record.stagingPath).canonicalFile
+        val directory = payload.parentFile
+        if (payload.name != "payload" || directory?.parentFile != root.canonicalFile) {
+            throw IOException("Invalid torrent storage path")
+        }
+        val metadata = File(directory, "metadata.torrent")
+        val resume = File(record.resumeDataPath).canonicalFile
+        if (resume.parentFile != directory.canonicalFile) {
+            throw IOException("Invalid resume-data path")
+        }
+        writeAtomically(metadata, metadataBytes)
+        writeAtomically(resume, resumeBytes)
+        put(record.copy(metadataPath = metadata.absolutePath))
+    }
+
+    private fun writeAtomically(target: File, bytes: ByteArray) {
+        val temporary = File(target.parentFile, target.name + ".tmp")
+        FileOutputStream(temporary).use { output ->
+            output.write(bytes)
+            output.fd.sync()
+        }
+        if (target.exists() && !target.delete()) {
+            temporary.delete()
+            throw IOException("Could not replace " + target.name)
+        }
+        if (!temporary.renameTo(target)) {
+            temporary.delete()
+            throw IOException("Could not save " + target.name)
+        }
     }
 
     @Synchronized
