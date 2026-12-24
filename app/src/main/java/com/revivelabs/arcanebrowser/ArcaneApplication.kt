@@ -1,6 +1,7 @@
 package com.revivelabs.arcanebrowser
 
 import android.app.Application
+import android.content.ComponentCallbacks2
 import com.cefrium.Cefrium
 import com.revivelabs.arcanebrowser.engine.BrowserSessionManager
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
@@ -87,6 +88,6 @@ class ArcaneApplication : Application() {
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level >= TRIM_MEMORY_UI_HIDDEN) saveTorrentResumeDataIfStarted()
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) saveTorrentResumeDataIfStarted()
     }
 }
