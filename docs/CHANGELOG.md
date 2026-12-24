@@ -2,6 +2,8 @@
 
 ## 2026-12-24
 
+- Added Android background execution for torrents: API 34+ User-Initiated Data Transfer Job with notification and required network, plus data-sync foreground-service fallback for API 29–33 and when UIDT scheduling fails. System stops pause transfers and request resume data; Android 15+ data-sync timeout is handled. Execution behavior remains unverified; no builds or tests run.
+
 - Connected torrent transfers to the Downloads list. Added magnet-link entry through the address field and Android VIEW intents, `.torrent` file picker/open/share handling, live progress snapshots, pause/resume/remove actions, and per-torrent SAF folder selection. Completed payloads are automatically published through MediaStore or the selected folder while staging remains available for seeding. Background execution and final verification remain pending.
 
 - Added an Application-owned libtorrent session manager with asynchronous magnet and `.torrent` additions, alert-driven status snapshots, and engine-level pause/resume/remove controls. Added fast-resume and resolved magnet metadata persistence; save requests run when a torrent is paused or the app backgrounds, and active records are queued for restoration on browser startup. Enforced seeding-off-by-default plus configured ratio/time limits. Downloads UI and Android background execution remain pending; no builds or tests run.
