@@ -53,7 +53,12 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Forward renderer termination through the engine-neutral session listener.
 - [x] Add per-tab manual recovery state; do not auto-reload after a renderer crash or LRU session recreation.
 - [x] Add explicit Reload page action that replaces the dead session and restores the last URL.
-- [ ] Complete download flow: per-download destination choice, staging/publishing, progress and management UI, persistent profile observation (source work in progress).
+- [x] Add engine-neutral download request, progress, and profile-record contracts.
+- [x] Connect Cefrium 0.23.0 per-browser download decisions and profile-level observation.
+- [x] Add default public Downloads publishing and per-download Android document-picker destination through app-specific staging.
+- [x] Add process-owned download coordination and persistent-profile restore after process restart.
+- [x] Add download list with pause, resume, cancel, and remove-from-list actions.
+- [ ] Verify downloads, SAF providers, process restart, and private-context lifecycle after all stages.
 - [ ] Implement media integration.
 
 ## Stage 3 — Core browsing
@@ -84,10 +89,14 @@ A stage is complete only when its implementation, required documentation, and fi
 - [ ] Remaining private-browsing and per-profile privacy controls.
 
 ## Stage 6 — Media and downloads
-**Status: Download integration in progress; media planned**
+**Status: Download flow implemented in source; verification deferred; media planned**
 
-- [ ] Complete download manager, public Downloads publishing, per-download SAF destination, progress/cancel/interruption handling, and profile-level lifecycle observation.
-- Supported media detection and integration.
+- [x] Per-download destination choice: public Downloads default or Android document picker.
+- [x] App-specific staging and MediaStore/SAF publishing without broad storage permissions.
+- [x] Process-owned profile observation, persistent-profile restore, and independent download lifecycle.
+- [x] Download list and pause/resume/cancel/remove controls.
+- [ ] Verify normal and private downloads, interrupted/resumed downloads, storage-provider behavior, and process restart (deferred).
+- [ ] Supported media detection and integration.
 
 ## Stage 7 — Advanced capabilities
 **Status: Planned**
