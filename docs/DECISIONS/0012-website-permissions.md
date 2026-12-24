@@ -21,7 +21,7 @@ A dismissed prompt is denied for that request but does not create a persistent b
 - The More menu exposes a Site permissions view where saved decisions can be changed to Ask every time, Always allow, or Block.
 - The application-owned permission model is independent of Cefrium types. Cefrium request and permission enums remain inside the engine adapter.
 - A request containing multiple permission types is answered as one request. A stored block for any requested type denies the whole request; otherwise all requested types must be allowed or newly approved before the request is granted.
-- Android runtime permissions are a separate prerequisite. Arcane asks for required OS permissions only after the user chooses an allow action, and saves Always allow only after those prerequisites succeed.
+- Android runtime permissions are a separate prerequisite. For permission requests Cefrium delivers to Arcane, the app asks for required OS permissions only after the user chooses an allow action, and saves Always allow only after those prerequisites succeed. Geolocation is the exception: Arcane offers a separate Location access action in More options because Cefrium refuses the request before the site-level callback unless Android location permission is already granted and device location is enabled.
 
 ## Engine constraint
 
