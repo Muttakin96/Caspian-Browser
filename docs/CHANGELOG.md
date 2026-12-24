@@ -2,6 +2,9 @@
 
 ## 2026-12-24
 
+- Added EasyList and EasyPrivacy loading through Cefrium, with ads/tracker blocking enabled by default per normal profile. Added profile-specific enable/disable controls, site exceptions, a current-site More-menu toggle, and exception management in Settings. Private sessions keep protection enabled and do not persist exceptions.
+- Added torrent downloads to the Stage 6 plan: magnet links and .torrent files integrated with the download manager. Engine/library choice, seeding policy, and Android background execution remain design decisions.
+
 - Added independent per-profile customization selection, three appearance palettes, optional custom accent color, Home shortcut visibility, and compact toolbar spacing. These settings do not alter the profile selected for new tabs. Recorded the scope in ADR 0018.
 - Applied the active profile palette to the browser shell, address field, toolbar/navigation icons, tab-overview surface/actions, and each tab card according to its own profile. Final verification remains deferred.
 
