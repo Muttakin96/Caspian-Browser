@@ -46,3 +46,39 @@ This audit records observed source ownership, not runtime correctness. No builds
 - Ad/tracker list network behavior and its relationship to profile policy.
 - Split view and private-context keeper memory/session budget.
 - Existing dependency versions, licenses, Gradle/AGP constraints, and CI setup.
+
+
+## Current reset audit pass
+
+**Current source snapshot:** `main` after the consolidated roadmap and architecture-decision alignment commits.  
+**Audit depth:** Repository inventory and targeted source inspection; the complete Kotlin/UI/store/manifest file-by-file audit is still pending.  
+**Verification:** Source inspection only. No build or test commands were run.
+
+### Confirmed current source state
+
+| Area | Observed source state | Audit disposition |
+|---|---|---|
+| Android project | One `:app` module, Kotlin, native Views/XML, manifest and resources are present. | Retain; finish toolchain and lifecycle audit. |
+| Gradle wrapper | `gradlew`, `gradlew.bat`, wrapper JAR and `gradle/wrapper/gradle-wrapper.properties` are absent from the repository tree. ADR 0004 already records that the wrapper is not included. | Outstanding Stage 0 setup task; add only from the pinned Gradle distribution and verify in Stage 8. |
+| Gradle native build | `:app:preBuild` invokes pinned cargo-ndk targets for arm64-v8a, armeabi-v7a and x86_64, builds `arcane-jni` in release mode, and writes generated libraries under `app/src/main/jniLibs`. Generated libraries are git-ignored. | Present in source; inspect variant/build-cache behavior during the build-system audit. No build validation yet. |
+| Rust workspace | Root Cargo workspace contains `arcane-core`, `arcane-net`, and `arcane-jni`. Rust 1.85.1 and Android targets are pinned. | Retain; compile and ABI verification deferred to Stage 8. |
+| Kotlin/JNI boundary | Kotlin bridge declarations match the current Rust JNI export naming and expose API handshake, HTTP open/status/final URL/read/cancel/close. | Retain; JNI signature and lifecycle verification deferred to Stage 8. |
+| Native runtime | Startup performs a compatibility handshake on a daemon thread. Tokio runtime and Reqwest client are lazily initialized on the first native HTTP request. | Retain; thread/cancellation/error behavior needs integration review. |
+| Rust HTTP transport | Async GET/HEAD, HTTP(S)-only URL validation, bounded headers/redirects, TLS defaults, cancellation and streamed body reads are present. Cookie/authentication support is intentionally absent. | Retain as a primitive; not yet a complete download manager. |
+| Browser engine | App-owned `BrowserEngine` interface and isolated Cefrium adapter/session classes are present. | Retain/adapt; audit all Cefrium API calls and Activity/View lifecycle. |
+| Downloads | Cefrium still owns regular download execution. Kotlin coordinator chooses staging paths, observes records and publishes through MediaStore/SAF. Rust HTTP is not connected to this path. | Adapt in Stage 6 only after the exact callback/authentication/ownership flow is approved. |
+| Profiles | Kotlin profile IDs use the same allowed character set, maximum length and reserved `null` rejection as Rust `ProfileId`. Generated IDs are `profile_` plus a hyphen-free UUID. | Retain; audit deletion and per-profile state ownership across every subsystem. |
+| Torrent | Kotlin/libtorrent4j engine, store, publisher, scheduler, job service and foreground-service source remain present. | Retain behind the Arcane-owned contract; audit native ABI and background lifecycle. |
+| Architecture decisions | ADR 0024 previously said bridge technology was open despite ADR 0011 accepting direct JNI. ADR 0024 has now been corrected to match the accepted direct-JNI decision and current crate layout. | Documentation conflict corrected. |
+
+### Confirmed migration boundary
+
+The current regular-download path remains Cefrium -> Kotlin staging/coordination -> Android destination publishing. The Rust HTTP transport is currently independent of this path. Moving transfer execution to Rust requires preserving Cefrium's download-intent metadata, user consent, profile/private identity, destination selection, staging, pause/resume/cancel behavior, and authentication/cookie semantics. Do not replace the current path until those contracts are audited and the integration behavior is agreed.
+
+### Remaining Stage 0 audit work
+
+- Complete file-by-file responsibility and caller audit for MainActivity, SettingsActivity, browser session management, profile/store classes, permission flows, torrent lifecycle and all UI resources.
+- Reconcile the accepted Android baseline with current AGP/Gradle/JDK/SDK and Cefrium requirements using authoritative dependency documentation; do not infer compatibility from version strings.
+- Review Gradle task inputs/outputs, native ABI packaging, cargo-ndk discovery and reproducibility.
+- Complete dependency/license and third-party-notice review.
+- Update the audit classifications only after each source area has been inspected; do not treat this inventory as a completed audit.
