@@ -1,3 +1,8 @@
 <resources>
 <string name="app_name">Arcane Browser</string><string name="profile">Profile</string><string name="address_hint">Search or enter address</string><string name="privacy">Privacy and site information</string><string name="home_title">The web, beyond ordinary.</string><string name="home_subtitle">A quieter space to explore. Search for something\nor enter a destination above.</string><string name="back">Back</string><string name="forward">Forward</string><string name="home">Home</string><string name="tabs">Tabs</string><string name="menu">More options</string>
+    <string name="tabs_title">Your tabs</string>
+    <string name="new_tab">+ New tab</string>
+    <string name="new_private_tab">Private tab</string>
+    <string name="close_tab">Close tab</string>
+    <string name="private_tab_label">Private</string>
 </resources>
