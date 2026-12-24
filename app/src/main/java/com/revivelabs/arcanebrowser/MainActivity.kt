@@ -4,6 +4,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.util.Patterns
 import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -12,8 +13,10 @@ import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.PopupMenu
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.revivelabs.arcanebrowser.engine.BrowserSessionManager
 import com.revivelabs.arcanebrowser.engine.api.BrowserNavigationState
@@ -21,10 +24,13 @@ import com.revivelabs.arcanebrowser.engine.api.BrowserSession
 import com.revivelabs.arcanebrowser.engine.api.BrowserSessionListener
 import com.revivelabs.arcanebrowser.tabs.BrowserTab
 import com.revivelabs.arcanebrowser.tabs.TabWorkspace
+import com.revivelabs.arcanebrowser.settings.BrowserPreferences
+import com.revivelabs.arcanebrowser.settings.SearchEngine
 
 class MainActivity : AppCompatActivity() {
     private lateinit var workspace: TabWorkspace
     private lateinit var sessions: BrowserSessionManager
+    private lateinit var preferences: BrowserPreferences
     private lateinit var browserScreen: View
     private lateinit var tabOverview: View
     private lateinit var tabGrid: GridLayout
@@ -46,6 +52,7 @@ class MainActivity : AppCompatActivity() {
         val app = application as ArcaneApplication
         workspace = app.tabWorkspace
         sessions = app.browserSessions
+        preferences = BrowserPreferences(this)
         browserScreen = findViewById(R.id.browser_screen)
         tabOverview = findViewById(R.id.tab_overview)
         tabGrid = findViewById(R.id.tab_grid)
@@ -59,6 +66,7 @@ class MainActivity : AppCompatActivity() {
         pageProgress = findViewById(R.id.page_progress)
 
         findViewById<View>(R.id.tabs_button).setOnClickListener { showTabs() }
+        findViewById<View>(R.id.menu_button).setOnClickListener { showBrowserMenu(it) }
         findViewById<View>(R.id.new_tab_button).setOnClickListener {
             workspace.createTab(isPrivate = false)
             showBrowser()
@@ -207,6 +215,50 @@ class MainActivity : AppCompatActivity() {
         pageProgress.progress = 0
         renderLoadingState()
         activeSession?.loadUrl(url)
+    }
+
+    private fun resolveDestination(value: String): String {
+        val normalized = value.lowercase()
+        if (normalized.startsWith("https://") || normalized.startsWith("http://")) {
+            return value
+        }
+
+        val candidate = "https://$value"
+        val host = value.substringBefore('/').substringBefore('?').substringBefore('#')
+        val hasDomainLikeHost = host.contains('.') ||
+            host.substringBefore(':').equals("localhost", ignoreCase = true)
+
+        return if (hasDomainLikeHost && Patterns.WEB_URL.matcher(candidate).matches()) {
+            candidate
+        } else {
+            preferences.searchEngine().buildSearchUrl(value)
+        }
+    }
+
+    private fun showBrowserMenu(anchor: View) {
+        PopupMenu(this, anchor).apply {
+            menu.add(R.string.search_engine).setOnMenuItemClickListener {
+                showSearchEnginePicker()
+                true
+            }
+            show()
+        }
+    }
+
+    private fun showSearchEnginePicker() {
+        val engines = SearchEngine.values()
+        val selectedIndex = engines.indexOf(preferences.searchEngine())
+        AlertDialog.Builder(this)
+            .setTitle(R.string.search_engine)
+            .setSingleChoiceItems(
+                engines.map(SearchEngine::displayName).toTypedArray(),
+                selectedIndex
+            ) { dialog, which ->
+                preferences.setSearchEngine(engines[which])
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun showHome() {
