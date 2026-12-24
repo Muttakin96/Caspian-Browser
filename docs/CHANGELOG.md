@@ -1,11 +1,18 @@
 # Changelog
 
+## 2026-12-24 — Cancellable asynchronous HTTP streaming
+
+- Replaced the blocking Reqwest client and body reader with asynchronous HTTP execution and chunk streaming.
+- Added cancellation-aware waits for response headers and body chunks, a 60-second response-header deadline, and a 30-second body inactivity timeout; cancellation polling interval is 100 ms.
+- The transport receives its Tokio runtime from the caller and does not create a runtime, worker pool, or background thread.
+- No JNI operation entry points or download integration were added. No builds or tests were run.
+
 ## 2026-12-24 — Initial Rust HTTP transport
 
 - Added the `arcane-net` crate with reusable profile/operation-correlated HTTP GET/HEAD execution.
 - Added HTTP/HTTPS-only URL validation, rejection of URL credentials and Cookie/Authorization request headers, bounded request headers and redirects, and a 15-second connect timeout.
 - Kept TLS certificate verification enabled through Reqwest/Rustls defaults; no cookie jar, credential store, response cache, Android API, downloader, or JNI operation entry point was added.
-- Response bodies check cooperative cancellation between blocking reads. An in-flight read is not interruptible by the token; cancellable I/O is required before long-running transfer integration.
+- Response bodies originally used blocking reads; this was superseded by the cancellable asynchronous streaming implementation above.
 - Android trust-store/user-certificate and proxy compatibility remain unverified. Cefrium-triggered downloads and libtorrent4j torrent transfers are unchanged.
 - No builds or tests were run.
 
