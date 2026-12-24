@@ -521,7 +521,8 @@ class MainActivity : AppCompatActivity() {
         if (request.permissions.isEmpty()) {
             request.deny()
             return
-        }\n        val decisions = request.permissions.map {
+        }
+        val decisions = request.permissions.map {
             permissionStore.decision(tab.profileId, tab.isPrivate, request.origin, it)
         }
         if (decisions.any { it == BrowserPermissionDecision.BLOCK }) {
