@@ -120,6 +120,7 @@ class MainActivity : AppCompatActivity() {
     private val splitPaneHomeViews = mutableMapOf<String, View>()
     private val splitPaneRecoveryViews = mutableMapOf<String, View>()
     private val splitPaneHeaders = mutableMapOf<String, TextView>()
+    private val splitLoadingStates = mutableMapOf<String, Boolean>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -273,6 +274,7 @@ class MainActivity : AppCompatActivity() {
         splitPaneHomeViews.clear()
         splitPaneRecoveryViews.clear()
         splitPaneHeaders.clear()
+        splitLoadingStates.clear()
         browserContent.removeAllViews()
         val tab = workspace.selectedTab()
         applyProfileCustomization()
@@ -329,6 +331,7 @@ class MainActivity : AppCompatActivity() {
         splitPaneHomeViews.clear()
         splitPaneRecoveryViews.clear()
         splitPaneHeaders.clear()
+        splitLoadingStates.clear()
         isSplitRendered = true
         browserContent.removeAllViews()
 
@@ -393,7 +396,7 @@ class MainActivity : AppCompatActivity() {
                 textSize = 13f
                 gravity = Gravity.CENTER
                 setPadding(dp(20), dp(20), dp(20), dp(20))
-                setTextColor(palette.mutedColor)
+                setTextColor(Color.rgb(133, 130, 146))
                 isClickable = true
                 setOnClickListener {
                     workspace.selectTab(tab.id)
@@ -450,11 +453,12 @@ class MainActivity : AppCompatActivity() {
         applyContentProtection(tab, activeSession!!)
         addressInput.setText(tab.url.orEmpty())
         val recovering = tab.needsRecovery
+        isLoading = splitLoadingStates[tabId] == true
         renderNavigationState(BrowserNavigationState(
             url = tab.url,
             canGoBack = !recovering && activeSession!!.canGoBack(),
             canGoForward = !recovering && activeSession!!.canGoForward(),
-            isLoading = false
+            isLoading = isLoading
         ))
         splitPaneHeaders.forEach { (id, header) ->
             val paneTab = workspace.allTabs().firstOrNull { it.id == id } ?: return@forEach
@@ -584,6 +588,7 @@ class MainActivity : AppCompatActivity() {
             val tab = currentTab() ?: return
             workspace.setNeedsRecovery(tabId, true)
             updatePane(tab.copy(needsRecovery = true))
+            splitLoadingStates[tabId] = false
             if (isFocused() && !isSplitRendered) {
                 isLoading = false
                 activeSession?.view?.visibility = View.GONE
@@ -632,6 +637,7 @@ class MainActivity : AppCompatActivity() {
         override fun onLoadStarted(url: String?) {
             val tab = currentTab() ?: return
             updatePane(tab.copy(url = url ?: tab.url))
+            splitLoadingStates[tabId] = true
             if (isFocused()) {
                 isLoading = true
                 renderLoadingState()
@@ -647,6 +653,7 @@ class MainActivity : AppCompatActivity() {
             val finalUrl = url ?: tab.url
             workspace.updateTab(tabId, finalUrl, tab.title)
             updatePane(tab.copy(url = finalUrl))
+            splitLoadingStates[tabId] = false
             if (isFocused()) {
                 isLoading = false
                 pageProgress.progress = 100
@@ -658,6 +665,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         override fun onLoadFailed(url: String?, errorCode: Int, description: String?) {
+            splitLoadingStates[tabId] = false
             if (isFocused()) {
                 isLoading = false
                 renderLoadingState()
@@ -1191,6 +1199,7 @@ ${it.url}" }.toTypedArray()) { _, index ->
         workspace.updateTab(tab.id, url, tab.title)
         addressInput.setText(url)
         if (isSplitRendered) {
+            splitLoadingStates[tab.id] = true
             splitPaneHomeViews[tab.id]?.visibility = View.GONE
             splitPaneRecoveryViews[tab.id]?.visibility = View.GONE
         } else {
