@@ -135,6 +135,7 @@ internal class CefriumBrowserSession(
             ) {
                 listener.onDownloadRequested(
                     BrowserDownloadRequest(
+                        tabId = "",
                         isPrivate = isPrivate,
                         url = item.getUrl(),
                         suggestedName = item.getSuggestedName(),
