@@ -1,6 +1,7 @@
 package com.revivelabs.arcanebrowser.engine.api
 
 interface BrowserSessionListener {
+    fun onRendererTerminated(status: String, errorCode: Int) {}
     fun onPermissionRequest(request: BrowserPermissionRequest)
     fun onPermissionRequestCanceled(requestId: String)
     fun onNavigationStateChanged(state: BrowserNavigationState)
