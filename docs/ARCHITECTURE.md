@@ -46,7 +46,7 @@ ArcaneApplication owns TabWorkspace and BrowserSessionManager. MainActivity acti
 
 ## Bookmarks and history
 
-`storage/BrowserDataStore` uses Android SQLite to store bookmarks and browsing history locally, separated by profile ID. History is recorded after successful page loads and capped at the latest 500 entries per profile. Private-tab page loads are never written to history, and private tabs cannot add bookmarks. Existing normal-profile bookmarks and history remain readable while a private tab is active. The current More menu provides add-bookmark, bookmarks, and history actions; selecting an entry navigates the active tab.
+`storage/BrowserDataStore` uses Android SQLite to store bookmarks and browsing history locally, separated by profile ID. History is recorded after successful page loads and capped at the latest 500 entries per profile. Private-tab page loads are never written to history, and private tabs cannot add bookmarks. Existing normal-profile bookmarks and history remain readable while a private tab is active. The current More menu provides add-bookmark, bookmarks, history, and profile-scoped history clearing; selecting an entry navigates the active tab.
 
 ## Search preferences
 
