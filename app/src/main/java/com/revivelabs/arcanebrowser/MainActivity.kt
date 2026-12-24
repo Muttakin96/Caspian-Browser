@@ -108,7 +108,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.tabs_button).setOnClickListener { showTabs() }
         findViewById<View>(R.id.menu_button).setOnClickListener { showBrowserMenu(it) }
         findViewById<View>(R.id.new_tab_button).setOnClickListener {
-            workspace.createTab(isPrivate = false)
+            workspace.createTab(isPrivate = false, profileId = (application as ArcaneApplication).profileStore.selectedProfileId())
             showBrowser()
         }
         findViewById<View>(R.id.new_private_tab_button).setOnClickListener {
@@ -336,7 +336,7 @@ class MainActivity : AppCompatActivity() {
         return if (hasDomainLikeHost && Patterns.WEB_URL.matcher(candidate).matches()) {
             candidate
         } else {
-            preferences.searchEngine().buildSearchUrl(value)
+            preferences.searchEngine(workspace.selectedTab().profileId ?: "default").buildSearchUrl(value)
         }
     }
 
