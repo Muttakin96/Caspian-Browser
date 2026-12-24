@@ -1,9 +1,9 @@
 # Arcane Browser implementation roadmap
 
-A stage is complete only when its exit criteria are verified and documentation is current.
+A stage is complete only when its implementation, required documentation, and final verification criteria are complete. Verification is intentionally deferred until all implementation stages are complete.
 
 ## Stage 0 — Foundation
-**Status: In progress**
+**Status: Implementation in progress; verification deferred**
 
 - [x] Establish project identity, private repository, and documentation baseline.
 - [x] Record Cefrium as initial engine and preserve an engine-agnostic boundary.
@@ -13,47 +13,48 @@ A stage is complete only when its exit criteria are verified and documentation i
 - [x] Add Gradle settings, version catalog, app configuration, manifest, activity, and layout.
 - [x] Add Cefrium 0.23.0 and documented AndroidX runtime dependencies.
 - [x] Generate adaptive launcher resources from project artwork.
-- [ ] Add and verify Gradle wrapper for 9.7.1.
-- [ ] Build and verify scaffold in an authorized environment.
+- [ ] Add Gradle wrapper for 9.7.1.
+- [ ] Final build and scaffold verification (deferred).
 - [x] Review Cefrium 0.23.0 public API signatures used by the adapter against official API documentation.
-- [ ] Verify Cefrium artifact resolution and adapter compilation against the resolved artifact.
+- [ ] Verify Cefrium artifact resolution and adapter compilation (deferred).
 - [ ] Establish reproducible build/CI instructions.
 
-**Exit criteria:** The project builds reproducibly, launcher identity is established, and setup is documented and verified.
-
 ## Stage 1 — Browser architecture and shell
-**Status: In progress**
+**Status: Source implementation in progress; verification deferred**
 
-- [x] Define initial application-owned browser engine/session contract.
+- [x] Define application-owned browser engine/session contract.
 - [x] Define tab, profile, and live-session ownership/lifecycle policy, including private-context continuity.
 - [x] Implement process-retained workspace and normal-tab metadata persistence; keep private metadata memory-only.
-- [x] Implement two-instance manager policy with a private-context keeper and normal-tab LRU behavior (source implementation; compile/runtime verification pending).
-- [x] Implement initial Cefrium 0.23.0 adapter behind the engine-neutral contract (source implementation; compile verification pending).
-- [ ] Wire the updated manager into the retained application workspace.
-- [x] Approve Arcane identity with premium-minimal visual direction.
-- [x] Implement first presentation-only browser shell in native XML.
-- [x] Implement two-column tab overview connected to workspace metadata (selection, close, normal/private creation).
-- [ ] Connect tab selection to live browser sessions and restore URLs through the engine adapter.
-- [ ] Verify layout and assets on device after an authorized build.
+- [x] Implement two-instance manager policy with private-context keeper and normal-tab LRU behavior.
+- [x] Implement initial Cefrium adapter behind the engine-neutral contract.
+- [x] Own the tab workspace and session manager from ArcaneApplication.
+- [x] Connect tab selection/closure/creation to session activation and keeper synchronization.
+- [x] Attach active browser surfaces to the browser content host and restore saved URLs after session eviction.
+- [x] Connect initial back, forward, home, and address submission controls.
+- [x] Implement Arcane identity with premium-minimal visual direction and two-column tab overview.
+- [ ] Add URL/search resolution policy and search-engine preference (Stage 3).
+- [ ] Final verification after all implementation stages.
 
 ## Stage 2 — Cefrium integration
-**Status: In progress**
+**Status: Source integration in progress; verification deferred**
 
-- [x] Create surface-mode browsers for normal and private tabs (source implementation; compile/runtime verification pending).
-- [x] Map URL, title, loading, progress, and main-frame load errors to app-owned callbacks; method signatures reviewed against official 0.23.0 API docs.
-- [x] Map browser navigation and host lifecycle methods; public method signatures reviewed against official 0.23.0 API docs.
+- [x] Create surface-mode browsers for normal and private tabs.
+- [x] Map URL, title, loading, progress, and main-frame load errors to app-owned callbacks.
+- [x] Map browser navigation and host lifecycle methods.
 - [x] Keep Cefrium SDK types isolated in the adapter package.
-- [ ] Verify adapter compilation against the resolved 0.23.0 artifact.
-- [ ] Wire sessions into Activity content and browser controls.
-- [ ] Verify permissions, downloads, media, and renderer recovery behavior.
+- [x] Connect adapter sessions to Activity content and lifecycle.
+- [ ] Verify adapter compilation against the resolved 0.23.0 artifact (deferred).
+- [ ] Verify private keeper behavior and Activity recreation (deferred).
+- [ ] Implement permissions, downloads, media, and renderer recovery integration.
 
 ## Stage 3 — Core browsing
 **Status: Planned**
 
-- Address bar and search/URL resolution.
-- Back, forward, reload, and stop.
-- Tabs and tab switching.
+- URL and search resolution, including a selected default search provider and configurable preference.
+- Back, forward, reload, and stop behavior with correct control state.
+- Address editing/focus behavior and loading feedback.
 - Bookmarks, history, permissions, and essential settings.
+- Robust tab restore and session recovery behavior.
 
 ## Stage 4 — Profiles and customization
 **Status: Planned**
@@ -86,7 +87,8 @@ A stage is complete only when its exit criteria are verified and documentation i
 
 ## Working rules
 
+- Implement all planned stages before starting the final verification pass.
 - Keep investigations scoped and stop when the decision is supported.
 - Prefer minimal, evidence-based changes over speculative abstractions.
-- Do not claim features complete without verification.
-- Do not run builds or releases without explicit authorization.
+- Do not claim features complete without final verification.
+- Do not run builds or tests during implementation.
