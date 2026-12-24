@@ -55,7 +55,6 @@ class TorrentTransferService : Service() {
     @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
     override fun onTimeout(startId: Int, fgsType: Int) {
         engine?.pauseAllForInterruption()
-        engine?.saveAllResumeData()
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf(startId)
     }
