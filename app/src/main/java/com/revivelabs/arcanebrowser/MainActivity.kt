@@ -704,11 +704,14 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.TOP
             setPadding(dp(13), dp(12), dp(11), dp(10))
+            val tabProfileId = tab.profileId ?: "default"
+            val tabPalette = preferences.appearancePalette(tabProfileId)
+            val tabAccent = preferences.customAccentColor(tabProfileId) ?: tabPalette.accentColor
             background = GradientDrawable().apply {
                 cornerRadius = dp(16).toFloat()
-                setColor(Color.rgb(18, 19, 27))
+                setColor(tabPalette.surfaceColor)
                 setStroke(dp(if (isSelected) 1.5f else 1f).toInt(),
-                    if (isSelected) Color.rgb(112, 76, 158) else Color.rgb(31, 30, 41))
+                    if (isSelected) tabAccent else adjustColor(tabPalette.surfaceColor, 1.35f))
             }
             isClickable = true
             isFocusable = true
@@ -722,7 +725,7 @@ class MainActivity : AppCompatActivity() {
             text = if (tab.isPrivate) getString(R.string.private_tab_label) else getString(R.string.tabs_title)
             textSize = 10f
             letterSpacing = 0.08f
-            setTextColor(if (tab.isPrivate) Color.rgb(177, 138, 232) else Color.rgb(133, 130, 146))
+            setTextColor(if (tab.isPrivate) Color.rgb(177, 138, 232) else tabAccent)
         }
         top.addView(type, LinearLayout.LayoutParams(0, dp(22), 1f))
         val close = TextView(this).apply {
@@ -742,7 +745,7 @@ class MainActivity : AppCompatActivity() {
             textSize = 14f
             maxLines = 2
             setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL))
-            setTextColor(Color.rgb(245, 243, 250))
+            setTextColor(Color.WHITE)
             setPadding(0, dp(9), 0, 0)
         }
         card.addView(title)
@@ -751,7 +754,7 @@ class MainActivity : AppCompatActivity() {
             text = tab.url ?: getString(R.string.start_page_label)
             textSize = 11f
             maxLines = 2
-            setTextColor(Color.rgb(133, 130, 146))
+            setTextColor(adjustColor(tabPalette.surfaceColor, 2.5f))
             setPadding(0, dp(5), 0, 0)
         }
         card.addView(address)
@@ -771,11 +774,18 @@ class MainActivity : AppCompatActivity() {
         val accent = preferences.customAccentColor(profileId) ?: palette.accentColor
         browserScreen.setBackgroundColor(palette.backgroundColor)
         browserContent.setBackgroundColor(palette.backgroundColor)
+        tabOverview.setBackgroundColor(palette.backgroundColor)
         findViewById<View>(R.id.address_bar).background = GradientDrawable().apply {
-            cornerRadius = dp(16).toFloat()
+            cornerRadius = dp(17).toFloat()
             setColor(palette.surfaceColor)
+            setStroke(dp(1), adjustColor(palette.surfaceColor, 1.16f))
         }
         bottomToolbar.setBackgroundColor(palette.backgroundColor)
+        findViewById<View>(R.id.toolbar_divider).setBackgroundColor(adjustColor(palette.backgroundColor, 1.22f))
+        findViewById<TextView>(R.id.tab_overview_title).setTextColor(Color.WHITE)
+        findViewById<TextView>(R.id.tab_overview_count).setTextColor(adjustColor(palette.backgroundColor, 2.4f))
+        styleOverviewAction(R.id.new_tab_button, palette.surfaceColor, Color.WHITE)
+        styleOverviewAction(R.id.new_private_tab_button, palette.surfaceColor, accent)
         homeButton.visibility = if (preferences.showHomeButton(profileId)) View.VISIBLE else View.GONE
         bottomToolbar.layoutParams = bottomToolbar.layoutParams.apply {
             height = dp(if (preferences.compactToolbar(profileId)) 54 else 62)
@@ -786,6 +796,22 @@ class MainActivity : AppCompatActivity() {
         forwardButton.setColorFilter(accent)
         homeButton.setColorFilter(accent)
         pageProgress.progressTintList = android.content.res.ColorStateList.valueOf(accent)
+    }
+
+    private fun adjustColor(color: Int, factor: Float): Int = Color.rgb(
+        (Color.red(color) * factor).toInt().coerceIn(0, 255),
+        (Color.green(color) * factor).toInt().coerceIn(0, 255),
+        (Color.blue(color) * factor).toInt().coerceIn(0, 255)
+    )
+
+    private fun styleOverviewAction(id: Int, surface: Int, foreground: Int) {
+        findViewById<TextView>(id).apply {
+            background = GradientDrawable().apply {
+                cornerRadius = dp(15).toFloat()
+                setColor(surface)
+            }
+            setTextColor(foreground)
+        }
     }
 
     private fun renderTabCount() {
