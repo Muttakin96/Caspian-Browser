@@ -20,7 +20,7 @@ class DownloadFileStore(context: Context) {
         ".arcane-staging"
     ).apply { mkdirs() }
 
-    fun stagingPath(downloadId: Int, suggestedName: String): String {
+    fun stagingPath(suggestedName: String): String {
         val safeName = suggestedName
             .substringAfterLast('/')
             .substringAfterLast('\\')
