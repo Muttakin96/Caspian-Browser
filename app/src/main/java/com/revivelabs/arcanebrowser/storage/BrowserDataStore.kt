@@ -76,6 +76,10 @@ class BrowserDataStore(context: Context) :
     fun history(profileId: String): List<SavedPage> =
         readPages("history", "visited_at", profileId)
 
+    fun clearHistory(profileId: String) {
+        writableDatabase.delete("history", "profile_id = ?", arrayOf(profileId))
+    }
+
     private fun readPages(table: String, timeColumn: String, profileId: String): List<SavedPage> {
         val result = mutableListOf<SavedPage>()
         readableDatabase.query(
