@@ -1,15 +1,20 @@
 package com.revivelabs.arcanebrowser.downloads
 
 import com.revivelabs.arcanebrowser.settings.BrowserPreferences
+import org.libtorrent4j.AddTorrentParams
 import org.libtorrent4j.AlertListener
 import org.libtorrent4j.SessionManager
 import org.libtorrent4j.TorrentHandle
 import org.libtorrent4j.TorrentInfo
 import org.libtorrent4j.TorrentStatus
+import org.libtorrent4j.Vectors
 import org.libtorrent4j.TorrentFlags
 import org.libtorrent4j.alerts.AddTorrentAlert
 import org.libtorrent4j.alerts.Alert
 import org.libtorrent4j.alerts.AlertType
+import org.libtorrent4j.alerts.SaveResumeDataAlert
+import org.libtorrent4j.alerts.TorrentAlert
+import org.libtorrent4j.swig.libtorrent
 import org.libtorrent4j.swig.torrent_flags_t
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
@@ -61,15 +66,17 @@ class TorrentEngine(
             AlertType.STATE_UPDATE.swig(),
             AlertType.TORRENT_FINISHED.swig(),
             AlertType.METADATA_RECEIVED.swig(),
-            AlertType.METADATA_FAILED.swig()
+            AlertType.METADATA_FAILED.swig(),
+            AlertType.SAVE_RESUME_DATA.swig()
         )
 
         override fun alert(alert: Alert<*>) {
             when (alert.type()) {
                 AlertType.ADD_TORRENT -> onTorrentAdded(alert as AddTorrentAlert)
+                AlertType.METADATA_RECEIVED -> requestMetadataSave(alert as TorrentAlert<*>)
+                AlertType.SAVE_RESUME_DATA -> persistResumeData(alert as SaveResumeDataAlert)
                 AlertType.STATE_UPDATE,
                 AlertType.TORRENT_FINISHED,
-                AlertType.METADATA_RECEIVED,
                 AlertType.METADATA_FAILED -> publishSnapshots()
                 else -> Unit
             }
@@ -101,7 +108,7 @@ class TorrentEngine(
 
     fun pause(recordId: String) {
         worker.execute {
-            handles[recordId]?.takeIf(TorrentHandle::isValid)?.pause()
+            handles[recordId]?.takeIf(TorrentHandle::isValid)?.let {\n                it.pause()\n                it.saveResumeData(TorrentHandle.SAVE_INFO_DICT)\n            }
             pausedIds += recordId
             pausedStates[recordId] = "PAUSED"
             persistState(recordId, "PAUSED")
@@ -109,7 +116,7 @@ class TorrentEngine(
         }
     }
 
-    fun resume(recordId: String) {
+    fun saveAllResumeData() {\n        worker.execute {\n            handles.values.forEach { handle ->\n                if (handle.isValid) runCatching { handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT) }\n            }\n        }\n    }\n\n    fun resume(recordId: String) {
         worker.execute {
             handles[recordId]?.takeIf(TorrentHandle::isValid)?.resume()
             pausedIds -= recordId
@@ -159,7 +166,7 @@ class TorrentEngine(
                 TorrentSourceType.TORRENT_FILE -> {
                     val metadata = record.metadataPath?.let(::File)
                         ?: throw IllegalStateException("Torrent metadata is missing")
-                    session.download(TorrentInfo(metadata), staging, null, null, null, flags)
+                    val resume = File(record.resumeDataPath).takeIf(File::isFile)\n                    session.download(TorrentInfo(metadata), staging, resume, null, null, flags)
                 }
             }
             if (!shouldRestorePaused) persistState(record.id, "ADDING")
@@ -187,7 +194,7 @@ class TorrentEngine(
         publishSnapshots()
     }
 
-    private fun persistState(id: String, state: String, name: String? = null) {
+    private fun requestMetadataSave(alert: TorrentAlert<*>) {\n        val handle = alert.handle()\n        if (handle.isValid) runCatching { handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT) }\n    }\n\n    private fun persistResumeData(alert: SaveResumeDataAlert) {\n        val handle = alert.handle()\n        val id = recordsByPath[File(handle.savePath()).absolutePath] ?: return\n        runCatching {\n            val params = alert.params()\n            val resumeBytes = AddTorrentParams.writeResumeDataBuf(params)\n            val torrentBytes = Vectors.byte_vector2bytes(\n                libtorrent.write_torrent_file_buf_ex(params.swig())\n            )\n            worker.execute {\n                runCatching { store.saveNativeState(id, torrentBytes, resumeBytes) }\n            }\n        }\n    }\n\n    private fun persistState(id: String, state: String, name: String? = null) {
         if (persistedStates[id] != state || name != null) {
             store.update(id, state, name)
             persistedStates[id] = state
