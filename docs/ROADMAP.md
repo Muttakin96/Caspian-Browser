@@ -71,7 +71,7 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] URL/search resolution and configurable search-engine preference.
 - [x] Local profile-scoped bookmarks and history; private browsing excluded; history can be cleared per profile.
 - [x] Website permission prompt and saved-decision management.
-- [ ] Remaining essential settings.
+- [x] Add dedicated Settings screen and route it from More; place search engine and saved site-permission management there while retaining immediate actions in More.
 - [x] Manual renderer-crash recovery with per-tab state and explicit user reload.
 - [ ] Robust tab restore and broader session recovery behavior.
 
