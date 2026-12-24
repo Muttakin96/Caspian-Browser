@@ -3,7 +3,8 @@
 ## 2026-12-24
 
 - Added profile-scoped site-data inventory and per-site clearing in Settings. Added per-site cookie inspection and deletion through Cefrium's experimental profile cookie manager; cookie values are never displayed.
-- Added in-memory private-session site exceptions for content protection. They are shared across private tabs and cleared when the final private tab closes, the task finishes, or the process dies. No builds or tests run.
+- Added in-memory private-session site exceptions for content protection. They are shared across private tabs and cleared when the final private tab closes, the task finishes, or the process dies.
+- Added an in-app Filter list credits notice and `docs/THIRD_PARTY_NOTICES.md` for EasyList/EasyPrivacy attribution and dual-license terms. No builds or tests run.
 
 - Added EasyList and EasyPrivacy loading through Cefrium, with ads/tracker blocking enabled by default per normal profile. Added profile-specific enable/disable controls, site exceptions, a current-site More-menu toggle, and exception management in Settings. Private sessions keep protection enabled and do not persist exceptions.
 - Added torrent downloads to the Stage 6 plan: magnet links and .torrent files integrated with the download manager. Engine/library choice, seeding policy, and Android background execution remain design decisions.
