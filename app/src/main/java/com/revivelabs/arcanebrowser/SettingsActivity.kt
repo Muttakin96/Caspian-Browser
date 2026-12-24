@@ -199,7 +199,7 @@ class SettingsActivity : AppCompatActivity() {
                 dialog.dismiss()
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .showWithMotion()
     }
 
     private fun showProfileManager() {
@@ -212,7 +212,7 @@ class SettingsActivity : AppCompatActivity() {
             .setItems(labels) { _, index -> showProfileActions(profiles[index]) }
             .setPositiveButton(R.string.create_profile) { _, _ -> promptProfileName(null) }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .showWithMotion()
     }
 
     private fun showProfileActions(profile: BrowserProfile) {
@@ -221,7 +221,7 @@ class SettingsActivity : AppCompatActivity() {
                 .setTitle(profile.name)
                 .setMessage(R.string.default_profile_protected)
                 .setPositiveButton(android.R.string.ok, null)
-                .show()
+                .showWithMotion()
             return
         }
         val actions = arrayOf(
@@ -234,7 +234,7 @@ class SettingsActivity : AppCompatActivity() {
                 else confirmDeleteProfile(profile)
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .showWithMotion()
     }
 
     private fun promptProfileName(profile: BrowserProfile?) {
@@ -267,7 +267,7 @@ class SettingsActivity : AppCompatActivity() {
             .setMessage(getString(R.string.delete_profile_confirmation, profile.name))
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.delete) { _, _ -> deleteProfile(profile) }
-            .show()
+            .showWithMotion()
     }
 
     private fun deleteProfile(profile: BrowserProfile) {
@@ -314,7 +314,7 @@ class SettingsActivity : AppCompatActivity() {
                 dialog.dismiss()
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .showWithMotion()
     }
 
     private fun showSitePermissions() {
@@ -325,7 +325,7 @@ class SettingsActivity : AppCompatActivity() {
                 .setTitle(R.string.site_permissions)
                 .setMessage(R.string.site_permissions_empty)
                 .setPositiveButton(android.R.string.ok, null)
-                .show()
+                .showWithMotion()
             return
         }
         AlertDialog.Builder(this)
@@ -361,10 +361,10 @@ class SettingsActivity : AppCompatActivity() {
                         showSitePermissions()
                     }
                     .setNegativeButton(android.R.string.cancel, null)
-                    .show()
+                    .showWithMotion()
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .showWithMotion()
     }
 
 
@@ -395,7 +395,7 @@ class SettingsActivity : AppCompatActivity() {
                 customizeProfileId = profiles[index].id
                 refreshCustomizationRows()
                 dialog.dismiss()
-            }.setNegativeButton(android.R.string.cancel, null).show()
+            }.setNegativeButton(android.R.string.cancel, null).showWithMotion()
     }
 
     private fun showAppearancePicker() {
@@ -405,7 +405,7 @@ class SettingsActivity : AppCompatActivity() {
                 preferences.setAppearancePalette(palettes[index], customizeProfileId)
                 refreshCustomizationRows()
                 dialog.dismiss()
-            }.setNegativeButton(android.R.string.cancel, null).show()
+            }.setNegativeButton(android.R.string.cancel, null).showWithMotion()
     }
 
     private fun showAccentPicker() {
@@ -442,7 +442,7 @@ class SettingsActivity : AppCompatActivity() {
                 preferences.setShowHomeButton(checked[0], customizeProfileId)
                 preferences.setCompactToolbar(checked[1], customizeProfileId)
                 refreshCustomizationRows()
-            }.setNegativeButton(android.R.string.cancel, null).show()
+            }.setNegativeButton(android.R.string.cancel, null).showWithMotion()
     }
 
     private fun permissionLabel(permission: BrowserPermissionType): String =
