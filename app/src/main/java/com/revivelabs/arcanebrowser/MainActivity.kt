@@ -667,7 +667,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun showDownloadList() {
         val records = downloadCoordinator.records()
-        val torrents = (application as ArcaneApplication).torrentStore.records()
+        val app = application as ArcaneApplication
+        val torrents = app.torrentStore.records()
         if (records.isEmpty() && torrents.isEmpty()) {
             AlertDialog.Builder(this)
                 .setTitle(R.string.downloads)
