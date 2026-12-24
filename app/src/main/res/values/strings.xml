@@ -62,4 +62,20 @@
     <string name="download_cancel">Cancel download</string>
     <string name="download_remove">Remove from list</string>
     <string name="download_action_failed">That download action could not be completed.</string>
+    <string name="settings_profiles">Profiles</string>
+    <string name="active_profile">New tab profile</string>
+    <string name="manage_profiles">Manage profiles</string>
+    <string name="manage_profiles_summary">Create, rename, and delete browser profiles</string>
+    <string name="create_profile">Create profile</string>
+    <string name="rename_profile">Rename profile</string>
+    <string name="delete_profile">Delete profile</string>
+    <string name="profile_name_hint">Profile name</string>
+    <string name="profile_name_invalid">Enter a unique, non-empty profile name.</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="delete_profile_confirmation">Delete %1$s and its browser data, bookmarks, history, and saved site permissions?</string>
+    <string name="profile_in_use">Close every tab using this profile before deleting it.</string>
+    <string name="profile_delete_failed">The profile could not be deleted. No profile data was removed.</string>
+    <string name="profile_deleted">Profile deleted.</string>
+    <string name="profile_delete_deferred">Profile removed from Arcane. Cefrium will finish deleting its data after the next app restart.</string>
 </resources>
