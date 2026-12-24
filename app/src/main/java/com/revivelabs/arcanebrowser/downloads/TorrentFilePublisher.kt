@@ -128,7 +128,7 @@ class TorrentFilePublisher(context: Context) {
             safeSegment(name).ifBlank { "Torrent" }
         ) ?: throw IOException("Could not create destination folder")
 
-    private inline fun copyFiles(
+    private fun copyFiles(
         root: File,
         current: File,
         publishFile: (File, String) -> Unit
