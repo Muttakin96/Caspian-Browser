@@ -65,7 +65,7 @@ A stage is complete only when its implementation, required documentation, and fi
 **Status: In progress; Google default and provider selection implemented in source**
 
 - [x] Resolve web addresses separately from plain-text search queries.
-- [x] Default to Google and let users select Google, Bing, DuckDuckGo, or Brave Search from the More menu; persist the preference.
+- [x] Default to Google and let users select Google, Bing, DuckDuckGo, or Brave Search in Settings; persist the preference per profile.
 - [x] Back, forward, reload, and stop controls with navigation-state enablement.
 - [x] Address focus selection and page-loading progress feedback.
 - [x] URL/search resolution and configurable search-engine preference.
