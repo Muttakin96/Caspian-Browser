@@ -3,6 +3,9 @@ package com.revivelabs.arcanebrowser.engine.cefrium
 import android.app.Activity
 import com.cefrium.CefriumBrowser
 import com.cefrium.CefriumProfile
+import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadObserver
+import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRecord
+import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadSubscription
 import com.revivelabs.arcanebrowser.engine.api.BrowserEngine
 import com.revivelabs.arcanebrowser.engine.api.BrowserSession
 import com.revivelabs.arcanebrowser.engine.api.BrowserSessionConfiguration
@@ -26,4 +29,62 @@ class CefriumBrowserEngine : BrowserEngine {
         }
         return CefriumBrowserSession(browser, activity, listener)
     }
+    override fun observeDownloads(
+        profileId: String?,
+        isPrivate: Boolean,
+        observer: BrowserDownloadObserver
+    ): BrowserDownloadSubscription {
+        val profile = resolveProfile(profileId, isPrivate)
+        val cefriumObserver = com.cefrium.CefriumProfile.DownloadObserver { download ->
+            observer.onDownloadChanged(download.toRecord(profileId, isPrivate))
+        }
+        profile.setDownloadObserver(cefriumObserver)
+        return BrowserDownloadSubscription {
+            profile.setDownloadObserver(null)
+        }
+    }
+
+    override fun getDownloads(
+        profileId: String?,
+        isPrivate: Boolean,
+        callback: (List<BrowserDownloadRecord>) -> Unit
+    ) {
+        resolveProfile(profileId, isPrivate).getDownloads { downloads ->
+            callback(downloads.map { it.toRecord(profileId, isPrivate) })
+        }
+    }
+
+    private fun resolveProfile(profileId: String?, isPrivate: Boolean): CefriumProfile =
+        when {
+            isPrivate -> CefriumProfile.incognito()
+            profileId != null -> CefriumProfile.get(profileId)
+            else -> CefriumProfile.getDefault()
+        }
+
+    private fun CefriumProfile.Download.toRecord(
+        profileId: String?,
+        isPrivate: Boolean
+    ) = BrowserDownloadRecord(
+        id = getGuid(),
+        profileId = profileId,
+        isPrivate = isPrivate,
+        url = getUrl(),
+        filePath = getPath(),
+        mimeType = getMimeType(),
+        receivedBytes = getReceivedBytes(),
+        totalBytes = getTotalBytes(),
+        state = when (getState()) {
+            CefriumProfile.DOWNLOAD_IN_PROGRESS -> "IN_PROGRESS"
+            CefriumProfile.DOWNLOAD_COMPLETE -> "COMPLETE"
+            CefriumProfile.DOWNLOAD_CANCELED -> "CANCELED"
+            CefriumProfile.DOWNLOAD_INTERRUPTED -> "INTERRUPTED"
+            else -> "UNKNOWN"
+        },
+        interruptionReason = getInterruptReason(),
+        canResume = canResume(),
+        isPaused = isPaused(),
+        startTimeMillis = getStartTime(),
+        endTimeMillis = getEndTime()
+    )
+
 }
