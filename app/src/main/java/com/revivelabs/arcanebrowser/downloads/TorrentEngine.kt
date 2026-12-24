@@ -205,6 +205,7 @@ class TorrentEngine(
                 persistState(id, "PAUSED")
             }
         }
+        worker.execute(::stopSessionIfIdle)
     }
 
     fun resume(recordId: String) {
