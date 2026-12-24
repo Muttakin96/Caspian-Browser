@@ -280,8 +280,9 @@ class TorrentEngine(
             if (!shouldRestorePaused) persistState(record.id, "ADDING")
         } catch (error: Exception) {
             recordsByPath.remove(staging.absolutePath)
-            if (pendingRemovalDeletePayload.remove(record.id) != null) {
-                store.remove(record.id, deletePayload = true)
+            val deleteAfterFailedAdd = pendingRemovalDeletePayload.remove(record.id)
+            if (deleteAfterFailedAdd != null) {
+                store.remove(record.id, deleteAfterFailedAdd)
             } else {
                 persistState(record.id, "ERROR")
             }
@@ -293,8 +294,9 @@ class TorrentEngine(
         val id = recordsByPath[File(params.getSavePath()).absolutePath] ?: return
         val handle = alert.handle()
         if (!handle.isValid) {
-            if (pendingRemovalDeletePayload.remove(id) != null) {
-                store.remove(id, deletePayload = true)
+            val deleteAfterFailedAdd = pendingRemovalDeletePayload.remove(id)
+            if (deleteAfterFailedAdd != null) {
+                store.remove(id, deleteAfterFailedAdd)
                 recordsByPath.entries.removeAll { it.value == id }
             } else {
                 persistState(id, "ERROR")
