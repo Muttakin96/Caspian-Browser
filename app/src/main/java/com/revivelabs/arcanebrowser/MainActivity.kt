@@ -27,6 +27,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.revivelabs.arcanebrowser.engine.BrowserSessionManager
+import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadAction
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadObserver
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRecord
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadSubscription
@@ -502,13 +503,51 @@ class MainActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle(R.string.downloads)
             .setItems(records.map { record ->
-                val name = record.filePath.substringAfterLast('/').ifBlank { record.url }
+                val name = downloadFileStore.rememberedFileName(record.filePath)
+                    ?: record.filePath.substringAfterLast('/').ifBlank { record.url }
                 val progress = if (record.totalBytes > 0) {
                     " · ${(record.receivedBytes * 100 / record.totalBytes).coerceIn(0, 100)}%"
                 } else ""
-                "$name\n${record.state.lowercase().replace('_', ' ')}$progress"
-            }.toTypedArray(), null)
+                "$name\\n${record.state.lowercase().replace('_', ' ')}$progress"
+            }.toTypedArray()) { _, index ->
+                showDownloadActions(records[index])
+            }
             .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    private fun showDownloadActions(record: BrowserDownloadRecord) {
+        val actions = mutableListOf<Pair<String, BrowserDownloadAction>>()
+        if (record.state == "IN_PROGRESS" && !record.isPaused) {
+            actions += getString(R.string.download_pause) to BrowserDownloadAction.PAUSE
+        }
+        if (record.isPaused || record.canResume) {
+            actions += getString(R.string.download_resume) to BrowserDownloadAction.RESUME
+        }
+        if (record.state == "IN_PROGRESS" || record.state == "INTERRUPTED") {
+            actions += getString(R.string.download_cancel) to BrowserDownloadAction.CANCEL
+        }
+        if (record.state == "COMPLETE" || record.state == "CANCELED") {
+            actions += getString(R.string.download_remove) to BrowserDownloadAction.REMOVE
+        }
+        if (actions.isEmpty()) return
+        val name = downloadFileStore.rememberedFileName(record.filePath)
+            ?: record.filePath.substringAfterLast('/').ifBlank { record.url }
+        AlertDialog.Builder(this)
+            .setTitle(name)
+            .setItems(actions.map { it.first }.toTypedArray()) { _, index ->
+                sessions.controlDownload(
+                    record.profileId,
+                    record.isPrivate,
+                    record.id,
+                    actions[index].second
+                ) { changed ->
+                    if (!changed) {
+                        Toast.makeText(this, R.string.download_action_failed, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
 
