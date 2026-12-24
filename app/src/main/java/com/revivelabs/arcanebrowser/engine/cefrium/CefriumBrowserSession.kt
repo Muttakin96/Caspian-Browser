@@ -65,6 +65,15 @@ internal class CefriumBrowserSession(
                     error.description.orEmpty()
                 )
             }
+
+            override fun onRenderProcessTerminated(
+                browser: CefriumBrowser,
+                status: com.cefrium.CefriumRendererTerminationStatus,
+                errorCode: Int
+            ) {
+                denyPendingPermissionRequests()
+                listener.onRendererTerminated(status.name, errorCode)
+            }
         })
         browser.setChromeClient(object : CefriumChromeClient {
             override fun onTitleChanged(browser: CefriumBrowser, title: String) {
