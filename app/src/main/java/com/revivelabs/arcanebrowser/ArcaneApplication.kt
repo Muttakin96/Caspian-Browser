@@ -2,6 +2,7 @@ package com.revivelabs.arcanebrowser
 
 import android.app.Application
 import android.content.ComponentCallbacks2
+import android.util.Log
 import com.cefrium.Cefrium
 import com.revivelabs.arcanebrowser.engine.BrowserSessionManager
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
@@ -10,6 +11,7 @@ import com.revivelabs.arcanebrowser.downloads.BrowserDownloadCoordinator
 import com.revivelabs.arcanebrowser.downloads.TorrentEngine
 import com.revivelabs.arcanebrowser.downloads.TorrentStore
 import com.revivelabs.arcanebrowser.downloads.TorrentFilePublisher
+import com.revivelabs.arcanebrowser.nativecore.NativeCoreRuntime
 import com.revivelabs.arcanebrowser.tabs.TabWorkspace
 import com.revivelabs.arcanebrowser.profiles.BrowserProfileStore
 import com.revivelabs.arcanebrowser.storage.BrowserPermissionStore
@@ -26,6 +28,7 @@ class ArcaneApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        NativeCoreRuntime.initializeAsync()
         Cefrium.downloadAndLoadEasyList(this) { _, _ ->
             Cefrium.downloadAndLoadAdBlockList(
                 this,
@@ -89,5 +92,9 @@ class ArcaneApplication : Application() {
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) saveTorrentResumeDataIfStarted()
+    }
+
+    private companion object {
+        const val TAG = "ArcaneApplication"
     }
 }
