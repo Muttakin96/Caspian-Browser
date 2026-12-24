@@ -18,8 +18,13 @@ class ArcaneApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        Cefrium.downloadAndLoadEasyList(this)
-        Cefrium.downloadAndLoadAdBlockList(this, "https://easylist.to/easylist/easyprivacy.txt", null)
+        Cefrium.downloadAndLoadEasyList(this) { _, _ ->
+            Cefrium.downloadAndLoadAdBlockList(
+                this,
+                "https://easylist.to/easylist/easyprivacy.txt",
+                null
+            )
+        }
     }
 
     var pendingDownloadRequest: BrowserDownloadRequest? = null
