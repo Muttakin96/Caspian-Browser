@@ -9,6 +9,7 @@ import android.content.SharedPreferences
 import java.io.File
 import java.io.FileInputStream
 import java.io.IOException
+import java.util.UUID
 
 /** Bridges Cefrium's filesystem destination to Android's Downloads and SAF destinations. */
 class DownloadFileStore(context: Context) {
@@ -24,12 +25,18 @@ class DownloadFileStore(context: Context) {
             .substringAfterLast('\\')
             .replace(Regex("[^A-Za-z0-9._ -]"), "_")
             .ifBlank { "download" }
-        return File(stagingDirectory, "${downloadId}_${safeName}").absolutePath
+        return File(stagingDirectory, "${UUID.randomUUID()}_${safeName}").absolutePath
     }
 
-    fun rememberDestination(stagingPath: String, destination: Uri?) {
-        preferences.edit().putString(stagingPath, destination?.toString() ?: "").apply()
+    fun rememberDestination(stagingPath: String, destination: Uri?, fileName: String) {
+        preferences.edit()
+            .putString(stagingPath, destination?.toString() ?: "")
+            .putString("$stagingPath#name", fileName)
+            .apply()
     }
+
+    fun rememberedFileName(stagingPath: String): String? =
+        preferences.getString("$stagingPath#name", null)
 
     fun rememberedDestination(stagingPath: String): Uri? {
         if (!preferences.contains(stagingPath)) return null
@@ -40,7 +47,7 @@ class DownloadFileStore(context: Context) {
         preferences.contains(stagingPath)
 
     fun forgetDestination(stagingPath: String) {
-        preferences.edit().remove(stagingPath).apply()
+        preferences.edit().remove(stagingPath).remove("$stagingPath#name").apply()
     }
 
     @Throws(IOException::class)
