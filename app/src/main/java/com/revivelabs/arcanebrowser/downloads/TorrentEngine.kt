@@ -316,6 +316,15 @@ class TorrentEngine(
                 }
                 if (status.isSeeding()) {
                     enforceSeedingPolicy(id, handle, status)
+                } else if (
+                    status.isFinished() &&
+                    !preferences.torrentSeedingEnabled() &&
+                    id !in pausedIds
+                ) {
+                    handle.pause()
+                    pausedIds += id
+                    pausedStates[id] = "COMPLETED"
+                    persistState(id, "COMPLETED")
                 }
 
                 val paused = id in pausedIds
