@@ -513,6 +513,17 @@ class MainActivity : AppCompatActivity() {
 
     private fun showTabActions(tab: BrowserTab) {
         val actions = mutableListOf<Pair<String, () -> Unit>>()
+        val tabIndex = workspace.allTabs().indexOfFirst { it.id == tab.id }
+        if (tabIndex > 0) {
+            actions += getString(R.string.move_tab_earlier) to {
+                if (workspace.moveTab(tab.id, -1)) renderTabs()
+            }
+        }
+        if (tabIndex >= 0 && tabIndex < workspace.allTabs().lastIndex) {
+            actions += getString(R.string.move_tab_later) to {
+                if (workspace.moveTab(tab.id, 1)) renderTabs()
+            }
+        }
         if (!tab.isPrivate && workspace.allTabs().none(BrowserTab::isPrivate) &&
             workspace.allTabs().any { !it.isPrivate && it.id != tab.id }
         ) {
