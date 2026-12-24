@@ -220,20 +220,38 @@ class TorrentEngine(
 
     fun remove(recordId: String, deletePayload: Boolean) {
         worker.execute {
-            val handle = handles[recordId]?.takeIf(TorrentHandle::isValid)
+            val knownHandle = handles[recordId]
             val isPendingAdd = recordsByPath.values.any { it == recordId }
-            if (handle != null || isPendingAdd) {
-                pendingRemovalDeletePayload[recordId] = deletePayload
-                if (handle != null) session.remove(handle)
-            } else {
-                store.remove(recordId, deletePayload)
-                latestSnapshots.remove(recordId)
+            when {
+                knownHandle?.isValid == true -> {
+                    pendingRemovalDeletePayload[recordId] = deletePayload
+                    session.remove(knownHandle)
+                }
+                knownHandle != null -> {
+                    handles.remove(recordId)
+                    recordsByPath.entries.removeAll { it.value == recordId }
+                    removeStoredRecord(recordId, deletePayload)
+                    latestSnapshots.remove(recordId)
+                }
+                isPendingAdd -> pendingRemovalDeletePayload[recordId] = deletePayload
+                else -> {
+                    removeStoredRecord(recordId, deletePayload)
+                    latestSnapshots.remove(recordId)
+                }
             }
             pausedIds -= recordId
             pausedStates.remove(recordId)
             persistedStates.remove(recordId)
             persistedNames.remove(recordId)
             publishSnapshots()
+        }
+    }
+
+    private fun removeStoredRecord(id: String, deletePayload: Boolean) {
+        if (id in publishingIds) {
+            publicationExecutor.execute { store.remove(id, deletePayload) }
+        } else {
+            store.remove(id, deletePayload)
         }
     }
 
@@ -248,7 +266,7 @@ class TorrentEngine(
         persistedStates.remove(id)
         persistedNames.remove(id)
         latestSnapshots.remove(id)
-        store.remove(id, deletePayload)
+        removeStoredRecord(id, deletePayload)
         publishSnapshots()
     }
 
@@ -285,7 +303,7 @@ class TorrentEngine(
             recordsByPath.remove(staging.absolutePath)
             val deleteAfterFailedAdd = pendingRemovalDeletePayload.remove(record.id)
             if (deleteAfterFailedAdd != null) {
-                store.remove(record.id, deleteAfterFailedAdd)
+                removeStoredRecord(record.id, deleteAfterFailedAdd)
             } else {
                 persistState(record.id, "ERROR")
             }
@@ -299,7 +317,7 @@ class TorrentEngine(
         if (!handle.isValid) {
             val deleteAfterFailedAdd = pendingRemovalDeletePayload.remove(id)
             if (deleteAfterFailedAdd != null) {
-                store.remove(id, deleteAfterFailedAdd)
+                removeStoredRecord(id, deleteAfterFailedAdd)
                 recordsByPath.entries.removeAll { it.value == id }
             } else {
                 persistState(id, "ERROR")
