@@ -48,11 +48,12 @@ A stage is complete only when its implementation, required documentation, and fi
 - [ ] Implement permissions, downloads, media, and renderer recovery integration.
 
 ## Stage 3 — Core browsing
-**Status: Planned**
+**Status: In progress; provider choice pending**
 
 - URL and search resolution, including a selected default search provider and configurable preference.
-- Back, forward, reload, and stop behavior with correct control state.
-- Address editing/focus behavior and loading feedback.
+- [x] Back, forward, reload, and stop controls with navigation-state enablement.
+- [x] Address focus selection and page-loading progress feedback.
+- [ ] URL/search resolution and configurable search-engine preference (provider choice pending).
 - Bookmarks, history, permissions, and essential settings.
 - Robust tab restore and session recovery behavior.
 
