@@ -14,4 +14,8 @@ class ArcaneApplication : Application() {
     val browserSessions: BrowserSessionManager by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         BrowserSessionManager(CefriumBrowserEngine())
     }
+
+    val browserPermissionStore: BrowserPermissionStore by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        BrowserPermissionStore(this)
+    }
 }
