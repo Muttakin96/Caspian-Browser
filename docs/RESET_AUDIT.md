@@ -82,3 +82,16 @@ The current regular-download path remains Cefrium -> Kotlin staging/coordination
 - Review Gradle task inputs/outputs, native ABI packaging, cargo-ndk discovery and reproducibility.
 - Complete dependency/license and third-party-notice review.
 - Update the audit classifications only after each source area has been inspected; do not treat this inventory as a completed audit.
+
+
+### UI and session orchestration inspection
+
+| Source | Observed responsibility | Initial disposition |
+|---|---|---|
+| `MainActivity.kt` | 1,694 lines; owns Activity lifecycle, tab activation/overview, split-view rendering, navigation, content protection actions, website permission prompts, regular download consent/list/actions, torrent import/list/actions, and recovery UI. | Retain behavior; continue tracing lifecycle/callback ownership. Do not split or rewrite solely because of file size. Any extraction must have a concrete ownership benefit and preserve current behavior. |
+| `SettingsActivity.kt` | 758 lines; owns profile management, search provider, site data/cookies, permissions, torrent seeding policy, content protection, appearance and toolbar customization. | Retain behavior; audit persistence and profile scoping. Avoid broad UI refactor during architecture migration. |
+| `BrowserSessionManager.kt` | Process-owned LRU session cache; Activity/View operations are documented as main-thread-only; supports private-context keeper and two-session split mode. | Retain/adapt; inspect all attach/detach/eviction paths and ensure listeners do not retain destroyed Activities. |
+| `BrowserEngine.kt` and Cefrium adapter | App-owned engine contract includes sessions, downloads, site data, cookies, profile deletion and download controls; Cefrium types remain in adapter implementation. | Retain boundary; review callback threading and API compatibility during Stage 2/8. |
+| `BrowserProfileStore.kt` and Rust `ProfileId` | Kotlin and Rust accept the same 1–64 ASCII alphanumeric/underscore/hyphen profile ID format and reject the reserved string `null`. Generated IDs conform. | Retain; complete cross-store deletion and isolation audit. |
+
+The UI classes are large, but size alone is not evidence that a rewrite or new module is needed. Keep the current single app module and extract only when a clearly bounded owner or lifecycle requires it.
