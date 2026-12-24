@@ -33,10 +33,19 @@ class BrowserDownloadCoordinator(
         }
     }
 
-    fun beginDownload(request: BrowserDownloadRequest, destination: Uri?) {
-        val stagingPath = fileStore.stagingPath(request.suggestedName)
-        fileStore.rememberDestination(stagingPath, destination, request.suggestedName)
+    fun beginDownload(request: BrowserDownloadRequest, destination: Uri?): Boolean {
+        val stagingPath = runCatching {
+            fileStore.stagingPath(request.suggestedName)
+        }.getOrElse {
+            request.cancel()
+            return false
+        }
+        if (!fileStore.rememberDestination(stagingPath, destination, request.suggestedName)) {
+            request.cancel()
+            return false
+        }
         request.allow(stagingPath)
+        return true
     }
 
     fun setPrivateContextActive(active: Boolean) {
