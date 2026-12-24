@@ -15,6 +15,7 @@ import org.libtorrent4j.alerts.Alert
 import org.libtorrent4j.alerts.AlertType
 import org.libtorrent4j.alerts.SaveResumeDataAlert
 import org.libtorrent4j.alerts.TorrentAlert
+import org.libtorrent4j.alerts.TorrentRemovedAlert
 import org.libtorrent4j.swig.libtorrent
 import org.libtorrent4j.swig.torrent_flags_t
 import java.io.File
@@ -56,6 +57,7 @@ class TorrentEngine(
     private val handles = ConcurrentHashMap<String, TorrentHandle>()
     private val latestSnapshots = ConcurrentHashMap<String, TorrentSnapshot>()
     private val recordsByPath = ConcurrentHashMap<String, String>()
+    private val pendingRemovalDeletePayload = ConcurrentHashMap<String, Boolean>()
     private val pausedIds = ConcurrentHashMap.newKeySet<String>()
     private val pausedStates = ConcurrentHashMap<String, String>()
     private val persistedStates = ConcurrentHashMap<String, String>()
@@ -75,7 +77,8 @@ class TorrentEngine(
             AlertType.TORRENT_FINISHED.swig(),
             AlertType.METADATA_RECEIVED.swig(),
             AlertType.METADATA_FAILED.swig(),
-            AlertType.SAVE_RESUME_DATA.swig()
+            AlertType.SAVE_RESUME_DATA.swig(),
+            AlertType.TORRENT_REMOVED.swig()
         )
 
         override fun alert(alert: Alert<*>) {
@@ -83,6 +86,7 @@ class TorrentEngine(
                 AlertType.ADD_TORRENT -> onTorrentAdded(alert as AddTorrentAlert)
                 AlertType.METADATA_RECEIVED -> requestMetadataSave(alert as TorrentAlert<*>)
                 AlertType.SAVE_RESUME_DATA -> persistResumeData(alert as SaveResumeDataAlert)
+                AlertType.TORRENT_REMOVED -> onTorrentRemoved(alert as TorrentRemovedAlert)
                 AlertType.STATE_UPDATE,
                 AlertType.TORRENT_FINISHED,
                 AlertType.METADATA_FAILED -> publishSnapshots()
@@ -215,15 +219,34 @@ class TorrentEngine(
 
     fun remove(recordId: String, deletePayload: Boolean) {
         worker.execute {
-            handles.remove(recordId)?.takeIf(TorrentHandle::isValid)?.let { session.remove(it) }
+            val handle = handles[recordId]?.takeIf(TorrentHandle::isValid)
+            val isPendingAdd = recordsByPath.values.any { it == recordId }
+            if (handle != null || isPendingAdd) {
+                pendingRemovalDeletePayload[recordId] = deletePayload
+                if (handle != null) session.remove(handle)
+            } else {
+                store.remove(recordId, deletePayload)
+                latestSnapshots.remove(recordId)
+            }
             pausedIds -= recordId
             pausedStates.remove(recordId)
             persistedStates.remove(recordId)
-            latestSnapshots.remove(recordId)
-            recordsByPath.entries.removeAll { it.value == recordId }
-            store.remove(recordId, deletePayload)
             publishSnapshots()
         }
+    }
+
+    private fun onTorrentRemoved(alert: TorrentRemovedAlert) {
+        val removedHandle = alert.handle()
+        val id = handles.entries.firstOrNull { it.value == removedHandle }?.key ?: return
+        handles.remove(id)
+        val deletePayload = pendingRemovalDeletePayload.remove(id) ?: false
+        recordsByPath.entries.removeAll { it.value == id }
+        pausedIds -= id
+        pausedStates.remove(id)
+        persistedStates.remove(id)
+        latestSnapshots.remove(id)
+        store.remove(id, deletePayload)
+        publishSnapshots()
     }
 
     private fun ensureStarted() {
@@ -257,7 +280,11 @@ class TorrentEngine(
             if (!shouldRestorePaused) persistState(record.id, "ADDING")
         } catch (error: Exception) {
             recordsByPath.remove(staging.absolutePath)
-            persistState(record.id, "ERROR")
+            if (pendingRemovalDeletePayload.remove(record.id) != null) {
+                store.remove(record.id, deletePayload = true)
+            } else {
+                persistState(record.id, "ERROR")
+            }
         }
     }
 
@@ -266,10 +293,20 @@ class TorrentEngine(
         val id = recordsByPath[File(params.getSavePath()).absolutePath] ?: return
         val handle = alert.handle()
         if (!handle.isValid) {
-            persistState(id, "ERROR")
+            if (pendingRemovalDeletePayload.remove(id) != null) {
+                store.remove(id, deletePayload = true)
+                recordsByPath.entries.removeAll { it.value == id }
+            } else {
+                persistState(id, "ERROR")
+            }
             return
         }
         handles[id] = handle
+        val pendingDelete = pendingRemovalDeletePayload[id]
+        if (pendingDelete != null) {
+            session.remove(handle)
+            return
+        }
         if (id in pausedIds) {
             handle.pause()
             persistState(id, pausedStates[id] ?: "PAUSED")
