@@ -64,6 +64,12 @@ Torrent downloads are planned for Stage 6. The planned scope includes magnet lin
 
 The application-owned session contract also exposes content-protection enablement and profile exception updates without exposing Cefrium types. The Cefrium adapter maps these controls to per-browser blocking and the profile's site-exception collection.
 
+## Site data and cookies
+
+The engine-neutral BrowserEngine exposes profile-scoped site-data inventory and clear operations through BrowserSiteData. Cefrium maps these to CefriumProfile.listSiteData and clearSiteData. Settings lists each site's reported storage size and cookie count for the selected normal profile and offers an explicit per-site clear action. Clearing removes cookies, local/session storage, IndexedDB, Cache Storage, service workers and other site-owned stores. Chromium's shared HTTP cache is not attributed to a site and is not included. Individual cookie inspection/deletion remains pending because Cefrium's replacement cookie manager is marked experimental and its full public model surface has not yet been integrated.
+
+Private browsing does not appear in persistent Settings inventory and its site data remains in the in-memory incognito profile. A future private privacy panel may expose private-only inventory without persisting it.
+
 ## Website permissions
 
 Website permission requests use an application-owned request model; Cefrium request objects and permission enums remain isolated in `engine/cefrium`. The first-request prompt offers Allow this time, Always allow, and Block. Normal-profile decisions are stored by profile, exact origin, and permission type. Private decisions are process-memory-only and are cleared when the final private tab closes. The Settings screen's Site permissions view lets users return a saved decision to Ask every time or change it to Allow or Block for the selected profile.
