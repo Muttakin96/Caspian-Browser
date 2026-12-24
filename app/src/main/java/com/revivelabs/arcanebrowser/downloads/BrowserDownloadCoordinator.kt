@@ -101,7 +101,10 @@ class BrowserDownloadCoordinator(
 
         if (record.state == "CANCELED") {
             val path = record.filePath.ifBlank { previousPath }
-            if (path.isNotBlank()) fileStore.discard(path)
+            if (path.isNotBlank()) {
+                fileStore.discard(path)
+                privateDestinations.remove(path)
+            }
             privatePaths.remove(record.id)
             return
         }
@@ -137,5 +140,4 @@ class BrowserDownloadCoordinator(
         val destination: Uri?,
         val fileName: String
     )
-    }
 }
