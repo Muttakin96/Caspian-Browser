@@ -51,4 +51,6 @@
     <string name="download_started">Download started</string>
     <string name="download_saved">Download saved</string>
     <string name="download_save_failed">Could not save the downloaded file</string>
+    <string name="downloads">Downloads</string>
+    <string name="downloads_empty">No downloads yet.</string>
 </resources>
