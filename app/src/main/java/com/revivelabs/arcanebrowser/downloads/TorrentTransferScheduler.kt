@@ -22,7 +22,13 @@ object TorrentTransferScheduler {
                 .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                 .setUserInitiated(true)
                 .build()
-            scheduler.schedule(job)
+            val result = scheduler.schedule(job)
+            if (result != JobScheduler.RESULT_SUCCESS) {
+                ContextCompat.startForegroundService(
+                    appContext,
+                    Intent(appContext, TorrentTransferService::class.java)
+                )
+            }
         } else {
             ContextCompat.startForegroundService(
                 appContext,
