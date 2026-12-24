@@ -656,7 +656,7 @@ class MainActivity : AppCompatActivity() {
                         TorrentTransferScheduler.schedule(this)
                     }
                     Toast.makeText(this, R.string.torrent_added, Toast.LENGTH_SHORT).show()
-                    if (!isFinishing) showDownloads()
+                    if (!isFinishing && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) showDownloads()
                 }
             }
         }
@@ -668,9 +668,11 @@ class MainActivity : AppCompatActivity() {
                 if (record == null) {
                     Toast.makeText(this, R.string.torrent_import_failed, Toast.LENGTH_SHORT).show()
                 } else {
-                    TorrentTransferScheduler.schedule(this)
+                    if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                        TorrentTransferScheduler.schedule(this)
+                    }
                     Toast.makeText(this, R.string.torrent_added, Toast.LENGTH_SHORT).show()
-                    if (!isFinishing) showDownloads()
+                    if (!isFinishing && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) showDownloads()
                 }
             }
         }
