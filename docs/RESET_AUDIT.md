@@ -127,3 +127,15 @@ The UI classes are large, but size alone is not evidence that a rewrite or new m
 - Keep torrent ownership app-wide unless a separate product decision explicitly introduces profile-scoped torrent records; do not infer profile ownership from the active browser tab.
 - Preserve Cefrium pause/resume behavior until equivalent Rust transfer persistence, cookies/authentication, cancellation, and Android publishing semantics are specified and verified.
 - No implementation changes or builds/tests were performed during this inspection.
+
+
+### Profile data stores and Android torrent declarations
+
+- `BrowserPreferences.removeProfile()` removes profile-specific search, appearance, toolbar, ad-blocking, and exception keys. Torrent seeding preferences are global and are not removed with a browser profile.
+- `BrowserPermissionStore.deleteProfile()` removes persisted permission entries with that profile's key prefix. Private permission decisions are held separately in memory and are cleared when private context ends.
+- `BrowserDataStore.deleteProfile()` transactionally removes that profile's bookmarks and normal-browsing history.
+- The profile deletion path therefore covers the inspected profile preference, permission, bookmark/history, and Cefrium profile stores. It does not cover torrent records, which are intentionally global in the current schema, or immediately invoke the download coordinator's profile cleanup method.
+- The manifest declares the torrent JobService with `BIND_JOB_SERVICE`, a non-exported transfer action receiver, and a non-exported data-sync foreground service. It also declares `RUN_USER_INITIATED_JOBS`, `FOREGROUND_SERVICE`, and `FOREGROUND_SERVICE_DATA_SYNC`.
+- Torrent publication copies completed files/directories to MediaStore Downloads or a selected document tree. The publisher tracks created destination entries and attempts to remove partial output if publication fails; the source staging directory remains owned by the store/removal lifecycle.
+
+These are source-level observations. Android scheduling restrictions, Cefrium profile deletion semantics, and actual persistence across process death still require Stage 8 verification.
