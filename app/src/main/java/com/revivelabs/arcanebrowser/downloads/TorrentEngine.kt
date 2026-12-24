@@ -39,7 +39,7 @@ data class TorrentSnapshot(
 
 /**
  * Owns one native libtorrent session. Session mutations run on its worker,
- * except the immediate completion pause needed to prevent unwanted seeding.
+ * except immediate completion and system-stop pauses needed for safe shutdown.
  * Alert callbacks are otherwise marshalled onto the worker. Listener callbacks also run
  * on that worker and must be dispatched before touching Android views.
  */
