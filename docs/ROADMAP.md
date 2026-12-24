@@ -144,10 +144,14 @@ A stage is complete only when its implementation, required documentation, and fi
 - [ ] Verify JobScheduler/foreground-service execution, notification behavior, system stops, and process recovery on API 29–35+ (deferred).
 
 ## Stage 7 — Advanced capabilities
-**Status: Planned**
+**Status: Source implementation in progress; verification deferred**
 
-- Split-window browsing and advanced tab management.
-- Optional per-profile Tor routing with fail-closed behavior.
+- [x] Split view for two normal tabs using the existing two-instance browser budget; stacked in portrait and side-by-side in landscape.
+- [x] Persist and restore the split pair by normal tab IDs; focus either pane and use shared navigation controls for the focused tab.
+- [x] Keep split view unavailable while private tabs exist; opening private browsing exits split mode and preserves the private-context keeper.
+- [x] Add long-press tab actions for reordering, split view, and closing other tabs.
+- [ ] Verify split rendering, independent navigation, downloads/permissions, Activity recreation, orientation changes, renderer recovery, and memory usage (deferred).
+- [ ] Optional per-profile Tor routing with fail-closed behavior; separate routing/security design and approval required before implementation.
 
 ## Stage 8 — Optimization and release
 **Status: Planned**
