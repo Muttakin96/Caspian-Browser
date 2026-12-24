@@ -4,6 +4,11 @@ internal class NativeCoreBridge private constructor() {
     companion object {
         private const val EXPECTED_API_VERSION = 1
         private const val EXPECTED_CORE_NAME = "arcane-core"
+        private const val HTTP_GET = 0
+        private const val HTTP_HEAD = 1
+
+        @Volatile
+        private var initialized = false
 
         init {
             System.loadLibrary("arcane_jni")
@@ -15,13 +20,72 @@ internal class NativeCoreBridge private constructor() {
         @JvmStatic
         private external fun nativeCoreName(): String
 
+        @JvmStatic
+        private external fun nativeHttpOpen(
+            profileId: String,
+            operationId: String,
+            url: String,
+            method: Int
+        ): Long
+
+        @JvmStatic
+        private external fun nativeHttpStatus(handle: Long): Int
+
+        @JvmStatic
+        private external fun nativeHttpFinalUrl(handle: Long): String?
+
+        @JvmStatic
+        private external fun nativeHttpRead(handle: Long): ByteArray?
+
+        @JvmStatic
+        private external fun nativeHttpCancel(handle: Long): Boolean
+
+        @JvmStatic
+        private external fun nativeHttpClose(handle: Long)
+
+        @Synchronized
         fun initialize() {
+            if (initialized) return
             check(nativeApiVersion() == EXPECTED_API_VERSION) {
                 "Incompatible Arcane native API version"
             }
             check(nativeCoreName() == EXPECTED_CORE_NAME) {
                 "Unexpected Arcane native core"
             }
+            initialized = true
         }
+
+        fun openHttp(
+            profileId: String,
+            operationId: String,
+            url: String,
+            headOnly: Boolean = false
+        ): NativeHttpResponse {
+            initialize()
+            val handle = nativeHttpOpen(
+                profileId,
+                operationId,
+                url,
+                if (headOnly) HTTP_HEAD else HTTP_GET
+            )
+            check(handle > 0L) { "Native HTTP operation could not be opened" }
+
+            try {
+                val statusCode = nativeHttpStatus(handle)
+                val finalUrl = checkNotNull(nativeHttpFinalUrl(handle)) {
+                    "Native HTTP response URL is unavailable"
+                }
+                return NativeHttpResponse(handle, statusCode, finalUrl)
+            } catch (error: Throwable) {
+                nativeHttpClose(handle)
+                throw error
+            }
+        }
+
+        internal fun readHttp(handle: Long): ByteArray? = nativeHttpRead(handle)
+
+        internal fun cancelHttp(handle: Long): Boolean = nativeHttpCancel(handle)
+
+        internal fun closeHttp(handle: Long) = nativeHttpClose(handle)
     }
 }
