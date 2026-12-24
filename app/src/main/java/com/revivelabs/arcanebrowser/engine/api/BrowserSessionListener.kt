@@ -1,6 +1,8 @@
 package com.revivelabs.arcanebrowser.engine.api
 
-interface BrowserSessionListener {\n    fun onPermissionRequest(request: BrowserPermissionRequest)\n    fun onPermissionRequestCanceled(requestId: String)
+interface BrowserSessionListener {
+    fun onPermissionRequest(request: BrowserPermissionRequest)
+    fun onPermissionRequestCanceled(requestId: String)
     fun onNavigationStateChanged(state: BrowserNavigationState)
     fun onPageTitleChanged(title: String?)
     fun onLoadProgressChanged(progress: Int)
