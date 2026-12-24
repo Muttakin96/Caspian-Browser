@@ -79,7 +79,8 @@ class BrowserDownloadCoordinator(
         if (!fileStore.hasRememberedDestination(record.filePath)) return
 
         val destination = fileStore.rememberedDestination(record.filePath)
-        if (!publishingPaths.add(record.filePath)) return
+        val shouldPublish = synchronized(publishingPaths) { publishingPaths.add(record.filePath) }
+        if (!shouldPublish) return
         val fileName = fileStore.rememberedFileName(record.filePath)
             ?: record.filePath.substringAfterLast('/')
         publisher.execute {
