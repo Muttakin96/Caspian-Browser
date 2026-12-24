@@ -8,6 +8,8 @@ import android.content.Intent
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.Build
+import androidx.annotation.RequiresApi
 import com.revivelabs.arcanebrowser.ArcaneApplication
 import com.revivelabs.arcanebrowser.R
 
@@ -46,8 +48,17 @@ class TorrentTransferService : Service() {
     override fun onDestroy() {
         mainHandler.removeCallbacks(monitor)
         engine?.setListener(null)
+        engine?.pauseAllForInterruption()
         engine?.saveAllResumeData()
         super.onDestroy()
+    }
+
+    @RequiresApi(Build.VERSION_CODES.VANILLA_ICE_CREAM)
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        engine?.pauseAllForInterruption()
+        engine?.saveAllResumeData()
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        stopSelf(startId)
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
