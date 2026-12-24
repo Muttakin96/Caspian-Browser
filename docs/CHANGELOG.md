@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-24 — Native operation contracts
+
+- Added reusable Rust request/result/event contracts carrying explicit profile and operation identities.
+- Added progress snapshots and documented producer-side coalescing to avoid unbounded event queues and per-chunk JNI/UI updates.
+- Kept cancellation cooperative and idempotent through a shared token.
+- Documented bounded per-subsystem worker/buffer limits; numeric limits and worker management are deferred until real workloads exist.
+- No JNI operation entry points, worker pools, builds, or tests were added in this contract-only pass.
+
 ## 2026-12-24 — Direct JNI bootstrap
 
 - Added a separate `arcane-jni` Rust `cdylib` crate depending on the platform-independent `arcane-core` crate.
