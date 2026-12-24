@@ -54,3 +54,6 @@ object BrowserMotion {
         }
     }
 }
+
+fun AlertDialog.Builder.showWithMotion(): AlertDialog =
+    BrowserMotion.showDialog(show())
