@@ -115,7 +115,6 @@ class MainActivity : AppCompatActivity() {
     private var activeSession: BrowserSession? = null
     private var isLoading = false
     private var isSplitRendered = false
-    private var splitRoot: LinearLayout? = null
     private val splitSessions = mutableMapOf<String, BrowserSession>()
     private val splitPaneHomeViews = mutableMapOf<String, View>()
     private val splitPaneRecoveryViews = mutableMapOf<String, View>()
@@ -269,7 +268,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun activateSelectedTab() {
         isSplitRendered = false
-        splitRoot = null
         splitSessions.clear()
         splitPaneHomeViews.clear()
         splitPaneRecoveryViews.clear()
@@ -334,7 +332,8 @@ class MainActivity : AppCompatActivity() {
         splitPaneHomeViews.clear()
         splitPaneRecoveryViews.clear()
         splitPaneHeaders.clear()
-        splitLoadingStates.clear()
+        splitLoadingStates.keys.retainAll(tabIds.toSet())
+        tabIds.forEach { splitLoadingStates.putIfAbsent(it, false) }
         isSplitRendered = true
         browserContent.removeAllViews()
 
@@ -435,7 +434,6 @@ class MainActivity : AppCompatActivity() {
             }
             applyContentProtection(tab, session)
         }
-        splitRoot = root
         homeContent.visibility = View.GONE
         recoveryContent.visibility = View.GONE
         browserContent.addView(root, FrameLayout.LayoutParams(
@@ -1331,12 +1329,17 @@ ${it.url}" }.toTypedArray()) { _, index ->
 
     private fun renderTabs() {
         val tabs = workspace.allTabs()
+        val splitIds = workspace.splitTabIds()?.toList().orEmpty()
         tabGrid.removeAllViews()
         tabGrid.columnCount = 2
         findViewById<TextView>(R.id.tab_overview_count).text = tabs.size.toString()
 
         tabs.forEach { tab ->
-            val card = createTabCard(tab, tab.id == workspace.selectedTab().id)
+            val card = createTabCard(
+                tab,
+                tab.id == workspace.selectedTab().id,
+                tab.id in splitIds
+            )
             val params = GridLayout.LayoutParams(
                 GridLayout.spec(GridLayout.UNDEFINED, 1f),
                 GridLayout.spec(GridLayout.UNDEFINED, 1f)
@@ -1349,7 +1352,7 @@ ${it.url}" }.toTypedArray()) { _, index ->
         }
     }
 
-    private fun createTabCard(tab: BrowserTab, isSelected: Boolean): View {
+    private fun createTabCard(tab: BrowserTab, isSelected: Boolean, isSplitMember: Boolean): View {
         val tabProfileId = tab.profileId ?: "default"
         val tabPalette = preferences.appearancePalette(tabProfileId)
         val tabAccent = preferences.customAccentColor(tabProfileId) ?: tabPalette.accentColor
@@ -1371,7 +1374,6 @@ ${it.url}" }.toTypedArray()) { _, index ->
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val isSplitMember = workspace.splitTabIds()?.let { tab.id in it.toList() } == true
         val type = TextView(this).apply {
             text = when {
                 tab.isPrivate -> getString(R.string.private_tab_label)
