@@ -353,7 +353,7 @@ class MainActivity : AppCompatActivity() {
                                 setOf(entry.permission), BrowserPermissionDecision.ALLOW
                             )
                             2 -> permissionStore.save(
-                                profileId, false, entry.origin,
+                                profileId, isPrivate, entry.origin,
                                 setOf(entry.permission), BrowserPermissionDecision.BLOCK
                             )
                         }
