@@ -33,6 +33,10 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var appearanceValue: TextView
     private lateinit var accentValue: TextView
     private lateinit var toolbarValue: TextView
+    private lateinit var protectionProfileValue: TextView
+    private lateinit var protectionValue: TextView
+    private lateinit var protectionExceptionsValue: TextView
+    private var protectionProfileId = "default"
     private var customizeProfileId = "default"
     private lateinit var dataStore: BrowserDataStore
 
@@ -43,6 +47,7 @@ class SettingsActivity : AppCompatActivity() {
         permissionStore = app.browserPermissionStore
         profileStore = app.profileStore
         customizeProfileId = profileStore.selectedProfileId()
+        protectionProfileId = profileStore.selectedProfileId()
         dataStore = BrowserDataStore(this)
 
         val root = LinearLayout(this).apply {
@@ -104,6 +109,16 @@ class SettingsActivity : AppCompatActivity() {
         ) { showSearchEnginePicker() }
 
         addSection(content, R.string.settings_privacy)
+        protectionProfileValue = addRow(content, R.string.protection_profile, selectedProtectionProfileName()) {
+            showProtectionProfilePicker()
+        }
+        protectionValue = addRow(content, R.string.ads_trackers_protection, protectionSummary()) {
+            preferences.setAdBlockingEnabled(!preferences.adBlockingEnabled(protectionProfileId), protectionProfileId)
+            refreshProtectionRows()
+        }
+        protectionExceptionsValue = addRow(content, R.string.protection_exceptions, protectionExceptionsSummary()) {
+            showProtectionExceptions()
+        }
         addRow(
             content, R.string.site_permissions,
             getString(R.string.settings_site_permissions_summary)
@@ -119,6 +134,7 @@ class SettingsActivity : AppCompatActivity() {
             searchValue.text = preferences.searchEngine(profileStore.selectedProfileId()).displayName
             profileValue.text = selectedProfile().name
             refreshCustomizationRows()
+            refreshProtectionRows()
         }
     }
 
@@ -298,6 +314,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun refreshProfileLabels() {
         profileValue.text = selectedProfile().name
         searchValue.text = preferences.searchEngine(profileStore.selectedProfileId()).displayName
+        refreshProtectionRows()
     }
 
     private fun showSearchEnginePicker() {
@@ -367,6 +384,59 @@ class SettingsActivity : AppCompatActivity() {
             .showWithMotion()
     }
 
+
+    private fun selectedProtectionProfileName(): String {
+        val profiles = profileStore.profiles()
+        if (profiles.none { it.id == protectionProfileId }) protectionProfileId = profileStore.selectedProfileId()
+        return profiles.first { it.id == protectionProfileId }.name
+    }
+
+    private fun protectionSummary(): String =
+        getString(if (preferences.adBlockingEnabled(protectionProfileId)) R.string.protection_enabled else R.string.protection_disabled)
+
+    private fun protectionExceptionsSummary(): String =
+        getString(R.string.protection_exception_count, preferences.adBlockExceptions(protectionProfileId).size)
+
+    private fun refreshProtectionRows() {
+        if (!::protectionValue.isInitialized) return
+        protectionProfileValue.text = selectedProtectionProfileName()
+        protectionValue.text = protectionSummary()
+        protectionExceptionsValue.text = protectionExceptionsSummary()
+    }
+
+    private fun showProtectionProfilePicker() {
+        val profiles = profileStore.profiles()
+        AlertDialog.Builder(this).setTitle(R.string.protection_profile)
+            .setSingleChoiceItems(profiles.map(BrowserProfile::name).toTypedArray(), profiles.indexOfFirst { it.id == protectionProfileId }) { dialog, index ->
+                protectionProfileId = profiles[index].id
+                refreshProtectionRows()
+                dialog.dismiss()
+            }.setNegativeButton(android.R.string.cancel, null).showWithMotion()
+    }
+
+    private fun showProtectionExceptions() {
+        val sites = preferences.adBlockExceptions(protectionProfileId).sorted()
+        if (sites.isEmpty()) {
+            AlertDialog.Builder(this).setTitle(R.string.protection_exceptions)
+                .setMessage(R.string.protection_exceptions_empty)
+                .setPositiveButton(android.R.string.ok, null).showWithMotion()
+            return
+        }
+        AlertDialog.Builder(this).setTitle(R.string.protection_exceptions)
+            .setItems(sites.toTypedArray()) { _, index ->
+                val site = sites[index]
+                AlertDialog.Builder(this).setTitle(R.string.remove_protection_exception)
+                    .setMessage(site)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(R.string.remove) { _, _ ->
+                        preferences.setAdBlockExceptions(
+                            preferences.adBlockExceptions(protectionProfileId) - site,
+                            protectionProfileId
+                        )
+                        refreshProtectionRows()
+                    }.showWithMotion()
+            }.setNegativeButton(android.R.string.cancel, null).showWithMotion()
+    }
 
     private fun selectedCustomizationProfile(): BrowserProfile =
         profileStore.profiles().firstOrNull { it.id == customizeProfileId } ?: profileStore.profiles().first()
