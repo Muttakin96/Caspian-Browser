@@ -385,10 +385,14 @@ class TorrentEngine(
                 if (handle.isValid) runCatching {
                     handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT)
                 }
+                publishCompleted(id)
                 publishSnapshots()
             }
         } else {
-            worker.execute(::publishSnapshots)
+            worker.execute {
+                if (id != null) publishCompleted(id)
+                publishSnapshots()
+            }
         }
     }
 
