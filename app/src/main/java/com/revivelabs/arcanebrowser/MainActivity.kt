@@ -441,7 +441,7 @@ class MainActivity : AppCompatActivity() {
         val session = activeSession ?: return
         if (tab.isPrivate) {
             session.setContentProtectionEnabled(true)
-            session.setContentProtectionExceptions(emptySet())
+            session.setContentProtectionExceptions((application as ArcaneApplication).privateContentProtection.sites())
         } else {
             val profileId = tab.profileId ?: "default"
             session.setContentProtectionEnabled(preferences.adBlockingEnabled(profileId))
