@@ -34,11 +34,16 @@ object BrowserMotion {
             .start()
     }
 
-    fun show(incoming: View, outgoing: View) {
+    fun show(incoming: View, outgoing: View, animateIncoming: Boolean = true) {
         if (incoming === outgoing) return
         outgoing.animate().cancel()
         outgoing.visibility = View.GONE
         incoming.visibility = View.VISIBLE
-        enter(incoming)
+        if (animateIncoming) enter(incoming) else {
+            incoming.animate().cancel()
+            incoming.alpha = 1f
+            incoming.scaleX = 1f
+            incoming.scaleY = 1f
+        }
     }
 }
