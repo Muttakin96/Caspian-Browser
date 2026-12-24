@@ -199,11 +199,17 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun showProfileActions(profile: BrowserProfile) {
-        val actions = if (profile.isDefault) {
-            arrayOf(getString(R.string.rename_profile))
-        } else {
-            arrayOf(getString(R.string.rename_profile), getString(R.string.delete_profile))
+        if (profile.isDefault) {
+            AlertDialog.Builder(this)
+                .setTitle(profile.name)
+                .setMessage(R.string.default_profile_protected)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+            return
         }
+        val actions = arrayOf(
+            getString(R.string.rename_profile), getString(R.string.delete_profile)
+        )
         AlertDialog.Builder(this)
             .setTitle(profile.name)
             .setItems(actions) { _, index ->
