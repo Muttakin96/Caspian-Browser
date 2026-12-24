@@ -16,6 +16,7 @@ import android.widget.ProgressBar
 import android.widget.PopupMenu
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.revivelabs.arcanebrowser.engine.BrowserSessionManager
@@ -26,11 +27,14 @@ import com.revivelabs.arcanebrowser.tabs.BrowserTab
 import com.revivelabs.arcanebrowser.tabs.TabWorkspace
 import com.revivelabs.arcanebrowser.settings.BrowserPreferences
 import com.revivelabs.arcanebrowser.settings.SearchEngine
+import com.revivelabs.arcanebrowser.storage.BrowserDataStore
+import com.revivelabs.arcanebrowser.storage.SavedPage
 
 class MainActivity : AppCompatActivity() {
     private lateinit var workspace: TabWorkspace
     private lateinit var sessions: BrowserSessionManager
     private lateinit var preferences: BrowserPreferences
+    private lateinit var dataStore: BrowserDataStore
     private lateinit var browserScreen: View
     private lateinit var tabOverview: View
     private lateinit var tabGrid: GridLayout
@@ -53,6 +57,7 @@ class MainActivity : AppCompatActivity() {
         workspace = app.tabWorkspace
         sessions = app.browserSessions
         preferences = BrowserPreferences(this)
+        dataStore = BrowserDataStore(this)
         browserScreen = findViewById(R.id.browser_screen)
         tabOverview = findViewById(R.id.tab_overview)
         tabGrid = findViewById(R.id.tab_grid)
@@ -193,7 +198,11 @@ class MainActivity : AppCompatActivity() {
             isLoading = false
             pageProgress.progress = 100
             renderLoadingState()
-            workspace.updateTab(tabId, url ?: tab.url, tab.title)
+            val finalUrl = url ?: tab.url
+            workspace.updateTab(tabId, finalUrl, tab.title)
+            if (!tab.isPrivate && !finalUrl.isNullOrBlank()) {
+                dataStore.addVisit(tab.profileId ?: "default", finalUrl, tab.title)
+            }
         }
         override fun onLoadFailed(url: String?, errorCode: Int, description: String?) {
             if (currentTab() != null) {
@@ -207,14 +216,7 @@ class MainActivity : AppCompatActivity() {
         val value = input.trim()
         if (value.isEmpty()) return
         val url = resolveDestination(value)
-        val tab = workspace.selectedTab()
-        workspace.updateTab(tab.id, url, tab.title)
-        activeSession?.view?.visibility = View.VISIBLE
-        homeContent.visibility = View.GONE
-        isLoading = true
-        pageProgress.progress = 0
-        renderLoadingState()
-        activeSession?.loadUrl(url)
+        navigateToUrl(url)
     }
 
     private fun resolveDestination(value: String): String {
@@ -236,13 +238,68 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showBrowserMenu(anchor: View) {
+        val tab = workspace.selectedTab()
         PopupMenu(this, anchor).apply {
+            menu.add(R.string.bookmark_page).apply {
+                isEnabled = !tab.isPrivate && !tab.url.isNullOrBlank()
+                setOnMenuItemClickListener {
+                    val saved = dataStore.addBookmark(
+                        tab.profileId ?: "default",
+                        tab.url.orEmpty(),
+                        tab.title
+                    )
+                    Toast.makeText(
+                        this@MainActivity,
+                        if (saved) R.string.bookmark_saved else R.string.bookmark_exists,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    true
+                }
+            }
+            menu.add(R.string.bookmarks).setOnMenuItemClickListener {
+                showSavedPages(dataStore.bookmarks(tab.profileId ?: "default"), R.string.bookmarks)
+                true
+            }
+            menu.add(R.string.history).setOnMenuItemClickListener {
+                showSavedPages(dataStore.history(tab.profileId ?: "default"), R.string.history)
+                true
+            }
             menu.add(R.string.search_engine).setOnMenuItemClickListener {
                 showSearchEnginePicker()
                 true
             }
             show()
         }
+    }
+
+    private fun showSavedPages(pages: List<SavedPage>, title: Int) {
+        if (pages.isEmpty()) {
+            AlertDialog.Builder(this)
+                .setTitle(title)
+                .setMessage(if (title == R.string.history) R.string.history_empty else R.string.bookmarks_empty)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setItems(pages.map { "${it.title}\\n${it.url}" }.toTypedArray()) { _, index ->
+                navigateToUrl(pages[index].url)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun navigateToUrl(url: String) {
+        val tab = workspace.selectedTab()
+        workspace.updateTab(tab.id, url, tab.title)
+        addressInput.setText(url)
+        activeSession?.view?.visibility = View.VISIBLE
+        homeContent.visibility = View.GONE
+        isLoading = true
+        pageProgress.progress = 0
+        renderLoadingState()
+        activeSession?.loadUrl(url)
     }
 
     private fun showSearchEnginePicker() {
