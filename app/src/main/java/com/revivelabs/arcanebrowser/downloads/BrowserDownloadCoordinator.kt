@@ -71,10 +71,11 @@ class BrowserDownloadCoordinator(
         }
     }
 
-    fun refresh() {
+    fun refresh(onComplete: (() -> Unit)? = null) {
         sessions.getDownloads("default", false) { downloads ->
             records.clear()
             downloads.forEach(::onDownloadChanged)
+            onComplete?.invoke()
         }
     }
 
