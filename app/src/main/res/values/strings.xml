@@ -19,4 +19,16 @@
     <string name="clear_history">Clear history</string>
     <string name="clear_history_confirmation">Clear browsing history for this profile?</string>
     <string name="clear">Clear</string>
+    <string name="website_permission_title">Website permission</string>
+    <string name="website_permission_message">%1$s wants to access: %2$s</string>
+    <string name="permission_allow_once">Allow this time</string>
+    <string name="permission_always_allow">Always allow</string>
+    <string name="permission_block">Block</string>
+    <string name="permission_camera">Camera</string>
+    <string name="permission_clipboard">Clipboard</string>
+    <string name="permission_location">Location</string>
+    <string name="permission_microphone">Microphone</string>
+    <string name="permission_nfc">NFC</string>
+    <string name="permission_notifications">Notifications</string>
+    <string name="permission_other">Other device capability</string>
 </resources>
