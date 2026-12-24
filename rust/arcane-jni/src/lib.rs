@@ -1,6 +1,160 @@
+use std::collections::HashMap;
+use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
+
+use arcane_core::{CancellationToken, OperationId, OperationRequest, ProfileId};
+use arcane_net::{CancellableBody, HttpMethod, HttpRequestInput, HttpTransport, NetworkError};
 use jni::JNIEnv;
-use jni::objects::JClass;
-use jni::sys::{jint, jstring};
+use jni::objects::{JClass, JString};
+use jni::sys::{JNI_FALSE, JNI_TRUE, jboolean, jbyteArray, jint, jlong, jstring};
+use tokio::runtime::{Builder, Runtime};
+
+const RUNTIME_WORKERS: usize = 2;
+
+static RUNTIME: OnceLock<Result<Runtime, String>> = OnceLock::new();
+static TRANSPORT: OnceLock<Result<HttpTransport, NetworkError>> = OnceLock::new();
+static NEXT_HANDLE: AtomicI64 = AtomicI64::new(1);
+static OPERATIONS: OnceLock<Mutex<HashMap<i64, Arc<ActiveHttpOperation>>>> = OnceLock::new();
+
+struct ActiveHttpOperation {
+    _profile_id: ProfileId,
+    _operation_id: OperationId,
+    cancellation: CancellationToken,
+    status_code: u16,
+    final_url: String,
+    body: Mutex<CancellableBody>,
+}
+
+fn runtime() -> Result<&'static Runtime, String> {
+    RUNTIME
+        .get_or_init(|| {
+            Builder::new_multi_thread()
+                .worker_threads(RUNTIME_WORKERS)
+                .thread_name("ArcaneNet")
+                .enable_all()
+                .build()
+                .map_err(|error| error.to_string())
+        })
+        .as_ref()
+        .map_err(Clone::clone)
+}
+
+fn transport() -> Result<&'static HttpTransport, NetworkError> {
+    TRANSPORT
+        .get_or_init(HttpTransport::new)
+        .as_ref()
+        .map_err(|error| *error)
+}
+
+fn operations() -> &'static Mutex<HashMap<i64, Arc<ActiveHttpOperation>>> {
+    OPERATIONS.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn active_operation(handle: jlong) -> Result<Arc<ActiveHttpOperation>, String> {
+    if handle <= 0 {
+        return Err("invalid native operation handle".to_owned());
+    }
+    operations()
+        .lock()
+        .map_err(|_| "native operation registry unavailable".to_owned())?
+        .get(&handle)
+        .cloned()
+        .ok_or_else(|| "native operation is no longer active".to_owned())
+}
+
+fn java_string(env: &mut JNIEnv<'_>, value: &JString<'_>) -> Result<String, String> {
+    env.get_string(value)
+        .map(|value| value.into())
+        .map_err(|_| "invalid string argument".to_owned())
+}
+
+fn open_http(
+    env: &mut JNIEnv<'_>,
+    profile_value: &JString<'_>,
+    operation_value: &JString<'_>,
+    url_value: &JString<'_>,
+    method: jint,
+) -> Result<jlong, String> {
+    let profile_id = ProfileId::new(java_string(env, profile_value)?)
+        .map_err(|error| error.to_string())?;
+    let operation_id = OperationId::new(java_string(env, operation_value)?)
+        .map_err(|error| error.to_string())?;
+    let url = java_string(env, url_value)?;
+
+    let method = match method {
+        0 => HttpMethod::Get,
+        1 => HttpMethod::Head,
+        _ => return Err("unsupported HTTP method".to_owned()),
+    };
+
+    let request = OperationRequest::new(
+        profile_id.clone(),
+        operation_id.clone(),
+        match method {
+            HttpMethod::Get => HttpRequestInput::get(url),
+            HttpMethod::Head => HttpRequestInput::head(url),
+        },
+    );
+    let cancellation = request.cancellation.clone();
+    let response = runtime()?
+        .block_on(transport().map_err(|error| error.to_string())?.execute(request))
+        .map_err(|error| error.to_string())?;
+
+    let handle = NEXT_HANDLE.fetch_add(1, Ordering::Relaxed);
+    if handle <= 0 {
+        return Err("native operation handle space exhausted".to_owned());
+    }
+
+    let operation = Arc::new(ActiveHttpOperation {
+        _profile_id: response.profile_id,
+        _operation_id: response.operation_id,
+        cancellation,
+        status_code: response.status_code,
+        final_url: response.final_url,
+        body: Mutex::new(response.body),
+    });
+
+    operations()
+        .lock()
+        .map_err(|_| "native operation registry unavailable".to_owned())?
+        .insert(handle, operation);
+
+    Ok(handle)
+}
+
+fn read_http(handle: jlong) -> Result<Option<Vec<u8>>, String> {
+    let operation = active_operation(handle)?;
+    let mut body = operation
+        .body
+        .lock()
+        .map_err(|_| "native response stream unavailable".to_owned())?;
+    runtime()?
+        .block_on(body.next_chunk())
+        .map(|chunk| chunk.map(|bytes| bytes.to_vec()))
+        .map_err(|error| error.to_string())
+}
+
+fn cancel_http(handle: jlong) -> Result<bool, String> {
+    let operation = active_operation(handle)?;
+    operation.cancellation.cancel();
+    Ok(true)
+}
+
+fn close_http(handle: jlong) {
+    if handle <= 0 {
+        return;
+    }
+    if let Ok(mut registry) = operations().lock() {
+        if let Some(operation) = registry.remove(&handle) {
+            operation.cancellation.cancel();
+        }
+    }
+}
+
+fn throw_exception(env: &mut JNIEnv<'_>, class: &str, message: &str) {
+    let _ = env.throw_new(class, message);
+}
 
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBridge_nativeApiVersion(
@@ -19,4 +173,122 @@ pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBr
         Ok(value) => value.into_raw(),
         Err(_) => std::ptr::null_mut(),
     }
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBridge_nativeHttpOpen(
+    mut env: JNIEnv,
+    _class: JClass,
+    profile_id: JString,
+    operation_id: JString,
+    url: JString,
+    method: jint,
+) -> jlong {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        open_http(&mut env, &profile_id, &operation_id, &url, method)
+    }));
+    match result {
+        Ok(Ok(handle)) => handle,
+        Ok(Err(error)) => {
+            throw_exception(&mut env, "java/lang/IllegalStateException", &error);
+            0
+        }
+        Err(_) => {
+            throw_exception(&mut env, "java/lang/IllegalStateException", "native HTTP operation failed");
+            0
+        }
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBridge_nativeHttpStatus(
+    mut env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+) -> jint {
+    match catch_unwind(AssertUnwindSafe(|| active_operation(handle))) {
+        Ok(Ok(operation)) => operation.status_code as jint,
+        Ok(Err(error)) => {
+            throw_exception(&mut env, "java/lang/IllegalStateException", &error);
+            0
+        }
+        Err(_) => {
+            throw_exception(&mut env, "java/lang/IllegalStateException", "native HTTP operation failed");
+            0
+        }
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBridge_nativeHttpFinalUrl(
+    mut env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+) -> jstring {
+    match catch_unwind(AssertUnwindSafe(|| active_operation(handle))) {
+        Ok(Ok(operation)) => match env.new_string(&operation.final_url) {
+            Ok(value) => value.into_raw(),
+            Err(_) => std::ptr::null_mut(),
+        },
+        Ok(Err(error)) => {
+            throw_exception(&mut env, "java/lang/IllegalStateException", &error);
+            std::ptr::null_mut()
+        }
+        Err(_) => {
+            throw_exception(&mut env, "java/lang/IllegalStateException", "native HTTP operation failed");
+            std::ptr::null_mut()
+        }
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBridge_nativeHttpRead(
+    mut env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+) -> jbyteArray {
+    match catch_unwind(AssertUnwindSafe(|| read_http(handle))) {
+        Ok(Ok(Some(bytes))) => match env.byte_array_from_slice(&bytes) {
+            Ok(value) => value.into_raw(),
+            Err(_) => std::ptr::null_mut(),
+        },
+        Ok(Ok(None)) => std::ptr::null_mut(),
+        Ok(Err(error)) => {
+            throw_exception(&mut env, "java/lang/IllegalStateException", &error);
+            std::ptr::null_mut()
+        }
+        Err(_) => {
+            throw_exception(&mut env, "java/lang/IllegalStateException", "native HTTP stream failed");
+            std::ptr::null_mut()
+        }
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBridge_nativeHttpCancel(
+    mut env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+) -> jboolean {
+    match catch_unwind(AssertUnwindSafe(|| cancel_http(handle))) {
+        Ok(Ok(true)) => JNI_TRUE,
+        Ok(Ok(false)) => JNI_FALSE,
+        Ok(Err(error)) => {
+            throw_exception(&mut env, "java/lang/IllegalStateException", &error);
+            JNI_FALSE
+        }
+        Err(_) => {
+            throw_exception(&mut env, "java/lang/IllegalStateException", "native HTTP cancellation failed");
+            JNI_FALSE
+        }
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBridge_nativeHttpClose(
+    _env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+) {
+    let _ = catch_unwind(AssertUnwindSafe(|| close_http(handle)));
 }
