@@ -162,6 +162,7 @@ class SettingsActivity : AppCompatActivity() {
             profileValue.text = selectedProfile().name
             refreshCustomizationRows()
             refreshProtectionRows()
+            refreshTorrentRows()
         }
     }
 
