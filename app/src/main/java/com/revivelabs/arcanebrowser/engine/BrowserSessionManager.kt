@@ -94,6 +94,8 @@ class BrowserSessionManager(
     }
 
 
+    fun deleteProfile(profileId: String): Boolean = engine.deleteProfile(profileId)
+
     fun observeDownloads(
         profileId: String?,
         isPrivate: Boolean,
