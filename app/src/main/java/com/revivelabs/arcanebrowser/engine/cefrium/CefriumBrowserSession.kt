@@ -5,17 +5,19 @@ import android.view.View
 import android.view.ViewGroup
 import com.cefrium.CefriumBrowser
 import com.cefrium.CefriumChromeClient
+import com.cefrium.CefriumLoadError
 import com.cefrium.CefriumNavigationClient
 import com.revivelabs.arcanebrowser.engine.api.BrowserNavigationState
 import com.revivelabs.arcanebrowser.engine.api.BrowserSession
 import com.revivelabs.arcanebrowser.engine.api.BrowserSessionListener
+import java.lang.ref.WeakReference
 
 /** Surface-mode Cefrium session. All calls and callbacks are UI-thread confined. */
 internal class CefriumBrowserSession(
     private val browser: CefriumBrowser,
     private val listener: BrowserSessionListener
 ) : BrowserSession {
-    private var hostActivity: Activity? = null
+    private var hostActivity = WeakReference<Activity>(null)
     private var surface = browser.surfaceContainer
     private var closed = false
 
@@ -48,10 +50,7 @@ internal class CefriumBrowserSession(
                 listener.onLoadProgressChanged(percent)
             }
 
-            override fun onLoadError(
-                browser: CefriumBrowser,
-                error: com.cefrium.CefriumLoadError
-            ) {
+            override fun onLoadError(browser: CefriumBrowser, error: CefriumLoadError) {
                 listener.onLoadFailed(
                     error.failedUrl.orEmpty(),
                     error.errorCode,
@@ -68,20 +67,21 @@ internal class CefriumBrowserSession(
 
     override fun attachToHost(activity: Activity): View {
         check(!closed) { "Browser session is closed" }
-        val previousActivity = hostActivity
-        if (previousActivity != null && previousActivity !== activity) {
+        val previousActivity = hostActivity.get()
+        if (previousActivity !== activity) {
             browser.moveToActivity(activity)
             surface = browser.surfaceContainer
         }
         (surface.parent as? ViewGroup)?.removeView(surface)
-        hostActivity = activity
+        hostActivity = WeakReference(activity)
         return surface
     }
 
     override fun detachFromHost() {
         if (closed) return
         (surface.parent as? ViewGroup)?.removeView(surface)
-        hostActivity = null
+        // Keep only a weak reference so a later Activity can be distinguished
+        // without extending the old Activity's lifetime.
     }
 
     override fun loadUrl(url: String) = browser.loadUrl(url)
@@ -98,6 +98,7 @@ internal class CefriumBrowserSession(
         if (closed) return
         detachFromHost()
         browser.close()
+        hostActivity.clear()
         closed = true
     }
 
