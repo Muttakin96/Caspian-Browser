@@ -131,6 +131,7 @@ internal class CefriumBrowserSession(
 
     override fun detachFromHost() {
         if (closed) return
+        denyPendingPermissionRequests()
         (surface.parent as? ViewGroup)?.removeView(surface)
         // Keep only a weak reference so a later Activity can be distinguished
         // without extending the old Activity's lifetime.
@@ -149,11 +150,15 @@ internal class CefriumBrowserSession(
     override fun close() {
         if (closed) return
         detachFromHost()
-        pendingPermissionRequests.keys.toList().forEach { it.deny() }
-        pendingPermissionRequests.clear()
+        denyPendingPermissionRequests()
         browser.close()
         hostActivity.clear()
         closed = true
+    }
+
+    private fun denyPendingPermissionRequests() {
+        pendingPermissionRequests.keys.toList().forEach { it.deny() }
+        pendingPermissionRequests.clear()
     }
 
     private fun publishNavigationState(
