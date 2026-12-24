@@ -4,6 +4,7 @@ import android.app.Application
 import com.revivelabs.arcanebrowser.engine.BrowserSessionManager
 import com.revivelabs.arcanebrowser.engine.cefrium.CefriumBrowserEngine
 import com.revivelabs.arcanebrowser.tabs.TabWorkspace
+import com.revivelabs.arcanebrowser.storage.BrowserPermissionStore
 
 class ArcaneApplication : Application() {
     val tabWorkspace: TabWorkspace by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
