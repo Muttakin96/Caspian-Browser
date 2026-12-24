@@ -34,7 +34,7 @@ class BrowserDownloadCoordinator(
     }
 
     fun beginDownload(request: BrowserDownloadRequest, destination: Uri?) {
-        val stagingPath = fileStore.stagingPath(request.id, request.suggestedName)
+        val stagingPath = fileStore.stagingPath(request.suggestedName)
         fileStore.rememberDestination(stagingPath, destination, request.suggestedName)
         request.allow(stagingPath)
     }
