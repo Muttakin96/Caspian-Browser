@@ -14,7 +14,6 @@ use reqwest::redirect::Policy;
 use reqwest::Url;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
-const READ_TIMEOUT: Duration = Duration::from_secs(30);
 const MAX_REDIRECTS: usize = 10;
 const MAX_URL_BYTES: usize = 8 * 1024;
 const MAX_HEADERS: usize = 64;
@@ -92,7 +91,6 @@ impl HttpTransport {
     pub fn new() -> Result<Self, NetworkError> {
         let client = Client::builder()
             .connect_timeout(CONNECT_TIMEOUT)
-            .read_timeout(READ_TIMEOUT)
             .redirect(Policy::limited(MAX_REDIRECTS))
             .build()
             .map_err(|_| NetworkError::Transport)?;
@@ -100,7 +98,8 @@ impl HttpTransport {
     }
 
     /// Executes one profile-correlated request. The response body checks cancellation
-    /// before each blocking read; socket reads have a 30-second inactivity timeout.
+    /// between blocking reads. An in-flight blocking read is not interruptible by the token;
+    /// do not use this prototype for long-running transfers until cancellable I/O is added.
     pub fn execute(
         &self,
         request: OperationRequest<HttpRequestInput>,
@@ -121,8 +120,8 @@ impl HttpTransport {
             builder = builder.header(name, value);
         }
 
-        let response = builder.send().map_err(|error| {
-            if request.is_cancelled() { NetworkError::Cancelled } else { let _ = error; NetworkError::Transport }
+        let response = builder.send().map_err(|_| {
+            if request.is_cancelled() { NetworkError::Cancelled } else { NetworkError::Transport }
         })?;
 
         if request.is_cancelled() {
