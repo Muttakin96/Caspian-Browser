@@ -232,6 +232,8 @@ class TorrentEngine(
             when {
                 knownHandle?.isValid == true -> {
                     pendingRemovalDeletePayload[recordId] = deletePayload
+                    knownHandle.unsetFlags(TorrentFlags.AUTO_MANAGED)
+                    knownHandle.pause()
                     session.remove(knownHandle)
                 }
                 knownHandle != null -> {
@@ -348,6 +350,8 @@ class TorrentEngine(
         handles[id] = handle
         val pendingDelete = pendingRemovalDeletePayload[id]
         if (pendingDelete != null) {
+            handle.unsetFlags(TorrentFlags.AUTO_MANAGED)
+            handle.pause()
             session.remove(handle)
             return
         }
