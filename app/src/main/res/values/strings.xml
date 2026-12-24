@@ -19,6 +19,9 @@
     <string name="clear_history">Clear history</string>
     <string name="clear_history_confirmation">Clear browsing history for this profile?</string>
     <string name="clear">Clear</string>
+    <string name="site_permissions">Site permissions</string>
+    <string name="site_permissions_empty">No saved website permission decisions.</string>
+    <string name="permission_ask">Ask every time</string>
     <string name="website_permission_title">Website permission</string>
     <string name="website_permission_message">%1$s wants to access: %2$s</string>
     <string name="permission_allow_once">Allow this time</string>
