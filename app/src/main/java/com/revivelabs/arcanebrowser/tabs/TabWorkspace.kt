@@ -28,6 +28,7 @@ class TabWorkspace(context: Context, private val selectedProfileId: () -> String
     fun selectedTab(): BrowserTab = tabs.first { it.id == selectedId }
 
     fun createTab(isPrivate: Boolean, profileId: String = selectedProfileId()): BrowserTab {
+        if (isPrivate) clearSplitTabs()
         val tab = newTab(isPrivate, profileId)
         tabs += tab
         selectedId = tab.id
@@ -37,6 +38,8 @@ class TabWorkspace(context: Context, private val selectedProfileId: () -> String
 
     fun selectTab(id: String): Boolean {
         if (tabs.none { it.id == id }) return false
+        val split = splitTabIds()
+        if (split != null && id !in split.toList()) clearSplitTabs()
         selectedId = id
         persist()
         return true
@@ -46,6 +49,7 @@ class TabWorkspace(context: Context, private val selectedProfileId: () -> String
         val index = tabs.indexOfFirst { it.id == id }
         if (index < 0) return null
         val removed = tabs.removeAt(index)
+        if (splitTabIds()?.let { removed.id in it.toList() } == true) clearSplitTabs()
         if (tabs.isEmpty()) tabs += newTab(isPrivate = false)
         if (selectedId == id) {
             val previousNormalId = if (removed.isPrivate && tabs.none(BrowserTab::isPrivate)) {
@@ -72,6 +76,39 @@ class TabWorkspace(context: Context, private val selectedProfileId: () -> String
                 ?: tabs.first().id
         }
         persist()
+    }
+
+    fun setSplitTabs(firstId: String, secondId: String): Boolean {
+        if (firstId == secondId) return false
+        val first = tabs.firstOrNull { it.id == firstId } ?: return false
+        val second = tabs.firstOrNull { it.id == secondId } ?: return false
+        if (first.isPrivate || second.isPrivate) return false
+        preferences.edit()
+            .putString(KEY_SPLIT_FIRST, firstId)
+            .putString(KEY_SPLIT_SECOND, secondId)
+            .apply()
+        return true
+    }
+
+    fun splitTabIds(): Pair<String, String>? {
+        val first = preferences.getString(KEY_SPLIT_FIRST, null) ?: return null
+        val second = preferences.getString(KEY_SPLIT_SECOND, null) ?: return null
+        val valid = first != second &&
+            tabs.any { it.id == first && !it.isPrivate } &&
+            tabs.any { it.id == second && !it.isPrivate } &&
+            tabs.none { it.isPrivate }
+        if (!valid) {
+            clearSplitTabs()
+            return null
+        }
+        return first to second
+    }
+
+    fun clearSplitTabs() {
+        preferences.edit()
+            .remove(KEY_SPLIT_FIRST)
+            .remove(KEY_SPLIT_SECOND)
+            .apply()
     }
 
     fun updateTab(id: String, url: String?, title: String) {
@@ -151,6 +188,8 @@ class TabWorkspace(context: Context, private val selectedProfileId: () -> String
         const val PREFERENCES = "arcane_tab_workspace"
         const val KEY_TABS = "normal_tabs"
         const val KEY_SELECTED_ID = "selected_normal_tab"
+        const val KEY_SPLIT_FIRST = "split_first_tab"
+        const val KEY_SPLIT_SECOND = "split_second_tab"
         const val DEFAULT_PROFILE = "default"
     }
 }
