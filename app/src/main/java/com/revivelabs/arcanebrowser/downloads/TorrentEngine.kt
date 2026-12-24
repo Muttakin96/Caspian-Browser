@@ -71,6 +71,7 @@ class TorrentEngine(
     }
 
     @Volatile private var started = false
+    private var alertListenerRegistered = false
     @Volatile private var lastResumeSnapshotRequestAt = 0L
     @Volatile private var listener: Listener? = null
 
@@ -108,10 +109,7 @@ class TorrentEngine(
 
     fun start() {
         worker.execute {
-            if (started) return@execute
-            session.start()
-            session.addListener(alerts)
-            started = true
+            ensureStarted()
             val activeRecords = store.records().filter { record ->
                 record.state !in setOf("COMPLETED", "PAUSED", "ERROR")
             }
@@ -288,7 +286,10 @@ class TorrentEngine(
     private fun ensureStarted() {
         if (started) return
         session.start()
-        session.addListener(alerts)
+        if (!alertListenerRegistered) {
+            session.addListener(alerts)
+            alertListenerRegistered = true
+        }
         started = true
     }
 
