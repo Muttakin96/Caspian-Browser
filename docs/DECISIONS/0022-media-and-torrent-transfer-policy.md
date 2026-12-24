@@ -21,7 +21,7 @@ Torrent seeding is network sharing after the requested payload has completed. It
 
 ## Consequences
 
-The torrent engine and its native lifecycle are independent of Cefrium browser sessions. Torrent payload staging and destination publishing need an explicit bridge to the existing download storage flow. The folder-preserving publisher is implemented as a separate utility; it remains unconnected until the torrent coordinator and destination picker are added. Torrent metadata and resume data must survive process death. Android may stop background work; Arcane must preserve enough state to resume later. The configured seeding limits must be enforced by the torrent coordinator, not merely displayed in Settings.
+The torrent engine and its native lifecycle are independent of Cefrium browser sessions. Torrent payload staging and destination publishing need an explicit bridge to the existing download storage flow. The folder-preserving publisher is implemented as a separate utility and remains unconnected until the Downloads UI and destination picker are added. The Application-owned torrent engine now handles asynchronous additions, status alerts, pause/resume/remove controls, fast-resume serialization, and configured seeding limits in source. Resume data and resolved magnet metadata are persisted to app-private storage; active records are queued for restoration on browser startup. Runtime recovery remains unverified. Android may stop background work; Arcane must preserve enough state to resume later. The configured seeding limits must be enforced by the torrent coordinator, not merely displayed in Settings.
 
 ## Verification
 
