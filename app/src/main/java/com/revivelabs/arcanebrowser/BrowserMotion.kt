@@ -1,6 +1,7 @@
 package com.revivelabs.arcanebrowser
 
 import android.animation.ValueAnimator
+import androidx.appcompat.app.AlertDialog
 import android.view.View
 import android.view.animation.PathInterpolator
 
@@ -32,6 +33,12 @@ object BrowserMotion {
             .setInterpolator(easing)
             .withLayer()
             .start()
+    }
+
+    fun showDialog(dialog: AlertDialog): AlertDialog {
+        dialog.show()
+        dialog.window?.decorView?.let(::enter)
+        return dialog
     }
 
     fun show(incoming: View, outgoing: View, animateIncoming: Boolean = true) {
