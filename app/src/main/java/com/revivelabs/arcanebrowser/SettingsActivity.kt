@@ -6,26 +6,37 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionDecision
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionType
+import com.revivelabs.arcanebrowser.profiles.BrowserProfile
+import com.revivelabs.arcanebrowser.profiles.BrowserProfileStore
 import com.revivelabs.arcanebrowser.settings.BrowserPreferences
 import com.revivelabs.arcanebrowser.settings.SearchEngine
+import com.revivelabs.arcanebrowser.storage.BrowserDataStore
 import com.revivelabs.arcanebrowser.storage.BrowserPermissionStore
 
 class SettingsActivity : AppCompatActivity() {
     private lateinit var preferences: BrowserPreferences
     private lateinit var permissionStore: BrowserPermissionStore
+    private lateinit var profileStore: BrowserProfileStore
+    private lateinit var profileValue: TextView
     private lateinit var searchValue: TextView
+    private lateinit var dataStore: BrowserDataStore
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val app = application as ArcaneApplication
         preferences = BrowserPreferences(this)
-        permissionStore = (application as ArcaneApplication).browserPermissionStore
+        permissionStore = app.browserPermissionStore
+        profileStore = app.profileStore
+        dataStore = BrowserDataStore(this)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -63,17 +74,23 @@ class SettingsActivity : AppCompatActivity() {
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
+        addSection(content, R.string.settings_profiles)
+        profileValue = addRow(content, R.string.active_profile, selectedProfile().name) {
+            showProfilePicker()
+        }
+        addRow(content, R.string.manage_profiles, getString(R.string.manage_profiles_summary)) {
+            showProfileManager()
+        }
+
         addSection(content, R.string.settings_browsing)
         searchValue = addRow(
-            content,
-            R.string.search_engine,
-            preferences.searchEngine().displayName
+            content, R.string.search_engine,
+            preferences.searchEngine(profileStore.selectedProfileId()).displayName
         ) { showSearchEnginePicker() }
 
         addSection(content, R.string.settings_privacy)
         addRow(
-            content,
-            R.string.site_permissions,
+            content, R.string.site_permissions,
             getString(R.string.settings_site_permissions_summary)
         ) { showSitePermissions() }
 
@@ -83,9 +100,18 @@ class SettingsActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (::searchValue.isInitialized) {
-            searchValue.text = preferences.searchEngine().displayName
+            searchValue.text = preferences.searchEngine(profileStore.selectedProfileId()).displayName
+            profileValue.text = selectedProfile().name
         }
     }
+
+    override fun onDestroy() {
+        if (::dataStore.isInitialized) dataStore.close()
+        super.onDestroy()
+    }
+
+    private fun selectedProfile(): BrowserProfile =
+        profileStore.profiles().first { it.id == profileStore.selectedProfileId() }
 
     private fun addSection(parent: LinearLayout, label: Int) {
         val heading = TextView(this).apply {
@@ -116,9 +142,7 @@ class SettingsActivity : AppCompatActivity() {
             isFocusable = true
             setOnClickListener { action() }
         }
-        val labels = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-        }
+        val labels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val title = TextView(this).apply {
             text = getString(titleRes)
             textSize = 15f
@@ -133,27 +157,134 @@ class SettingsActivity : AppCompatActivity() {
         labels.addView(title)
         labels.addView(value)
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
-        val chevron = TextView(this).apply {
+        row.addView(TextView(this).apply {
             text = "›"
             textSize = 25f
             setTextColor(Color.rgb(133, 130, 146))
-        }
-        row.addView(chevron)
+        })
         parent.addView(row, LinearLayout.LayoutParams(-1, -2).apply {
             bottomMargin = dp(8)
         })
         return value
     }
 
+    private fun showProfilePicker() {
+        val profiles = profileStore.profiles()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.active_profile)
+            .setSingleChoiceItems(
+                profiles.map(BrowserProfile::name).toTypedArray(),
+                profiles.indexOfFirst { it.id == profileStore.selectedProfileId() }
+            ) { dialog, index ->
+                profileStore.select(profiles[index].id)
+                profileValue.text = profiles[index].name
+                searchValue.text = preferences.searchEngine(profiles[index].id).displayName
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showProfileManager() {
+        val profiles = profileStore.profiles()
+        val labels = profiles.map { profile ->
+            if (profile.isDefault) "${profile.name} · Default" else profile.name
+        }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.manage_profiles)
+            .setItems(labels) { _, index -> showProfileActions(profiles[index]) }
+            .setPositiveButton(R.string.create_profile) { _, _ -> promptProfileName(null) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showProfileActions(profile: BrowserProfile) {
+        val actions = if (profile.isDefault) {
+            arrayOf(getString(R.string.rename_profile))
+        } else {
+            arrayOf(getString(R.string.rename_profile), getString(R.string.delete_profile))
+        }
+        AlertDialog.Builder(this)
+            .setTitle(profile.name)
+            .setItems(actions) { _, index ->
+                if (index == 0) promptProfileName(profile)
+                else confirmDeleteProfile(profile)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun promptProfileName(profile: BrowserProfile?) {
+        val field = EditText(this).apply {
+            setSingleLine(true)
+            setText(profile?.name.orEmpty())
+            hint = getString(R.string.profile_name_hint)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(if (profile == null) R.string.create_profile else R.string.rename_profile)
+            .setView(field)
+            .setPositiveButton(R.string.save) { _, _ ->
+                val saved = if (profile == null) {
+                    profileStore.create(field.text.toString()) != null
+                } else {
+                    profileStore.rename(profile.id, field.text.toString())
+                }
+                if (!saved) {
+                    Toast.makeText(this, R.string.profile_name_invalid, Toast.LENGTH_SHORT).show()
+                }
+                refreshProfileLabels()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun confirmDeleteProfile(profile: BrowserProfile) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.delete_profile)
+            .setMessage(getString(R.string.delete_profile_confirmation, profile.name))
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.delete) { _, _ -> deleteProfile(profile) }
+            .show()
+    }
+
+    private fun deleteProfile(profile: BrowserProfile) {
+        val app = application as ArcaneApplication
+        if (app.tabWorkspace.allTabs().any { !it.isPrivate && it.profileId == profile.id }) {
+            Toast.makeText(this, R.string.profile_in_use, Toast.LENGTH_LONG).show()
+            return
+        }
+        val deletedNow = runCatching { app.browserSessions.deleteProfile(profile.id) }
+            .getOrElse {
+                Toast.makeText(this, R.string.profile_delete_failed, Toast.LENGTH_LONG).show()
+                return
+            }
+        if (!profileStore.remove(profile.id)) return
+        preferences.removeProfile(profile.id)
+        permissionStore.deleteProfile(profile.id)
+        dataStore.deleteProfile(profile.id)
+        refreshProfileLabels()
+        Toast.makeText(
+            this,
+            if (deletedNow) R.string.profile_deleted else R.string.profile_delete_deferred,
+            Toast.LENGTH_LONG
+        ).show()
+    }
+
+    private fun refreshProfileLabels() {
+        profileValue.text = selectedProfile().name
+        searchValue.text = preferences.searchEngine(profileStore.selectedProfileId()).displayName
+    }
+
     private fun showSearchEnginePicker() {
+        val profileId = profileStore.selectedProfileId()
         val engines = SearchEngine.values()
         AlertDialog.Builder(this)
             .setTitle(R.string.search_engine)
             .setSingleChoiceItems(
                 engines.map(SearchEngine::displayName).toTypedArray(),
-                engines.indexOf(preferences.searchEngine())
+                engines.indexOf(preferences.searchEngine(profileId))
             ) { dialog, index ->
-                preferences.setSearchEngine(engines[index])
+                preferences.setSearchEngine(engines[index], profileId)
                 searchValue.text = engines[index].displayName
                 dialog.dismiss()
             }
@@ -162,7 +293,8 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun showSitePermissions() {
-        val entries = permissionStore.entries("default")
+        val profileId = profileStore.selectedProfileId()
+        val entries = permissionStore.entries(profileId)
         if (entries.isEmpty()) {
             AlertDialog.Builder(this)
                 .setTitle(R.string.site_permissions)
@@ -190,13 +322,13 @@ class SettingsActivity : AppCompatActivity() {
                     .setTitle("${entry.origin} · ${permissionLabel(entry.permission)}")
                     .setSingleChoiceItems(options, selected) { dialog, choice ->
                         when (choice) {
-                            0 -> permissionStore.remove("default", entry.origin, entry.permission)
+                            0 -> permissionStore.remove(profileId, entry.origin, entry.permission)
                             1 -> permissionStore.save(
-                                "default", false, entry.origin,
+                                profileId, false, entry.origin,
                                 setOf(entry.permission), BrowserPermissionDecision.ALLOW
                             )
                             2 -> permissionStore.save(
-                                "default", false, entry.origin,
+                                profileId, false, entry.origin,
                                 setOf(entry.permission), BrowserPermissionDecision.BLOCK
                             )
                         }
