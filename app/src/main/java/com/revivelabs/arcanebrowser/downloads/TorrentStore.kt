@@ -157,10 +157,6 @@ class TorrentStore(context: Context) {
             output.write(bytes)
             output.fd.sync()
         }
-        if (target.exists() && !target.delete()) {
-            temporary.delete()
-            throw IOException("Could not replace " + target.name)
-        }
         if (!temporary.renameTo(target)) {
             temporary.delete()
             throw IOException("Could not save " + target.name)
