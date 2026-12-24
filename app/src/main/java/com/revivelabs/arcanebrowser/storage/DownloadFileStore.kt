@@ -69,6 +69,6 @@ class DownloadFileStore(context: Context) {
 
     private fun uniqueDisplayName(fileName: String): String =
         fileName.substringAfterLast('/').substringAfterLast('\\')
-            .replace(Regex("[\\\\/:*?\\"<>|]"), "_")
+            .replace(Regex("""[\\/:*?"<>|]"""), "_")
             .ifBlank { "download" }
 }
