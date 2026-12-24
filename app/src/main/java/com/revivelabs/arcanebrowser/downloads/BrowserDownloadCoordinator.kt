@@ -66,6 +66,10 @@ class BrowserDownloadCoordinator(
         fileStore.rememberedFileName(record.filePath)
             ?: record.filePath.substringAfterLast('/').ifBlank { record.url }
 
+    fun forgetRecord(record: BrowserDownloadRecord) {
+        fileStore.forgetDisplayName(record.filePath)
+    }
+
     private fun onDownloadChanged(record: BrowserDownloadRecord) {
         val previous = if (record.isPrivate) null else records[record.id]
         if (!record.isPrivate) records[record.id] = record
