@@ -1,3 +1,12 @@
+## 2026-12-24 — Lazy Tokio runtime and JNI HTTP streaming
+
+- Added one process-level Tokio multi-thread runtime, initialized lazily on the first native HTTP request and bounded to two worker threads; it is reused rather than created per operation.
+- Exposed Rust HTTP GET/HEAD through direct JNI with profile/operation identity, status and final-URL metadata, streamed byte chunks, cancellation by identity while waiting for response headers, cancellation by handle after open, and explicit close.
+- Added a Kotlin AutoCloseable response owner. Native library compatibility checking remains separate from runtime creation; app startup does not start Tokio workers.
+- The JNI layer catches Rust panics at exported operation boundaries. The API is not yet connected to Cefrium downloads or app download UI.
+- Native open/read calls must run off the Android main thread. Callers must close response handles. Cancellation during response-header wait uses the profile and operation IDs from a separate thread.
+- No builds or tests were run.
+
 # Changelog
 
 ## 2026-12-24 — Cancellable asynchronous HTTP streaming
