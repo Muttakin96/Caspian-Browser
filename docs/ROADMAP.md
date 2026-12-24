@@ -53,7 +53,8 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Forward renderer termination through the engine-neutral session listener.
 - [x] Add per-tab manual recovery state; do not auto-reload after a renderer crash or LRU session recreation.
 - [x] Add explicit Reload page action that replaces the dead session and restores the last URL.
-- [ ] Implement downloads and media integration.
+- [ ] Complete download flow: per-download destination choice, staging/publishing, progress and management UI, persistent profile observation (source work in progress).
+- [ ] Implement media integration.
 
 ## Stage 3 — Core browsing
 **Status: In progress; Google default and provider selection implemented in source**
@@ -83,9 +84,10 @@ A stage is complete only when its implementation, required documentation, and fi
 - [ ] Remaining private-browsing and per-profile privacy controls.
 
 ## Stage 6 — Media and downloads
-**Status: Planned**
+**Status: Download integration in progress; media planned**
 
-- Supported media detection, download manager, progress, and lifecycle handling.
+- [ ] Complete download manager, public Downloads publishing, per-download SAF destination, progress/cancel/interruption handling, and profile-level lifecycle observation.
+- Supported media detection and integration.
 
 ## Stage 7 — Advanced capabilities
 **Status: Planned**
