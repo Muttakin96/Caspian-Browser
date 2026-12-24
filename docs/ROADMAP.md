@@ -69,14 +69,15 @@ A stage is complete only when implementation, documentation, and verification cr
 - [ ] Maintain accessible touch targets, keyboard/focus behavior, and compact familiar browser controls.
 
 ## Stage 5 — Rust networking core
-**Status: Planned**
+**Status: Initial HTTP transport primitive implemented in source; JNI integration and platform policy verification pending**
 
-- [ ] Define Rust-owned network/transfer API and strict profile-bound request context.
-- [ ] Implement bounded HTTP/HTTPS request execution for Arcane-owned transfers.
-- [ ] Define TLS, redirect, cookie/header, proxy-policy, timeout, and certificate-error behavior without bypassing browser-engine security.
+- [x] Define the initial Rust HTTP request contract with explicit profile and operation identity.
+- [x] Add blocking HTTP GET/HEAD execution with bounded redirects, URL/header validation, connect/read inactivity timeouts, and cooperative body-read cancellation.
+- [x] Keep TLS certificate verification enabled by default; reject URL credentials and caller-supplied Cookie/Authorization headers; do not persist cookies, credentials, or response cache.
+- [ ] Verify Android trust-store/user-certificate and proxy-policy compatibility; define profile-scoped cookies/authentication before supporting authenticated browser downloads.
 - [ ] Prevent cross-profile cookie, credential, cache, and temporary-file access.
-- [ ] Provide structured progress events with throttling/coalescing; no per-chunk UI updates.
-- [ ] Implement cancellation, pause/resume boundaries, retry policy, and deterministic cleanup.
+- [ ] Wire native request execution through a bounded JNI operation lifecycle and provide structured progress events with throttling/coalescing; no per-chunk UI updates.
+- [ ] Implement transfer-level cancellation, pause/resume boundaries, retry policy, and deterministic cleanup.
 - [ ] Keep browser page networking inside Chromium unless an approved engine interception feature explicitly routes it through an approved policy.
 
 ## Stage 6 — Downloads and shared acceleration
