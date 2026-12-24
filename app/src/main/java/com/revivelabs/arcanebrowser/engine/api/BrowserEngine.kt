@@ -24,4 +24,12 @@ interface BrowserEngine {
         isPrivate: Boolean,
         callback: (List<BrowserDownloadRecord>) -> Unit
     )
+
+    fun controlDownload(
+        profileId: String?,
+        isPrivate: Boolean,
+        downloadId: String,
+        action: BrowserDownloadAction,
+        callback: (Boolean) -> Unit
+    )
 }
