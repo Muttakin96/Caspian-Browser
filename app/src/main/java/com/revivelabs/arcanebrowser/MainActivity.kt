@@ -5,6 +5,7 @@ import android.net.Uri
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.content.res.Configuration
 import android.os.Build
 import android.content.Intent
 import android.provider.Settings
@@ -113,6 +114,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var homeButton: ImageView
     private var activeSession: BrowserSession? = null
     private var isLoading = false
+    private var isSplitRendered = false
+    private var splitRoot: LinearLayout? = null
+    private val splitSessions = mutableMapOf<String, BrowserSession>()
+    private val splitPaneHomeViews = mutableMapOf<String, View>()
+    private val splitPaneRecoveryViews = mutableMapOf<String, View>()
+    private val splitPaneHeaders = mutableMapOf<String, TextView>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -142,10 +149,12 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.tabs_button).setOnClickListener { showTabs() }
         findViewById<View>(R.id.menu_button).setOnClickListener { showBrowserMenu(it) }
         findViewById<View>(R.id.new_tab_button).setOnClickListener {
+            if (workspace.splitTabIds() != null || isSplitRendered) exitSplitView()
             workspace.createTab(isPrivate = false, profileId = (application as ArcaneApplication).profileStore.selectedProfileId())
             showBrowser()
         }
         findViewById<View>(R.id.new_private_tab_button).setOnClickListener {
+            if (workspace.splitTabIds() != null || isSplitRendered) exitSplitView()
             workspace.createTab(isPrivate = true)
             synchronizePrivateContext()
             showBrowser()
@@ -173,7 +182,11 @@ class MainActivity : AppCompatActivity() {
             if (hasFocus) addressInput.post { addressInput.selectAll() }
         }
 
-        activateSelectedTab()
+        if (workspace.splitTabIds() != null && workspace.allTabs().none(BrowserTab::isPrivate)) {
+            renderSplitView()
+        } else {
+            activateSelectedTab()
+        }
         downloadCoordinator = app.downloadCoordinator
         downloadCoordinator.setPrivateContextActive(
             workspace.allTabs().any(BrowserTab::isPrivate)
@@ -254,6 +267,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun activateSelectedTab() {
+        isSplitRendered = false
+        splitRoot = null
+        splitSessions.clear()
+        splitPaneHomeViews.clear()
+        splitPaneRecoveryViews.clear()
+        splitPaneHeaders.clear()
+        browserContent.removeAllViews()
         val tab = workspace.selectedTab()
         applyProfileCustomization()
         synchronizePrivateContext()
@@ -291,83 +311,354 @@ class MainActivity : AppCompatActivity() {
         homeContent.visibility = if (hasPage) View.GONE else View.VISIBLE
     }
 
+    private fun renderSplitView() {
+        val ids = workspace.splitTabIds() ?: return
+        if (workspace.allTabs().any(BrowserTab::isPrivate)) {
+            workspace.clearSplitTabs()
+            activateSelectedTab()
+            return
+        }
+        val tabs = ids.toList().map { id -> workspace.allTabs().first { it.id == id } }
+        val sessionsById = sessions.activateSplit(
+            tabs[0], tabs[1], this,
+            createListener(tabs[0].id),
+            createListener(tabs[1].id)
+        )
+        splitSessions.clear()
+        splitSessions.putAll(sessionsById)
+        splitPaneHomeViews.clear()
+        splitPaneRecoveryViews.clear()
+        splitPaneHeaders.clear()
+        isSplitRendered = true
+        browserContent.removeAllViews()
+
+        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val root = LinearLayout(this).apply {
+            orientation = if (landscape) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+            setPadding(dp(7), dp(7), dp(7), dp(7))
+            setBackgroundColor(Color.BLACK)
+        }
+        tabs.forEachIndexed { index, tab ->
+            val profileId = tab.profileId ?: "default"
+            val palette = preferences.appearancePalette(profileId)
+            val accent = preferences.customAccentColor(profileId) ?: palette.accentColor
+            val pane = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(14).toFloat()
+                    setColor(palette.backgroundColor)
+                    setStroke(dp(1), adjustColor(palette.surfaceColor, 1.3f))
+                }
+            }
+            val header = TextView(this).apply {
+                text = tab.title
+                textSize = 12f
+                maxLines = 1
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(13), 0, dp(13), 0)
+                setTextColor(Color.WHITE)
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(11).toFloat()
+                    setColor(palette.surfaceColor)
+                    setStroke(dp(1), if (tab.id == workspace.selectedTab().id) accent else adjustColor(palette.surfaceColor, 1.2f))
+                }
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { focusSplitTab(tab.id) }
+            }
+            splitPaneHeaders[tab.id] = header
+            pane.addView(header, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(38)
+            ).apply { setMargins(dp(5), dp(5), dp(5), dp(5)) })
+
+            val content = FrameLayout(this).apply { setBackgroundColor(palette.backgroundColor) }
+            val session = sessionsById.getValue(tab.id)
+            content.addView(session.view, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            ))
+            val home = TextView(this).apply {
+                text = getString(R.string.home_title)
+                textSize = 14f
+                gravity = Gravity.CENTER
+                setTextColor(palette.mutedColor)
+            }
+            content.addView(home, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                Gravity.CENTER
+            ))
+            val recovery = TextView(this).apply {
+                text = getString(R.string.renderer_crashed_message) + "\n\n" + getString(R.string.reload_page)
+                textSize = 13f
+                gravity = Gravity.CENTER
+                setPadding(dp(20), dp(20), dp(20), dp(20))
+                setTextColor(palette.mutedColor)
+                isClickable = true
+                setOnClickListener {
+                    workspace.selectTab(tab.id)
+                    recoverSelectedTab()
+                }
+            }
+            content.addView(recovery, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                Gravity.CENTER
+            ))
+            splitPaneHomeViews[tab.id] = home
+            splitPaneRecoveryViews[tab.id] = recovery
+            session.view.visibility = if (tab.url.isNullOrBlank() || tab.needsRecovery) View.GONE else View.VISIBLE
+            home.visibility = if (tab.url.isNullOrBlank() && !tab.needsRecovery) View.VISIBLE else View.GONE
+            recovery.visibility = if (tab.needsRecovery) View.VISIBLE else View.GONE
+            pane.addView(content, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+            ))
+            val paneParams = if (landscape) {
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f)
+            } else {
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+            }
+            root.addView(pane, paneParams)
+            if (index == 0) {
+                val divider = View(this).apply { setBackgroundColor(adjustColor(palette.backgroundColor, 1.35f)) }
+                root.addView(divider, if (landscape) {
+                    LinearLayout.LayoutParams(dp(1), LinearLayout.LayoutParams.MATCH_PARENT)
+                } else {
+                    LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
+                })
+            }
+            applyContentProtection(tab, session)
+        }
+        splitRoot = root
+        homeContent.visibility = View.GONE
+        recoveryContent.visibility = View.GONE
+        browserContent.addView(root, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        ))
+        val focusedId = workspace.selectedTab().id.takeIf { it in ids.toList() } ?: ids.first
+        focusSplitTab(focusedId)
+        BrowserMotion.enter(root)
+    }
+
+    private fun focusSplitTab(tabId: String) {
+        if (!isSplitRendered || splitSessions[tabId] == null) return
+        workspace.selectTab(tabId)
+        activeSession = splitSessions[tabId]
+        val tab = workspace.selectedTab()
+        applyProfileCustomization()
+        applyContentProtection(tab, activeSession!!)
+        addressInput.setText(tab.url.orEmpty())
+        val recovering = tab.needsRecovery
+        renderNavigationState(BrowserNavigationState(
+            url = tab.url,
+            canGoBack = !recovering && activeSession!!.canGoBack(),
+            canGoForward = !recovering && activeSession!!.canGoForward(),
+            isLoading = false
+        ))
+        splitPaneHeaders.forEach { (id, header) ->
+            val paneTab = workspace.allTabs().firstOrNull { it.id == id } ?: return@forEach
+            val palette = preferences.appearancePalette(paneTab.profileId ?: "default")
+            val accent = preferences.customAccentColor(paneTab.profileId ?: "default") ?: palette.accentColor
+            header.background = GradientDrawable().apply {
+                cornerRadius = dp(11).toFloat()
+                setColor(palette.surfaceColor)
+                setStroke(dp(if (id == tabId) 1.5f else 1), if (id == tabId) accent else adjustColor(palette.surfaceColor, 1.2f))
+            }
+        }
+    }
+
+    private fun startSplitView(tab: BrowserTab = workspace.selectedTab()) {
+        if (tab.isPrivate || workspace.allTabs().any(BrowserTab::isPrivate)) {
+            Toast.makeText(this, R.string.split_view_private_unavailable, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val otherTabs = workspace.allTabs().filter { !it.isPrivate && it.id != tab.id }
+        if (otherTabs.isEmpty()) {
+            Toast.makeText(this, R.string.split_view_requires_two_tabs, Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (isSplitRendered || workspace.splitTabIds() != null) exitSplitView()
+        workspace.selectTab(tab.id)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.choose_split_tab)
+            .setItems(otherTabs.map { it.title }.toTypedArray()) { _, which ->
+                val other = otherTabs[which]
+                if (workspace.setSplitTabs(tab.id, other.id)) {
+                    renderSplitView()
+                    BrowserMotion.show(browserScreen, tabOverview, animateIncoming = false)
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .showWithMotion()
+    }
+
+    private fun exitSplitView() {
+        if (!isSplitRendered && workspace.splitTabIds() == null) return
+        workspace.clearSplitTabs()
+        isSplitRendered = false
+        splitRoot = null
+        splitSessions.clear()
+        splitPaneHomeViews.clear()
+        splitPaneRecoveryViews.clear()
+        splitPaneHeaders.clear()
+        browserContent.removeAllViews()
+        activeSession = null
+        activateSelectedTab()
+    }
+
+    private fun showTabActions(tab: BrowserTab) {
+        val actions = mutableListOf<Pair<String, () -> Unit>>()
+        if (!tab.isPrivate && workspace.allTabs().none(BrowserTab::isPrivate) &&
+            workspace.allTabs().any { !it.isPrivate && it.id != tab.id }
+        ) {
+            actions += getString(R.string.split_view) to {
+                if (isSplitRendered || workspace.splitTabIds() != null) exitSplitView()
+                workspace.selectTab(tab.id)
+                startSplitView(tab)
+            }
+        }
+        if (workspace.allTabs().size > 1) {
+            actions += getString(R.string.close_other_tabs) to { confirmCloseOtherTabs(tab) }
+        }
+        if (actions.isEmpty()) return
+        AlertDialog.Builder(this)
+            .setTitle(tab.title)
+            .setItems(actions.map { it.first }.toTypedArray()) { _, which -> actions[which].second() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .showWithMotion()
+    }
+
+    private fun confirmCloseOtherTabs(tab: BrowserTab) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.close_other_tabs)
+            .setMessage(getString(R.string.close_other_tabs_confirmation, tab.title))
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.close) { _, _ -> closeOtherTabs(tab) }
+            .showWithMotion()
+    }
+
+    private fun closeOtherTabs(keepTab: BrowserTab) {
+        val removeTabs = workspace.allTabs().filter { it.id != keepTab.id }
+        val pending = (application as ArcaneApplication).pendingDownloadRequest
+        if (pending != null && removeTabs.any { it.id == pending.tabId }) {
+            pending.cancel()
+            (application as ArcaneApplication).pendingDownloadRequest = null
+            (application as ArcaneApplication).isPickingDownloadDestination = false
+            pendingDownloadDialog?.dismiss()
+        }
+        removeTabs.forEach { tab ->
+            sessions.closeTab(tab.id)
+            workspace.closeTab(tab.id)
+        }
+        workspace.selectTab(keepTab.id)
+        synchronizePrivateContext()
+        if (workspace.allTabs().none(BrowserTab::isPrivate)) permissionStore.clearPrivateDecisions()
+        activateSelectedTab()
+        renderTabs()
+        renderTabCount()
+    }
+
     private fun createListener(tabId: String) = object : BrowserSessionListener {
         private fun currentTab(): BrowserTab? =
-            if (workspace.selectedTab().id == tabId) workspace.allTabs().firstOrNull { it.id == tabId }
-            else null
+            workspace.allTabs().firstOrNull { it.id == tabId }
+
+        private fun isFocused(): Boolean = workspace.selectedTab().id == tabId
+
+        private fun updatePane(tab: BrowserTab) {
+            val session = splitSessions[tabId] ?: return
+            val recovering = tab.needsRecovery
+            val hasPage = !tab.url.isNullOrBlank()
+            session.view.visibility = if (recovering || !hasPage) View.GONE else View.VISIBLE
+            splitPaneHomeViews[tabId]?.visibility =
+                if (!recovering && !hasPage) View.VISIBLE else View.GONE
+            splitPaneRecoveryViews[tabId]?.visibility =
+                if (recovering) View.VISIBLE else View.GONE
+        }
 
         override fun onDownloadRequested(request: BrowserDownloadRequest) {
             handleDownloadRequest(request)
         }
 
         override fun onRendererTerminated(status: String, errorCode: Int) {
-            if (workspace.selectedTab().id == tabId) {
+            val tab = currentTab() ?: return
+            workspace.setNeedsRecovery(tabId, true)
+            updatePane(tab.copy(needsRecovery = true))
+            if (isFocused() && !isSplitRendered) {
                 isLoading = false
                 activeSession?.view?.visibility = View.GONE
                 recoveryContent.visibility = View.VISIBLE
                 homeContent.visibility = View.GONE
-                renderNavigationState(BrowserNavigationState(workspace.allTabs().firstOrNull { it.id == tabId }?.url, false, false, false))
+                renderNavigationState(BrowserNavigationState(tab.url, false, false, false))
             }
         }
 
         override fun onPermissionRequest(request: BrowserPermissionRequest) {
             val tab = currentTab()
-            if (tab == null) {
-                request.deny()
-            } else {
-                handleWebsitePermissionRequest(request, tab)
-            }
+            if (tab == null) request.deny() else handleWebsitePermissionRequest(request, tab)
         }
 
         override fun onPermissionRequestCanceled(requestId: String) {
             permissionDialogs.remove(requestId)?.dismiss()
-            if (pendingOsPermission?.request?.id == requestId) {
-                pendingOsPermission?.canceled = true
-            }
+            if (pendingOsPermission?.request?.id == requestId) pendingOsPermission?.canceled = true
         }
 
         override fun onNavigationStateChanged(state: BrowserNavigationState) {
             val tab = currentTab() ?: return
             workspace.updateTab(tabId, state.url, tab.title)
-            renderNavigationState(state)
-            if (state.url != null && addressInput.text.toString() != state.url) {
-                addressInput.setText(state.url)
+            val updated = tab.copy(url = state.url)
+            updatePane(updated)
+            if (isFocused()) {
+                renderNavigationState(state)
+                if (addressInput.text.toString() != state.url.orEmpty()) addressInput.setText(state.url.orEmpty())
+                if (!isSplitRendered) {
+                    activeSession?.view?.visibility = if (state.url.isNullOrBlank()) View.GONE else View.VISIBLE
+                    homeContent.visibility = if (state.url.isNullOrBlank()) View.VISIBLE else View.GONE
+                }
             }
-            activeSession?.view?.visibility =
-                if (state.url.isNullOrBlank()) View.GONE else View.VISIBLE
-            homeContent.visibility =
-                if (state.url.isNullOrBlank()) View.VISIBLE else View.GONE
         }
 
         override fun onPageTitleChanged(title: String?) {
             val tab = currentTab() ?: return
-            workspace.updateTab(tabId, tab.url, title?.takeIf(String::isNotBlank) ?: tab.title)
+            val updatedTitle = title?.takeIf(String::isNotBlank) ?: tab.title
+            workspace.updateTab(tabId, tab.url, updatedTitle)
+            splitPaneHeaders[tabId]?.text = updatedTitle
         }
 
         override fun onLoadProgressChanged(progress: Int) {
-            if (currentTab() != null) pageProgress.progress = progress.coerceIn(0, 100)
+            if (isFocused()) pageProgress.progress = progress.coerceIn(0, 100)
         }
+
         override fun onLoadStarted(url: String?) {
-            if (currentTab() != null) {
+            val tab = currentTab() ?: return
+            updatePane(tab.copy(url = url ?: tab.url))
+            if (isFocused()) {
                 isLoading = true
                 renderLoadingState()
-                activeSession?.view?.visibility = View.VISIBLE
-                homeContent.visibility = View.GONE
+                if (!isSplitRendered) {
+                    activeSession?.view?.visibility = View.VISIBLE
+                    homeContent.visibility = View.GONE
+                }
             }
         }
+
         override fun onLoadFinished(url: String?) {
             val tab = currentTab() ?: return
-            isLoading = false
-            pageProgress.progress = 100
-            renderLoadingState()
             val finalUrl = url ?: tab.url
             workspace.updateTab(tabId, finalUrl, tab.title)
+            updatePane(tab.copy(url = finalUrl))
+            if (isFocused()) {
+                isLoading = false
+                pageProgress.progress = 100
+                renderLoadingState()
+            }
             if (!tab.isPrivate && !finalUrl.isNullOrBlank()) {
                 dataStore.addVisit(tab.profileId ?: "default", finalUrl, tab.title)
             }
         }
+
         override fun onLoadFailed(url: String?, errorCode: Int, description: String?) {
-            if (currentTab() != null) {
+            if (isFocused()) {
                 isLoading = false
                 renderLoadingState()
             }
@@ -465,6 +756,16 @@ class MainActivity : AppCompatActivity() {
                 showDownloads()
                 true
             }
+            menu.add(if (workspace.splitTabIds() != null) R.string.exit_split_view else R.string.split_view)
+                .apply {
+                    isEnabled = workspace.splitTabIds() != null ||
+                        (!tab.isPrivate && workspace.allTabs().none(BrowserTab::isPrivate) &&
+                            workspace.allTabs().any { !it.isPrivate && it.id != tab.id })
+                    setOnMenuItemClickListener {
+                        if (workspace.splitTabIds() != null) exitSplitView() else startSplitView(tab)
+                        true
+                    }
+                }
             menu.add(R.string.torrent_add_file).setOnMenuItemClickListener {
                 chooseTorrentFile.launch(arrayOf("application/x-bittorrent", "application/octet-stream"))
                 true
@@ -535,8 +836,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applyContentProtectionPreferences() {
-        val tab = workspace.selectedTab()
-        val session = activeSession ?: return
+        if (isSplitRendered) {
+            splitSessions.forEach { (tabId, session) ->
+                val tab = workspace.allTabs().firstOrNull { it.id == tabId } ?: return@forEach
+                applyContentProtection(tab, session)
+            }
+        } else {
+            val tab = workspace.selectedTab()
+            activeSession?.let { applyContentProtection(tab, it) }
+        }
+    }
+
+    private fun applyContentProtection(tab: BrowserTab, session: BrowserSession) {
         if (tab.isPrivate) {
             session.setContentProtectionEnabled(true)
             session.setContentProtectionExceptions((application as ArcaneApplication).privateContentProtection.sites())
@@ -879,13 +1190,18 @@ ${it.url}" }.toTypedArray()) { _, index ->
         val tab = workspace.selectedTab()
         workspace.updateTab(tab.id, url, tab.title)
         addressInput.setText(url)
-        recoveryContent.visibility = View.GONE
-        homeContent.visibility = View.GONE
+        if (isSplitRendered) {
+            splitPaneHomeViews[tab.id]?.visibility = View.GONE
+            splitPaneRecoveryViews[tab.id]?.visibility = View.GONE
+        } else {
+            recoveryContent.visibility = View.GONE
+            homeContent.visibility = View.GONE
+        }
         if (tab.needsRecovery) {
             workspace.setNeedsRecovery(tab.id, false)
             sessions.closeTab(tab.id)
             activeSession = null
-            activateSelectedTab()
+            if (isSplitRendered) renderSplitView() else activateSelectedTab()
             return
         }
         activeSession?.view?.visibility = View.VISIBLE
@@ -901,6 +1217,14 @@ ${it.url}" }.toTypedArray()) { _, index ->
         addressInput.setText("")
         isLoading = false
         renderLoadingState()
+        if (isSplitRendered) {
+            workspace.setNeedsRecovery(tab.id, false)
+            activeSession?.view?.visibility = View.GONE
+            splitPaneHomeViews[tab.id]?.visibility = View.VISIBLE
+            splitPaneRecoveryViews[tab.id]?.visibility = View.GONE
+            splitPaneHeaders[tab.id]?.text = getString(R.string.start_page_label)
+            return
+        }
         recoveryContent.visibility = View.GONE
         if (tab.needsRecovery) {
             workspace.setNeedsRecovery(tab.id, false)
@@ -919,8 +1243,12 @@ ${it.url}" }.toTypedArray()) { _, index ->
         workspace.setNeedsRecovery(tab.id, false)
         sessions.closeTab(tab.id)
         activeSession = null
-        recoveryContent.visibility = View.GONE
-        activateSelectedTab()
+        if (isSplitRendered) {
+            renderSplitView()
+        } else {
+            recoveryContent.visibility = View.GONE
+            activateSelectedTab()
+        }
     }
 
     private fun showTabs() {
@@ -930,7 +1258,11 @@ ${it.url}" }.toTypedArray()) { _, index ->
 
     private fun showBrowser() {
         BrowserMotion.show(browserScreen, tabOverview, animateIncoming = false)
-        activateSelectedTab()
+        if (workspace.splitTabIds() != null) {
+            if (!isSplitRendered) renderSplitView() else focusSplitTab(workspace.selectedTab().id)
+        } else {
+            activateSelectedTab()
+        }
         renderTabCount()
     }
 
@@ -946,7 +1278,9 @@ ${it.url}" }.toTypedArray()) { _, index ->
         workspace.closeTab(tab.id)
         synchronizePrivateContext()
         if (workspace.allTabs().none(BrowserTab::isPrivate)) permissionStore.clearPrivateDecisions()
-        if (workspace.selectedTab().id != sessions.activeTabId()) {
+        if (workspace.splitTabIds() != null) {
+            focusSplitTab(workspace.selectedTab().id)
+        } else if (isSplitRendered || workspace.selectedTab().id != sessions.activeTabId()) {
             activateSelectedTab()
         }
         renderTabs()
@@ -1037,6 +1371,10 @@ ${it.url}" }.toTypedArray()) { _, index ->
             workspace.selectTab(tab.id)
             showBrowser()
         }
+        card.setOnLongClickListener {
+            showTabActions(tab)
+            true
+        }
         close.setOnClickListener { closeTab(tab) }
         if (isSelected) BrowserMotion.enter(card)
         return card
@@ -1122,6 +1460,8 @@ ${it.url}" }.toTypedArray()) { _, index ->
             showBrowser()
         } else if (activeSession?.canGoBack() == true) {
             activeSession?.goBack()
+        } else if (isSplitRendered) {
+            exitSplitView()
         } else {
             super.onBackPressed()
         }
