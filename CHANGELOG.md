@@ -6,7 +6,7 @@ Notable project changes are recorded here. Entries describe repository changes, 
 
 - Added the initial Android application scaffold using Kotlin, native Views, and XML.
 - Pinned the initial Android/Gradle/Cefrium toolchain baseline and documented the lack of build verification.
-- Added Cefrium SDK and documented AndroidX runtime dependencies; engine browser creation remains unimplemented.
+- Added Cefrium SDK and documented AndroidX runtime dependencies.
 - Added generated Arcane portal artwork in adaptive Android launcher resource format.
 - Added the application-owned browser engine/session contract without Cefrium types.
 - Added the first Arcane-identity premium-minimal browser shell in native XML, with a restrained violet palette and custom vector assets.
@@ -17,4 +17,6 @@ Notable project changes are recorded here. Entries describe repository changes, 
 - Added ADR 0009 documenting session cache ownership, eviction, host lifecycle, and adapter dependencies.
 - Added a two-column tab overview with selection, close, and normal/private tab creation controls.
 - Documented tab workspace persistence and current engine-integration limits in ADR 0008.
-- Updated architecture and roadmap documentation.
+- Added the initial Cefrium 0.23.0 surface adapter, including profile selection, navigation/loading/title callbacks, lifecycle forwarding, and Activity surface transfer.
+- Added ADR 0010 documenting the Cefrium adapter boundary and its verified public API assumptions.
+- Updated architecture and roadmap documentation; adapter source has not been build-verified.
