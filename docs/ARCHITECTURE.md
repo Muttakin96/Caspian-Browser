@@ -73,7 +73,7 @@ Boundary requirements for subsequent native APIs:
 - No callbacks into destroyed Activities, unbounded queues, busy polling, or per-chunk UI callbacks.
 - Bound worker counts, pending work, buffers, and concurrent transfers per subsystem. Select numeric limits from workload/device measurements rather than adding a generic worker pool or arbitrary global limit now.
 - Stable app-level error categories; native implementation errors do not leak into UI.
-- The initial `arcane-net` transport uses Rustls with its default trust roots; compatibility with Android user-installed certificates and Android proxy policy remains unverified. Its blocking response reads currently lack an inactivity timeout and cannot be interrupted mid-read, so a cancellable I/O implementation is required before it can own downloads. Cookie/authenticated browser downloads are intentionally unsupported until a profile-scoped credential bridge is designed.
+- The initial `arcane-net` transport uses Rustls with its default trust roots; compatibility with Android user-installed certificates and Android proxy policy remains unverified. Its asynchronous reads have a 30-second body inactivity deadline and cancellation polling, but this source-level behavior still requires runtime verification. Cookie/authenticated browser downloads are intentionally unsupported until a profile-scoped credential bridge is designed.
 - Rust cannot read another profile's storage, credentials, cache, or transfer state through a caller-supplied path.
 - Paths and output destinations are validated by their owning layer.
 
