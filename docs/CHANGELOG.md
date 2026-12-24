@@ -2,6 +2,7 @@
 
 ## 2026-12-24
 
+- Decided that private cookies and site data will not have a separate inspection/deletion interface. The regular Settings site-data manager remains limited to normal profiles; private data is cleared as a whole through Clear private session or by ending the private session (ADR 0021).
 - Added a confirmed Clear private session action to More. It closes all private tabs and their page sessions before the incognito keeper, clears temporary private permissions and protection exceptions, cancels pending private download consent, and discards unfinished private staging data. Normal tabs and persistent profile data are retained.
 
 ## 2026-12-24
