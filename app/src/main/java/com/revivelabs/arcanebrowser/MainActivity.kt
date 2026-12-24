@@ -190,7 +190,7 @@ class MainActivity : AppCompatActivity() {
         override fun onPermissionRequestCanceled(requestId: String) {
             permissionDialogs.remove(requestId)?.dismiss()
             if (pendingOsPermission?.request?.id == requestId) {
-                pendingOsPermission = null
+                pendingOsPermission?.canceled = true
             }
         }
 
@@ -386,6 +386,7 @@ class MainActivity : AppCompatActivity() {
         sessions.closeTab(tab.id)
         workspace.closeTab(tab.id)
         synchronizePrivateContext()
+        if (workspace.allTabs().none(BrowserTab::isPrivate)) permissionStore.clearPrivateDecisions()
         if (workspace.selectedTab().id != sessions.activeTabId()) {
             activateSelectedTab()
         }
@@ -646,7 +647,8 @@ class MainActivity : AppCompatActivity() {
         if (requestCode != WEBSITE_PERMISSION_REQUEST) return
         val pending = pendingOsPermission ?: return
         pendingOsPermission = null
-        if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) {
+        if (pending.canceled) return
+        if (missingAndroidPermissions(pending.request).isEmpty()) {
             completeWebsitePermission(pending.request, pending.tab, pending.persist)
         } else {
             pending.request.deny()
@@ -656,7 +658,8 @@ class MainActivity : AppCompatActivity() {
     private data class PendingWebsitePermission(
         val request: BrowserPermissionRequest,
         val tab: BrowserTab,
-        val persist: Boolean
+        val persist: Boolean,
+        var canceled: Boolean = false
     )
 
     private companion object {
