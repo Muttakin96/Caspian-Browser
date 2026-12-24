@@ -12,6 +12,7 @@ import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionRequest
 import com.revivelabs.arcanebrowser.engine.api.BrowserSession
 import com.revivelabs.arcanebrowser.engine.api.BrowserSessionConfiguration
 import com.revivelabs.arcanebrowser.engine.api.BrowserSessionListener
+import com.revivelabs.arcanebrowser.engine.api.BrowserSiteData
 import com.revivelabs.arcanebrowser.tabs.BrowserTab
 import java.util.LinkedHashMap
 
@@ -93,6 +94,12 @@ class BrowserSessionManager(
         }
     }
 
+
+    fun listSiteData(profileId: String, callback: (List<BrowserSiteData>) -> Unit) =
+        engine.listSiteData(profileId, callback)
+
+    fun clearSiteData(profileId: String, site: String, callback: () -> Unit) =
+        engine.clearSiteData(profileId, site, callback)
 
     fun deleteProfile(profileId: String): Boolean = engine.deleteProfile(profileId)
 
