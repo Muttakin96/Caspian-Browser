@@ -16,6 +16,8 @@ static RUNTIME: OnceLock<Result<Runtime, String>> = OnceLock::new();
 static TRANSPORT: OnceLock<Result<HttpTransport, NetworkError>> = OnceLock::new();
 static NEXT_HANDLE: AtomicI64 = AtomicI64::new(1);
 static OPERATIONS: OnceLock<Mutex<HashMap<i64, Arc<ActiveHttpOperation>>>> = OnceLock::new();
+static CANCELLATIONS: OnceLock<Mutex<HashMap<(ProfileId, OperationId), CancellationToken>>> =
+    OnceLock::new();
 
 struct ActiveHttpOperation {
     _profile_id: ProfileId,
@@ -49,6 +51,16 @@ fn transport() -> Result<&'static HttpTransport, NetworkError> {
 
 fn operations() -> &'static Mutex<HashMap<i64, Arc<ActiveHttpOperation>>> {
     OPERATIONS.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn cancellations() -> &'static Mutex<HashMap<(ProfileId, OperationId), CancellationToken>> {
+    CANCELLATIONS.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn remove_cancellation(profile_id: &ProfileId, operation_id: &OperationId) {
+    if let Ok(mut registry) = cancellations().lock() {
+        registry.remove(&(profile_id.clone(), operation_id.clone()));
+    }
 }
 
 fn active_operation(handle: jlong) -> Result<Arc<ActiveHttpOperation>, String> {
@@ -97,12 +109,35 @@ fn open_http(
         },
     );
     let cancellation = request.cancellation.clone();
-    let response = runtime()?
-        .block_on(transport().map_err(|error| error.to_string())?.execute(request))
-        .map_err(|error| error.to_string())?;
+    {
+        let mut registry = cancellations()
+            .lock()
+            .map_err(|_| "native cancellation registry unavailable".to_owned())?;
+        let key = (profile_id.clone(), operation_id.clone());
+        if registry.contains_key(&key) {
+            return Err("operation identifier is already active for this profile".to_owned());
+        }
+        registry.insert(key, cancellation.clone());
+    }
+
+    let response = match runtime().and_then(|runtime| {
+        let transport = transport().map_err(|error| error.to_string())?;
+        Ok(runtime.block_on(transport.execute(request)))
+    }) {
+        Ok(Ok(response)) => response,
+        Ok(Err(error)) => {
+            remove_cancellation(&profile_id, &operation_id);
+            return Err(error.to_string());
+        }
+        Err(error) => {
+            remove_cancellation(&profile_id, &operation_id);
+            return Err(error);
+        }
+    };
 
     let handle = NEXT_HANDLE.fetch_add(1, Ordering::Relaxed);
     if handle <= 0 {
+        remove_cancellation(&profile_id, &operation_id);
         return Err("native operation handle space exhausted".to_owned());
     }
 
@@ -115,10 +150,14 @@ fn open_http(
         body: Mutex::new(response.body),
     });
 
-    operations()
-        .lock()
-        .map_err(|_| "native operation registry unavailable".to_owned())?
-        .insert(handle, operation);
+    let mut registry = match operations().lock() {
+        Ok(registry) => registry,
+        Err(_) => {
+            remove_cancellation(&profile_id, &operation_id);
+            return Err("native operation registry unavailable".to_owned());
+        }
+    };
+    registry.insert(handle, operation);
 
     Ok(handle)
 }
@@ -141,6 +180,26 @@ fn cancel_http(handle: jlong) -> Result<bool, String> {
     Ok(true)
 }
 
+fn cancel_http_by_identity(
+    profile_value: &JString<'_>,
+    operation_value: &JString<'_>,
+    env: &mut JNIEnv<'_>,
+) -> Result<bool, String> {
+    let profile_id = ProfileId::new(java_string(env, profile_value)?)
+        .map_err(|error| error.to_string())?;
+    let operation_id = OperationId::new(java_string(env, operation_value)?)
+        .map_err(|error| error.to_string())?;
+    let registry = cancellations()
+        .lock()
+        .map_err(|_| "native cancellation registry unavailable".to_owned())?;
+    if let Some(token) = registry.get(&(profile_id, operation_id)) {
+        token.cancel();
+        Ok(true)
+    } else {
+        Ok(false)
+    }
+}
+
 fn close_http(handle: jlong) {
     if handle <= 0 {
         return;
@@ -148,6 +207,7 @@ fn close_http(handle: jlong) {
     if let Ok(mut registry) = operations().lock() {
         if let Some(operation) = registry.remove(&handle) {
             operation.cancellation.cancel();
+            remove_cancellation(&operation._profile_id, &operation._operation_id);
         }
     }
 }
@@ -271,6 +331,31 @@ pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBr
     handle: jlong,
 ) -> jboolean {
     match catch_unwind(AssertUnwindSafe(|| cancel_http(handle))) {
+        Ok(Ok(true)) => JNI_TRUE,
+        Ok(Ok(false)) => JNI_FALSE,
+        Ok(Err(error)) => {
+            throw_exception(&mut env, "java/lang/IllegalStateException", &error);
+            JNI_FALSE
+        }
+        Err(_) => {
+            throw_exception(&mut env, "java/lang/IllegalStateException", "native HTTP cancellation failed");
+            JNI_FALSE
+        }
+    }
+}
+
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBridge_nativeHttpCancelById(
+    mut env: JNIEnv,
+    _class: JClass,
+    profile_id: JString,
+    operation_id: JString,
+) -> jboolean {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        cancel_http_by_identity(&profile_id, &operation_id, &mut env)
+    }));
+    match result {
         Ok(Ok(true)) => JNI_TRUE,
         Ok(Ok(false)) => JNI_FALSE,
         Ok(Err(error)) => {
