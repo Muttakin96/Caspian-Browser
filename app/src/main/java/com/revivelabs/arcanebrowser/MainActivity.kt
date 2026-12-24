@@ -80,7 +80,7 @@ class MainActivity : AppCompatActivity() {
                 runCatching { app.torrentStore.setDestinationTree(torrentId, uri) }
                     .onSuccess {
                         val record = app.torrentStore.records().firstOrNull { it.id == torrentId }
-                        if (record?.state in setOf("COMPLETED", "SEEDING")) {
+                        if (record != null && record.state in setOf("COMPLETED", "SEEDING")) {
                             app.torrentEngine.publishNow(torrentId)
                         }
                         Toast.makeText(this, R.string.torrent_destination_saved, Toast.LENGTH_SHORT).show()
