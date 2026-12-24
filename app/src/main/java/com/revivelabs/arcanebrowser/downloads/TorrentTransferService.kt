@@ -3,6 +3,7 @@ package com.revivelabs.arcanebrowser.downloads
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.os.Handler
@@ -74,14 +75,29 @@ class TorrentTransferService : Service() {
         }
     }
 
-    private fun buildNotification(): Notification =
-        Notification.Builder(this, CHANNEL_ID)
+    private fun buildNotification(): Notification {
+        val pauseIntent = PendingIntent.getBroadcast(
+            this,
+            NOTIFICATION_ID,
+            Intent(this, TorrentTransferActionReceiver::class.java).setAction(
+                TorrentTransferActionReceiver.ACTION_PAUSE_ALL
+            ),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val pauseAction = Notification.Action.Builder(
+            android.R.drawable.ic_media_pause,
+            getString(R.string.torrent_pause_all),
+            pauseIntent
+        ).build()
+        return Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setContentTitle(getString(R.string.torrent_transfer_title))
             .setContentText(getString(R.string.torrent_transfer_message))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
+            .addAction(pauseAction)
             .build()
+    }
 
     companion object {
         private const val CHANNEL_ID = "arcane_torrent_transfers"
