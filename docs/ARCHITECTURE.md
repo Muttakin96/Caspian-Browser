@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Initial Android scaffold, engine-neutral contracts, Cefrium 0.23.0 surface adapter, tab workspace, and bounded session manager are implemented in source. The adapter's used public API signatures have been reviewed against the official 0.23.0 reference; binary compilation, UI/session wiring, and runtime verification remain pending.
+**Status:** Initial Android scaffold, engine-neutral contracts, Cefrium 0.23.0 surface adapter, tab workspace, bounded session manager, and first Activity/session integration are implemented in source. Compilation against the resolved artifact and runtime verification remain pending.
 
 ## Goals
 - Android-first delivery.
@@ -28,13 +28,13 @@ Future engines must be evaluated on capabilities, Android/web compatibility, per
 
 Use native Android Views with XML layouts. Jetpack Compose is not part of the initial stack.
 
-The approved direction is Arcane identity with premium minimalism: near-black cool surfaces, restrained violet accents, low-contrast separation, compact familiar browser controls, and portal-inspired identity used selectively. Avoid pervasive glow, neon, decorative gradients, and visual clutter. The first shell uses a compact brand/profile row, address/search field, spacious home canvas, and bottom navigation.
+The approved direction is Arcane identity with premium minimalism: near-black cool surfaces, restrained violet accents, low-contrast separation, compact familiar browser controls, and portal-inspired identity used selectively. Avoid pervasive glow, neon, decorative gradients, and visual clutter. The shell uses a compact brand/profile row, address/search field, spacious home canvas, and bottom navigation.
 
 Tab overview direction: a dedicated two-column card grid on phones, quiet page previews/placeholders, subtle violet active-tab cue, compact close affordances, and a clear new-tab action. Private tabs are visually distinguishable but retain the same overall visual system.
 
 ## Tabs, profiles, and lifecycle
 
-Durable tab metadata is separate from live engine sessions. A tab has an app-owned ID, profile context, private flag, last known URL/title, and ordering/selection metadata. A live session is an expendable resource owned by the workspace, not the durable identity of the tab.
+Durable tab metadata is separate from live engine sessions. A tab has an app-owned ID, profile context, private flag, last known URL/title, and ordering/selection metadata. A live session is an expendable resource owned by BrowserSessionManager, not the durable identity of the tab.
 
 Use a global budget of two live Cefrium browser instances. With no private tabs, both slots may hold tab sessions (active plus one recently used inactive tab). While any private tabs exist, reserve one slot for a hidden, unattached private-context keeper browser; the remaining slot is used by the active tab page, and inactive page sessions are restored from their last URLs when revisited. The keeper preserves Cefrium's shared in-memory incognito context across private tab-session eviction. Create it when the first private tab opens and close it only after the final private tab closes. It is not a user-visible tab and must not load user content.
 
@@ -42,7 +42,7 @@ Normal tabs use named persistent profiles; the default ID is default. Private ta
 
 Persistent profile deletion closes all sessions using that profile before deleting engine-owned data. The app must never edit or delete Cefrium profile directories directly.
 
-A retained workspace owner coordinates metadata and sessions. Activities attach/detach the visible surface and forward pause/resume. On Activity recreation, the adapter rebinds the surface through Cefrium's experimental moveToActivity(Activity). Process death destroys live sessions; restore metadata and recreate normal pages from last URLs.
+ArcaneApplication owns TabWorkspace and BrowserSessionManager. MainActivity activates the selected tab, attaches its session surface to the browser content host, forwards Activity pause/resume, detaches sessions on configuration recreation, and closes all sessions when the Activity is finishing. The manager replaces per-session listener delegates on activation and clears Activity-owned delegates when surfaces detach, avoiding stale Activity references. On Activity recreation, the adapter rebinds the surface through Cefrium's experimental moveToActivity(Activity). Process death destroys live sessions; restore normal metadata and recreate normal pages from last URLs.
 
 ## Initial source organization
 
@@ -57,6 +57,6 @@ These are package responsibilities, not a commitment to create a Gradle module p
 
 ## Current implementation boundary
 
-The Activity renders the Arcane home shell and a tab overview backed by an Application-retained TabWorkspace. Normal-tab metadata (ID, profile ID, last URL, title, and selected normal tab) is persisted in app-private SharedPreferences. Private-tab metadata remains process-memory-only and is excluded from restore storage. The tab overview supports selecting, closing, and creating normal/private tab metadata. It currently displays text previews rather than live thumbnails.
+The Application retains the tab workspace and session manager. Normal-tab metadata (ID, profile ID, last URL, title, and selected normal tab) is persisted in app-private SharedPreferences. Private-tab metadata remains process-memory-only and is excluded from restore storage. The two-column tab overview selects, closes, and creates normal/private tabs. Selecting a tab now activates its engine session; newly created sessions restore their last saved URL and their surface is attached to the browser content host. Back, forward, home, and address submission are connected to the active session. Address submission currently treats input as a URL (adding https:// when no scheme is supplied); search-query resolution and search-engine preferences are not implemented yet.
 
-The engine-neutral contract, Cefrium surface adapter, bounded LRU manager, and hidden private-context keeper are implemented in source. The manager is not yet instantiated by ArcaneApplication or wired to MainActivity. Its synchronization API must be wired to workspace changes and new Activity instances before private tabs are integrated. Keeper synchronization rebinds its detached browser host after Activity recreation. Keeper behavior with an unattached Cefrium incognito browser remains subject to runtime verification. The adapter's used Cefrium 0.23.0 API signatures have been checked against the official reference, but compilation against the resolved artifact remains pending. The adapter maps Cefrium navigation, loading, progress, errors, and title callbacks into app-owned events; it also handles surface attachment, Activity transfer, lifecycle, and close. The manager is not yet instantiated by ArcaneApplication or wired to MainActivity. The address field, browser navigation controls, and tab-to-page rendering remain presentation-only. No build or device verification has been performed.
+The manager implements bounded LRU retention and the private-context keeper. The keeper is synchronized when private tabs are created/closed and when a new Activity takes ownership. It remains an unverified design assumption that a detached Cefrium incognito browser reliably preserves shared private state. The Cefrium adapter's public API signatures have been reviewed against the 0.23.0 reference, but compilation against the resolved artifact remains pending. No build or device verification has been performed; all verification is deferred until implementation stages are complete.
