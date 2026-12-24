@@ -2,6 +2,34 @@ plugins {
     alias(libs.plugins.android.application)
     id("com.cefrium") version "0.23.0"
 }
+
+val rustJniLibsDir = layout.projectDirectory.dir("src/main/jniLibs")
+
+val buildRustAndroid by tasks.registering(Exec::class) {
+    group = "build"
+    description = "Build Arcane's Rust JNI library for the configured Android ABIs."
+
+    workingDir(rootProject.projectDir)
+    commandLine(
+        "cargo", "ndk",
+        "-t", "arm64-v8a",
+        "-t", "armeabi-v7a",
+        "-t", "x86_64",
+        "-o", rustJniLibsDir.asFile.absolutePath,
+        "build", "--release", "-p", "arcane-jni"
+    )
+
+    inputs.files(fileTree(rootProject.projectDir) {
+        include("Cargo.toml", "rust/**")
+    })
+    inputs.file(rootProject.file("rust-toolchain.toml"))
+    outputs.dir(rustJniLibsDir)
+}
+
+tasks.named("preBuild").configure {
+    dependsOn(buildRustAndroid)
+}
+
 android {
     namespace = "com.revivelabs.arcanebrowser"
     compileSdk = 37
@@ -21,6 +49,7 @@ android {
         compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 }
     }
 }
+
 dependencies {
     implementation(libs.cefrium.sdk)
     implementation(libs.libtorrent4j)
