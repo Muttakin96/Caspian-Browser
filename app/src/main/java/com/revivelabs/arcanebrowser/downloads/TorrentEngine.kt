@@ -181,7 +181,7 @@ class TorrentEngine(
     fun pauseAllForInterruption() {
         worker.execute {
             handles.forEach { (id, handle) ->
-                if (handle.isValid) {
+                if (id !in pausedIds && handle.isValid) {
                     runCatching {
                         handle.pause()
                         handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT)
