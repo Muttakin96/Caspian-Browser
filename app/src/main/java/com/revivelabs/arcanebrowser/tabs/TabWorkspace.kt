@@ -72,6 +72,13 @@ class TabWorkspace(context: Context) {
         persist()
     }
 
+    fun setNeedsRecovery(id: String, needsRecovery: Boolean) {
+        val index = tabs.indexOfFirst { it.id == id }
+        if (index < 0) return
+        tabs[index] = tabs[index].copy(needsRecovery = needsRecovery)
+        persist()
+    }
+
     private fun newTab(isPrivate: Boolean) = BrowserTab(
         id = UUID.randomUUID().toString(),
         profileId = if (isPrivate) null else DEFAULT_PROFILE,
@@ -91,7 +98,8 @@ class TabWorkspace(context: Context) {
                     profileId = item.optString("profileId", DEFAULT_PROFILE),
                     isPrivate = false,
                     url = item.optString("url").takeIf(String::isNotBlank),
-                    title = item.optString("title").ifBlank { "New tab" }
+                    title = item.optString("title").ifBlank { "New tab" },
+                    needsRecovery = item.optBoolean("needsRecovery", false)
                 )
             }
         }.onFailure { tabs.clear() }
@@ -105,6 +113,7 @@ class TabWorkspace(context: Context) {
                 put("profileId", tab.profileId ?: DEFAULT_PROFILE)
                 put("url", tab.url)
                 put("title", tab.title)
+                put("needsRecovery", tab.needsRecovery)
             })
         }
         val selectedNormalId = selectedTabOrNull()?.takeUnless { it.isPrivate }?.id
