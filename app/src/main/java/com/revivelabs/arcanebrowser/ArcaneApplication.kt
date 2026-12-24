@@ -2,7 +2,6 @@ package com.revivelabs.arcanebrowser
 
 import android.app.Application
 import android.content.ComponentCallbacks2
-import android.util.Log
 import com.cefrium.Cefrium
 import com.revivelabs.arcanebrowser.engine.BrowserSessionManager
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
@@ -94,7 +93,4 @@ class ArcaneApplication : Application() {
         if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) saveTorrentResumeDataIfStarted()
     }
 
-    private companion object {
-        const val TAG = "ArcaneApplication"
-    }
 }
