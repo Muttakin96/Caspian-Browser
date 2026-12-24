@@ -2,7 +2,8 @@
 
 ## 2026-12-24
 
-- Added independent per-profile customization selection, three appearance palettes, optional custom accent color, Home shortcut visibility, and compact toolbar spacing. These settings do not alter the profile selected for new tabs. Recorded the scope in ADR 0018. Initial runtime palette application covers the main browser shell; full surface coverage and verification remain pending.
+- Added independent per-profile customization selection, three appearance palettes, optional custom accent color, Home shortcut visibility, and compact toolbar spacing. These settings do not alter the profile selected for new tabs. Recorded the scope in ADR 0018.
+- Applied the active profile palette to the browser shell, address field, toolbar/navigation icons, tab-overview surface/actions, and each tab card according to its own profile. Final verification remains deferred.
 
 - Added a shared native-View motion foundation for browser/tab screen transitions and Settings entrance, using restrained fade/scale motion and respecting the system animator setting. Motion polish remains in progress; no builds or tests run.
 
@@ -12,10 +13,6 @@
 - Extended private-tab exit handling to return to the previously selected normal tab when the final private tab closes or the browser task finishes, provided that normal tab still exists.
 
 - Preserved the last selected normal tab when a private tab becomes active. Private selection remains memory-only, while process restoration can return to the previous normal tab. Source-only change; verification remains deferred.
-
-# Changelog
-
-## 2026-12-24
 
 - Added a dedicated Settings screen, opened from the More menu. Moved search-engine selection and saved site-permission management into Settings; kept page actions, downloads, history clearing, and Android Location access in More. Existing search preference storage and permission decisions are reused. Source implementation only; verification remains deferred.
 
