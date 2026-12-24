@@ -46,14 +46,23 @@ class TabWorkspace(context: Context) {
         val index = tabs.indexOfFirst { it.id == id }
         if (index < 0) return null
         val removed = tabs.removeAt(index)
-        if (tabs.isEmpty()) {
-            tabs += newTab(isPrivate = false)
-        }
+        if (tabs.isEmpty()) tabs += newTab(isPrivate = false)
         if (selectedId == id) {
             selectedId = tabs[(index - 1).coerceAtLeast(0).coerceAtMost(tabs.lastIndex)].id
         }
         persist()
         return removed
+    }
+
+    /** Remove all in-memory private tabs when the browser task is finished. */
+    fun clearPrivateTabs() {
+        val selectedWasPrivate = selectedTab().isPrivate
+        tabs.removeAll(BrowserTab::isPrivate)
+        if (tabs.isEmpty()) tabs += newTab(isPrivate = false)
+        if (selectedWasPrivate || tabs.none { it.id == selectedId }) {
+            selectedId = tabs.first().id
+        }
+        persist()
     }
 
     fun updateTab(id: String, url: String?, title: String) {
