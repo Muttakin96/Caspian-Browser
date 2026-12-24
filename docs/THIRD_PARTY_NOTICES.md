@@ -21,3 +21,12 @@ Arcane Browser uses libtorrent4j 2.1.0-39, including its Android native ABI arti
 
 - Project: https://github.com/aldenml/libtorrent4j
 - License: https://github.com/aldenml/libtorrent4j/blob/master/LICENSE.md
+
+## Reqwest
+
+Arcane Browser's initial Rust HTTP transport uses Reqwest 0.12.24 with its blocking and Rustls TLS features. Reqwest is dual-licensed under MIT or Apache License 2.0.
+
+- Project: https://github.com/seanmonstar/reqwest
+- License: https://github.com/seanmonstar/reqwest/blob/master/LICENSE-MIT or https://github.com/seanmonstar/reqwest/blob/master/LICENSE-APACHE
+
+The complete transitive Rust dependency/license inventory remains part of the pending dependency audit.
