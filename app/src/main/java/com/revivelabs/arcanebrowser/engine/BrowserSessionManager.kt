@@ -120,7 +120,7 @@ class BrowserSessionManager(
         // Free the reserved slot before creating the keeper; never exceed the
         // configured browser-instance budget, even transiently.
         evictToCapacity(
-            capacity = maxLiveSessions - 1,
+            capacity = 1,
             protectedTabId = activeTabId
         )
         privateContextKeeper = engine.createSession(
@@ -131,7 +131,7 @@ class BrowserSessionManager(
     }
 
     private fun pageSessionCapacity(): Int =
-        maxLiveSessions - if (privateContextKeeper != null) 1 else 0
+        if (privateContextKeeper != null) 1 else maxLiveSessions
 
     private fun evictToCapacity(capacity: Int, protectedTabId: String?) {
         while (sessions.size > capacity) {
