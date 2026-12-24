@@ -13,6 +13,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import com.revivelabs.arcanebrowser.engine.api.BrowserCookie
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionDecision
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionType
 import com.revivelabs.arcanebrowser.engine.api.BrowserSiteData
@@ -361,15 +362,77 @@ class SettingsActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle(R.string.site_data)
             .setItems(labels) { _, index ->
-                val site = sites[index]
+                showSiteDataActions(profileId, sites[index])
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .showWithMotion()
+    }
+
+    private fun showSiteDataActions(profileId: String, site: BrowserSiteData) {
+        val actions = arrayOf(getString(R.string.view_cookies), getString(R.string.clear_site_data))
+        AlertDialog.Builder(this)
+            .setTitle(site.site)
+            .setItems(actions) { _, index ->
+                if (index == 0) showSiteCookies(profileId, site.site)
+                else confirmClearSiteData(profileId, site.site)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .showWithMotion()
+    }
+
+    private fun confirmClearSiteData(profileId: String, site: String) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.clear_site_data)
+            .setMessage(getString(R.string.clear_site_data_confirmation, site))
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.clear) { _, _ ->
+                (application as ArcaneApplication).browserSessions.clearSiteData(profileId, site) {
+                    Toast.makeText(this, R.string.site_data_cleared, Toast.LENGTH_SHORT).show()
+                    showSiteData()
+                }
+            }
+            .showWithMotion()
+    }
+
+    private fun showSiteCookies(profileId: String, site: String) {
+        (application as ArcaneApplication).browserSessions.listCookies(profileId, site) { cookies ->
+            if (cookies.isEmpty()) {
                 AlertDialog.Builder(this)
-                    .setTitle(R.string.clear_site_data)
-                    .setMessage(getString(R.string.clear_site_data_confirmation, site.site))
+                    .setTitle(R.string.site_cookies)
+                    .setMessage(R.string.site_cookies_empty)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .showWithMotion()
+                return@listCookies
+            }
+            showCookieList(profileId, site, cookies)
+        }
+    }
+
+    private fun showCookieList(profileId: String, site: String, cookies: List<BrowserCookie>) {
+        val labels = cookies.map { cookie ->
+            "${cookie.name}\n${cookie.domain}${cookie.path} · ${cookie.sameSite}" +
+                (if (cookie.isHttpOnly) " · HttpOnly" else "") +
+                (if (cookie.isSecure) " · Secure" else "") +
+                (if (cookie.expiresAtMillis == 0L) " · Session" else "")
+        }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.site_cookies)
+            .setItems(labels) { _, index ->
+                val cookie = cookies[index]
+                AlertDialog.Builder(this)
+                    .setTitle(R.string.remove_cookie)
+                    .setMessage(getString(R.string.remove_cookie_confirmation, cookie.name, site))
                     .setNegativeButton(android.R.string.cancel, null)
-                    .setPositiveButton(R.string.clear) { _, _ ->
-                        (application as ArcaneApplication).browserSessions.clearSiteData(profileId, site.site) {
-                            Toast.makeText(this, R.string.site_data_cleared, Toast.LENGTH_SHORT).show()
-                            showSiteData()
+                    .setPositiveButton(R.string.remove) { _, _ ->
+                        (application as ArcaneApplication).browserSessions.deleteCookies(
+                            profileId, site, cookie.name
+                        ) { removed ->
+                            Toast.makeText(
+                                this,
+                                getString(R.string.cookies_removed, removed),
+                                Toast.LENGTH_SHORT
+                            ).show()
+                            showSiteCookies(profileId, site)
                         }
                     }
                     .showWithMotion()
