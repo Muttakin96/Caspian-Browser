@@ -1,5 +1,6 @@
 package com.revivelabs.arcanebrowser.downloads
 
+import com.revivelabs.arcanebrowser.settings.BrowserPreferences
 import org.libtorrent4j.AlertListener
 import org.libtorrent4j.SessionManager
 import org.libtorrent4j.TorrentHandle
@@ -8,7 +9,6 @@ import org.libtorrent4j.TorrentStatus
 import org.libtorrent4j.alerts.AddTorrentAlert
 import org.libtorrent4j.alerts.Alert
 import org.libtorrent4j.alerts.AlertType
-import org.libtorrent4j.alerts.StateUpdateAlert
 import org.libtorrent4j.swig.torrent_flags_t
 import java.io.File
 import java.util.concurrent.ExecutorService
@@ -28,11 +28,13 @@ data class TorrentSnapshot(
 )
 
 /**
- * Owns one native libtorrent session. All session mutations run on its worker.
- * Alert callbacks only publish snapshots; UI code must not call native handles.
+ * Owns one native libtorrent session. Session mutations run on its worker.
+ * Listener callbacks arrive on libtorrent's alert thread and must be dispatched
+ * before touching Android views.
  */
 class TorrentEngine(
     private val store: TorrentStore,
+    private val preferences: BrowserPreferences,
     private val worker: ExecutorService = Executors.newSingleThreadExecutor { task ->
         Thread(task, "ArcaneTorrentEngine").apply { isDaemon = true }
     }
@@ -46,6 +48,7 @@ class TorrentEngine(
     private val recordsByPath = HashMap<String, String>()
     private val pausedIds = HashSet<String>()
     private val persistedStates = HashMap<String, String>()
+
     @Volatile private var started = false
     @Volatile private var listener: Listener? = null
 
@@ -61,7 +64,7 @@ class TorrentEngine(
         override fun alert(alert: Alert<*>) {
             when (alert.type()) {
                 AlertType.ADD_TORRENT -> onTorrentAdded(alert as AddTorrentAlert)
-                AlertType.STATE_UPDATE -> publishSnapshots()
+                AlertType.STATE_UPDATE,
                 AlertType.TORRENT_FINISHED,
                 AlertType.METADATA_RECEIVED,
                 AlertType.METADATA_FAILED -> publishSnapshots()
@@ -72,7 +75,7 @@ class TorrentEngine(
 
     fun setListener(value: Listener?) {
         listener = value
-        if (value != null) worker.execute { publishSnapshots() }
+        if (value != null) worker.execute(::publishSnapshots)
     }
 
     fun start() {
@@ -87,11 +90,7 @@ class TorrentEngine(
 
     fun add(recordId: String) {
         worker.execute {
-            if (!started) {
-                session.start()
-                session.addListener(alerts)
-                started = true
-            }
+            ensureStarted()
             val record = store.records().firstOrNull { it.id == recordId } ?: return@execute
             queueAdd(record)
         }
@@ -126,6 +125,13 @@ class TorrentEngine(
         }
     }
 
+    private fun ensureStarted() {
+        if (started) return
+        session.start()
+        session.addListener(alerts)
+        started = true
+    }
+
     private fun queueAdd(record: TorrentRecord) {
         val staging = store.stagingDirectory(record)
         recordsByPath[staging.absolutePath] = record.id
@@ -145,7 +151,7 @@ class TorrentEngine(
             persistState(record.id, "ADDING")
         } catch (error: Exception) {
             recordsByPath.remove(staging.absolutePath)
-            store.update(record.id, "ERROR")
+            persistState(record.id, "ERROR")
         }
     }
 
@@ -162,12 +168,23 @@ class TorrentEngine(
         publishSnapshots()
     }
 
-    private fun persistState(id: String, state: String, name: String? = null) {\n        if (persistedStates[id] != state || name != null) {\n            store.update(id, state, name)\n            persistedStates[id] = state\n        }\n    }\n\n    private fun publishSnapshots() {
-        val target = listener ?: return
+    private fun persistState(id: String, state: String, name: String? = null) {
+        if (persistedStates[id] != state || name != null) {
+            store.update(id, state, name)
+            persistedStates[id] = state
+        }
+    }
+
+    private fun publishSnapshots() {
         handles.forEach { (id, handle) ->
             if (!handle.isValid) return@forEach
             runCatching {
                 val status = handle.status(true)
+                if (status.isSeeding() || status.isFinished()) {
+                    enforceSeedingPolicy(id, handle, status)
+                }
+
+                val paused = id in pausedIds
                 val snapshot = TorrentSnapshot(
                     id = id,
                     name = status.name(),
@@ -177,11 +194,60 @@ class TorrentEngine(
                     downloadedBytes = status.totalWantedDone(),
                     uploadedBytes = status.allTimeUpload(),
                     downloadBytesPerSecond = status.downloadPayloadRate(),
-                    uploadBytesPerSecond = status.uploadPayloadRate()
+                    uploadBytesPerSecond = status.uploadPayloadRate(),
+                    isPaused = paused
                 )
-                store.update(id, status.state().name, name = status.name())
-                target.onChanged(snapshot)
+                if (!paused) persistState(id, status.state().name)
+                listener?.onChanged(snapshot)
             }
+        }
+    }
+
+    private fun enforceSeedingPolicy(
+        id: String,
+        handle: TorrentHandle,
+        status: TorrentStatus
+    ) {
+        if (id in pausedIds) return
+
+        if (!preferences.torrentSeedingEnabled()) {
+            handle.pause()
+            pausedIds += id
+            persistState(id, "COMPLETED")
+            return
+        }
+
+        val record = store.records().firstOrNull { it.id == id } ?: return
+        val now = System.currentTimeMillis()
+        val seedStartedAt = record.seedingStartedAtMillis.takeIf { it > 0L } ?: now
+        val uploadedAtStart = if (record.seedingStartedAtMillis > 0L) {
+            record.uploadedBytesAtSeedStart
+        } else {
+            status.allTimeUpload().also {
+                store.update(
+                    id,
+                    "SEEDING",
+                    seedingStartedAtMillis = seedStartedAt,
+                    uploadedBytesAtSeedStart = it
+                )
+            }
+        }
+
+        val uploadedSinceSeedStart =
+            (status.allTimeUpload() - uploadedAtStart).coerceAtLeast(0L)
+        val ratio = uploadedSinceSeedStart.toDouble() /
+            status.totalWantedDone().coerceAtLeast(1L).toDouble()
+        val timeReached = preferences.torrentSeedTimeEnabled() &&
+            now - seedStartedAt >= preferences.torrentSeedTimeLimitMinutes() * 60_000L
+        val ratioReached = preferences.torrentSeedRatioEnabled() &&
+            ratio >= preferences.torrentSeedRatioLimit()
+
+        if (timeReached || ratioReached) {
+            handle.pause()
+            pausedIds += id
+            persistState(id, "COMPLETED")
+        } else {
+            persistState(id, "SEEDING")
         }
     }
 }
