@@ -6,6 +6,8 @@
     <string name="choose_split_tab">Choose the second tab</string>
     <string name="split_view_private_unavailable">Split view is unavailable while private tabs are open.</string>
     <string name="split_view_requires_two_tabs">Open at least two normal tabs to use split view.</string>
+    <string name="move_tab_earlier">Move tab earlier</string>
+    <string name="move_tab_later">Move tab later</string>
     <string name="close_other_tabs">Close other tabs</string>
     <string name="close_other_tabs_confirmation">Close every other tab and keep %1$s?</string>
     <string name="close">Close</string>
