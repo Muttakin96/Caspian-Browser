@@ -138,7 +138,14 @@ class TorrentEngine(
         }
     }
 
-    fun publishNow(recordId: String) {\n        worker.execute {\n            publicationFailedIds -= recordId\n            publishCompleted(recordId)\n        }\n    }\n\n    fun pause(recordId: String) {
+    fun publishNow(recordId: String) {
+        worker.execute {
+            publicationFailedIds -= recordId
+            publishCompleted(recordId)
+        }
+    }
+
+    fun pause(recordId: String) {
         worker.execute {
             handles[recordId]?.takeIf(TorrentHandle::isValid)?.let {
                 it.pause()
@@ -275,7 +282,10 @@ class TorrentEngine(
             if (!handle.isValid) return@forEach
             runCatching {
                 val status = handle.status(true)
-                if ((status.isSeeding() || status.isFinished()) && status.progress() >= 1f) {\n                    publishCompleted(id)\n                }\n                if (status.isSeeding()) {
+                if ((status.isSeeding() || status.isFinished()) && status.progress() >= 1f) {
+                    publishCompleted(id)
+                }
+                if (status.isSeeding()) {
                     enforceSeedingPolicy(id, handle, status)
                 }
 
