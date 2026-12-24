@@ -125,6 +125,7 @@ class MainActivity : AppCompatActivity() {
                 workspace.clearPrivateTabs()
             }
         }
+        if (::dataStore.isInitialized) dataStore.close()
         super.onDestroy()
     }
 
@@ -283,7 +284,7 @@ class MainActivity : AppCompatActivity() {
         }
         AlertDialog.Builder(this)
             .setTitle(title)
-            .setItems(pages.map { "${it.title}\\n${it.url}" }.toTypedArray()) { _, index ->
+            .setItems(pages.map { "${it.title}\n${it.url}" }.toTypedArray()) { _, index ->
                 navigateToUrl(pages[index].url)
             }
             .setNegativeButton(android.R.string.cancel, null)
