@@ -38,10 +38,11 @@
     <string name="site_data_cleared">Site data cleared.</string>
     <string name="view_cookies">View cookies</string>
     <string name="site_cookies">Cookies for this site</string>
-    <string name="site_cookies_empty">No cookies are visible to this site URL.</string>
+    <string name="site_cookies_empty">No cookies are stored for this site host.</string>
     <string name="remove_cookie">Remove cookie?</string>
-    <string name="remove_cookie_confirmation">Remove cookies named %1$s that this site can receive? This may sign you out.</string>
+    <string name="remove_cookie_confirmation">Remove the cookie named %1$s for %2$s? Other cookies with the same name and matching URL rules may also be removed.</string>
     <string name="cookies_removed">%1$d cookie(s) removed.</string>
+    <string name="cookie_expires">Expires %1$s</string>
     <string name="bookmark_page">Bookmark this page</string>
     <string name="bookmark_saved">Bookmark saved</string>
     <string name="bookmark_exists">Already bookmarked</string>
