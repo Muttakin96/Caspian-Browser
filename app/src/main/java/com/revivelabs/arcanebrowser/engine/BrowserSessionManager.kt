@@ -52,7 +52,6 @@ class BrowserSessionManager(
         if (tab.isPrivate) ensurePrivateContextKeeper(activity)
 
         val pageCapacity = pageSessionCapacity()
-        evictToCapacity(pageCapacity - 1, protectedTabId = tab.id)
         val existing = sessions[tab.id]
         if (existing != null) {
             listeners.getValue(tab.id).delegate = listener
@@ -60,6 +59,8 @@ class BrowserSessionManager(
             existing.attachToHost(activity)
             return existing
         }
+
+        evictToCapacity(pageCapacity - 1, protectedTabId = tab.id)
         val listenerProxy = SessionListenerProxy(tab.id, listener, onRendererTerminated)
         val session = engine.createSession(
             activity,
@@ -180,6 +181,17 @@ class BrowserSessionManager(
         action: BrowserDownloadAction,
         callback: (Boolean) -> Unit
     ) = engine.controlDownload(profileId, isPrivate, downloadId, action, callback)
+
+    /** Collapse a two-pane session set before returning to single-tab mode. */
+    fun retainOnly(tabId: String) {
+        if (tabId !in sessions) {
+            sessions.keys.toList().forEach(::closeTab)
+            activeTabId = null
+            return
+        }
+        evictToCapacity(1, protectedTabId = tabId)
+        activeTabId = tabId
+    }
 
     fun closeTab(tabId: String) {
         listeners.remove(tabId)?.delegate = NO_OP_LISTENER
