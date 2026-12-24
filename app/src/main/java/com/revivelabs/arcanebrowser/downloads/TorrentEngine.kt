@@ -24,7 +24,8 @@ data class TorrentSnapshot(
     val downloadedBytes: Long,
     val uploadedBytes: Long,
     val downloadBytesPerSecond: Int,
-    val uploadBytesPerSecond: Int
+    val uploadBytesPerSecond: Int,
+    val isPaused: Boolean
 )
 
 /**
@@ -44,6 +45,8 @@ class TorrentEngine(
     private val session = SessionManager()
     private val handles = LinkedHashMap<String, TorrentHandle>()
     private val recordsByPath = HashMap<String, String>()
+    private val pausedIds = HashSet<String>()
+    private val persistedStates = HashMap<String, String>()
     @Volatile private var started = false
     @Volatile private var listener: Listener? = null
 
@@ -98,7 +101,8 @@ class TorrentEngine(
     fun pause(recordId: String) {
         worker.execute {
             handles[recordId]?.takeIf(TorrentHandle::isValid)?.pause()
-            store.update(recordId, "PAUSED")
+            pausedIds += recordId
+            persistState(recordId, "PAUSED")
             publishSnapshots()
         }
     }
@@ -106,14 +110,17 @@ class TorrentEngine(
     fun resume(recordId: String) {
         worker.execute {
             handles[recordId]?.takeIf(TorrentHandle::isValid)?.resume()
-            store.update(recordId, "DOWNLOADING")
+            pausedIds -= recordId
+            persistState(recordId, "DOWNLOADING")
             publishSnapshots()
         }
     }
 
     fun remove(recordId: String, deletePayload: Boolean) {
         worker.execute {
-            handles.remove(recordId)?.takeIf(TorrentHandle::isValid)?.let(session::remove)
+            handles.remove(recordId)?.takeIf(TorrentHandle::isValid)?.let { session.remove(it) }
+            pausedIds -= recordId
+            persistedStates.remove(recordId)
             recordsByPath.entries.removeAll { it.value == recordId }
             store.remove(recordId, deletePayload)
             publishSnapshots()
@@ -136,7 +143,7 @@ class TorrentEngine(
                     session.download(TorrentInfo(metadata), staging)
                 }
             }
-            store.update(record.id, "ADDING")
+            persistState(record.id, "ADDING")
         } catch (error: Exception) {
             recordsByPath.remove(staging.absolutePath)
             store.update(record.id, "ERROR")
@@ -145,18 +152,18 @@ class TorrentEngine(
 
     private fun onTorrentAdded(alert: AddTorrentAlert) {
         val params = alert.params()
-        val id = recordsByPath[File(params.savePath()).absolutePath] ?: return
+        val id = recordsByPath[File(params.getSavePath()).absolutePath] ?: return
         val handle = alert.handle()
         if (!handle.isValid) {
-            store.update(id, "ERROR")
+            persistState(id, "ERROR")
             return
         }
         handles[id] = handle
-        store.update(id, "DOWNLOADING", name = params.name().takeIf(String::isNotBlank))
+        persistState(id, "DOWNLOADING", params.name().takeIf(String::isNotBlank))
         publishSnapshots()
     }
 
-    private fun publishSnapshots() {
+    private fun persistState(id: String, state: String, name: String? = null) {\n        if (persistedStates[id] != state || name != null) {\n            store.update(id, state, name)\n            persistedStates[id] = state\n        }\n    }\n\n    private fun publishSnapshots() {
         val target = listener ?: return
         handles.forEach { (id, handle) ->
             if (!handle.isValid) return@forEach
