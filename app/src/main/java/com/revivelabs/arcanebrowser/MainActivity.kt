@@ -320,12 +320,15 @@ class MainActivity : AppCompatActivity() {
             activateSelectedTab()
             return
         }
-        val tabs = ids.toList().map { id -> workspace.allTabs().first { it.id == id } }
+        synchronizePrivateContext()
+        val tabIds = ids.toList()
+        val initialTabs = tabIds.map { id -> workspace.allTabs().first { it.id == id } }
         val sessionsById = sessions.activateSplit(
-            tabs[0], tabs[1], this,
-            createListener(tabs[0].id),
-            createListener(tabs[1].id)
+            initialTabs[0], initialTabs[1], this,
+            createListener(initialTabs[0].id),
+            createListener(initialTabs[1].id)
         )
+        val tabs = tabIds.map { id -> workspace.allTabs().first { it.id == id } }
         splitSessions.clear()
         splitSessions.putAll(sessionsById)
         splitPaneHomeViews.clear()
@@ -555,6 +558,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun closeOtherTabs(keepTab: BrowserTab) {
         val removeTabs = workspace.allTabs().filter { it.id != keepTab.id }
+        dismissPermissionDialogsForTabs(removeTabs.mapTo(mutableSetOf()) { it.id })
         val pending = (application as ArcaneApplication).pendingDownloadRequest
         if (pending != null && removeTabs.any { it.id == pending.tabId }) {
             pending.cancel()
@@ -1286,7 +1290,16 @@ ${it.url}" }.toTypedArray()) { _, index ->
         renderTabCount()
     }
 
+    private fun dismissPermissionDialogsForTabs(tabIds: Set<String>) {
+        permissionDialogTabIds.filterValues { it in tabIds }.keys.toList().forEach { requestId ->
+            permissionDialogs.remove(requestId)?.dismiss()
+            permissionDialogTabIds.remove(requestId)
+            if (pendingOsPermission?.request?.id == requestId) pendingOsPermission?.canceled = true
+        }
+    }
+
     private fun closeTab(tab: BrowserTab) {
+        dismissPermissionDialogsForTabs(setOf(tab.id))
         val app = application as ArcaneApplication
         if (app.pendingDownloadRequest?.tabId == tab.id) {
             app.pendingDownloadRequest?.cancel()
