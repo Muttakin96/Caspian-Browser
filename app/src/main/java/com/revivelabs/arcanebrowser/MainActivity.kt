@@ -265,6 +265,17 @@ class MainActivity : AppCompatActivity() {
                 showSavedPages(dataStore.history(tab.profileId ?: "default"), R.string.history)
                 true
             }
+            menu.add(R.string.clear_history).setOnMenuItemClickListener {
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle(R.string.clear_history)
+                    .setMessage(R.string.clear_history_confirmation)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(R.string.clear) { _, _ ->
+                        dataStore.clearHistory(tab.profileId ?: "default")
+                    }
+                    .show()
+                true
+            }
             menu.add(R.string.search_engine).setOnMenuItemClickListener {
                 showSearchEnginePicker()
                 true
