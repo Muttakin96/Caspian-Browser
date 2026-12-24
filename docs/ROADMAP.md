@@ -96,8 +96,8 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Apply the active profile palette to the browser shell, address field, navigation accents, tab-overview surface/actions, and individual tab cards.
 - [ ] Complete remaining visual polish and final verification.
 - [x] Establish shared restrained motion primitives for screen transitions and screen entrance.
-- [x] Apply the shared entrance treatment to AlertDialogs; respect the system animator setting.
-- [ ] Add restrained tab-card and control feedback motion where it improves clarity; complete motion polish and reduced-motion/accessibility verification.
+- [x] Apply the shared entrance treatment to AlertDialogs and the selected tab card; respect the system animator setting.
+- [ ] Add restrained control feedback motion where it improves clarity; complete motion polish and reduced-motion/accessibility verification.
 - [ ] Final profile isolation, deletion, and persistence verification (deferred).
 
 ## Stage 5 — Privacy and content control
