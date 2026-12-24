@@ -102,8 +102,12 @@ class TabWorkspace(context: Context, private val selectedProfileId: () -> String
     }
 
     fun splitTabIds(): Pair<String, String>? {
-        val first = preferences.getString(KEY_SPLIT_FIRST, null) ?: return null
-        val second = preferences.getString(KEY_SPLIT_SECOND, null) ?: return null
+        val first = preferences.getString(KEY_SPLIT_FIRST, null)
+        val second = preferences.getString(KEY_SPLIT_SECOND, null)
+        if (first == null || second == null) {
+            if (first != null || second != null) clearSplitTabs()
+            return null
+        }
         val valid = first != second &&
             tabs.any { it.id == first && !it.isPrivate } &&
             tabs.any { it.id == second && !it.isPrivate } &&
