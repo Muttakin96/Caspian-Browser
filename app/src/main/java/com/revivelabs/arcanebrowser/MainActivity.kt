@@ -502,7 +502,6 @@ class MainActivity : AppCompatActivity() {
         if (!isSplitRendered && workspace.splitTabIds() == null) return
         workspace.clearSplitTabs()
         isSplitRendered = false
-        splitRoot = null
         splitSessions.clear()
         splitPaneHomeViews.clear()
         splitPaneRecoveryViews.clear()
