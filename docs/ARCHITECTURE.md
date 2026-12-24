@@ -1,0 +1,48 @@
+# Architecture
+
+**Status:** Initial constraints; detailed architecture remains to be designed and reviewed.
+
+## Goals
+
+- Android-first delivery.
+- High performance and predictable resource use.
+- Modular responsibilities with minimal unnecessary abstraction.
+- Extensive browser customization without coupling unrelated subsystems.
+- A genuinely engine-agnostic browser boundary.
+- Privacy and profile isolation designed into ownership boundaries.
+
+## Engine boundary
+
+Cefrium is the selected initial engine. It must be integrated behind a browser-engine contract owned by the application architecture.
+
+The contract must not assume Cefrium-specific classes, lifecycle behavior, storage formats, or capabilities as universal browser concepts. Engine-specific behavior belongs inside the Cefrium adapter or an explicitly capability-gated extension.
+
+Future engines must be evaluated on capabilities, Android compatibility, web compatibility, performance, security, licensing, and maintenance. No future engine is preselected.
+
+## Candidate responsibility areas
+
+These are responsibility areas, not a finalized Gradle module list:
+
+- **Application/UI:** screens, user interaction, and presentation.
+- **Browser domain:** tabs, navigation intent, profiles, and browser-level state.
+- **Engine integration:** engine contract, Cefrium adapter, and engine lifecycle.
+- **Storage:** bookmarks, history, preferences, and browser data ownership.
+- **Networking/privacy policy:** content filtering, proxy policy, and privacy controls.
+- **Downloads/media:** download lifecycle and supported media workflows.
+
+The initial module boundaries should be kept as small as practical. Split into Gradle modules only when there is a concrete benefit in dependency control, build performance, isolation, or maintainability.
+
+## State and lifecycle
+
+State ownership, process-death recovery, tab restoration, profile data boundaries, and engine instance lifecycle require explicit design before implementation. Avoid duplicate sources of truth and unnecessary background work.
+
+## Open decisions
+
+- Application ID and versioning.
+- Minimum and target Android SDK.
+- Kotlin/Gradle/Android Gradle Plugin versions.
+- UI toolkit and navigation approach.
+- Initial Gradle module structure.
+- Cefrium artifact/distribution and exact supported API surface.
+- Storage technology and migration policy.
+- Profile isolation model.
