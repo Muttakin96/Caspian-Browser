@@ -162,6 +162,8 @@ class TorrentEngine(
     fun pause(recordId: String) {
         worker.execute {
             handles[recordId]?.takeIf { it.isValid }?.let {
+                val status = it.status(true)
+                store.updateProgress(recordId, status.totalWanted(), status.totalWantedDone())
                 it.unsetFlags(TorrentFlags.AUTO_MANAGED)
                 it.pause()
                 it.saveResumeData(TorrentHandle.SAVE_INFO_DICT)
@@ -194,6 +196,8 @@ class TorrentEngine(
         handles.forEach { (id, handle) ->
             if (id !in pausedIds && handle.isValid) {
                 runCatching {
+                    val status = handle.status(true)
+                    store.updateProgress(id, status.totalWanted(), status.totalWantedDone())
                     handle.unsetFlags(TorrentFlags.AUTO_MANAGED)
                     handle.pause()
                     handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT)
@@ -379,6 +383,10 @@ class TorrentEngine(
                 handle.pause()
             }
             worker.execute {
+                val completedStatus = if (handle.isValid) handle.status(true) else null
+                if (completedStatus != null) {
+                    store.updateProgress(id, completedStatus.totalWanted(), completedStatus.totalWantedDone())
+                }
                 pausedIds += id
                 pausedStates[id] = "COMPLETED"
                 persistState(id, "COMPLETED")
@@ -450,6 +458,7 @@ class TorrentEngine(
                 }
 
                 val paused = id in pausedIds
+                if (paused) store.updateProgress(id, status.totalWanted(), status.totalWantedDone())
                 val snapshot = TorrentSnapshot(
                     id = id,
                     name = status.name(),
