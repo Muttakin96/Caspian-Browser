@@ -2,8 +2,11 @@
 
 ## 2026-12-24
 
-- Added engine-neutral download request/update models and connected Cefrium 0.23.0 per-browser download callbacks through the adapter/session manager. Destination handling and the download manager UI remain in progress.
-- Recorded the approved default Downloads destination plus per-download Android document picker behavior in ADR 0014. Downloads are staged before publishing to MediaStore or a selected SAF URI; no broad storage permission is planned.
+- Added engine-neutral download request, progress, profile-record, and control contracts; connected Cefrium 0.23.0 per-browser and profile-level download APIs through the adapter.
+- Added an Application-owned download coordinator that tracks profile downloads independently of tab/Activity lifetime and restores persistent-profile records on process start.
+- Added default public Downloads publishing and per-download Android document-picker destination, using app-specific staging and MediaStore/SAF copy without broad storage permissions.
+- Added Downloads history with pause, resume, cancel, and remove-from-list actions. Private download observation remains memory-only while a private context exists.
+- Expanded ADR 0014 and updated architecture/roadmap. Build and runtime verification remain deferred.
 
 - Added engine-neutral renderer termination events and Cefrium 0.23.0 callback mapping.
 - Added per-tab renderer recovery state, recorded by the process-owned manager even while Activity listeners are detached. A crashed page is not automatically reloaded, including when its live session is evicted and recreated.
