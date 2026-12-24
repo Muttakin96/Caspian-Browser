@@ -106,6 +106,13 @@
     <string name="download_saved">Download saved</string>
     <string name="download_save_failed">Could not save the downloaded file</string>
     <string name="downloads">Downloads</string>
+    <string name="torrent_add_file">Open torrent file</string>
+    <string name="torrent_added">Torrent added</string>
+    <string name="torrent_import_failed">Could not open this torrent file.</string>
+    <string name="torrent_pause">Pause torrent</string>
+    <string name="torrent_resume">Resume torrent</string>
+    <string name="torrent_remove">Remove torrent and downloaded data</string>
+    <string name="torrent_remove_confirmation">Remove this torrent and delete its unfinished or completed data from Arcane storage?</string>
     <string name="downloads_empty">No downloads yet.</string>
     <string name="download_pause">Pause</string>
     <string name="download_resume">Resume</string>
