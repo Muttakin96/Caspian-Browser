@@ -33,10 +33,6 @@ interface BrowserEngine {
 
     fun deleteCookies(profileId: String, siteUrl: String, name: String, callback: (Int) -> Unit)
 
-    fun listCookies(profileId: String, siteUrl: String, callback: (List<BrowserCookie>) -> Unit)
-
-    fun deleteCookies(profileId: String, siteUrl: String, name: String, callback: (Int) -> Unit)
-
     /** Deletes persistent engine-owned profile data; false means deletion is deferred by the engine. */
     fun deleteProfile(profileId: String): Boolean
 
