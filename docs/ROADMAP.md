@@ -129,6 +129,7 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Enable Cefrium native Android media-session integration for browser audio/video playback and system media controls; media remains inside Chromium.
 - [x] Select libtorrent4j as the isolated native torrent engine; support magnet links and .torrent files across the configured Android ABIs.
 - [x] Define seeding policy: disabled by default; when enabled, stop at the first enabled limit (default ratio 1.0 or 60 minutes). Both limits are independently configurable; at least one must remain enabled (ADR 0022).
+- [x] Add folder-preserving torrent destination publishing for the public Downloads collection or a user-selected SAF folder; keep torrent payloads in app-specific staging until publication.
 - [ ] Implement torrent session ownership, persistent metadata/resume data, download-list integration, destination selection, pause/resume/remove, and safe lifecycle recovery.
 - [ ] Implement Android user-initiated transfer execution on API 34+ and a compatible fallback for API 29–33; handle system stops and API 35+ execution limits.
 
