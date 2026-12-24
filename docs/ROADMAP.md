@@ -1,155 +1,325 @@
 # Arcane Browser implementation roadmap
 
-**Reset status:** The architecture has been corrected to make Rust a first-class part of the project. The platform-independent Rust core, direct JNI bootstrap, Kotlin bridge, and Gradle cargo-ndk source integration now exist. Existing source remains a reuse candidate, not automatically accepted as compliant. Do not delete existing feature code before auditing its behavior and dependencies.
+This is the consolidated roadmap. It preserves the original nine-stage product plan and its feature requirements while integrating the revised Kotlin + Rust + direct JNI architecture. The original stage numbering and scope remain intact; Rust work is placed in the stages where it belongs rather than replacing the product roadmap.
 
-A stage is complete only when implementation, documentation, and verification criteria are complete. As requested, do not run builds or tests until every implementation stage is finished. Source-level checkmarks do not imply build or runtime verification.
+**Status policy:** A checked item means its source implementation was present in the pre-reset project or has since been added. It does not mean that implementation has passed the revised architecture audit or final verification. Items marked for audit must be checked against current source before reuse or modification. A stage is complete only when its implementation, documentation, and exit criteria are verified.
 
-## Stage 0 — Architecture reset and source audit
-**Status: Documentation reset and initial Rust scaffold started; source audit in progress**
+**Verification policy:** Do not run builds or tests during implementation. Consolidated build, runtime, compatibility, security, and performance verification is Stage 8, after all implementation stages are complete. Source-level checkmarks are not build/runtime verification.
 
-- [x] Restore Kotlin/native Views/XML + Rust core + Cefrium adapter technology split.
-- [x] Record strict profile isolation across Kotlin and Rust.
+## Stage 0 — Foundation and architecture
+
+**Status: Original Android foundation exists in source; revised Rust foundation implemented in source; full audit and verification pending**
+
+### Original project foundation
+- [x] Establish project identity, private repository, and documentation baseline.
+- [x] Record Cefrium as the initial browser engine and preserve an engine-agnostic boundary.
+- [x] Select Kotlin with native Android Views and XML; exclude Jetpack Compose.
+- [x] Establish the single `:app` module.
+- [x] Pin application ID `com.revivelabs.arcanebrowser` and initial version `0.1.0`.
+- [x] Add Gradle settings, version catalog, app configuration, manifest, Activity, and layout.
+- [x] Add Cefrium 0.23.0 and documented AndroidX runtime dependencies.
+- [x] Generate adaptive launcher resources from project artwork.
+- [ ] Add/verify the Gradle wrapper for the selected Gradle version.
+- [x] Review Cefrium 0.23.0 public API signatures used by the adapter against official API documentation.
+- [ ] Verify Cefrium artifact resolution and adapter compilation during Stage 8.
+- [ ] Establish reproducible build and CI instructions; complete dependency/license audit.
+
+### Revised architecture and Rust foundation
+- [x] Establish Kotlin/native Views/XML + Rust core + Cefrium adapter technology split.
+- [x] Keep Kotlin responsible for Android UI, platform APIs/lifecycle, tabs, profile registry, and browser-engine adapter.
+- [x] Assign performance-sensitive networking, regular HTTP transfer processing, reusable network utilities, and selected media/playlist processing to Rust where appropriate.
+- [x] Keep Cefrium 0.23.0 behind an engine-neutral adapter; keep browser page networking and playback inside Chromium unless a separately approved integration changes that boundary.
+- [x] Record strict profile isolation across Kotlin and Rust; Rust must never rely on a mutable global active-profile value.
 - [x] Record one shared tab collection for normal and split-window browsing.
-- [x] Record one shared Download Acceleration setting with separate HTTP/torrent behavior.
-- [x] Defer Tor completely for this implementation pass.
-- [x] Add root Cargo workspace and minimal rust/arcane-core crate.
-- [x] Add validated profile/operation identities, typed core errors, and cooperative cancellation primitive.
-- [ ] Audit all existing source files and classify each as retain, adapt, rewrite, or remove.
-- [ ] Map existing feature behavior and persistence before changing implementations.
-- [x] Select direct JNI as the shared Kotlin–Rust bridge standard, matching StreamPortal; do not introduce UniFFI.
-- [x] Define initial crate boundary, supported Android ABIs, pinned Rust toolchain, cargo-ndk integration, and generated library packaging.
+- [x] Record one shared Download Acceleration setting with separate HTTP and torrent concurrency behavior.
+- [x] Defer Tor completely for this implementation pass; do not add Arti, Orbot, a bundled daemon, or Tor-specific settings/code.
+- [x] Add root Cargo workspace and platform-independent `rust/arcane-core` crate.
+- [x] Add `rust/arcane-net` and `rust/arcane-jni` crate boundaries.
+- [x] Define validated profile/operation identities, typed core errors, and cooperative cancellation.
+- [x] Select direct JNI as the Kotlin–Rust bridge standard, matching StreamPortal; do not introduce UniFFI unless explicitly approved.
+- [x] Define supported Android ABIs, pinned Rust toolchain, cargo-ndk integration, and generated native-library packaging.
+- [ ] Audit every existing source area and classify each file/component as retain, adapt, rewrite, or remove.
+- [ ] Map existing feature behavior, persistence, dependencies, and lifecycle ownership before changing implementations.
 - [ ] Complete full build/dependency/license and CI documentation audit.
 
-## Stage 1 — Rust foundation and Kotlin boundary
-**Status: JNI bootstrap and native build path implemented in source; build/runtime verification deferred**
+**Exit criteria:** The original Android project baseline and product requirements remain documented; the Kotlin/Rust/engine boundaries are explicit; source audit and reproducible setup documentation are complete.
 
-- [x] Establish initial Rust workspace and platform-independent core crate.
-- [x] Define explicit profile and operation identities.
-- [x] Define typed core error categories and cooperative cancellation.
-- [x] Add pinned Rust toolchain and Android native build integration through cargo-ndk.
-- [x] Add a minimal direct JNI bootstrap crate and Kotlin-to-Rust compatibility handshake.
-- [x] Load and check the native library asynchronously from Application startup.
-- [x] Define profile-bound operation request/result/event contracts, progress snapshots, and idempotent cooperative cancellation.
-- [x] Set the bounded-work policy: coalesce progress snapshots, avoid generic queues/pools, and set numeric worker/buffer limits per subsystem from measurements.
-- [x] Define process-level native runtime ownership: lazily initialize one two-worker Tokio runtime on first HTTP use; reuse it for native HTTP operations. Process teardown owns final runtime destruction.
-- [x] Add native HTTP operation handles with profile/operation identity, response metadata, streaming reads, cancellation, panic containment at JNI exports, and explicit close.
-- [ ] Define broader native subsystem shutdown, callback/event delivery, and error propagation beyond the initial HTTP stream API.
-- [x] Add initial JNI HTTP operation entry points and native stream-handle lifecycle; broader transfer management and media processing remain in their planned stages.
-- [ ] Build and verify all configured Android ABIs during Stage 10.
+## Stage 1 — Browser architecture and application shell
 
-## Stage 2 — Android shell and browser-engine boundary
-**Status: Existing source candidate; revised audit and integration pending**
+**Status: Original shell and session-management implementation exists in source; revised architecture audit and final verification pending**
 
-- [ ] Audit and retain/adapt the Kotlin native Views/XML shell.
-- [ ] Keep Jetpack Compose excluded.
-- [ ] Audit Cefrium 0.23.0 adapter against resolved artifact/API; keep Cefrium types inside adapter.
-- [ ] Preserve engine-neutral browser contract and isolate experimental Cefrium lifecycle APIs.
+- [x] Define application-owned browser engine/session contract.
+- [x] Define tab, profile, and live-session ownership/lifecycle policy, including private-context continuity.
+- [x] Implement process-retained workspace and normal-tab metadata persistence; keep private metadata memory-only.
+- [x] Implement two-instance manager policy with private-context keeper and normal-tab LRU behavior.
+- [x] Implement initial Cefrium adapter behind the engine-neutral contract.
+- [x] Own the tab workspace and session manager from ArcaneApplication.
+- [x] Connect tab selection/closure/creation to session activation and keeper synchronization.
+- [x] Attach active browser surfaces to the browser content host and restore saved URLs after session eviction.
+- [x] Connect initial back, forward, home, and address submission controls.
+- [x] Implement Arcane identity with premium-minimal visual direction and two-column tab overview.
+- [ ] Audit and retain/adapt the Kotlin native Views/XML shell; keep Compose excluded.
 - [ ] Re-establish Activity/process lifecycle, renderer recovery, permissions, and surface attachment without stale Activity references.
-- [ ] Re-verify two-live-browser resource budget and private-context keeper behavior.
+- [ ] Re-verify two-live-browser resource budget and private-context keeper behavior under the revised ownership model.
+- [ ] Define broader native subsystem shutdown, callback/event delivery, and error propagation when resource-owning Rust subsystems are introduced; do not add no-op shutdown APIs for resources that do not exist.
+- [ ] Final shell/session lifecycle verification in Stage 8.
 
-## Stage 3 — Profiles, tabs, and isolation
-**Status: Existing source candidate; revised cross-language isolation pending**
+**Exit criteria:** The application shell owns browser state cleanly, engine-specific types do not leak beyond the adapter, and Activity/process/session lifecycle behavior is verified.
 
-- [ ] Implement stable opaque profile IDs and Kotlin-owned profile registry.
+## Stage 2 — Cefrium integration
+
+**Status: Cefrium 0.23.0 integration and several browser-engine features exist in source; revised adapter audit and verification pending**
+
+### Engine and navigation integration
+- [x] Create surface-mode browsers for normal and private tabs.
+- [x] Map URL, title, loading, progress, and main-frame load errors to app-owned callbacks.
+- [x] Map browser navigation and host lifecycle methods.
+- [x] Keep Cefrium SDK types isolated in the adapter package.
+- [x] Connect adapter sessions to Activity content and lifecycle.
+- [ ] Audit Cefrium 0.23.0 adapter against the resolved artifact/API and isolate experimental Cefrium lifecycle APIs.
+- [ ] Verify adapter compilation against the resolved 0.23.0 artifact during Stage 8.
+- [ ] Verify private keeper behavior and Activity recreation during Stage 8.
+- [x] Enable Cefrium native Android media-session integration for browser audio/video playback and system media controls; media playback remains inside Chromium.
+
+### Permissions and renderer recovery
+- [x] Add engine-neutral website permission request and cancellation events.
+- [x] Implement Allow this time, Always allow, and Block prompts with profile-scoped normal decisions and temporary private decisions.
+- [x] Add Site permissions management for saved allow/block decisions.
+- [x] Gate grants on Android runtime permissions where the platform delivers the website request.
+- [x] Add user-initiated app-level Location access preauthorization; websites still require a separate per-origin decision.
+- [x] Forward renderer termination through the engine-neutral session listener.
+- [x] Add per-tab manual recovery state; do not auto-reload after a renderer crash or LRU session recreation.
+- [x] Add explicit Reload page action that replaces the dead session and restores the last URL.
+- [ ] Re-audit permission cancellation, Android permission prerequisites, renderer termination, manual recovery, and Activity recreation against the current adapter.
+- [ ] Verify engine lifecycle and renderer recovery in Stage 8.
+
+### Download and browser-engine contracts
+- [x] Add engine-neutral download request, progress, and profile-record contracts.
+- [x] Connect Cefrium 0.23.0 per-browser download decisions and profile-level observation.
+- [x] Add default public Downloads publishing and per-download Android document-picker destination through app-specific staging.
+- [x] Add process-owned download coordination and persistent-profile restore after process restart.
+- [x] Add download list with pause, resume, cancel, and remove-from-list actions.
+- [ ] Preserve Cefrium's role as the source of browser download requests while moving regular transfer execution behind the approved Kotlin/Rust download contract in Stage 6.
+- [ ] Verify downloads, SAF providers, process restart, and private-context lifecycle during Stage 8.
+
+**Exit criteria:** Cefrium remains isolated behind the engine-neutral contract; browsing, permissions, renderer recovery, media-session behavior, and download request handoff are verified.
+
+## Stage 3 — Core browsing
+
+**Status: Core browsing and Google-default search-provider selection implemented in source; revised audit and final verification pending**
+
+- [x] Resolve web addresses separately from plain-text search queries.
+- [x] Default to Google and let users select Google, Bing, DuckDuckGo, or Brave Search in Settings; persist the preference per profile.
+- [x] Back, forward, reload, and stop controls with navigation-state enablement.
+- [x] Address focus selection and page-loading progress feedback.
+- [x] URL/search resolution and configurable search-engine preference.
+- [x] Local profile-scoped bookmarks and history; private browsing excluded; history can be cleared per profile.
+- [x] Website permission prompt and saved-decision management.
+- [x] Add dedicated Settings screen and route it from More; place search engine and saved site-permission management there while retaining immediate actions in More.
+- [x] Manual renderer-crash recovery with per-tab state and explicit user reload.
+- [x] Preserve the last selected normal tab while private browsing; restore it when the final private tab closes, the task finishes, or the process is restored.
+- [x] Ignore malformed or duplicate saved tab entries without discarding other valid normal tabs.
+- [x] Restore normal tab metadata, selected tab, last known URL/title, and manual renderer-recovery marker after process death; recreate the page from its last URL after session eviction.
+- [x] Define the recovery boundary: renderer history stack, JavaScript heap, form input, media playback, and in-page scroll position are not promised across eviction/process death (ADR 0007).
+- [ ] Re-audit address/search resolution, navigation state, tab restoration, bookmarks, history, and recovery behavior against the current source.
+- [ ] Keep page requests, cookies, browser cache, and page networking within Chromium/Cefrium; do not route ordinary page traffic through Rust's download transport.
+- [ ] Preserve compact familiar browser controls, keyboard/focus behavior, and accessible touch targets.
+- [ ] Final browsing and persistence verification in Stage 8.
+
+**Exit criteria:** Ordinary daily browsing works with predictable navigation and persistence, and browser page networking remains within the approved engine boundary.
+
+## Stage 4 — Profiles and customization
+
+**Status: Profile management and per-profile customization implemented in source; revised Kotlin/Rust isolation audit and motion polish pending**
+
+### Profiles and data isolation
+- [x] Persistent profile registry with stable engine IDs and editable display names.
+- [x] Create, rename, select, and delete profiles from the dedicated Settings screen.
+- [x] New normal tabs inherit the selected profile; existing tabs retain their assigned profile.
+- [x] Keep the built-in Default profile protected from deletion and renaming.
+- [x] Block deletion while tabs or active downloads use the profile.
+- [x] Delete Cefrium-owned profile data through its public API; honor deferred deletion when the engine has already opened the profile during this process.
+- [x] Remove Arcane bookmarks, history, search preferences, and saved website permissions when deleting a profile.
+- [x] Scope search provider preference and download observation/history by profile.
 - [ ] Enforce profile ownership on every browser session, Rust request, transfer, cache, and temporary file.
+- [ ] Keep Rust operations bound to explicit validated profile IDs; never use a mutable global active-profile value.
 - [ ] Isolate browser storage, cookies, cache, service workers, permissions, history, bookmarks, and preferences per profile.
-- [ ] Prevent Rust from using a mutable global active-profile value.
-- [ ] Implement safe profile deletion: stop/reject work, settle/cancel profile operations, clear Rust-owned state, then remove browser/app data.
+- [ ] Implement safe profile deletion across native work: stop/reject new work, settle or cancel profile operations, clear Rust-owned state, then remove browser/app data.
 - [ ] Keep private browsing ephemeral and out of persistent profile/Rust metadata.
-- [ ] Use one shared tab collection; split view displays two tabs from it and preserves each tab's profile identity.
-- [ ] Preserve normal/private tab behavior only after source and lifecycle audit.
+- [ ] Re-audit stable profile ID format and Kotlin/Rust validation compatibility.
 
-## Stage 4 — Core browsing and user experience
-**Status: Existing source candidate; rewrite/reuse audit pending**
+### Appearance and toolbar
+- [x] Add an independent Customize profile selector that does not change the profile inherited by new tabs.
+- [x] Add per-profile Arcane Violet, Midnight Blue, and Obsidian palettes plus optional custom accent color.
+- [x] Add per-profile Home shortcut visibility and compact toolbar spacing while retaining back/forward, tabs, and More.
+- [x] Record per-profile appearance and toolbar behavior in ADR 0018.
+- [x] Apply the active profile palette to the browser shell, address field, navigation accents, tab-overview surface/actions, and individual tab cards.
+- [ ] Complete remaining visual polish and final verification.
+- [x] Establish shared restrained motion primitives for screen transitions and screen entrance.
+- [x] Apply the shared entrance treatment to AlertDialogs and the selected tab card; respect the system animator setting.
+- [ ] Add restrained control feedback motion where it improves clarity; complete motion polish and reduced-motion/accessibility verification.
+- [ ] Final profile isolation, deletion, persistence, and customization verification in Stage 8.
 
-- [ ] Address/search resolution and per-profile search provider settings.
-- [ ] Back, forward, reload, stop, progress, and error handling.
-- [ ] Bookmarks and profile-scoped history; private visits excluded.
-- [ ] Premium-minimal Arcane visual direction, profile customization, and native XML settings.
-- [ ] Refined responsive animations; respect reduced-motion settings and avoid animating expensive browser surfaces.
-- [ ] Tab overview, tab actions, shared tab collection, and split-window presentation.
-- [ ] Maintain accessible touch targets, keyboard/focus behavior, and compact familiar browser controls.
+**Exit criteria:** Profiles remain isolated across browser and native operations, deletion is safe, private state is ephemeral, and customization does not introduce avoidable performance overhead.
 
-## Stage 5 — Rust networking core
-**Status: Asynchronous HTTP transport and initial JNI streaming API implemented in source; integration and runtime/platform verification pending**
+## Stage 5 — Privacy and content control
 
-- [x] Define the initial Rust HTTP request contract with explicit profile and operation identity.
-- [x] Add asynchronous HTTP GET/HEAD execution with bounded redirects, URL/header validation, a 15-second connect timeout, a 60-second response-header deadline, and a 30-second body inactivity timeout.
-- [x] Make response streaming cancellable while awaiting network data; poll the shared cancellation token at 100-millisecond intervals.
-- [x] Define bounded Tokio runtime ownership in JNI: one lazily initialized process-level runtime with two worker threads; the transport crate remains runtime-agnostic.
-- [x] Keep TLS certificate verification enabled by default; reject URL credentials and caller-supplied Cookie/Authorization headers; do not persist cookies, credentials, or response cache.
-- [ ] Verify Android trust-store/user-certificate and proxy-policy compatibility; define profile-scoped cookies/authentication before supporting authenticated browser downloads.
-- [ ] Prevent cross-profile cookie, credential, cache, and temporary-file access.
-- [x] Expose HTTP GET/HEAD through JNI with explicit profile/operation identity, response status/final URL, chunk reads, cancellation by identity while opening and by handle after opening, and explicit close.
-- [ ] Add structured progress events with throttling/coalescing; do not add per-chunk UI callbacks.
-- [ ] Implement transfer-level cancellation, pause/resume boundaries, retry policy, and deterministic cleanup.
-- [ ] Keep browser page networking inside Chromium unless an approved engine interception feature explicitly routes it through an approved policy.
+**Status: Privacy controls implemented in source; revised profile-bound audit and final verification pending**
 
-## Stage 6 — Downloads and shared acceleration
-**Status: Existing Kotlin/Cefrium download source and torrent source are audit candidates; Rust transfer engine not implemented**
-
-- [ ] Move regular HTTP/HTTPS transfer processing into Rust behind the Kotlin contract.
-- [ ] Preserve default Downloads/Arcane Browser publishing and per-download SAF destination selection in Kotlin.
-- [ ] Implement single-stream HTTP transfer as the safe baseline.
-- [ ] Add optional segmented HTTP Range downloading with bounded parallel requests, validator/length checks, safe assembly, and automatic single-stream fallback.
-- [ ] Add one shared **Download Acceleration** toggle in Settings → Downloads.
-- [ ] When enabled, tune HTTP segment concurrency and torrent peer/connection/piece concurrency independently through their respective engines.
-- [ ] When disabled, use single-stream regular downloads and conservative/default torrent concurrency.
-- [ ] Preserve pause/resume/cancel, process-death recovery, staging cleanup, private-download rules, and profile ownership.
-- [ ] Keep torrent implementation behind an Arcane contract; retain libtorrent4j unless measured evidence justifies replacement with Rust.
-- [ ] Do not duplicate torrent piece scheduling with the HTTP segment downloader.
-
-## Stage 7 — Media and torrent transfers
-**Status: Existing source candidate; final verification deferred**
-
-- [ ] Keep browser page playback and Android media-session integration inside Chromium/Cefrium.
-- [ ] Use Rust for media/stream manifest and playlist processing where required; do not silently add a second player or stream-extraction behavior.
-- [ ] Audit and retain/adapt libtorrent4j integration, native ABI packaging, torrent store, fast-resume, and background scheduling.
-- [ ] Keep torrent engine state and native handles behind the torrent contract.
-- [ ] Preserve magnet and .torrent ingestion, folder-preserving publishing, and pause/resume/remove behavior.
-- [ ] Preserve seeding disabled by default; if enabled, stop at first enabled ratio/time limit (defaults ratio 1.0 and 60 minutes; at least one limit enabled).
-- [ ] Keep Android background execution bounded and compliant; do not promise indefinite background execution.
-
-## Stage 8 — Privacy, permissions, and content control
-**Status: Existing source candidate; revised profile-bound audit pending**
-
+- [x] Load EasyList and EasyPrivacy through Cefrium's daily-cached filter-list loader.
+- [x] Enable request blocking by default for each normal profile, with a per-profile off switch.
+- [x] Persist per-profile site exceptions and provide a current-site toggle in More.
+- [x] Manage and remove site exceptions from Settings.
+- [x] Record the default-on, profile-scoped filtering policy in ADR 0019.
+- [x] Add EasyList/EasyPrivacy attribution and dual-license notice in Settings and `docs/THIRD_PARTY_NOTICES.md`.
+- [x] Keep private browsing protected by default without persisting private site exceptions.
+- [x] Add private-session-only site exceptions; clear them when the final private tab closes, the task finishes, or the process dies.
+- [x] Add a confirmed Clear private session action in More; close every private page session before the incognito keeper and clear temporary private permissions, content-protection exceptions, pending download consent, and unfinished private staging data.
+- [x] Keep private cookies and site data inaccessible to the persistent Settings manager; use whole-session clearing rather than selective private-data controls (ADR 0021).
+- [x] Add profile-scoped site-data inventory and per-site clear actions using Cefrium's profile API.
+- [x] Add per-site cookie inspection/deletion through Cefrium's experimental profile cookie manager; display metadata only, never cookie values.
+- [x] Keep website permission decisions profile-scoped; private decisions are ephemeral.
 - [ ] Audit per-profile website permissions and Android runtime prerequisites.
 - [ ] Audit EasyList/EasyPrivacy loading and profile-specific protection exceptions.
-- [ ] Preserve private-session-only permission and protection decisions.
+- [ ] Preserve private-session-only permission and protection decisions during any session-manager or profile changes.
 - [ ] Preserve normal-profile site-data inventory and cookie metadata-only inspection; never expose cookie values.
 - [ ] Keep private site data out of persistent inventory and provide whole-session clearing only.
 - [ ] Review network paths, DNS, redirects, downloads, media processing, and background jobs for profile isolation/privacy leakage.
-- [ ] Do not add Arti, Orbot, a bundled daemon, Tor settings, or Tor-specific code in this reset.
+- [ ] Final privacy, filtering, and isolation verification in Stage 8.
 
-## Stage 9 — Advanced browsing and customization
-**Status: Existing source candidate; revised integration pending**
+**Exit criteria:** Privacy controls work as documented without unnecessarily breaking ordinary sites, leaking profile data, or persisting private-session state.
 
-- [ ] Audit and retain split view using the shared tab collection.
+## Stage 6 — Media and downloads
+
+**Status: Cefrium download coordination, media-session bridge, and libtorrent4j torrent foundation exist in source; Rust transfer engine and shared acceleration are not implemented**
+
+### Existing browser downloads and file publishing
+- [x] Define engine-neutral download request, progress, and profile-record contracts.
+- [x] Implement Cefrium download decision handoff and Kotlin process-owned download coordination.
+- [x] Support public Downloads default and per-download Android document-picker destination.
+- [x] Use app-specific staging and MediaStore/SAF publishing without broad storage permissions.
+- [x] Support process-owned profile observation, persistent-profile restore, and independent download lifecycle.
+- [x] Add download list and pause/resume/cancel/remove controls.
+- [ ] Audit current `BrowserDownloadCoordinator`, Cefrium download callback, staging, and `DownloadFileStore` behavior before changing transfer ownership.
+- [ ] Preserve Kotlin ownership of destination selection, staging paths, MediaStore/SAF publishing, download records, and Android lifecycle coordination.
+- [ ] Preserve normal/private download rules, profile ownership, interrupted-download recovery, and staging cleanup.
+- [ ] Verify normal and private downloads, interrupted/resumed downloads, storage-provider behavior, and process restart in Stage 8.
+
+### Rust regular HTTP/HTTPS transfer engine
+- [x] Define the initial Rust HTTP request contract with explicit profile and operation identity.
+- [x] Add asynchronous HTTP GET/HEAD transport with bounded redirects and URL/header validation.
+- [x] Set 15-second connect timeout, 60-second response-header deadline, and 30-second body inactivity timeout.
+- [x] Make response streaming cancellable while awaiting network data, using 100-millisecond cancellation polling.
+- [x] Keep TLS certificate verification enabled by default; reject URL credentials and caller-supplied Cookie/Authorization headers; do not persist cookies, credentials, or response cache.
+- [x] Add JNI HTTP GET/HEAD entry points, response status/final URL, streamed chunk reads, cancellation by profile/operation identity while opening, handle-based cancellation after opening, and explicit close.
+- [x] Use one lazily initialized process-level Tokio runtime shared by native HTTP operations, with two async worker threads; do not create a runtime per operation.
+- [ ] Define and implement profile-scoped cookie/authentication handling before supporting authenticated browser downloads.
+- [ ] Verify Android trust-store/user-certificate and proxy-policy compatibility.
+- [ ] Connect the Rust transfer engine to the existing Cefrium-to-Kotlin download request flow without breaking browser session/authentication behavior.
+- [ ] Implement single-stream HTTP transfer as the safe baseline.
+- [ ] Add optional segmented HTTP Range downloading with bounded parallel requests, validator/length checks, safe assembly, and automatic single-stream fallback.
+- [ ] Add structured progress events with throttling/coalescing; avoid per-chunk UI callbacks and unbounded queues.
+- [ ] Implement transfer-level cancellation, pause/resume boundaries, retry policy, and deterministic cleanup.
+- [ ] Keep browser page networking inside Chromium; Rust networking is for explicitly routed native operations such as downloads.
+
+### Shared download acceleration
+- [ ] Add one shared **Download Acceleration** setting in Settings → Downloads.
+- [ ] When enabled, tune regular HTTP segment concurrency and torrent peer/connection/piece concurrency independently through their respective engines.
+- [ ] When disabled, use single-stream regular downloads and conservative/default torrent concurrency.
+- [ ] Use safe single-stream fallback when HTTP Range requests are unsupported or response validators/lengths cannot safely support segmented assembly.
+- [ ] Do not duplicate torrent piece scheduling with the HTTP segment downloader.
+
+### Torrent engine and Android background execution
+- [x] Select libtorrent4j as the isolated native torrent engine; support magnet links and .torrent files across configured Android ABIs.
+- [x] Define seeding policy: disabled by default; when enabled, stop at the first enabled limit (default ratio 1.0 or 60 minutes). Both limits are independently configurable; at least one must remain enabled (ADR 0022).
+- [x] Add folder-preserving torrent destination publishing to MediaStore Downloads or a user-selected SAF folder; automatically publish completed payloads while retaining staging for seeding.
+- [x] Add magnet-link entry from the address field and Android VIEW intents; add `.torrent` file selection and Android share/open intents.
+- [x] Add torrent records to the Downloads list with progress, pause/resume, remove, and per-torrent destination-folder selection.
+- [x] Add durable app-private torrent records, imported `.torrent` metadata copies, per-torrent staging directories, and destination-tree persistence.
+- [x] Implement app-owned libtorrent session ownership, asynchronous magnet and `.torrent` addition, alert-driven status snapshots, and pause/resume/remove engine controls.
+- [x] Persist libtorrent fast-resume bytes and magnet metadata; request saves when paused or the app backgrounds, and restore active transfers on browser startup.
+- [x] Enforce seeding disabled-by-default and configured ratio/time limits in the torrent engine; normal peer uploads during download remain unaffected.
+- [x] Add Android 14+ user-initiated data-transfer jobs with required network and job notification; schedule only from visible user actions and fall back to a data-sync foreground service if scheduling fails.
+- [x] Add Android 10–13 data-sync foreground-service fallback; pause transfers and request resume data when the system stops execution.
+- [x] Handle Android 15+ data-sync foreground-service timeout by pausing transfers and stopping the service promptly.
+- [ ] Audit and retain/adapt libtorrent4j integration, native ABI packaging, torrent store, fast-resume, and background scheduling.
+- [ ] Keep torrent engine state and native handles behind the torrent contract.
+- [ ] Preserve magnet and .torrent ingestion, folder-preserving publishing, and pause/resume/remove behavior.
+- [ ] Preserve seeding disabled by default and configured ratio/time limits.
+- [ ] Keep Android background execution bounded and compliant; do not promise indefinite background execution.
+- [ ] Verify torrent ingestion, folder publishing, native session lifecycle, fast-resume, seeding enforcement, and process-death recovery in Stage 8.
+- [ ] Verify JobScheduler/foreground-service execution, notification behavior, system stops, and process recovery on API 29–35+ in Stage 8.
+
+### Media and playlist processing
+- [x] Keep browser audio/video playback and Android media-session integration inside Chromium/Cefrium.
+- [ ] Use Rust for media/stream manifest and playlist processing where required; do not silently add a second player or stream-extraction behavior.
+- [ ] Preserve existing browser playback behavior and system media controls.
+- [ ] Verify media-session and any approved playlist/manifest processing in Stage 8.
+
+**Exit criteria:** Regular downloads, torrent transfers, media integration, destination publishing, acceleration behavior, and Android background execution are implemented behind clear ownership boundaries and ready for consolidated verification.
+
+## Stage 7 — Advanced capabilities
+
+**Status: Existing customization foundation is present; split-window and advanced tab work require audit/integration; Tor deferred**
+
+- [ ] Implement split-window browsing using the single shared tab collection.
 - [ ] Preserve per-tab profile identity and independent navigation in both panes.
 - [ ] Audit tab reordering, close-other-tabs, and split-pair persistence.
+- [ ] Preserve normal/private tab behavior and existing session-manager resource limits.
 - [ ] Preserve per-profile appearance and toolbar customization.
+- [ ] Add further advanced browser controls only where they fit the established architecture and user-approved scope.
 - [ ] Complete premium motion polish without transforming Chromium surfaces or adding continuous effects.
+- [ ] Verify split-window navigation, Activity/process lifecycle, renderer failure, profile isolation, and memory use in Stage 8.
+- [ ] Tor routing remains deferred and excluded from this implementation pass; no Tor implementation tasks are authorized by this roadmap.
 
-## Stage 10 — Consolidated verification and release
-**Status: Not started; intentionally blocked until all implementation stages are complete**
+**Exit criteria:** Advanced tab and split-window features work with shared tab/profile ownership and do not exceed the agreed browser resource budget.
 
-- [ ] Build verification for Android and Rust toolchains/ABIs.
-- [ ] Browser-engine integration, process lifecycle, Activity recreation, and renderer recovery.
-- [ ] Profile isolation across cookies, storage, history, permissions, Rust networking, downloads, temporary files, and deletion.
-- [ ] Regular download cases: single stream, segmented range, unsupported range, invalid/missing validators, changed content, cancellation, pause/resume, disk-full, and publication failure.
-- [ ] Torrent cases: magnet/file ingestion, peer concurrency, acceleration on/off, fast-resume, seeding limits, publication, and Android background restrictions.
-- [ ] Media-session and playlist/stream processing verification.
-- [ ] Split-window navigation, lifecycle, renderer failure, and memory verification.
-- [ ] Security/privacy and network-leak review; dependency/license review; supported-device compatibility.
-- [ ] CPU, RAM, startup, transfer throughput, thermal, and battery profiling.
-- [ ] Update completion statuses from observed results, not source presence alone.
+## Stage 8 — Optimization, consolidated verification, and release
+
+**Status: Not started; intentionally blocked until Stages 0–7 implementation and audits are complete**
+
+### Build and integration verification
+- [ ] Build verification for Android and Rust toolchains/ABIs, including all configured Android ABIs.
+- [ ] Verify Gradle/cargo-ndk integration, native library packaging/loading, direct JNI symbol compatibility, and Rust dependency resolution.
+- [ ] Verify Cefrium artifact resolution, adapter integration, Activity recreation, process lifecycle, private keeper behavior, and renderer recovery.
+- [ ] Verify Android compatibility on the agreed supported API/device range.
+
+### Functional, lifecycle, and isolation verification
+- [ ] Verify core navigation, search-provider persistence, bookmarks, history, tab restoration, and renderer recovery.
+- [ ] Verify profile isolation across cookies, storage, service workers, history, permissions, Rust networking, downloads, temporary files, and profile deletion.
+- [ ] Verify private-session lifecycle, whole-session clearing, private download consent/staging, and absence of persistent private metadata.
+- [ ] Verify permissions, content filtering, site exceptions, site-data inventory, and cookie metadata-only inspection.
+
+### Download and torrent verification
+- [ ] Verify regular downloads: single stream, segmented range, unsupported range, invalid/missing validators, changed content, redirects, cancellation, pause/resume, retry, disk-full, process death, and publication failure.
+- [ ] Verify authenticated and unauthenticated download behavior, Android trust store, user certificates, proxy behavior, and safe Cefrium fallback/ownership boundaries.
+- [ ] Verify acceleration on/off and independent HTTP/torrent concurrency behavior.
+- [ ] Verify torrent magnet/file ingestion, peer concurrency, fast-resume, seeding limits, folder publishing, and Android background restrictions.
+- [ ] Verify JobScheduler/foreground-service execution, notification behavior, system stops, and process recovery on API 29–35+.
+
+### Media, advanced features, security, and performance
+- [ ] Verify Chromium media-session integration and approved Rust playlist/manifest processing.
+- [ ] Verify split-window navigation, lifecycle, renderer failure, profile isolation, and memory budget.
+- [ ] Complete security/privacy and network-leak review.
+- [ ] Complete dependency/license review and update third-party notices.
+- [ ] Profile CPU, RAM, startup, page-load, transfer throughput, thermal behavior, and battery use.
+- [ ] Update every completion status from observed results, not source presence alone.
+- [ ] Complete release packaging and release documentation only after verification passes.
+
+**Exit criteria:** A stable release candidate meets documented functional, performance, compatibility, privacy, security, and lifecycle requirements. No feature is marked complete solely because source code exists.
 
 ## Working rules
 
-- Inspect exact source before every implementation change.
-- Prefer one consolidated, carefully scoped implementation pass over many small patches.
-- Preserve established behavior unless the revised architecture requires a change; explain why.
-- Use direct JNI as the shared Kotlin–Rust bridge standard across projects; do not substitute UniFFI without explicit approval.
-- Keep source, ADRs, architecture, roadmap, and changelog synchronized.
-- Do not run builds or tests until Stage 10.
+- Inspect exact current source before every implementation change.
+- Preserve the original product requirements and established behavior unless a revised architecture requires a change; explain the reason.
+- Prefer minimal, evidence-based changes over speculative abstractions.
+- Keep Kotlin responsible for Android UI/platform lifecycle, tabs, profile registry, Android APIs, and browser-engine adaptation.
+- Keep Rust platform-independent where practical; use direct JNI for Kotlin–Rust communication. Do not substitute UniFFI without explicit approval.
+- Keep Cefrium types inside the engine adapter and browser page networking/playback inside Chromium unless an explicitly approved integration changes that boundary.
+- Preserve one shared tab collection and explicit profile ownership; never use a global mutable active-profile value in Rust.
+- Keep the shared Download Acceleration setting user-facing and let HTTP and torrent engines apply it through their own concurrency models.
+- Retain libtorrent4j unless measured evidence supports replacing it.
+- Do not add Tor during this implementation pass.
+- Keep source, ADRs, architecture, roadmap, changelog, and third-party notices synchronized.
+- Do not run builds or tests until Stage 8.
 - Do not mark a feature complete based only on source implementation.
