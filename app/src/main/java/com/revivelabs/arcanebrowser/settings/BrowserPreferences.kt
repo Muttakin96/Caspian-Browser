@@ -71,6 +71,31 @@ class BrowserPreferences(context: Context) {
         preferences.edit().putBoolean(compactToolbarKey(profileId), compact).apply()
     }
 
+    fun torrentSeedingEnabled(): Boolean = preferences.getBoolean(KEY_TORRENT_SEEDING, false)
+    fun setTorrentSeedingEnabled(enabled: Boolean) {
+        preferences.edit().putBoolean(KEY_TORRENT_SEEDING, enabled).apply()
+    }
+
+    fun torrentSeedRatioEnabled(): Boolean = preferences.getBoolean(KEY_TORRENT_RATIO_ENABLED, true)
+    fun setTorrentSeedRatioEnabled(enabled: Boolean) {
+        preferences.edit().putBoolean(KEY_TORRENT_RATIO_ENABLED, enabled).apply()
+    }
+
+    fun torrentSeedRatioLimit(): Float = preferences.getFloat(KEY_TORRENT_RATIO, 1.0f)
+    fun setTorrentSeedRatioLimit(value: Float) {
+        preferences.edit().putFloat(KEY_TORRENT_RATIO, value.coerceIn(0.1f, 10.0f)).apply()
+    }
+
+    fun torrentSeedTimeEnabled(): Boolean = preferences.getBoolean(KEY_TORRENT_TIME_ENABLED, true)
+    fun setTorrentSeedTimeEnabled(enabled: Boolean) {
+        preferences.edit().putBoolean(KEY_TORRENT_TIME_ENABLED, enabled).apply()
+    }
+
+    fun torrentSeedTimeLimitMinutes(): Int = preferences.getInt(KEY_TORRENT_TIME_MINUTES, 60)
+    fun setTorrentSeedTimeLimitMinutes(value: Int) {
+        preferences.edit().putInt(KEY_TORRENT_TIME_MINUTES, value.coerceIn(1, 1440)).apply()
+    }
+
     fun removeProfile(profileId: String) {
         preferences.edit()
             .remove(searchKey(profileId)).remove(paletteKey(profileId)).remove(accentKey(profileId))
@@ -89,6 +114,11 @@ class BrowserPreferences(context: Context) {
     private companion object {
         const val PREFERENCES_FILE = "arcane_preferences"
         const val KEY_SEARCH_ENGINE = "search_engine"
+        const val KEY_TORRENT_SEEDING = "torrent_seeding_enabled"
+        const val KEY_TORRENT_RATIO_ENABLED = "torrent_seed_ratio_enabled"
+        const val KEY_TORRENT_RATIO = "torrent_seed_ratio"
+        const val KEY_TORRENT_TIME_ENABLED = "torrent_seed_time_enabled"
+        const val KEY_TORRENT_TIME_MINUTES = "torrent_seed_time_minutes"
         const val DEFAULT_PROFILE = "default"
     }
 }
