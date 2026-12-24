@@ -4,6 +4,7 @@ import android.app.Application
 import com.revivelabs.arcanebrowser.engine.BrowserSessionManager
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
 import com.revivelabs.arcanebrowser.engine.cefrium.CefriumBrowserEngine
+import com.revivelabs.arcanebrowser.downloads.BrowserDownloadCoordinator
 import com.revivelabs.arcanebrowser.tabs.TabWorkspace
 import com.revivelabs.arcanebrowser.storage.BrowserPermissionStore
 import java.util.concurrent.ExecutorService
@@ -31,5 +32,14 @@ class ArcaneApplication : Application() {
 
     val browserPermissionStore: BrowserPermissionStore by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         BrowserPermissionStore(this)
+    }
+
+    val downloadCoordinator: BrowserDownloadCoordinator by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        BrowserDownloadCoordinator(this, browserSessions, downloadExecutor)
+    }
+
+    override fun onCreate() {
+        super.onCreate()
+        downloadCoordinator
     }
 }
