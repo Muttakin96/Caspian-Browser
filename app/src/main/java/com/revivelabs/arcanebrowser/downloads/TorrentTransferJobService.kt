@@ -38,7 +38,7 @@ class TorrentTransferJobService : JobService() {
             params,
             NOTIFICATION_ID,
             buildNotification(),
-            JOB_END_NOTIFICATION_POLICY_DETACH
+            JOB_END_NOTIFICATION_POLICY_REMOVE
         )
 
         val app = application as ArcaneApplication
