@@ -67,7 +67,7 @@ class MainActivity : AppCompatActivity() {
         sessions = app.browserSessions
         preferences = BrowserPreferences(this)
         dataStore = BrowserDataStore(this)
-        permissionStore = BrowserPermissionStore(this)
+        permissionStore = app.browserPermissionStore
         browserScreen = findViewById(R.id.browser_screen)
         tabOverview = findViewById(R.id.tab_overview)
         tabGrid = findViewById(R.id.tab_grid)
@@ -517,7 +517,7 @@ class MainActivity : AppCompatActivity() {
         request: BrowserPermissionRequest,
         tab: BrowserTab
     ) {
-        val decisions = request.permissions.map {
+        if (request.permissions.isEmpty()) {\n            request.deny()\n            return\n        }\n        val decisions = request.permissions.map {
             permissionStore.decision(tab.profileId, tab.isPrivate, request.origin, it)
         }
         if (decisions.any { it == BrowserPermissionDecision.BLOCK }) {
@@ -562,35 +562,54 @@ class MainActivity : AppCompatActivity() {
             request.deny()
             return
         }
-        val required = buildList {
-            request.permissions.forEach { permission ->
-                when (permission) {
-                    BrowserPermissionType.CAMERA -> add(android.Manifest.permission.CAMERA)
-                    BrowserPermissionType.MICROPHONE -> add(android.Manifest.permission.RECORD_AUDIO)
-                    BrowserPermissionType.GEOLOCATION -> {
-                        add(android.Manifest.permission.ACCESS_FINE_LOCATION)
-                        add(android.Manifest.permission.ACCESS_COARSE_LOCATION)
-                    }
-                    BrowserPermissionType.NOTIFICATIONS -> {
-                        if (Build.VERSION.SDK_INT >= 33) {
-                            add(android.Manifest.permission.POST_NOTIFICATIONS)
-                        }
-                    }
-                    BrowserPermissionType.NFC -> add(android.Manifest.permission.NFC)
-                    BrowserPermissionType.CLIPBOARD_READ,
-                    BrowserPermissionType.OTHER -> Unit
-                }
-            }
-        }.distinct()
-        val missing = required.filter {
-            checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
-        }
+        val missing = missingAndroidPermissions(request)
         if (missing.isEmpty()) {
             completeWebsitePermission(request, tab, persist)
         } else {
             pendingOsPermission = PendingWebsitePermission(request, tab, persist)
             requestPermissions(missing.toTypedArray(), WEBSITE_PERMISSION_REQUEST)
         }
+    }
+
+    private fun missingAndroidPermissions(
+        request: BrowserPermissionRequest
+    ): List<String> {
+        val missing = mutableListOf<String>()
+        request.permissions.forEach { permission ->
+            when (permission) {
+                BrowserPermissionType.CAMERA -> {
+                    if (checkSelfPermission(android.Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+                        missing += android.Manifest.permission.CAMERA
+                    }
+                }
+                BrowserPermissionType.MICROPHONE -> {
+                    if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                        missing += android.Manifest.permission.RECORD_AUDIO
+                    }
+                }
+                BrowserPermissionType.GEOLOCATION -> {
+                    val hasFine = checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                    val hasCoarse = checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                    if (!hasFine && !hasCoarse) {
+                        missing += android.Manifest.permission.ACCESS_FINE_LOCATION
+                        missing += android.Manifest.permission.ACCESS_COARSE_LOCATION
+                    }
+                }
+                BrowserPermissionType.NOTIFICATIONS -> {
+                    if (Build.VERSION.SDK_INT >= 33 &&
+                        checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                    ) missing += android.Manifest.permission.POST_NOTIFICATIONS
+                }
+                BrowserPermissionType.NFC -> {
+                    if (checkSelfPermission(android.Manifest.permission.NFC) != PackageManager.PERMISSION_GRANTED) {
+                        missing += android.Manifest.permission.NFC
+                    }
+                }
+                BrowserPermissionType.CLIPBOARD_READ,
+                BrowserPermissionType.OTHER -> Unit
+            }
+        }
+        return missing.distinct()
     }
 
     private fun completeWebsitePermission(
