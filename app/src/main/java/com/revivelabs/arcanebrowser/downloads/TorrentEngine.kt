@@ -94,7 +94,10 @@ class TorrentEngine(
             session.start()
             session.addListener(alerts)
             started = true
-            store.records().filter { record ->\n                record.state !in setOf("COMPLETED", "PAUSED", "ERROR") &&\n                    (record.state != "SEEDING" || preferences.torrentSeedingEnabled())\n            }.forEach(::queueAdd)
+            store.records().filter { record ->
+                record.state !in setOf("COMPLETED", "PAUSED", "ERROR") &&
+                    (record.state != "SEEDING" || preferences.torrentSeedingEnabled())
+            }.forEach(::queueAdd)
         }
     }
 
