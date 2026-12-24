@@ -19,6 +19,23 @@ The contract must not assume Cefrium-specific classes, lifecycle behavior, stora
 
 Future engines must be evaluated on capabilities, Android compatibility, web compatibility, performance, security, licensing, and maintenance. No future engine is preselected.
 
+## UI technology
+
+The initial UI direction is native Android Views with XML layouts, consistent with the established approach in the user's Android projects. Jetpack Compose is not included in the initial stack. Custom visual components and animations should be implemented with native Views where practical, without introducing unnecessary rendering or lifecycle complexity.
+
+## Proposed initial source organization
+
+Start with one Android application module and organize code by responsibility. This is a package layout, not a commitment to create a separate Gradle module for every feature:
+
+- `app`: application setup and dependency wiring.
+- `browser`: browser-level state and navigation coordination.
+- `engine/api`: application-owned engine contracts and capability definitions.
+- `engine/cefrium`: Cefrium adapter implementation.
+- `tabs`, `profiles`, `bookmarks`, `history`, `downloads`, `privacy`, `settings`, `storage`: feature and data responsibilities.
+- `ui`: screens, reusable Views, XML layouts, and presentation resources.
+
+Extract Gradle modules only when a concrete dependency, build-time, or isolation benefit is established.
+
 ## Candidate responsibility areas
 
 These are responsibility areas, not a finalized Gradle module list:
