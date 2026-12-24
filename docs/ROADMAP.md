@@ -110,7 +110,8 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Record the default-on, profile-scoped filtering policy in ADR 0019.
 - [ ] Add filter-list license/attribution notices to the app's open-source notices before release.
 - [x] Keep private browsing protected by default without persisting private site exceptions.
-- [ ] Add private-session-only site exceptions and complete private privacy controls.
+- [x] Add private-session-only site exceptions; clear them when the final private tab closes, the task finishes, or the process dies.
+- [ ] Complete remaining private privacy controls and final privacy UX.
 - [x] Add profile-scoped site-data inventory and per-site clear actions using Cefrium's profile API.
 - [x] Add per-site cookie inspection/deletion through Cefrium's experimental profile cookie manager; display metadata only, never cookie values.
 - [x] Profile-scoped website permission decisions; private decisions are ephemeral.
