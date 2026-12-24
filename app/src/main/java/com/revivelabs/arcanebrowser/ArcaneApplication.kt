@@ -78,6 +78,9 @@ class ArcaneApplication : Application() {
 
     val torrentEngine: TorrentEngine by torrentEngineDelegate
 
+    fun torrentSnapshot(id: String) =
+        if (torrentEngineDelegate.isInitialized()) torrentEngineDelegate.value.snapshot(id) else null
+
     fun saveTorrentResumeDataIfStarted() {
         if (torrentEngineDelegate.isInitialized()) torrentEngineDelegate.value.saveAllResumeData()
     }
