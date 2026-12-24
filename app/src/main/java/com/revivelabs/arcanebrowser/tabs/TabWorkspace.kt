@@ -78,6 +78,17 @@ class TabWorkspace(context: Context, private val selectedProfileId: () -> String
         persist()
     }
 
+    fun moveTab(id: String, offset: Int): Boolean {
+        val from = tabs.indexOfFirst { it.id == id }
+        if (from < 0 || offset == 0) return false
+        val to = (from + offset).coerceIn(0, tabs.lastIndex)
+        if (from == to) return false
+        val tab = tabs.removeAt(from)
+        tabs.add(to, tab)
+        persist()
+        return true
+    }
+
     fun setSplitTabs(firstId: String, secondId: String): Boolean {
         if (firstId == secondId) return false
         val first = tabs.firstOrNull { it.id == firstId } ?: return false
