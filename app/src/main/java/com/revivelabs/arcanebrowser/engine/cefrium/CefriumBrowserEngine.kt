@@ -1,6 +1,7 @@
 package com.revivelabs.arcanebrowser.engine.cefrium
 
 import android.app.Activity
+import android.net.Uri
 import com.cefrium.CefriumBrowser
 import com.cefrium.CefriumProfile
 import com.revivelabs.arcanebrowser.settings.BrowserPreferences
@@ -92,17 +93,33 @@ class CefriumBrowserEngine(private val preferences: BrowserPreferences) : Browse
     }
 
     override fun listCookies(profileId: String, siteUrl: String, callback: (List<BrowserCookie>) -> Unit) {
-        resolveProfile(profileId, false).cookieManager.getCookies(siteUrl.toCookieUrl()) { cookies ->
-            callback(cookies.map { it.toBrowserCookie() })
+        val host = siteUrl.toCookieUri().host.orEmpty().lowercase()
+        resolveProfile(profileId, false).cookieManager.getCookies(null) { cookies ->
+            callback(cookies.filter { cookie ->
+                val domain = cookie.getDomain().removePrefix(".").lowercase()
+                host == domain || host.endsWith(".$domain")
+            }.map { it.toBrowserCookie() })
         }
     }
 
-    override fun deleteCookies(profileId: String, siteUrl: String, name: String, callback: (Int) -> Unit) {
-        resolveProfile(profileId, false).cookieManager.removeCookies(siteUrl.toCookieUrl(), name, callback)
+    override fun deleteCookie(
+        profileId: String,
+        siteUrl: String,
+        cookie: BrowserCookie,
+        callback: (Int) -> Unit
+    ) {
+        val base = siteUrl.toCookieUri()
+        val scheme = if (cookie.isSecure) "https" else base.scheme ?: "https"
+        val cookieUrl = base.buildUpon()
+            .scheme(scheme)
+            .encodedPath(cookie.path.ifBlank { "/" })
+            .build()
+            .toString()
+        resolveProfile(profileId, false).cookieManager.removeCookies(cookieUrl, cookie.name, callback)
     }
 
-    private fun String.toCookieUrl(): String =
-        if (contains("://")) this else "https://$this"
+    private fun String.toCookieUri(): Uri =
+        Uri.parse(if (contains("://")) this else "https://$this")
 
     private fun CefriumCookie.toBrowserCookie() = BrowserCookie(
         name = getName(),
