@@ -1,0 +1,118 @@
+package com.revivelabs.arcanebrowser.engine.cefrium
+
+import android.app.Activity
+import android.view.View
+import android.view.ViewGroup
+import com.cefrium.CefriumBrowser
+import com.cefrium.CefriumChromeClient
+import com.cefrium.CefriumNavigationClient
+import com.revivelabs.arcanebrowser.engine.api.BrowserNavigationState
+import com.revivelabs.arcanebrowser.engine.api.BrowserSession
+import com.revivelabs.arcanebrowser.engine.api.BrowserSessionListener
+
+/** Surface-mode Cefrium session. All calls and callbacks are UI-thread confined. */
+internal class CefriumBrowserSession(
+    private val browser: CefriumBrowser,
+    private val listener: BrowserSessionListener
+) : BrowserSession {
+    private var hostActivity: Activity? = null
+    private var surface = browser.surfaceContainer
+    private var closed = false
+
+    override val view: View
+        get() = surface
+
+    init {
+        browser.setNavigationClient(object : CefriumNavigationClient {
+            override fun onUrlChanged(browser: CefriumBrowser, url: String) {
+                publishNavigationState()
+            }
+
+            override fun onLoadStart(browser: CefriumBrowser, url: String) {
+                listener.onLoadStarted(url)
+                publishNavigationState(isLoading = true)
+            }
+
+            override fun onLoadingStateChanged(
+                browser: CefriumBrowser,
+                loading: Boolean,
+                canGoBack: Boolean,
+                canGoForward: Boolean
+            ) {
+                val url = browser.url.orEmpty()
+                publishNavigationState(loading, canGoBack, canGoForward)
+                if (!loading && url.isNotEmpty()) listener.onLoadFinished(url)
+            }
+
+            override fun onProgressChanged(browser: CefriumBrowser, percent: Int) {
+                listener.onLoadProgressChanged(percent)
+            }
+
+            override fun onLoadError(
+                browser: CefriumBrowser,
+                error: com.cefrium.CefriumLoadError
+            ) {
+                listener.onLoadFailed(
+                    error.failedUrl.orEmpty(),
+                    error.errorCode,
+                    error.description.orEmpty()
+                )
+            }
+        })
+        browser.setChromeClient(object : CefriumChromeClient {
+            override fun onTitleChanged(browser: CefriumBrowser, title: String) {
+                listener.onPageTitleChanged(title)
+            }
+        })
+    }
+
+    override fun attachToHost(activity: Activity): View {
+        check(!closed) { "Browser session is closed" }
+        val previousActivity = hostActivity
+        if (previousActivity != null && previousActivity !== activity) {
+            browser.moveToActivity(activity)
+            surface = browser.surfaceContainer
+        }
+        (surface.parent as? ViewGroup)?.removeView(surface)
+        hostActivity = activity
+        return surface
+    }
+
+    override fun detachFromHost() {
+        if (closed) return
+        (surface.parent as? ViewGroup)?.removeView(surface)
+        hostActivity = null
+    }
+
+    override fun loadUrl(url: String) = browser.loadUrl(url)
+    override fun goBack() = browser.goBack()
+    override fun goForward() = browser.goForward()
+    override fun reload() = browser.reload()
+    override fun stopLoading() = browser.stopLoading()
+    override fun canGoBack(): Boolean = browser.canGoBack()
+    override fun canGoForward(): Boolean = browser.canGoForward()
+    override fun onHostPause() = browser.onPause()
+    override fun onHostResume() = browser.onResume()
+
+    override fun close() {
+        if (closed) return
+        detachFromHost()
+        browser.close()
+        closed = true
+    }
+
+    private fun publishNavigationState(
+        loading: Boolean = browser.progress < 100,
+        canGoBack: Boolean = browser.canGoBack(),
+        canGoForward: Boolean = browser.canGoForward()
+    ) {
+        listener.onNavigationStateChanged(
+            BrowserNavigationState(
+                url = browser.url.orEmpty(),
+                canGoBack = canGoBack,
+                canGoForward = canGoForward,
+                isLoading = loading
+            )
+        )
+    }
+}
