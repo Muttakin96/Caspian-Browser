@@ -613,7 +613,8 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             Intent.ACTION_SEND -> {
-                @Suppress("DEPRECATION")\n                val uri = incoming.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri ?: return
+                @Suppress("DEPRECATION")
+                val uri = incoming.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri ?: return
                 importTorrentFile(uri)
             }
         }
@@ -661,9 +662,11 @@ class MainActivity : AppCompatActivity() {
             val progress = if (record.totalBytes > 0) {
                 " · ${(record.receivedBytes * 100 / record.totalBytes).coerceIn(0, 100)}%"
             } else ""
-            "$name\\n${record.state.lowercase().replace('_', ' ')}$progress"
+            "$name\
+${record.state.lowercase().replace('_', ' ')}$progress"
         } + torrents.map { record ->
-            "${record.name}\\nTorrent · ${record.state.lowercase().replace('_', ' ')}"
+            "${record.name}\
+Torrent · ${record.state.lowercase().replace('_', ' ')}"
         }
         AlertDialog.Builder(this)
             .setTitle(R.string.downloads)
@@ -793,7 +796,8 @@ class MainActivity : AppCompatActivity() {
         }
         AlertDialog.Builder(this)
             .setTitle(title)
-            .setItems(pages.map { "${it.title}\n${it.url}" }.toTypedArray()) { _, index ->
+            .setItems(pages.map { "${it.title}
+${it.url}" }.toTypedArray()) { _, index ->
                 navigateToUrl(pages[index].url)
             }
             .setNegativeButton(android.R.string.cancel, null)
