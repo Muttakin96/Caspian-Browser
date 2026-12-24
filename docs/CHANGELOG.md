@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-24 — Direct JNI bootstrap
+
+- Added a separate `arcane-jni` Rust `cdylib` crate depending on the platform-independent `arcane-core` crate.
+- Added a minimal JNI compatibility handshake exposing the native API version and core identifier.
+- Added the matching Kotlin `NativeCoreBridge` and asynchronous `NativeCoreRuntime` startup check.
+- Connected native initialization to `ArcaneApplication` using a short-lived background thread; existing browser startup remains independent of native availability.
+- Pinned the Rust toolchain and cargo-ndk version; added Gradle integration to build and package arm64-v8a, armeabi-v7a, and x86_64 shared libraries.
+- Added generated native output and Cargo build artifacts to Git ignore rules.
+- Updated architecture, roadmap, and build prerequisites. This is source-level integration only; no builds or tests were run.
+
 ## 2026-12-24 — Architecture reset
 
 - Began an architectural reset after identifying that the original baseline omitted the user's explicit Rust requirement.
