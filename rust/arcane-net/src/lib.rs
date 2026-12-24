@@ -14,6 +14,7 @@ use reqwest::redirect::Policy;
 use reqwest::Url;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
+const READ_TIMEOUT: Duration = Duration::from_secs(30);
 const MAX_REDIRECTS: usize = 10;
 const MAX_URL_BYTES: usize = 8 * 1024;
 const MAX_HEADERS: usize = 64;
@@ -91,6 +92,7 @@ impl HttpTransport {
     pub fn new() -> Result<Self, NetworkError> {
         let client = Client::builder()
             .connect_timeout(CONNECT_TIMEOUT)
+            .read_timeout(READ_TIMEOUT)
             .redirect(Policy::limited(MAX_REDIRECTS))
             .build()
             .map_err(|_| NetworkError::Transport)?;
@@ -98,7 +100,7 @@ impl HttpTransport {
     }
 
     /// Executes one profile-correlated request. The response body checks cancellation
-    /// before each blocking read; an in-flight socket read is bounded by the transport.
+    /// before each blocking read; socket reads have a 30-second inactivity timeout.
     pub fn execute(
         &self,
         request: OperationRequest<HttpRequestInput>,
@@ -210,7 +212,7 @@ fn validate_header(header: &HttpHeader) -> Result<(HeaderName, HeaderValue), Net
     ) {
         return Err(NetworkError::InvalidHeader);
     }
-    let value = HeaderValue::from_str(&header.value)
+    let value = HeaderValue::from_bytes(header.value.as_bytes())
         .map_err(|_| NetworkError::InvalidHeader)?;
     Ok((name, value))
 }
