@@ -13,7 +13,7 @@
 
 ## Engine boundary
 
-Cefrium is the selected initial engine. It must be integrated behind a browser-engine contract owned by the application architecture.
+Cefrium is the selected initial engine. The verified current candidate is `0.23.0`, published through `https://maven.cefrium.com`. Pin the SDK and its Gradle plugin to the same version. Its documented baseline is JDK 25, Gradle 9.7.1, AGP 9.4, `compileSdk 37`, and `minSdk 29`. Supported ABIs are `arm64-v8a`, `armeabi-v7a`, and `x86_64`. Recheck the official requirements before upgrading. Cefrium remains pre-1.0, so its public API may change between minor releases. It must be integrated behind a browser-engine contract owned by the application architecture.
 
 The contract must not assume Cefrium-specific classes, lifecycle behavior, storage formats, or capabilities as universal browser concepts. Engine-specific behavior belongs inside the Cefrium adapter or an explicitly capability-gated extension.
 
