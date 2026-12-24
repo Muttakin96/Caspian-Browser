@@ -4,5 +4,5 @@ package com.revivelabs.arcanebrowser.engine.api
 data class BrowserSiteData(
     val site: String,
     val storageBytes: Long,
-    val cookieCount: Int
+    val cookieCount: Long
 )
