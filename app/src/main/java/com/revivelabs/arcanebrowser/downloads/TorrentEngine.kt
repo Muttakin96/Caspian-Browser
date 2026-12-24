@@ -54,6 +54,7 @@ class TorrentEngine(
 
     private val session = SessionManager()
     private val handles = ConcurrentHashMap<String, TorrentHandle>()
+    private val latestSnapshots = ConcurrentHashMap<String, TorrentSnapshot>()
     private val recordsByPath = ConcurrentHashMap<String, String>()
     private val pausedIds = ConcurrentHashMap.newKeySet<String>()
     private val pausedStates = ConcurrentHashMap<String, String>()
@@ -90,7 +91,7 @@ class TorrentEngine(
         }
     }
 
-    fun setListener(value: Listener?) {
+    fun snapshot(id: String): TorrentSnapshot? = latestSnapshots[id]\n\n    fun setListener(value: Listener?) {
         listener = value
         if (value != null) worker.execute(::publishSnapshots)
     }
@@ -191,6 +192,7 @@ class TorrentEngine(
             pausedIds -= recordId
             pausedStates.remove(recordId)
             persistedStates.remove(recordId)
+            latestSnapshots.remove(recordId)
             recordsByPath.entries.removeAll { it.value == recordId }
             store.remove(recordId, deletePayload)
             publishSnapshots()
@@ -302,6 +304,7 @@ class TorrentEngine(
                     uploadBytesPerSecond = status.uploadPayloadRate(),
                     isPaused = paused
                 )
+                latestSnapshots[id] = snapshot
                 if (!paused) persistState(id, status.state().name)
                 listener?.onChanged(snapshot)
             }
