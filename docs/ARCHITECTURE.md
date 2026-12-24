@@ -62,6 +62,10 @@ Website permission requests use an application-owned request model; Cefrium requ
 
 Android runtime permissions are separate from website consent. For permission requests Cefrium delivers to Arcane, the app requests required Android permissions only after the user chooses an allow action, and it persists Always allow only after Android prerequisites succeed. Geolocation is an exception: Cefrium 0.23.0 refuses it before the website permission callback if Android location permission is absent or device location is disabled. Arcane therefore exposes an explicit Location access action in More options to request Android location permission before a site asks; device location must also be enabled. This OS-level preauthorization remains separate from the per-origin website decision. Clipboard reads can also be refused before the callback when the page is not focused; only the active visible page is intended to request them.
 
+## Downloads
+
+The selected behavior is to save to the public Android Downloads collection by default, under an Arcane folder, while offering a per-download Android document picker destination. Cefrium's download callback accepts a filesystem path, whereas Android's Storage Access Framework returns a content URI. Arcane therefore stages each download in app-private storage and copies the completed file to MediaStore or the selected URI; broad storage permissions are not required. Cefrium-specific request and update callbacks are mapped to engine-neutral download events in the adapter. Profile-level observation is required so accepted downloads remain tracked after tab/browser eviction and can be recovered from persistent profiles after process restart. The engine-neutral download event models and per-browser adapter hook are in source; destination UI, storage publishing, persistent profile observation, and download management remain in progress. See ADR 0014.
+
 ## Initial source organization
 
 Keep one app module. Organize by responsibility:
