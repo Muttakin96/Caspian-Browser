@@ -186,6 +186,7 @@ class MainActivity : AppCompatActivity() {
         }
         permissionDialogs.values.forEach(AlertDialog::dismiss)
         permissionDialogs.clear()
+        if (isFinishing) (application as ArcaneApplication).privateContentProtection.clear()
         if (isFinishing && ::permissionStore.isInitialized) permissionStore.clearPrivateDecisions()
         if (::dataStore.isInitialized) dataStore.close()
         super.onDestroy()
@@ -197,6 +198,7 @@ class MainActivity : AppCompatActivity() {
             hasPrivateTabs = hasPrivateTabs,
             activity = this
         )
+        if (!hasPrivateTabs) (application as ArcaneApplication).privateContentProtection.clear()
         if (::downloadCoordinator.isInitialized) {
             downloadCoordinator.setPrivateContextActive(hasPrivateTabs)
         }
@@ -367,10 +369,25 @@ class MainActivity : AppCompatActivity() {
                     true
                 }
             }
-            if (!tab.isPrivate) {
-                val profileId = tab.profileId ?: "default"
-                val site = runCatching { Uri.parse(tab.url.orEmpty()).host?.lowercase() }.getOrNull()
-                if (!site.isNullOrBlank()) {
+            val site = runCatching { Uri.parse(tab.url.orEmpty()).host?.lowercase() }.getOrNull()
+            if (!site.isNullOrBlank()) {
+                if (tab.isPrivate) {
+                    val app = application as ArcaneApplication
+                    val exceptions = app.privateContentProtection.sites()
+                    val isException = site in exceptions
+                    menu.add(if (isException) R.string.enable_protection_for_site else R.string.disable_protection_for_site)
+                        .setOnMenuItemClickListener {
+                            val updated = app.privateContentProtection.toggle(site)
+                            activeSession?.setContentProtectionExceptions(updated)
+                            Toast.makeText(
+                                this@MainActivity,
+                                if (isException) R.string.private_protection_enabled_for_site else R.string.private_protection_disabled_for_site,
+                                Toast.LENGTH_SHORT
+                            ).show()
+                            true
+                        }
+                } else {
+                    val profileId = tab.profileId ?: "default"
                     val exceptions = preferences.adBlockExceptions(profileId)
                     val isException = site in exceptions
                     menu.add(if (isException) R.string.enable_protection_for_site else R.string.disable_protection_for_site)
