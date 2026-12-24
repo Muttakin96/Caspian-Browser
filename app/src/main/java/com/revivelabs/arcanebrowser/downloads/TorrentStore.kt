@@ -173,9 +173,12 @@ class TorrentStore(context: Context) {
     @Synchronized
     fun updateProgress(id: String, totalBytes: Long, downloadedBytes: Long) {
         val record = find(id) ?: return
+        val normalizedTotal = totalBytes.coerceAtLeast(0L)
+        val normalizedDownloaded = downloadedBytes.coerceIn(0L, normalizedTotal)
+        if (record.totalBytes == normalizedTotal && record.downloadedBytes == normalizedDownloaded) return
         put(record.copy(
-            totalBytes = totalBytes.coerceAtLeast(0L),
-            downloadedBytes = downloadedBytes.coerceIn(0L, totalBytes.coerceAtLeast(0L))
+            totalBytes = normalizedTotal,
+            downloadedBytes = normalizedDownloaded
         ))
     }
 
