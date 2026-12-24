@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
+import android.content.SharedPreferences
 import java.io.File
 import java.io.FileInputStream
 import java.io.IOException
@@ -12,6 +13,7 @@ import java.io.IOException
 /** Bridges Cefrium's filesystem destination to Android's Downloads and SAF destinations. */
 class DownloadFileStore(context: Context) {
     private val appContext = context.applicationContext
+    private val preferences: SharedPreferences = appContext.getSharedPreferences("download_destinations", Context.MODE_PRIVATE)
     private val stagingDirectory = File(appContext.filesDir, "downloads/staging").apply {
         mkdirs()
     }
@@ -23,6 +25,22 @@ class DownloadFileStore(context: Context) {
             .replace(Regex("[^A-Za-z0-9._ -]"), "_")
             .ifBlank { "download" }
         return File(stagingDirectory, "${downloadId}_${safeName}").absolutePath
+    }
+
+    fun rememberDestination(stagingPath: String, destination: Uri?) {
+        preferences.edit().putString(stagingPath, destination?.toString() ?: "").apply()
+    }
+
+    fun rememberedDestination(stagingPath: String): Uri? {
+        if (!preferences.contains(stagingPath)) return null
+        return preferences.getString(stagingPath, "")?.takeIf(String::isNotEmpty)?.let(Uri::parse)
+    }
+
+    fun hasRememberedDestination(stagingPath: String): Boolean =
+        preferences.contains(stagingPath)
+
+    fun forgetDestination(stagingPath: String) {
+        preferences.edit().remove(stagingPath).apply()
     }
 
     @Throws(IOException::class)
@@ -48,6 +66,7 @@ class DownloadFileStore(context: Context) {
             values.put(MediaStore.MediaColumns.IS_PENDING, 0)
             appContext.contentResolver.update(uri, values, null, null)
             File(stagingPath).delete()
+            forgetDestination(stagingPath)
             return uri
         } catch (error: Exception) {
             appContext.contentResolver.delete(uri, null, null)
@@ -61,10 +80,12 @@ class DownloadFileStore(context: Context) {
             FileInputStream(stagingPath).use { input -> input.copyTo(output) }
         } ?: throw IOException("Could not open selected destination")
         File(stagingPath).delete()
+        forgetDestination(stagingPath)
     }
 
     fun discard(stagingPath: String) {
         File(stagingPath).delete()
+        forgetDestination(stagingPath)
     }
 
     private fun uniqueDisplayName(fileName: String): String =
