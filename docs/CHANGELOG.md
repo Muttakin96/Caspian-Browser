@@ -1,0 +1,8 @@
+# Changelog
+
+## 2026-12-24
+
+- Added engine-neutral renderer termination events and Cefrium 0.23.0 callback mapping.
+- Added per-tab renderer recovery state. A crashed page is not automatically reloaded, including when its live session is evicted and recreated.
+- Added an inline recovery message with an explicit Reload page action. Reload replaces the dead browser session and restores the tab's last known URL.
+- Documented manual recovery policy in ADR 0013.
