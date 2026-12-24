@@ -109,7 +109,7 @@ class TorrentEngine(
 
     fun start() {
         worker.execute {
-            ensureStarted()
+            if (!ensureStarted()) return@execute
             val activeRecords = store.records().filter { record ->
                 record.state !in setOf("COMPLETED", "PAUSED", "ERROR")
             }
@@ -287,14 +287,15 @@ class TorrentEngine(
         publishSnapshots()
     }
 
-    private fun ensureStarted() {
-        if (started) return
+    private fun ensureStarted(): Boolean {
+        if (started) return false
         session.start()
         if (!alertListenerRegistered) {
             session.addListener(alerts)
             alertListenerRegistered = true
         }
         started = true
+        return true
     }
 
     private fun queueAdd(record: TorrentRecord) {
