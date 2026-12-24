@@ -32,7 +32,6 @@ import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadObserver
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRecord
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadSubscription
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
-import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadUpdate
 import com.revivelabs.arcanebrowser.engine.api.BrowserNavigationState
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionDecision
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionRequest
@@ -64,6 +63,7 @@ class MainActivity : AppCompatActivity() {
             val app = application as ArcaneApplication
             val request = app.pendingDownloadRequest
             app.pendingDownloadRequest = null
+            app.isPickingDownloadDestination = false
             if (request == null) return@registerForActivityResult
             if (uri == null) {
                 request.cancel()
@@ -154,6 +154,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         synchronizePrivateContext()
+        if (app.pendingDownloadRequest != null && !app.isPickingDownloadDestination) {
+            showDownloadDestinationDialog(app.pendingDownloadRequest!!)
+        }
         activateSelectedTab()
         renderTabCount()
     }
@@ -415,6 +418,11 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.download_destination_busy, Toast.LENGTH_SHORT).show()
             return
         }
+        app.pendingDownloadRequest = request
+        showDownloadDestinationDialog(request)
+    }
+
+    private fun showDownloadDestinationDialog(request: BrowserDownloadRequest) {
         AlertDialog.Builder(this)
             .setTitle(R.string.download_title)
             .setMessage(request.suggestedName)
@@ -424,16 +432,29 @@ class MainActivity : AppCompatActivity() {
                     getString(R.string.download_choose_location)
                 )
             ) { _, choice ->
+                val app = application as ArcaneApplication
                 when (choice) {
-                    0 -> beginDownload(request, null)
+                    0 -> {
+                        app.pendingDownloadRequest = null
+                        beginDownload(request, null)
+                    }
                     1 -> {
-                        app.pendingDownloadRequest = request
+                        app.isPickingDownloadDestination = true
                         chooseDownloadDestination.launch(request.suggestedName)
                     }
-                    else -> request.cancel()
+                    else -> {
+                        app.pendingDownloadRequest = null
+                        request.cancel()
+                    }
                 }
             }
-            .setOnCancelListener { request.cancel() }
+            .setOnCancelListener {
+                val app = application as ArcaneApplication
+                if (app.pendingDownloadRequest === request) {
+                    app.pendingDownloadRequest = null
+                    request.cancel()
+                }
+            }
             .show()
     }
 
