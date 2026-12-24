@@ -385,7 +385,7 @@ class MainActivity : AppCompatActivity() {
                     .setPositiveButton(R.string.clear) { _, _ ->
                         dataStore.clearHistory(tab.profileId ?: "default")
                     }
-                    .show()
+                    .showWithMotion()
                 true
             }
             menu.add(R.string.settings_title).setOnMenuItemClickListener {
@@ -490,7 +490,7 @@ class MainActivity : AppCompatActivity() {
                 .setTitle(R.string.downloads)
                 .setMessage(R.string.downloads_empty)
                 .setPositiveButton(android.R.string.ok, null)
-                .show()
+                .showWithMotion()
             return
         }
         AlertDialog.Builder(this)
@@ -505,7 +505,7 @@ class MainActivity : AppCompatActivity() {
                 showDownloadActions(records[index])
             }
             .setPositiveButton(android.R.string.ok, null)
-            .show()
+            .showWithMotion()
     }
 
     private fun showDownloadActions(record: BrowserDownloadRecord) {
@@ -557,7 +557,7 @@ class MainActivity : AppCompatActivity() {
                 .setPositiveButton(R.string.open_settings) { _, _ ->
                     startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
                 }
-                .show()
+                .showWithMotion()
             return
         }
         val hasLocationPermission =
@@ -580,7 +580,7 @@ class MainActivity : AppCompatActivity() {
                     LOCATION_ACCESS_REQUEST
                 )
             }
-            .show()
+            .showWithMotion()
     }
 
     private fun showSavedPages(pages: List<SavedPage>, title: Int) {
@@ -589,7 +589,7 @@ class MainActivity : AppCompatActivity() {
                 .setTitle(title)
                 .setMessage(if (title == R.string.history) R.string.history_empty else R.string.bookmarks_empty)
                 .setPositiveButton(android.R.string.ok, null)
-                .show()
+                .showWithMotion()
             return
         }
         AlertDialog.Builder(this)
@@ -598,7 +598,7 @@ class MainActivity : AppCompatActivity() {
                 navigateToUrl(pages[index].url)
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .showWithMotion()
     }
 
     private fun navigateToUrl(url: String) {
@@ -894,7 +894,7 @@ class MainActivity : AppCompatActivity() {
         dialog.setOnCancelListener { request.deny() }
         permissionDialogs[request.id] = dialog
         dialog.setOnDismissListener { permissionDialogs.remove(request.id) }
-        dialog.show()
+        dialog.showWithMotion()
     }
 
     private fun grantWebsitePermission(
