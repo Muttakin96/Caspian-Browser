@@ -11,6 +11,7 @@ import org.libtorrent4j.alerts.Alert
 import org.libtorrent4j.alerts.AlertType
 import org.libtorrent4j.swig.torrent_flags_t
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -44,10 +45,10 @@ class TorrentEngine(
     }
 
     private val session = SessionManager()
-    private val handles = LinkedHashMap<String, TorrentHandle>()
-    private val recordsByPath = HashMap<String, String>()
-    private val pausedIds = HashSet<String>()
-    private val persistedStates = HashMap<String, String>()
+    private val handles = ConcurrentHashMap<String, TorrentHandle>()
+    private val recordsByPath = ConcurrentHashMap<String, String>()
+    private val pausedIds = ConcurrentHashMap.newKeySet<String>()
+    private val persistedStates = ConcurrentHashMap<String, String>()
 
     @Volatile private var started = false
     @Volatile private var listener: Listener? = null
