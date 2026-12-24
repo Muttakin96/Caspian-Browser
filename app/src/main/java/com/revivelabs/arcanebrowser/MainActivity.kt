@@ -199,13 +199,12 @@ class MainActivity : AppCompatActivity() {
             else null
 
         override fun onRendererTerminated(status: String, errorCode: Int) {
-            workspace.setNeedsRecovery(tabId, true)
             if (workspace.selectedTab().id == tabId) {
                 isLoading = false
                 activeSession?.view?.visibility = View.GONE
                 recoveryContent.visibility = View.VISIBLE
                 homeContent.visibility = View.GONE
-                renderLoadingState()
+                renderNavigationState(BrowserNavigationState(tabId, false, false, false))
             }
         }
 
