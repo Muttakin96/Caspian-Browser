@@ -33,10 +33,10 @@ Rust must not duplicate stable Android or browser-engine capabilities. Each subs
 ### Initial Rust scaffold
 
 A root Cargo workspace contains two crates:
-- `arcane-core`: platform-independent profile/operation identities, typed errors, cooperative cancellation, and native API identity constants.
+- `arcane-core`: platform-independent profile/operation identities, typed errors, cooperative cancellation, request/result/event contracts, progress snapshots, and native API identity constants.
 - `arcane-jni`: Android shared-library crate (`cdylib`) containing only thin JNI exports and depending on `arcane-core`.
 
-The current JNI bootstrap exposes a version and core-name handshake. Kotlin validates both before marking the native core available. This confirms the library boundary at source level but does not yet expose networking, downloads, operation handles, or worker management.
+The current JNI bootstrap exposes a version and core-name handshake. Kotlin validates both before marking the native core available. The Rust core now defines reusable operation request, result, event, progress-snapshot, and cancellation contracts. These are Rust-side contracts only; JNI marshalling and actual operation entry points will be added with the first native subsystem.
 
 ### Browser engine
 
@@ -56,15 +56,21 @@ The Kotlin bridge lives in `com.revivelabs.arcanebrowser.nativecore.NativeCoreBr
 
 Gradle's `:app:preBuild` depends on `:app:buildRustAndroid`. That task invokes pinned cargo-ndk 3.5.4 for arm64-v8a, armeabi-v7a, and x86_64, writing shared libraries into the app's generated `src/main/jniLibs` directory for Android packaging. The Rust compiler is pinned by `rust-toolchain.toml`; the Android NDK remains an installed SDK prerequisite. Generated libraries are not committed.
 
-The bootstrap deliberately allocates no long-lived native runtime handle. Until a native subsystem owns resources, there is no artificial shutdown call: Android's process/library lifecycle is sufficient. Future native managers must define explicit handles, cancellation, bounded workers, and deterministic release before introducing long-lived resources.
+The bootstrap deliberately allocates no long-lived native runtime handle. Until a native subsystem owns resources, there is no artificial shutdown call: Android's process/library lifecycle is sufficient. The operation contracts do not create threads, queues, or managers by themselves. Add explicit handles, bounded workers, and deterministic release only with the first resource-owning subsystem.
+
+Operation contract:
+- Every profile-scoped request carries explicit ProfileId and OperationId in an OperationRequest; it also carries its input and a shared cancellation token.
+- The final OperationResult returns the same profile and operation identities with a typed success or CoreError failure.
+- OperationEvent carries those identities for progress snapshots and terminal notifications. Progress reports completed units and an optional total; it is a snapshot, not a delta.
+- Cancellation is cooperative and idempotent. Workers check the shared token at safe interruption points; cancellation does not forcibly interrupt unsafe I/O or memory operations.
+- Progress producers retain/coalesce the latest snapshot instead of queueing every chunk update. JNI delivery must be bounded and must not call the UI for every transfer chunk.
 
 Boundary requirements for subsequent native APIs:
-- Every profile-scoped request carries explicit ProfileId and OperationId.
 - Kotlin owns profile authorization and observer attachment/detachment.
 - Rust never owns Android Views, Activities, Context objects, or UI state.
 - Cancellation and completion are idempotent; events correlate to operation and profile.
 - No callbacks into destroyed Activities, unbounded queues, busy polling, or per-chunk UI callbacks.
-- Bounded worker counts, buffers, and concurrent transfers.
+- Bound worker counts, pending work, buffers, and concurrent transfers per subsystem. Select numeric limits from workload/device measurements rather than adding a generic worker pool or arbitrary global limit now.
 - Stable app-level error categories; native implementation errors do not leak into UI.
 - Rust cannot read another profile's storage, credentials, cache, or transfer state through a caller-supplied path.
 - Paths and output destinations are validated by their owning layer.
