@@ -49,7 +49,7 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Implement Allow this time, Always allow, and Block prompts with profile-scoped normal decisions and temporary private decisions.
 - [x] Add Site permissions management for saved allow/block decisions.
 - [x] Gate grants on Android runtime permissions where the platform delivers the website request.
-- [ ] Add app-level location-access preauthorization; Cefrium refuses geolocation before the website callback when Android location permission is absent or device location is off.
+- [x] Add user-initiated app-level Location access preauthorization; websites still require a separate per-origin decision.
 - [ ] Implement downloads, media, and renderer recovery integration.
 
 ## Stage 3 — Core browsing
