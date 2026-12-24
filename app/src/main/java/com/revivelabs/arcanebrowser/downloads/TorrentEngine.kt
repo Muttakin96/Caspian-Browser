@@ -132,7 +132,7 @@ class TorrentEngine(
                 ensureStarted()
                 val record = store.addMagnet(uri)
                 queueAdd(record)
-                store.records().firstOrNull { it.id == record.id }?.takeIf { it.state != "ERROR" }
+                store.records().firstOrNull { it.id == record.id }
             }.onSuccess(onCreated).onFailure { onCreated(null) }
         }
     }
