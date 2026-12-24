@@ -54,6 +54,10 @@ class BrowserDownloadCoordinator(
     fun records(): List<BrowserDownloadRecord> =
         records.values.sortedByDescending(BrowserDownloadRecord::startTimeMillis)
 
+    fun displayName(record: BrowserDownloadRecord): String =
+        fileStore.rememberedFileName(record.filePath)
+            ?: record.filePath.substringAfterLast('/').ifBlank { record.url }
+
     private fun onDownloadChanged(record: BrowserDownloadRecord) {
         if (!record.isPrivate) records[record.id] = record
 
