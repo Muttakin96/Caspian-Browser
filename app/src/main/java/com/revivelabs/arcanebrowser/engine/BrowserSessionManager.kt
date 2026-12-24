@@ -2,6 +2,7 @@ package com.revivelabs.arcanebrowser.engine
 
 import android.app.Activity
 import com.revivelabs.arcanebrowser.engine.api.BrowserEngine
+import com.revivelabs.arcanebrowser.engine.api.BrowserNavigationState
 import com.revivelabs.arcanebrowser.engine.api.BrowserSession
 import com.revivelabs.arcanebrowser.engine.api.BrowserSessionConfiguration
 import com.revivelabs.arcanebrowser.engine.api.BrowserSessionListener
@@ -20,9 +21,12 @@ class BrowserSessionManager(
 ) {
     private val sessions = LinkedHashMap<String, BrowserSession>(4, 0.75f, true)
     private var activeTabId: String? = null
+    private var privateContextKeeper: BrowserSession? = null
 
     init {
-        require(maxLiveSessions >= 1)
+        require(maxLiveSessions >= 2) {
+            "At least two browser instances are required to preserve private context"
+        }
     }
 
     fun activate(
@@ -33,6 +37,10 @@ class BrowserSessionManager(
         if (activeTabId != tab.id) {
             activeTabId?.let(sessions::get)?.detachFromHost()
         }
+
+        if (tab.isPrivate) ensurePrivateContextKeeper(activity)
+
+        val pageCapacity = pageSessionCapacity()
         val existing = sessions[tab.id]
         if (existing != null) {
             activeTabId = tab.id
@@ -40,7 +48,7 @@ class BrowserSessionManager(
             return existing
         }
 
-        evictUntilCapacity()
+        evictUntilCapacity(pageCapacity, protectedTabId = tab.id)
         val session = engine.createSession(
             activity,
             BrowserSessionConfiguration(
@@ -54,6 +62,23 @@ class BrowserSessionManager(
         return session
     }
 
+    /**
+     * Synchronize the keeper with TabWorkspace after tab creation or closure.
+     * Pass true while any private tab exists. The Activity is used only when
+     * creating the keeper; the session adapter must not retain it strongly.
+     *
+     * When the final private tab is closed, close its page session first, then
+     * call this with false so the keeper is the final incognito browser closed.
+     */
+    fun synchronizePrivateContext(hasPrivateTabs: Boolean, activity: Activity) {
+        if (hasPrivateTabs) {
+            ensurePrivateContextKeeper(activity)
+        } else {
+            privateContextKeeper?.close()
+            privateContextKeeper = null
+        }
+    }
+
     fun closeTab(tabId: String) {
         sessions.remove(tabId)?.close()
         if (activeTabId == tabId) activeTabId = null
@@ -61,37 +86,72 @@ class BrowserSessionManager(
 
     fun onHostPause() {
         sessions.values.forEach(BrowserSession::onHostPause)
+        privateContextKeeper?.onHostPause()
     }
 
     fun onHostResume() {
         sessions.values.forEach(BrowserSession::onHostResume)
+        privateContextKeeper?.onHostResume()
     }
 
     /** Detach surfaces before an Activity is destroyed; sessions remain cached. */
     fun detachFromHost() {
         sessions.values.forEach(BrowserSession::detachFromHost)
+        privateContextKeeper?.detachFromHost()
     }
 
     fun closeAll() {
         sessions.values.forEach(BrowserSession::close)
         sessions.clear()
+        privateContextKeeper?.close()
+        privateContextKeeper = null
         activeTabId = null
     }
 
-    fun liveSessionCount(): Int = sessions.size
+    /** Includes the hidden keeper because it consumes a browser-instance slot. */
+    fun liveSessionCount(): Int =
+        sessions.size + if (privateContextKeeper != null) 1 else 0
 
     fun activeTabId(): String? = activeTabId
 
-    private fun evictUntilCapacity() {
-        while (sessions.size >= maxLiveSessions) {
-            val eldestInactive = sessions.entries.firstOrNull { it.key != activeTabId }
+    private fun ensurePrivateContextKeeper(activity: Activity) {
+        if (privateContextKeeper != null) return
+
+        // Free the reserved slot before creating the keeper; never exceed the
+        // configured browser-instance budget, even transiently.
+        evictUntilCapacity(
+            capacity = maxLiveSessions - 1,
+            protectedTabId = activeTabId
+        )
+        privateContextKeeper = engine.createSession(
+            activity,
+            BrowserSessionConfiguration(profileId = null, isPrivate = true),
+            NO_OP_LISTENER
+        ).also(BrowserSession::detachFromHost)
+    }
+
+    private fun pageSessionCapacity(): Int =
+        maxLiveSessions - if (privateContextKeeper != null) 1 else 0
+
+    private fun evictUntilCapacity(capacity: Int, protectedTabId: String?) {
+        while (sessions.size >= capacity) {
+            val eldestEvictable = sessions.entries.firstOrNull { it.key != protectedTabId }
                 ?: error("No inactive browser session available for eviction")
-            sessions.remove(eldestInactive.key)
-            eldestInactive.value.close()
+            sessions.remove(eldestEvictable.key)
+            eldestEvictable.value.close()
         }
     }
 
     private companion object {
         const val DEFAULT_MAX_LIVE_SESSIONS = 2
+
+        val NO_OP_LISTENER = object : BrowserSessionListener {
+            override fun onNavigationStateChanged(state: BrowserNavigationState) = Unit
+            override fun onPageTitleChanged(title: String?) = Unit
+            override fun onLoadProgressChanged(progress: Int) = Unit
+            override fun onLoadStarted(url: String?) = Unit
+            override fun onLoadFinished(url: String?) = Unit
+            override fun onLoadFailed(url: String?, errorCode: Int, description: String?) = Unit
+        }
     }
 }
