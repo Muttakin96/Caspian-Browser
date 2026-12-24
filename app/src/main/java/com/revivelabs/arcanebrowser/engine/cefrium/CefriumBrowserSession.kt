@@ -139,7 +139,7 @@ internal class CefriumBrowserSession(
                         url = item.getUrl(),
                         suggestedName = item.getSuggestedName(),
                         mimeType = item.getMimeType(),
-                        allowAction = callback::allow,
+                        allowAction = { path -> callback.allow(path) },
                         cancelAction = callback::cancel
                     )
                 )
