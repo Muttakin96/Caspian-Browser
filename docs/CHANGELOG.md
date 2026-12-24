@@ -5,7 +5,7 @@
 - Added independent per-profile customization selection, three appearance palettes, optional custom accent color, Home shortcut visibility, and compact toolbar spacing. These settings do not alter the profile selected for new tabs. Recorded the scope in ADR 0018.
 - Applied the active profile palette to the browser shell, address field, toolbar/navigation icons, tab-overview surface/actions, and each tab card according to its own profile. Final verification remains deferred.
 
-- Added a shared native-View motion foundation for browser/tab screen transitions and Settings entrance, using restrained fade/scale motion and respecting the system animator setting. Motion polish remains in progress; no builds or tests run.
+- Added a shared native-View motion foundation for browser/tab screen transitions and Settings entrance. AlertDialogs and the selected tab card use the same restrained fade/scale entrance; system animator settings are respected. Motion polish remains in progress; no builds or tests run.
 
 
 - Hardened normal-tab metadata restoration to skip malformed entries and duplicate or missing tab IDs while retaining other valid saved tabs.
