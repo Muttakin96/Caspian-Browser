@@ -649,7 +649,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showBrowser() {
-        BrowserMotion.show(browserScreen, tabOverview)
+        BrowserMotion.show(browserScreen, tabOverview, animateIncoming = false)
         activateSelectedTab()
         renderTabCount()
     }
