@@ -309,7 +309,7 @@ class TorrentEngine(
         }
         try {
             val metadata = record.metadataPath?.let(::File)?.takeIf { it.isFile }
-            val resume = File(record.resumeDataPath).takeIf(File::isFile)
+            val resume = File(record.resumeDataPath).takeIf { it.isFile }
             if (metadata != null) {
                 session.download(TorrentInfo(metadata), staging, resume, null, null, flags)
             } else if (record.sourceType == TorrentSourceType.MAGNET) {
@@ -326,6 +326,7 @@ class TorrentEngine(
             } else {
                 persistState(record.id, "ERROR")
             }
+            stopSessionIfIdle()
         }
     }
 
