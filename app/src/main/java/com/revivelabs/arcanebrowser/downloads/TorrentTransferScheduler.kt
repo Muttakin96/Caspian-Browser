@@ -40,8 +40,7 @@ object TorrentTransferScheduler {
     fun cancel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             context.getSystemService(JobScheduler::class.java)?.cancel(JOB_ID)
-        } else {
-            context.stopService(Intent(context, TorrentTransferService::class.java))
         }
+        context.stopService(Intent(context, TorrentTransferService::class.java))
     }
 }
