@@ -31,3 +31,29 @@ data class BrowserDownloadUpdate(
     val currentSpeedBytesPerSecond: Long,
     val interruptionReason: String
 )
+
+/** Profile-owned download state, including entries restored after process restart. */
+data class BrowserDownloadRecord(
+    val id: String,
+    val profileId: String?,
+    val isPrivate: Boolean,
+    val url: String,
+    val filePath: String,
+    val mimeType: String,
+    val receivedBytes: Long,
+    val totalBytes: Long,
+    val state: String,
+    val interruptionReason: Int,
+    val canResume: Boolean,
+    val isPaused: Boolean,
+    val startTimeMillis: Long,
+    val endTimeMillis: Long
+)
+
+fun interface BrowserDownloadObserver {
+    fun onDownloadChanged(record: BrowserDownloadRecord)
+}
+
+fun interface BrowserDownloadSubscription {
+    fun close()
+}
