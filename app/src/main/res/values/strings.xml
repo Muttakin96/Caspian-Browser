@@ -110,6 +110,9 @@
     <string name="torrent_choose_folder">Choose destination folder</string>
     <string name="torrent_destination_saved">Torrent destination saved</string>
     <string name="torrent_added">Torrent added</string>
+    <string name="torrent_transfer_channel">Torrent transfers</string>
+    <string name="torrent_transfer_title">Arcane Browser torrent transfer</string>
+    <string name="torrent_transfer_message">Your selected torrent transfers are running.</string>
     <string name="torrent_import_failed">Could not open this torrent file.</string>
     <string name="torrent_pause">Pause torrent</string>
     <string name="torrent_resume">Resume torrent</string>
