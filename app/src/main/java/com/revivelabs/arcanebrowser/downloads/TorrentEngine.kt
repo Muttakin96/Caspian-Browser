@@ -161,6 +161,7 @@ class TorrentEngine(
     fun pause(recordId: String) {
         worker.execute {
             handles[recordId]?.takeIf(TorrentHandle::isValid)?.let {
+                it.unsetFlags(TorrentFlags.AUTO_MANAGED)
                 it.pause()
                 it.saveResumeData(TorrentHandle.SAVE_INFO_DICT)
             }
@@ -192,6 +193,7 @@ class TorrentEngine(
             handles.forEach { (id, handle) ->
                 if (id !in pausedIds && handle.isValid) {
                     runCatching {
+                        handle.unsetFlags(TorrentFlags.AUTO_MANAGED)
                         handle.pause()
                         handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT)
                     }
@@ -349,6 +351,7 @@ class TorrentEngine(
             return
         }
         if (id in pausedIds) {
+            handle.unsetFlags(TorrentFlags.AUTO_MANAGED)
             handle.pause()
             persistState(id, pausedStates[id] ?: "PAUSED")
         } else {
@@ -403,6 +406,7 @@ class TorrentEngine(
                     !preferences.torrentSeedingEnabled() &&
                     id !in pausedIds
                 ) {
+                    handle.unsetFlags(TorrentFlags.AUTO_MANAGED)
                     handle.pause()
                     pausedIds += id
                     pausedStates[id] = "COMPLETED"
@@ -456,6 +460,7 @@ class TorrentEngine(
         if (id in pausedIds) return
 
         if (!preferences.torrentSeedingEnabled()) {
+            handle.unsetFlags(TorrentFlags.AUTO_MANAGED)
             handle.pause()
             pausedIds += id
             pausedStates[id] = "COMPLETED"
