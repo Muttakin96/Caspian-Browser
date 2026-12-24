@@ -82,7 +82,7 @@ class TabWorkspace(context: Context, private val selectedProfileId: () -> String
         if (firstId == secondId) return false
         val first = tabs.firstOrNull { it.id == firstId } ?: return false
         val second = tabs.firstOrNull { it.id == secondId } ?: return false
-        if (first.isPrivate || second.isPrivate) return false
+        if (first.isPrivate || second.isPrivate || tabs.any(BrowserTab::isPrivate)) return false
         preferences.edit()
             .putString(KEY_SPLIT_FIRST, firstId)
             .putString(KEY_SPLIT_SECOND, secondId)
