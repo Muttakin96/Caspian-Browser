@@ -19,9 +19,23 @@ An Android-first browser focused on performance, flexibility, profile isolation,
 
 The existing Android project baseline is JDK 25, Gradle 9.7.1, AGP 9.4.0, compile/target SDK 37, min SDK 29, Cefrium 0.23.0, and ABIs arm64-v8a, armeabi-v7a, and x86_64. These values are inherited from the initial scaffold and must be revalidated as part of the architecture reset. See [ADR 0004](docs/DECISIONS/0004-android-project-baseline.md).
 
-## Reset status
+## Reset and native integration status
 
-The original source is being audited for selective reuse. A root Cargo workspace and a minimal pure-Rust core crate now define profile identity, operation identity, typed errors, and cooperative cancellation. Direct JNI is the approved bridge standard, but Arcane's JNI bindings, Android native build integration, and actual Rust networking/download/media engines are not implemented yet.
+The original source is being audited for selective reuse. The root Cargo workspace contains a platform-independent `arcane-core` crate and a separate `arcane-jni` Android bridge crate. Kotlin loads the JNI library through one bridge class; the application performs a version/name compatibility handshake on a short-lived background thread.
+
+Gradle invokes pinned `cargo-ndk` for arm64-v8a, armeabi-v7a, and x86_64 and packages the generated libraries from the app's `jniLibs` directory. This is source-level integration only: no build, ABI packaging, library load, or device verification has been run. The JNI surface currently provides only a bootstrap compatibility handshake; networking, transfers, operation handles, and native worker lifecycle remain future stages.
+
+## Native build prerequisites
+
+Install the Rust toolchain pinned in [rust-toolchain.toml](rust-toolchain.toml), Android NDK through the Android SDK, and `cargo-ndk 3.5.4`:
+
+```sh
+rustup component add rustfmt
+rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+cargo install cargo-ndk --version 3.5.4 --locked
+```
+
+Gradle's `:app:preBuild` task invokes `cargo ndk` and expects the Android NDK to be discoverable by cargo-ndk from the installed Android SDK/environment. Generated native libraries are ignored by Git and rebuilt as part of Android builds.
 
 No builds or tests have been run. Per project instruction, verification is deferred until all implementation stages are complete.
 
