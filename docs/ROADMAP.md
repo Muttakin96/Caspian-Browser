@@ -45,7 +45,12 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Connect adapter sessions to Activity content and lifecycle.
 - [ ] Verify adapter compilation against the resolved 0.23.0 artifact (deferred).
 - [ ] Verify private keeper behavior and Activity recreation (deferred).
-- [ ] Implement permissions, downloads, media, and renderer recovery integration.
+- [x] Add engine-neutral website permission request and cancellation events.
+- [x] Implement Allow this time, Always allow, and Block prompts with profile-scoped normal decisions and temporary private decisions.
+- [x] Add Site permissions management for saved allow/block decisions.
+- [x] Gate grants on Android runtime permissions where the platform delivers the website request.
+- [ ] Add app-level location-access preauthorization; Cefrium refuses geolocation before the website callback when Android location permission is absent or device location is off.
+- [ ] Implement downloads, media, and renderer recovery integration.
 
 ## Stage 3 — Core browsing
 **Status: In progress; Google default and provider selection implemented in source**
@@ -56,7 +61,8 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Address focus selection and page-loading progress feedback.
 - [x] URL/search resolution and configurable search-engine preference.
 - [x] Local profile-scoped bookmarks and history; private browsing excluded; history can be cleared per profile.
-- Permissions and remaining essential settings.
+- [x] Website permission prompt and saved-decision management.
+- [ ] Remaining essential settings.
 - Robust tab restore and session recovery behavior.
 
 ## Stage 4 — Profiles and customization
@@ -69,7 +75,8 @@ A stage is complete only when its implementation, required documentation, and fi
 **Status: Planned**
 
 - Content/ad filtering, tracking protection, cookie/site-data controls.
-- Permissions, private browsing, and per-profile privacy configuration.
+- [x] Profile-scoped website permission decisions; private decisions are ephemeral.
+- [ ] Remaining private-browsing and per-profile privacy controls.
 
 ## Stage 6 — Media and downloads
 **Status: Planned**
