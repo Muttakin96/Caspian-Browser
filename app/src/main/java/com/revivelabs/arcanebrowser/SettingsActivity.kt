@@ -8,6 +8,8 @@ import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.View
 import android.widget.EditText
+import android.widget.CheckBox
+import android.text.InputType
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -39,6 +41,8 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var appearanceValue: TextView
     private lateinit var accentValue: TextView
     private lateinit var toolbarValue: TextView
+    private lateinit var torrentSeedingValue: TextView
+    private lateinit var torrentLimitsValue: TextView
     private lateinit var protectionProfileValue: TextView
     private lateinit var protectionValue: TextView
     private lateinit var protectionExceptionsValue: TextView
@@ -113,6 +117,15 @@ class SettingsActivity : AppCompatActivity() {
             content, R.string.search_engine,
             preferences.searchEngine(profileStore.selectedProfileId()).displayName
         ) { showSearchEnginePicker() }
+
+        addSection(content, R.string.settings_torrents)
+        torrentSeedingValue = addRow(content, R.string.torrent_seeding, torrentSeedingSummary()) {
+            preferences.setTorrentSeedingEnabled(!preferences.torrentSeedingEnabled())
+            refreshTorrentRows()
+        }
+        torrentLimitsValue = addRow(content, R.string.torrent_seeding_limits, torrentLimitsSummary()) {
+            showTorrentSeedingLimits()
+        }
 
         addSection(content, R.string.settings_privacy)
         protectionProfileValue = addRow(content, R.string.protection_profile, selectedProtectionProfileName()) {
@@ -522,6 +535,80 @@ class SettingsActivity : AppCompatActivity() {
             .showWithMotion()
     }
 
+
+    private fun torrentSeedingSummary(): String =
+        getString(if (preferences.torrentSeedingEnabled()) R.string.torrent_seeding_enabled else R.string.torrent_seeding_disabled)
+
+    private fun torrentLimitsSummary(): String {
+        val parts = mutableListOf<String>()
+        if (preferences.torrentSeedRatioEnabled()) {
+            parts += getString(R.string.torrent_seed_ratio_summary, preferences.torrentSeedRatioLimit())
+        }
+        if (preferences.torrentSeedTimeEnabled()) {
+            parts += getString(R.string.torrent_seed_time_summary, preferences.torrentSeedTimeLimitMinutes())
+        }
+        return parts.joinToString(" · ").ifBlank { getString(R.string.torrent_no_seed_limit) }
+    }
+
+    private fun refreshTorrentRows() {
+        if (!::torrentSeedingValue.isInitialized) return
+        torrentSeedingValue.text = torrentSeedingSummary()
+        torrentLimitsValue.text = torrentLimitsSummary()
+    }
+
+    private fun showTorrentSeedingLimits() {
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(22), dp(8), dp(22), dp(4))
+        }
+        val ratioEnabled = CheckBox(this).apply {
+            text = getString(R.string.torrent_seed_ratio_enabled)
+            isChecked = preferences.torrentSeedRatioEnabled()
+            setTextColor(Color.rgb(245, 243, 250))
+        }
+        val ratioValue = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+            setSingleLine(true)
+            hint = getString(R.string.torrent_seed_ratio_hint)
+            setText(preferences.torrentSeedRatioLimit().toString())
+        }
+        val timeEnabled = CheckBox(this).apply {
+            text = getString(R.string.torrent_seed_time_enabled)
+            isChecked = preferences.torrentSeedTimeEnabled()
+            setTextColor(Color.rgb(245, 243, 250))
+        }
+        val timeValue = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            setSingleLine(true)
+            hint = getString(R.string.torrent_seed_time_hint)
+            setText(preferences.torrentSeedTimeLimitMinutes().toString())
+        }
+        content.addView(ratioEnabled)
+        content.addView(ratioValue)
+        content.addView(timeEnabled)
+        content.addView(timeValue)
+        AlertDialog.Builder(this)
+            .setTitle(R.string.torrent_seeding_limits)
+            .setView(content)
+            .setPositiveButton(R.string.save) { _, _ ->
+                val ratio = ratioValue.text.toString().toFloatOrNull()
+                val minutes = timeValue.text.toString().toIntOrNull()
+                if ((!ratioEnabled.isChecked && !timeEnabled.isChecked) ||
+                    (ratioEnabled.isChecked && (ratio == null || ratio !in 0.1f..10.0f)) ||
+                    (timeEnabled.isChecked && (minutes == null || minutes !in 1..1440))
+                ) {
+                    Toast.makeText(this, R.string.torrent_seed_limits_invalid, Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                preferences.setTorrentSeedRatioEnabled(ratioEnabled.isChecked)
+                preferences.setTorrentSeedTimeEnabled(timeEnabled.isChecked)
+                if (ratio != null) preferences.setTorrentSeedRatioLimit(ratio)
+                if (minutes != null) preferences.setTorrentSeedTimeLimitMinutes(minutes)
+                refreshTorrentRows()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .showWithMotion()
+    }
 
     private fun selectedProtectionProfileName(): String {
         val profiles = profileStore.profiles()
