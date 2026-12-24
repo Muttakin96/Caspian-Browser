@@ -28,10 +28,9 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.revivelabs.arcanebrowser.engine.BrowserSessionManager
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadAction
-import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadObserver
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRecord
-import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadSubscription
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
+import com.revivelabs.arcanebrowser.downloads.BrowserDownloadCoordinator
 import com.revivelabs.arcanebrowser.engine.api.BrowserNavigationState
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionDecision
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionRequest
@@ -43,7 +42,6 @@ import com.revivelabs.arcanebrowser.tabs.TabWorkspace
 import com.revivelabs.arcanebrowser.settings.BrowserPreferences
 import com.revivelabs.arcanebrowser.settings.SearchEngine
 import com.revivelabs.arcanebrowser.storage.BrowserDataStore
-import com.revivelabs.arcanebrowser.storage.DownloadFileStore
 import com.revivelabs.arcanebrowser.storage.BrowserPermissionStore
 import com.revivelabs.arcanebrowser.storage.SavedPage
 
@@ -54,10 +52,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var dataStore: BrowserDataStore
     private lateinit var permissionStore: BrowserPermissionStore
     private val permissionDialogs = mutableMapOf<String, AlertDialog>()
-    private lateinit var downloadFileStore: DownloadFileStore
-    private val downloadRecords = linkedMapOf<String, BrowserDownloadRecord>()
-    private var normalDownloadSubscription: BrowserDownloadSubscription? = null
-    private var privateDownloadSubscription: BrowserDownloadSubscription? = null
+    private lateinit var downloadCoordinator: BrowserDownloadCoordinator
     private val chooseDownloadDestination =
         registerForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
             val app = application as ArcaneApplication
@@ -96,15 +91,7 @@ class MainActivity : AppCompatActivity() {
         sessions = app.browserSessions
         preferences = BrowserPreferences(this)
         dataStore = BrowserDataStore(this)
-        downloadFileStore = DownloadFileStore(this)
-        normalDownloadSubscription = sessions.observeDownloads(
-            "default",
-            false,
-            BrowserDownloadObserver(::onProfileDownloadChanged)
-        )
-        sessions.getDownloads("default", false) { records ->
-            records.forEach(::onProfileDownloadChanged)
-        }
+        downloadCoordinator = app.downloadCoordinator
         permissionStore = app.browserPermissionStore
         browserScreen = findViewById(R.id.browser_screen)
         tabOverview = findViewById(R.id.tab_overview)
@@ -172,9 +159,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        normalDownloadSubscription?.close()
-        privateDownloadSubscription?.close()
         if (::sessions.isInitialized) {
+            if (isFinishing) downloadCoordinator.setPrivateContextActive(false)
             if (isChangingConfigurations) {
                 sessions.detachFromHost()
             } else if (isFinishing) {
@@ -191,21 +177,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun synchronizePrivateContext() {
         val hasPrivateTabs = workspace.allTabs().any(BrowserTab::isPrivate)
-        if (!hasPrivateTabs) {
-            privateDownloadSubscription?.close()
-            privateDownloadSubscription = null
-        }
+        if (!hasPrivateTabs) downloadCoordinator.setPrivateContextActive(false)
         sessions.synchronizePrivateContext(
             hasPrivateTabs = hasPrivateTabs,
             activity = this
         )
-        if (hasPrivateTabs && privateDownloadSubscription == null) {
-            privateDownloadSubscription = sessions.observeDownloads(
-                null,
-                true,
-                BrowserDownloadObserver(::onProfileDownloadChanged)
-            )
-        }
+        if (hasPrivateTabs) downloadCoordinator.setPrivateContextActive(true)
     }
 
     private fun activateSelectedTab() {
@@ -459,60 +436,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun beginDownload(request: BrowserDownloadRequest, destination: Uri?) {
-        val path = downloadFileStore.stagingPath(request.id, request.suggestedName)
         if (destination != null) runCatching {
             contentResolver.takePersistableUriPermission(destination, Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         }
-        downloadFileStore.rememberDestination(path, destination, request.suggestedName)
-        request.allow(path)
+        downloadCoordinator.beginDownload(request, destination)
         Toast.makeText(this, R.string.download_started, Toast.LENGTH_SHORT).show()
     }
 
-    private fun onProfileDownloadChanged(record: BrowserDownloadRecord) {
-        if (!record.isPrivate) downloadRecords[record.id] = record
-        if (record.state == "CANCELED" && record.filePath.isNotBlank()) {
-            downloadFileStore.discard(record.filePath)
-            return
-        }
-        if (record.state != "COMPLETE" || record.filePath.isBlank()) return
-        if (!downloadFileStore.hasRememberedDestination(record.filePath)) return
-        val destination = downloadFileStore.rememberedDestination(record.filePath)
-        publishCompletedDownload(
-            record.filePath,
-            downloadFileStore.rememberedFileName(record.filePath)
-                ?: record.filePath.substringAfterLast('/'),
-            record.mimeType,
-            destination
-        )
-    }
-
-    private fun publishCompletedDownload(
-        stagingPath: String,
-        fileName: String,
-        mimeType: String,
-        destination: Uri?
-    ) {
-        (application as ArcaneApplication).downloadExecutor.execute {
-            val result = runCatching {
-                if (destination == null) {
-                    downloadFileStore.publishToDownloads(stagingPath, fileName, mimeType)
-                } else {
-                    downloadFileStore.publishToUri(stagingPath, destination)
-                }
-            }
-            runOnUiThread {
-                Toast.makeText(
-                    this,
-                    if (result.isSuccess) R.string.download_saved
-                    else R.string.download_save_failed,
-                    Toast.LENGTH_LONG
-                ).show()
-            }
-        }
-    }
-
     private fun showDownloads() {
-        val records = downloadRecords.values.toList().asReversed()
+        val records = downloadCoordinator.records()
         if (records.isEmpty()) {
             AlertDialog.Builder(this)
                 .setTitle(R.string.downloads)
@@ -524,8 +456,7 @@ class MainActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle(R.string.downloads)
             .setItems(records.map { record ->
-                val name = downloadFileStore.rememberedFileName(record.filePath)
-                    ?: record.filePath.substringAfterLast('/').ifBlank { record.url }
+                val name = downloadCoordinator.displayName(record)
                 val progress = if (record.totalBytes > 0) {
                     " · ${(record.receivedBytes * 100 / record.totalBytes).coerceIn(0, 100)}%"
                 } else ""
@@ -552,8 +483,7 @@ class MainActivity : AppCompatActivity() {
             actions += getString(R.string.download_remove) to BrowserDownloadAction.REMOVE
         }
         if (actions.isEmpty()) return
-        val name = downloadFileStore.rememberedFileName(record.filePath)
-            ?: record.filePath.substringAfterLast('/').ifBlank { record.url }
+        val name = downloadCoordinator.displayName(record)
         AlertDialog.Builder(this)
             .setTitle(name)
             .setItems(actions.map { it.first }.toTypedArray()) { _, index ->
