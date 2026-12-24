@@ -74,7 +74,8 @@
     <string name="save">Save</string>
     <string name="delete">Delete</string>
     <string name="delete_profile_confirmation">Delete %1$s and its browser data, bookmarks, history, and saved site permissions?</string>
-    <string name="profile_in_use">Close every tab using this profile before deleting it.</string>
+    <string name="profile_in_use">Close every tab using this profile and finish its active downloads before deleting it.</string>
+    <string name="default_profile_protected">The built-in Default profile cannot be renamed or deleted.</string>
     <string name="profile_delete_failed">The profile could not be deleted. No profile data was removed.</string>
     <string name="profile_deleted">Profile deleted.</string>
     <string name="profile_delete_deferred">Profile removed from Arcane. Cefrium will finish deleting its data after the next app restart.</string>
