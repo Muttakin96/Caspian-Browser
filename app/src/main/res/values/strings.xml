@@ -1,1 +1,3 @@
-<resources><string name="app_name">Arcane Browser</string></resources>
+<resources>
+<string name="app_name">Arcane Browser</string><string name="profile">Profile</string><string name="address_hint">Search or enter address</string><string name="privacy">Privacy and site information</string><string name="home_title">The web, beyond ordinary.</string><string name="home_subtitle">A quieter space to explore. Search for something\nor enter a destination above.</string><string name="back">Back</string><string name="forward">Forward</string><string name="home">Home</string><string name="tabs">Tabs</string><string name="menu">More options</string>
+</resources>

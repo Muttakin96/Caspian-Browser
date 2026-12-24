@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Initial Android scaffold and application-owned engine contract; Cefrium adapter and browser lifecycle remain to be implemented.
+**Status:** Initial Android scaffold, application-owned engine contract, and first visual browser shell; Cefrium adapter and browser lifecycle remain to be implemented.
 
 ## Goals
 - Android-first delivery.
@@ -22,9 +22,11 @@ Cefrium is the selected initial engine, not the architecture itself. The applica
 
 Future engines must be evaluated on capabilities, Android/web compatibility, performance, security, licensing, and maintenance. No future engine is preselected.
 
-## UI technology
+## UI technology and visual direction
 
-Use native Android Views with XML layouts. Jetpack Compose is not part of the initial stack. The overall visual design and browser screen layout are not yet finalized; the current activity is only a placeholder shell.
+Use native Android Views with XML layouts. Jetpack Compose is not part of the initial stack.
+
+The approved direction is Arcane identity with premium minimalism: near-black cool surfaces, restrained violet accents, low-contrast separation, compact familiar browser controls, and portal-inspired identity used selectively. Avoid pervasive glow, neon, decorative gradients, and visual clutter. The first shell uses a compact brand/profile row, address/search field, spacious home canvas, and bottom navigation.
 
 ## Initial source organization
 
@@ -43,4 +45,4 @@ Cefrium's surface API creates a browser with `CefriumBrowser.createWithSurface(a
 
 ## Current implementation boundary
 
-The initial activity is a visual shell only. The engine contract is defined but no adapter or browser session exists. Cefrium is declared as a dependency but is not yet invoked.
+The activity currently renders a presentation-only home shell. The address field and navigation/profile/privacy affordances are not wired to actions. The engine contract is defined but no adapter or browser session exists. Cefrium is declared as a dependency but is not yet invoked.

@@ -26,8 +26,9 @@ A stage is complete only when its exit criteria are verified and documentation i
 - [x] Define initial application-owned browser engine/session contract.
 - [ ] Define tab and profile ownership/lifecycle.
 - [ ] Implement Cefrium adapter against the resolved SDK API.
-- [ ] Finalize overall UI direction and browser screen structure.
-- [ ] Implement browser shell after design approval.
+- [x] Approve Arcane identity with premium-minimal visual direction.
+- [x] Implement first presentation-only browser shell in native XML.
+- [ ] Verify layout and assets on device after an authorized build.
 
 ## Stage 2 — Cefrium integration
 **Status: Planned**

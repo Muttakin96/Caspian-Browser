@@ -9,5 +9,6 @@ Notable project changes are recorded here. Entries describe repository changes, 
 - Added Cefrium SDK and documented AndroidX runtime dependencies; engine browser creation remains unimplemented.
 - Added generated Arcane portal artwork in adaptive Android launcher resource format.
 - Added the application-owned browser engine/session contract without Cefrium types.
-- Recorded that the overall UI direction remains undecided pending design approval.
-- Updated architecture, roadmap, testing, and decision records.
+- Added the first Arcane-identity premium-minimal browser shell in native XML, with a restrained violet palette and custom vector assets.
+- Recorded the approved visual direction and presentation-only interaction boundary in ADR 0006.
+- Updated architecture and roadmap documentation.

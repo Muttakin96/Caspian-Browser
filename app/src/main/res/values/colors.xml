@@ -1,5 +1,3 @@
 <resources>
-    <color name="arcane_background">#08090E</color>
-    <color name="arcane_text">#FFFFFF</color>
-    <color name="arcane_icon_background">#08070E</color>
+<color name="arcane_background">#08090E</color><color name="arcane_surface">#12131B</color><color name="arcane_surface_pressed">#1A1924</color><color name="arcane_separator">#1B1B25</color><color name="arcane_text">#F5F3FA</color><color name="arcane_muted">#858292</color><color name="arcane_icon">#B6B2C2</color><color name="arcane_accent">#9562D8</color><color name="arcane_accent_soft">#B18AE8</color><color name="arcane_icon_background">#08070E</color>
 </resources>
