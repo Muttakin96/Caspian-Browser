@@ -780,6 +780,7 @@ class MainActivity : AppCompatActivity() {
         bottomToolbar.layoutParams = bottomToolbar.layoutParams.apply {
             height = dp(if (preferences.compactToolbar(profileId)) 54 else 62)
         }
+        findViewById<ImageView>(R.id.search_icon).setColorFilter(accent)
         reloadButton.setColorFilter(accent)
         backButton.setColorFilter(accent)
         forwardButton.setColorFilter(accent)
