@@ -16,7 +16,7 @@ A stage is complete only when implementation, documentation, and verification cr
 - [x] Add validated profile/operation identities, typed core errors, and cooperative cancellation primitive.
 - [ ] Audit all existing source files and classify each as retain, adapt, rewrite, or remove.
 - [ ] Map existing feature behavior and persistence before changing implementations.
-- [ ] Select Kotlin–Rust binding technology through a documented focused comparison/spike.
+- [x] Select direct JNI as the shared Kotlin–Rust bridge standard, matching StreamPortal; do not introduce UniFFI.
 - [ ] Define Rust crate boundaries, Android ABIs, toolchain, native build integration, and reproducible workflow.
 - [ ] Update remaining docs, ADRs, third-party notices, and build instructions as required.
 
@@ -26,7 +26,7 @@ A stage is complete only when implementation, documentation, and verification cr
 - [x] Establish initial Rust workspace and platform-independent core crate.
 - [x] Define explicit profile and operation identities.
 - [x] Define typed core error categories and cooperative cancellation.
-- [ ] Select and implement the Kotlin–Rust binding.
+- [ ] Add reproducible Rust toolchain and Android native build integration.
 - [ ] Add reproducible Rust toolchain and Android native build integration.
 - [ ] Define stable request/result/event contracts, progress coalescing, and idempotent cancellation.
 - [ ] Define bounded worker, buffer, and concurrency policy.
@@ -141,7 +141,7 @@ A stage is complete only when implementation, documentation, and verification cr
 - Inspect exact source before every implementation change.
 - Prefer one consolidated, carefully scoped implementation pass over many small patches.
 - Preserve established behavior unless the revised architecture requires a change; explain why.
-- Do not silently select a major boundary, library, or behavior where the decision remains open.
+- Use direct JNI as the shared Kotlin–Rust bridge standard across projects; do not substitute UniFFI without explicit approval.
 - Keep source, ADRs, architecture, roadmap, and changelog synchronized.
 - Do not run builds or tests until Stage 10.
 - Do not mark a feature complete based only on source implementation.
