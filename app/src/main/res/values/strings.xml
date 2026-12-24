@@ -53,4 +53,9 @@
     <string name="download_save_failed">Could not save the downloaded file</string>
     <string name="downloads">Downloads</string>
     <string name="downloads_empty">No downloads yet.</string>
+    <string name="download_pause">Pause</string>
+    <string name="download_resume">Resume</string>
+    <string name="download_cancel">Cancel download</string>
+    <string name="download_remove">Remove from list</string>
+    <string name="download_action_failed">That download action could not be completed.</string>
 </resources>
