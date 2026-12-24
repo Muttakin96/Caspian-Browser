@@ -31,7 +31,9 @@ A stage is complete only when implementation, documentation, and verification cr
 - [x] Load and check the native library asynchronously from Application startup.
 - [x] Define profile-bound operation request/result/event contracts, progress snapshots, and idempotent cooperative cancellation.
 - [x] Set the bounded-work policy: coalesce progress snapshots, avoid generic queues/pools, and set numeric worker/buffer limits per subsystem from measurements.
-- [ ] Document and implement native operation ownership, threading, shutdown, panic containment, and error propagation.
+- [x] Define process-level native runtime ownership: lazily initialize one two-worker Tokio runtime on first HTTP use; reuse it for native HTTP operations. Process teardown owns final runtime destruction.
+- [x] Add native HTTP operation handles with profile/operation identity, response metadata, streaming reads, cancellation, panic containment at JNI exports, and explicit close.
+- [ ] Define broader native subsystem shutdown, callback/event delivery, and error propagation beyond the initial HTTP stream API.
 - [ ] Add JNI operation entry points and native lifecycle/error propagation; implement transfer management and media processing in their planned stages.
 - [ ] Build and verify all configured Android ABIs during Stage 10.
 
@@ -69,16 +71,17 @@ A stage is complete only when implementation, documentation, and verification cr
 - [ ] Maintain accessible touch targets, keyboard/focus behavior, and compact familiar browser controls.
 
 ## Stage 5 — Rust networking core
-**Status: Initial asynchronous HTTP transport implemented in source; runtime verification, JNI integration, and platform policy verification pending**
+**Status: Asynchronous HTTP transport and initial JNI streaming API implemented in source; integration and runtime/platform verification pending**
 
 - [x] Define the initial Rust HTTP request contract with explicit profile and operation identity.
 - [x] Add asynchronous HTTP GET/HEAD execution with bounded redirects, URL/header validation, a 15-second connect timeout, a 60-second response-header deadline, and a 30-second body inactivity timeout.
 - [x] Make response streaming cancellable while awaiting network data; poll the shared cancellation token at 100-millisecond intervals.
-- [ ] Define the bounded Tokio runtime/worker ownership at the JNI operation layer; the transport crate does not create a runtime.
+- [x] Define bounded Tokio runtime ownership in JNI: one lazily initialized process-level runtime with two worker threads; the transport crate remains runtime-agnostic.
 - [x] Keep TLS certificate verification enabled by default; reject URL credentials and caller-supplied Cookie/Authorization headers; do not persist cookies, credentials, or response cache.
 - [ ] Verify Android trust-store/user-certificate and proxy-policy compatibility; define profile-scoped cookies/authentication before supporting authenticated browser downloads.
 - [ ] Prevent cross-profile cookie, credential, cache, and temporary-file access.
-- [ ] Wire native request execution through a bounded JNI operation lifecycle and provide structured progress events with throttling/coalescing; no per-chunk UI updates.
+- [x] Expose HTTP GET/HEAD through JNI with explicit profile/operation identity, response status/final URL, chunk reads, cancellation by identity while opening and by handle after opening, and explicit close.
+- [ ] Add structured progress events with throttling/coalescing; do not add per-chunk UI callbacks.
 - [ ] Implement transfer-level cancellation, pause/resume boundaries, retry policy, and deterministic cleanup.
 - [ ] Keep browser page networking inside Chromium unless an approved engine interception feature explicitly routes it through an approved policy.
 
