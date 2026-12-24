@@ -161,7 +161,7 @@ class TorrentEngine(
 
     fun pause(recordId: String) {
         worker.execute {
-            handles[recordId]?.takeIf(TorrentHandle::isValid)?.let {
+            handles[recordId]?.takeIf { it.isValid }?.let {
                 it.unsetFlags(TorrentFlags.AUTO_MANAGED)
                 it.pause()
                 it.saveResumeData(TorrentHandle.SAVE_INFO_DICT)
@@ -210,7 +210,7 @@ class TorrentEngine(
         worker.execute {
             pausedIds -= recordId
             pausedStates.remove(recordId)
-            val handle = handles[recordId]?.takeIf(TorrentHandle::isValid)
+            val handle = handles[recordId]?.takeIf { it.isValid }
             if (handle != null) {
                 handle.resume()
                 persistState(recordId, "DOWNLOADING")
