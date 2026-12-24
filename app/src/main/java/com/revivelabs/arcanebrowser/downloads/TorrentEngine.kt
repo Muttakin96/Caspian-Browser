@@ -132,10 +132,19 @@ class TorrentEngine(
 
     fun resume(recordId: String) {
         worker.execute {
-            handles[recordId]?.takeIf(TorrentHandle::isValid)?.resume()
             pausedIds -= recordId
             pausedStates.remove(recordId)
-            persistState(recordId, "DOWNLOADING")
+            val handle = handles[recordId]?.takeIf(TorrentHandle::isValid)
+            if (handle != null) {
+                handle.resume()
+                persistState(recordId, "DOWNLOADING")
+            } else {
+                val record = store.records().firstOrNull { it.id == recordId } ?: return@execute
+                store.update(recordId, "QUEUED")
+                persistedStates.remove(recordId)
+                ensureStarted()
+                queueAdd(record.copy(state = "QUEUED"))
+            }
             publishSnapshots()
         }
     }
