@@ -68,6 +68,6 @@ class ArcaneApplication : Application() {
     }
 
     val torrentEngine: TorrentEngine by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-        TorrentEngine(torrentStore)
+        TorrentEngine(torrentStore, browserPreferences)
     }
 }
