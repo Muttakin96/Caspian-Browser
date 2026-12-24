@@ -4,6 +4,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.text.format.DateFormat
 import android.view.Gravity
 import android.view.View
 import android.widget.EditText
@@ -24,6 +25,7 @@ import com.revivelabs.arcanebrowser.settings.BrowserPreferences
 import com.revivelabs.arcanebrowser.settings.SearchEngine
 import com.revivelabs.arcanebrowser.storage.BrowserDataStore
 import com.revivelabs.arcanebrowser.storage.BrowserPermissionStore
+import java.util.Date
 
 class SettingsActivity : AppCompatActivity() {
     private lateinit var preferences: BrowserPreferences
@@ -413,7 +415,7 @@ class SettingsActivity : AppCompatActivity() {
             "${cookie.name}\n${cookie.domain}${cookie.path} · ${cookie.sameSite}" +
                 (if (cookie.isHttpOnly) " · HttpOnly" else "") +
                 (if (cookie.isSecure) " · Secure" else "") +
-                (if (cookie.expiresAtMillis == 0L) " · Session" else "")
+                (if (cookie.expiresAtMillis == 0L) " · Session" else " · ${getString(R.string.cookie_expires, DateFormat.getDateFormat(this).format(Date(cookie.expiresAtMillis)))}")
         }.toTypedArray()
         AlertDialog.Builder(this)
             .setTitle(R.string.site_cookies)
