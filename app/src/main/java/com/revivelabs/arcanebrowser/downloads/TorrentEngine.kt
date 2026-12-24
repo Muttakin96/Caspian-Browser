@@ -91,7 +91,9 @@ class TorrentEngine(
         }
     }
 
-    fun snapshot(id: String): TorrentSnapshot? = latestSnapshots[id]\n\n    fun setListener(value: Listener?) {
+    fun snapshot(id: String): TorrentSnapshot? = latestSnapshots[id]
+
+    fun setListener(value: Listener?) {
         listener = value
         if (value != null) worker.execute(::publishSnapshots)
     }
