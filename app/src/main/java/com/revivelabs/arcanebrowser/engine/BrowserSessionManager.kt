@@ -72,7 +72,7 @@ class BrowserSessionManager(
      */
     fun synchronizePrivateContext(hasPrivateTabs: Boolean, activity: Activity) {
         if (hasPrivateTabs) {
-            ensurePrivateContextKeeper(activity)
+            ensurePrivateContextKeeper(activity, rebindExisting = true)
         } else {
             privateContextKeeper?.close()
             privateContextKeeper = null
@@ -114,8 +114,17 @@ class BrowserSessionManager(
 
     fun activeTabId(): String? = activeTabId
 
-    private fun ensurePrivateContextKeeper(activity: Activity) {
-        if (privateContextKeeper != null) return
+    private fun ensurePrivateContextKeeper(
+        activity: Activity,
+        rebindExisting: Boolean = false
+    ) {
+        privateContextKeeper?.let { keeper ->
+            if (rebindExisting) {
+                keeper.attachToHost(activity)
+                keeper.detachFromHost()
+            }
+            return
+        }
 
         // Free the reserved slot before creating the keeper; never exceed the
         // configured browser-instance budget, even transiently.
