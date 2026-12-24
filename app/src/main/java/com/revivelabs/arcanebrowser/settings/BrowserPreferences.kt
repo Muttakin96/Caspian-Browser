@@ -48,6 +48,19 @@ class BrowserPreferences(context: Context) {
         }.apply()
     }
 
+    fun adBlockingEnabled(profileId: String): Boolean = preferences.getBoolean(adBlockingKey(profileId), true)
+
+    fun setAdBlockingEnabled(enabled: Boolean, profileId: String) {
+        preferences.edit().putBoolean(adBlockingKey(profileId), enabled).apply()
+    }
+
+    fun adBlockExceptions(profileId: String): Set<String> =
+        preferences.getStringSet(adBlockExceptionsKey(profileId), emptySet())?.toSet() ?: emptySet()
+
+    fun setAdBlockExceptions(sites: Set<String>, profileId: String) {
+        preferences.edit().putStringSet(adBlockExceptionsKey(profileId), sites.toSet()).apply()
+    }
+
     fun showHomeButton(profileId: String): Boolean = preferences.getBoolean(homeButtonKey(profileId), true)
     fun setShowHomeButton(show: Boolean, profileId: String) {
         preferences.edit().putBoolean(homeButtonKey(profileId), show).apply()
@@ -61,12 +74,15 @@ class BrowserPreferences(context: Context) {
     fun removeProfile(profileId: String) {
         preferences.edit()
             .remove(searchKey(profileId)).remove(paletteKey(profileId)).remove(accentKey(profileId))
-            .remove(homeButtonKey(profileId)).remove(compactToolbarKey(profileId)).apply()
+            .remove(homeButtonKey(profileId)).remove(compactToolbarKey(profileId))
+            .remove(adBlockingKey(profileId)).remove(adBlockExceptionsKey(profileId)).apply()
     }
 
     private fun searchKey(profileId: String) = "search_engine_$profileId"
     private fun paletteKey(profileId: String) = "appearance_palette_$profileId"
     private fun accentKey(profileId: String) = "appearance_accent_$profileId"
+    private fun adBlockingKey(profileId: String) = "ad_blocking_$profileId"
+    private fun adBlockExceptionsKey(profileId: String) = "ad_block_exceptions_$profileId"
     private fun homeButtonKey(profileId: String) = "toolbar_home_$profileId"
     private fun compactToolbarKey(profileId: String) = "toolbar_compact_$profileId"
 
