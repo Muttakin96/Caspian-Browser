@@ -37,7 +37,7 @@ A root Cargo workspace contains three crates:
 - `arcane-net`: reusable blocking HTTP transport primitives, depending on `arcane-core`; it has no Android dependency, cookie jar, credential store, or response cache.
 - `arcane-jni`: Android shared-library crate (`cdylib`) containing only thin JNI exports and depending on `arcane-core`.
 
-The current JNI bootstrap exposes a version and core-name handshake. Kotlin validates both before marking the native core available. The Rust core defines reusable operation request, result, event, progress-snapshot, and cancellation contracts. `arcane-net` now provides a source-level HTTP GET/HEAD transport primitive with HTTP/HTTPS-only URL validation, bounded redirects and headers, connect/read inactivity timeouts, default TLS certificate verification, and cancellation checks while consuming the response body. It rejects URL credentials and caller-supplied Cookie/Authorization headers, stores no cookies or credentials, and exposes no Android APIs. It is not yet wired through JNI or the browser download callback.
+The current JNI bootstrap exposes a version and core-name handshake. Kotlin validates both before marking the native core available. The Rust core defines reusable operation request, result, event, progress-snapshot, and cancellation contracts. `arcane-net` now provides a source-level HTTP GET/HEAD transport primitive with HTTP/HTTPS-only URL validation, bounded redirects and headers, a connect timeout, default TLS certificate verification, and cancellation checks between response-body reads. Because this prototype uses blocking I/O, an in-flight read cannot be interrupted by the cancellation token; it is not yet suitable for long-running transfer integration. It rejects URL credentials and caller-supplied Cookie/Authorization headers, stores no cookies or credentials, and exposes no Android APIs. It is not yet wired through JNI or the browser download callback.
 
 ### Browser engine
 
@@ -73,7 +73,7 @@ Boundary requirements for subsequent native APIs:
 - No callbacks into destroyed Activities, unbounded queues, busy polling, or per-chunk UI callbacks.
 - Bound worker counts, pending work, buffers, and concurrent transfers per subsystem. Select numeric limits from workload/device measurements rather than adding a generic worker pool or arbitrary global limit now.
 - Stable app-level error categories; native implementation errors do not leak into UI.
-- The initial `arcane-net` transport uses Rustls with its default trust roots; compatibility with Android user-installed certificates and Android proxy policy remains unverified. Cookie/authenticated browser downloads are intentionally unsupported until a profile-scoped credential bridge is designed.
+- The initial `arcane-net` transport uses Rustls with its default trust roots; compatibility with Android user-installed certificates and Android proxy policy remains unverified. Its blocking response reads currently lack an inactivity timeout and cannot be interrupted mid-read, so a cancellable I/O implementation is required before it can own downloads. Cookie/authenticated browser downloads are intentionally unsupported until a profile-scoped credential bridge is designed.
 - Rust cannot read another profile's storage, credentials, cache, or transfer state through a caller-supplied path.
 - Paths and output destinations are validated by their owning layer.
 
