@@ -11,6 +11,7 @@ import java.util.concurrent.Executors
 
 class ArcaneApplication : Application() {
     var pendingDownloadRequest: BrowserDownloadRequest? = null
+    var isPickingDownloadDestination: Boolean = false
 
     val downloadExecutor: ExecutorService by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         Executors.newSingleThreadExecutor { runnable ->
