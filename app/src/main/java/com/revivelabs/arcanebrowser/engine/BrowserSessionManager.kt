@@ -163,6 +163,8 @@ class BrowserSessionManager(
     private class SessionListenerProxy(
         var delegate: BrowserSessionListener
     ) : BrowserSessionListener {
+        override fun onRendererTerminated(status: String, errorCode: Int) =
+            delegate.onRendererTerminated(status, errorCode)
         override fun onPermissionRequest(request: BrowserPermissionRequest) =
             delegate.onPermissionRequest(request)
         override fun onPermissionRequestCanceled(requestId: String) =
