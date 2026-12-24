@@ -27,8 +27,8 @@ A stage is complete only when its exit criteria are verified and documentation i
 - [x] Define tab, profile, and live-session ownership/lifecycle policy.
 - [x] Implement process-retained workspace and normal-tab metadata persistence; keep private metadata memory-only.
 - [x] Implement application-owned two-session live-session manager and inactive-session LRU eviction.
-- [ ] Wire the manager into the retained application workspace after the engine adapter is available.
-- [ ] Implement Cefrium adapter against the resolved SDK API.
+- [x] Implement initial Cefrium 0.23.0 adapter behind the engine-neutral contract.
+- [ ] Wire the manager into the retained application workspace.
 - [x] Approve Arcane identity with premium-minimal visual direction.
 - [x] Implement first presentation-only browser shell in native XML.
 - [x] Implement two-column tab overview connected to workspace metadata (selection, close, normal/private creation).
@@ -36,11 +36,15 @@ A stage is complete only when its exit criteria are verified and documentation i
 - [ ] Verify layout and assets on device after an authorized build.
 
 ## Stage 2 — Cefrium integration
-**Status: Planned**
+**Status: In progress**
 
-- Verify distribution, Android compatibility, licensing, and integration requirements.
-- Connect navigation, rendering, loading state, permissions, and lifecycle.
-- Verify recovery and error behavior.
+- [x] Create surface-mode browsers for normal and private tabs.
+- [x] Map URL, title, loading, progress, and main-frame load errors to app-owned callbacks.
+- [x] Map browser navigation and host lifecycle methods.
+- [x] Keep Cefrium SDK types isolated in the adapter package.
+- [ ] Verify adapter compilation against the resolved 0.23.0 artifact.
+- [ ] Wire sessions into Activity content and browser controls.
+- [ ] Verify permissions, downloads, media, and renderer recovery behavior.
 
 ## Stage 3 — Core browsing
 **Status: Planned**
