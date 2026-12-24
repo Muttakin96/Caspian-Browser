@@ -10,4 +10,6 @@ crate-type = ["cdylib"]
 
 [dependencies]
 arcane-core = { path = "../arcane-core" }
+arcane-net = { path = "../arcane-net" }
 jni = "=0.21.1"
+tokio = { version = "=1.48.0", default-features = false, features = ["rt-multi-thread", "net", "time"] }
