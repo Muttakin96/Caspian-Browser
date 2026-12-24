@@ -8,20 +8,26 @@ class BrowserPreferences(context: Context) {
         Context.MODE_PRIVATE
     )
 
-    fun searchEngine(): SearchEngine {
-        val storedName = preferences.getString(KEY_SEARCH_ENGINE, null)
+    fun searchEngine(profileId: String = DEFAULT_PROFILE): SearchEngine {
+        val storedName = preferences.getString(searchKey(profileId), null)
+            ?: if (profileId == DEFAULT_PROFILE) preferences.getString(KEY_SEARCH_ENGINE, null) else null
         return SearchEngine.values().firstOrNull { it.name == storedName }
             ?: SearchEngine.GOOGLE
     }
 
-    fun setSearchEngine(engine: SearchEngine) {
-        preferences.edit()
-            .putString(KEY_SEARCH_ENGINE, engine.name)
-            .apply()
+    fun setSearchEngine(engine: SearchEngine, profileId: String = DEFAULT_PROFILE) {
+        preferences.edit().putString(searchKey(profileId), engine.name).apply()
     }
+
+    fun removeProfile(profileId: String) {
+        preferences.edit().remove(searchKey(profileId)).apply()
+    }
+
+    private fun searchKey(profileId: String) = "search_engine_$profileId"
 
     private companion object {
         const val PREFERENCES_FILE = "arcane_preferences"
         const val KEY_SEARCH_ENGINE = "search_engine"
+        const val DEFAULT_PROFILE = "default"
     }
 }
