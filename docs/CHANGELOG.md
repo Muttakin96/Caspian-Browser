@@ -2,6 +2,8 @@
 
 ## 2026-12-24
 
+- Added a dedicated Settings screen, opened from the More menu. Moved search-engine selection and saved site-permission management into Settings; kept page actions, downloads, history clearing, and Android Location access in More. Existing search preference storage and permission decisions are reused. Source implementation only; verification remains deferred.
+
 - Added engine-neutral download request, progress, profile-record, and control contracts; connected Cefrium 0.23.0 per-browser and profile-level download APIs through the adapter.
 - Added an Application-owned download coordinator that tracks profile downloads independently of tab/Activity lifetime and restores persistent-profile records on process start.
 - Added default public Downloads publishing and per-download Android document-picker destination, using app-specific staging and MediaStore/SAF copy without broad storage permissions.
