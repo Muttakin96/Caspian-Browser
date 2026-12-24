@@ -135,10 +135,10 @@ internal class CefriumBrowserSession(
             ) {
                 listener.onDownloadRequested(
                     BrowserDownloadRequest(
-                        id = item.id,
-                        url = item.url,
-                        suggestedName = item.suggestedName,
-                        mimeType = item.mimeType,
+                        id = item.getId(),
+                        url = item.getUrl(),
+                        suggestedName = item.getSuggestedName(),
+                        mimeType = item.getMimeType(),
                         allowAction = callback::allow,
                         cancelAction = callback::cancel
                     )
@@ -151,18 +151,20 @@ internal class CefriumBrowserSession(
             ) {
                 listener.onDownloadUpdated(
                     BrowserDownloadUpdate(
-                        id = item.id,
-                        url = item.url,
-                        fileName = item.suggestedName,
-                        mimeType = item.mimeType,
-                        destinationPath = item.fullPath,
-                        receivedBytes = item.receivedBytes,
-                        totalBytes = item.totalBytes,
-                        percentComplete = item.percentComplete,
-                        isComplete = item.isComplete,
-                        isCanceled = item.isCanceled,
-                        isInterrupted = item.isInterrupted,
-                        interruptionReason = item.interruptReason
+                        id = item.getId(),
+                        url = item.getUrl(),
+                        fileName = item.getSuggestedName(),
+                        mimeType = item.getMimeType(),
+                        destinationPath = item.getFullPath(),
+                        receivedBytes = item.getReceivedBytes(),
+                        totalBytes = item.getTotalBytes(),
+                        percentComplete = item.getPercentComplete(),
+                        isComplete = item.isComplete(),
+                        isCanceled = item.isCanceled(),
+                        isPaused = item.isPaused(),
+                        isInterrupted = item.isInterrupted(),
+                        currentSpeedBytesPerSecond = item.getCurrentSpeed(),
+                        interruptionReason = item.getInterruption().name
                     )
                 )
             }
