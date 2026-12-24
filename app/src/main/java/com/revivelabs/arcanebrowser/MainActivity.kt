@@ -204,7 +204,7 @@ class MainActivity : AppCompatActivity() {
                 activeSession?.view?.visibility = View.GONE
                 recoveryContent.visibility = View.VISIBLE
                 homeContent.visibility = View.GONE
-                renderNavigationState(BrowserNavigationState(tabId, false, false, false))
+                renderNavigationState(BrowserNavigationState(workspace.allTabs().firstOrNull { it.id == tabId }?.url, false, false, false))
             }
         }
 
