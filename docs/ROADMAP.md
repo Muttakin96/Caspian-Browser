@@ -92,6 +92,7 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Add an independent Customize profile selector that does not change the profile inherited by new tabs.
 - [x] Add per-profile Arcane Violet, Midnight Blue, and Obsidian palettes plus optional custom accent color.
 - [x] Add per-profile Home shortcut visibility and compact toolbar spacing while retaining back/forward, tabs, and More.
+- [x] Record per-profile appearance and toolbar behavior in ADR 0018.
 - [ ] Extend palette application to all browser and tab-overview surfaces; complete visual polish and verification.
 - [x] Establish shared restrained motion primitives for screen transitions and screen entrance; extend consistently to tab cards, dialogs, and control feedback.
 - [ ] Complete motion polish and reduced-motion/accessibility verification.
