@@ -55,7 +55,8 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Back, forward, reload, and stop controls with navigation-state enablement.
 - [x] Address focus selection and page-loading progress feedback.
 - [x] URL/search resolution and configurable search-engine preference.
-- Bookmarks, history, permissions, and essential settings.
+- [x] Local profile-scoped bookmarks and history; private browsing excluded.
+- Permissions and remaining essential settings.
 - Robust tab restore and session recovery behavior.
 
 ## Stage 4 — Profiles and customization
