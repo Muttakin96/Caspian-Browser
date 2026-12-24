@@ -39,7 +39,6 @@ import com.revivelabs.arcanebrowser.engine.api.BrowserSession
 import com.revivelabs.arcanebrowser.engine.api.BrowserSessionListener
 import com.revivelabs.arcanebrowser.tabs.BrowserTab
 import com.revivelabs.arcanebrowser.tabs.TabWorkspace
-import com.revivelabs.arcanebrowser.profiles.BrowserProfileStore
 import com.revivelabs.arcanebrowser.settings.BrowserPreferences
 import com.revivelabs.arcanebrowser.storage.BrowserDataStore
 import com.revivelabs.arcanebrowser.storage.BrowserPermissionStore
@@ -767,7 +766,7 @@ class MainActivity : AppCompatActivity() {
 
 
     private fun applyProfileCustomization() {
-        val profileId = workspace.selectedTab().profileId ?: BrowserProfileStore.DEFAULT_PROFILE
+        val profileId = workspace.selectedTab().profileId ?: "default"
         val palette = preferences.appearancePalette(profileId)
         val accent = preferences.customAccentColor(profileId) ?: palette.accentColor
         browserScreen.setBackgroundColor(palette.backgroundColor)
