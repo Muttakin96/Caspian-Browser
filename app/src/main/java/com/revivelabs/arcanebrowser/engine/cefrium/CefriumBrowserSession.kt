@@ -23,7 +23,8 @@ import java.util.IdentityHashMap
 internal class CefriumBrowserSession(
     private val browser: CefriumBrowser,
     activity: Activity,
-    private val listener: BrowserSessionListener
+    private val listener: BrowserSessionListener,
+    private val isPrivate: Boolean
 ) : BrowserSession {
     private var hostActivity = WeakReference(activity)
     private var surface = browser.surfaceContainer
@@ -134,6 +135,7 @@ internal class CefriumBrowserSession(
             ) {
                 listener.onDownloadRequested(
                     BrowserDownloadRequest(
+                        isPrivate = isPrivate,
                         url = item.getUrl(),
                         suggestedName = item.getSuggestedName(),
                         mimeType = item.getMimeType(),
