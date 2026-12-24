@@ -168,14 +168,14 @@ class MainActivity : AppCompatActivity() {
             app.isPickingDownloadDestination = false
         }
         if (::sessions.isInitialized) {
-            if (isFinishing && ::downloadCoordinator.isInitialized) {
-                downloadCoordinator.setPrivateContextActive(false)
-            }
             if (isChangingConfigurations) {
                 sessions.detachFromHost()
             } else if (isFinishing) {
                 sessions.closeAll()
                 workspace.clearPrivateTabs()
+                if (::downloadCoordinator.isInitialized) {
+                    downloadCoordinator.setPrivateContextActive(false)
+                }
             }
         }
         permissionDialogs.values.forEach(AlertDialog::dismiss)
@@ -187,15 +187,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun synchronizePrivateContext() {
         val hasPrivateTabs = workspace.allTabs().any(BrowserTab::isPrivate)
-        if (!hasPrivateTabs && ::downloadCoordinator.isInitialized) {
-            downloadCoordinator.setPrivateContextActive(false)
-        }
         sessions.synchronizePrivateContext(
             hasPrivateTabs = hasPrivateTabs,
             activity = this
         )
-        if (hasPrivateTabs && ::downloadCoordinator.isInitialized) {
-            downloadCoordinator.setPrivateContextActive(true)
+        if (::downloadCoordinator.isInitialized) {
+            downloadCoordinator.setPrivateContextActive(hasPrivateTabs)
         }
     }
 
@@ -450,7 +447,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun beginDownload(request: BrowserDownloadRequest, destination: Uri?) {
-        if (destination != null) {
+        if (destination != null && !request.isPrivate) {
             val permissionRetained = runCatching {
                 contentResolver.takePersistableUriPermission(
                     destination,
