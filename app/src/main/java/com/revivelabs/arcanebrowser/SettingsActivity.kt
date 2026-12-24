@@ -95,6 +95,7 @@ class SettingsActivity : AppCompatActivity() {
         ) { showSitePermissions() }
 
         setContentView(root)
+        BrowserMotion.enter(root)
     }
 
     override fun onResume() {
