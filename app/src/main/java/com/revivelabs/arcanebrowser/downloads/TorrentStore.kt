@@ -25,7 +25,8 @@ data class TorrentRecord(
     val state: String,
     val addedAtMillis: Long,
     val seedingStartedAtMillis: Long,
-    val uploadedBytesAtSeedStart: Long
+    val uploadedBytesAtSeedStart: Long,
+    val publishedAtMillis: Long
 )
 
 /**
@@ -65,7 +66,8 @@ class TorrentStore(context: Context) {
             state = "QUEUED",
             addedAtMillis = System.currentTimeMillis(),
             seedingStartedAtMillis = 0L,
-            uploadedBytesAtSeedStart = 0L
+            uploadedBytesAtSeedStart = 0L,
+            publishedAtMillis = 0L
         ).also(::put)
     }
 
@@ -109,7 +111,8 @@ class TorrentStore(context: Context) {
             state = "QUEUED",
             addedAtMillis = System.currentTimeMillis(),
             seedingStartedAtMillis = 0L,
-            uploadedBytesAtSeedStart = 0L
+            uploadedBytesAtSeedStart = 0L,
+            publishedAtMillis = 0L
         ).also(::put)
     }
 
@@ -123,7 +126,7 @@ class TorrentStore(context: Context) {
                     android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
             )
         }
-        put(record.copy(destinationTree = uri?.toString()))
+        put(record.copy(destinationTree = uri?.toString(), publishedAtMillis = 0L))
     }
 
     @Synchronized
@@ -159,6 +162,12 @@ class TorrentStore(context: Context) {
             temporary.delete()
             throw IOException("Could not save " + target.name)
         }
+    }
+
+    @Synchronized
+    fun markPublished(id: String) {
+        val record = find(id) ?: return
+        put(record.copy(publishedAtMillis = System.currentTimeMillis()))
     }
 
     @Synchronized
@@ -260,6 +269,7 @@ class TorrentStore(context: Context) {
                 put("addedAtMillis", record.addedAtMillis)
                 put("seedingStartedAtMillis", record.seedingStartedAtMillis)
                 put("uploadedBytesAtSeedStart", record.uploadedBytesAtSeedStart)
+                put("publishedAtMillis", record.publishedAtMillis)
             })
         }
     }.toString()
@@ -276,7 +286,8 @@ class TorrentStore(context: Context) {
         state = item.optString("state", "QUEUED"),
         addedAtMillis = item.optLong("addedAtMillis"),
         seedingStartedAtMillis = item.optLong("seedingStartedAtMillis"),
-        uploadedBytesAtSeedStart = item.optLong("uploadedBytesAtSeedStart")
+        uploadedBytesAtSeedStart = item.optLong("uploadedBytesAtSeedStart"),
+        publishedAtMillis = item.optLong("publishedAtMillis")
     )
 
     private fun magnetDisplayName(uri: String): String? =
