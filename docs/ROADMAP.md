@@ -25,11 +25,11 @@ A stage is complete only when its exit criteria are verified and documentation i
 **Status: In progress**
 
 - [x] Define initial application-owned browser engine/session contract.
-- [x] Define tab, profile, and live-session ownership/lifecycle policy.
+- [x] Define tab, profile, and live-session ownership/lifecycle policy, including private-context continuity.
 - [x] Implement process-retained workspace and normal-tab metadata persistence; keep private metadata memory-only.
-- [x] Implement application-owned two-session live-session manager and inactive-session LRU eviction.
+- [ ] Implement two-instance manager policy with a private-context keeper and normal-tab LRU behavior.
 - [x] Implement initial Cefrium 0.23.0 adapter behind the engine-neutral contract (source implementation; compile verification pending).
-- [ ] Wire the manager into the retained application workspace.
+- [ ] Wire the updated manager into the retained application workspace.
 - [x] Approve Arcane identity with premium-minimal visual direction.
 - [x] Implement first presentation-only browser shell in native XML.
 - [x] Implement two-column tab overview connected to workspace metadata (selection, close, normal/private creation).
