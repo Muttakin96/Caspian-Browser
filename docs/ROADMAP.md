@@ -108,7 +108,7 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Persist per-profile site exceptions and provide a current-site toggle in More.
 - [x] Manage and remove site exceptions from Settings.
 - [x] Record the default-on, profile-scoped filtering policy in ADR 0019.
-- [ ] Add filter-list license/attribution notices to the app's open-source notices before release.
+- [x] Add EasyList/EasyPrivacy attribution and dual-license notice in Settings and `docs/THIRD_PARTY_NOTICES.md`.
 - [x] Keep private browsing protected by default without persisting private site exceptions.
 - [x] Add private-session-only site exceptions; clear them when the final private tab closes, the task finishes, or the process dies.
 - [ ] Complete remaining private privacy controls and final privacy UX.
