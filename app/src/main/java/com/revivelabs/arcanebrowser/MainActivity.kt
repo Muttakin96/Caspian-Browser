@@ -91,7 +91,6 @@ class MainActivity : AppCompatActivity() {
         sessions = app.browserSessions
         preferences = BrowserPreferences(this)
         dataStore = BrowserDataStore(this)
-        downloadCoordinator = app.downloadCoordinator
         permissionStore = app.browserPermissionStore
         browserScreen = findViewById(R.id.browser_screen)
         tabOverview = findViewById(R.id.tab_overview)
@@ -140,11 +139,14 @@ class MainActivity : AppCompatActivity() {
             if (hasFocus) addressInput.post { addressInput.selectAll() }
         }
 
-        synchronizePrivateContext()
+        activateSelectedTab()
+        downloadCoordinator = app.downloadCoordinator
+        downloadCoordinator.setPrivateContextActive(
+            workspace.allTabs().any(BrowserTab::isPrivate)
+        )
         if (app.pendingDownloadRequest != null && !app.isPickingDownloadDestination) {
             showDownloadDestinationDialog(app.pendingDownloadRequest!!)
         }
-        activateSelectedTab()
         renderTabCount()
     }
 
@@ -160,7 +162,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         if (::sessions.isInitialized) {
-            if (isFinishing) downloadCoordinator.setPrivateContextActive(false)
+            if (isFinishing && ::downloadCoordinator.isInitialized) {
+                downloadCoordinator.setPrivateContextActive(false)
+            }
             if (isChangingConfigurations) {
                 sessions.detachFromHost()
             } else if (isFinishing) {
@@ -177,12 +181,16 @@ class MainActivity : AppCompatActivity() {
 
     private fun synchronizePrivateContext() {
         val hasPrivateTabs = workspace.allTabs().any(BrowserTab::isPrivate)
-        if (!hasPrivateTabs) downloadCoordinator.setPrivateContextActive(false)
+        if (!hasPrivateTabs && ::downloadCoordinator.isInitialized) {
+            downloadCoordinator.setPrivateContextActive(false)
+        }
         sessions.synchronizePrivateContext(
             hasPrivateTabs = hasPrivateTabs,
             activity = this
         )
-        if (hasPrivateTabs) downloadCoordinator.setPrivateContextActive(true)
+        if (hasPrivateTabs && ::downloadCoordinator.isInitialized) {
+            downloadCoordinator.setPrivateContextActive(true)
+        }
     }
 
     private fun activateSelectedTab() {
