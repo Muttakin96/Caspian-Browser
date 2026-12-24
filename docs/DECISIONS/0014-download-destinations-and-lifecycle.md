@@ -11,14 +11,14 @@ Cefrium 0.23.0 exposes a per-browser `CefriumDownloadClient` for the initial dec
 
 ## Decision
 
-- Keep Cefrium types inside the Cefrium adapter and expose engine-neutral download request/update events.
+- Keep Cefrium types inside the Cefrium adapter and expose engine-neutral download request and profile-record events.
 - Default downloads to the public Android Downloads collection, grouped under an Arcane folder.
 - Offer a per-download destination action that launches Android's document creation picker.
 - Download to an app-specific external-storage staging file first. After completion, publish it through MediaStore for the default destination or copy it to the selected SAF URI. This avoids broad storage permission and keeps large staging files out of the app's internal data partition.
 - Do not request broad storage permissions.
 - Track download state in an Application-owned coordinator through Cefrium's profile observer, independently of the initiating tab, Activity, or live browser session. Load the persistent profile's download list on process startup so interrupted downloads can be resumed.
 - Expose pause, resume, cancel, and remove-from-list actions in the Downloads view.
-- Keep private-profile observation in memory only while a private context exists; private download records are not shown in persistent download history.
+- Keep private-profile observation and destination metadata in memory only while a private context exists; private download records are not shown in persistent download history. Completed files explicitly saved by the user remain in the selected destination, while unfinished private staging files are discarded when the final private context closes or the process restarts. Do not persist a SAF write grant for private downloads.
 - Keep the initial download manager local; no backend or external service.
 
 ## Consequences
