@@ -107,6 +107,8 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Enable request blocking by default for each normal profile, with a per-profile off switch.
 - [x] Persist per-profile site exceptions and provide a current-site toggle in More.
 - [x] Manage and remove site exceptions from Settings.
+- [x] Record the default-on, profile-scoped filtering policy in ADR 0019.
+- [ ] Add filter-list license/attribution notices to the app's open-source notices before release.
 - [x] Keep private browsing protected by default without persisting private site exceptions.
 - [ ] Add private-session-only site exceptions and complete private privacy controls.
 - [ ] Add profile-scoped site-data inventory and clear-site-data actions using Cefrium's profile API.
