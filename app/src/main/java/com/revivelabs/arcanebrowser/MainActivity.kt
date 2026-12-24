@@ -173,11 +173,14 @@ class MainActivity : AppCompatActivity() {
         downloadCoordinator.setPrivateContextActive(
             workspace.allTabs().any(BrowserTab::isPrivate)
         )
-        if (app.torrentStore.records().any {
-                it.state !in setOf("COMPLETED", "PAUSED", "ERROR") &&
-                    (it.state != "SEEDING" || preferences.torrentSeedingEnabled())
-            }) {
+        val savedTorrents = app.torrentStore.records()
+        if (savedTorrents.any { it.state !in setOf("COMPLETED", "PAUSED", "ERROR") }) {
             app.torrentEngine.start()
+        }
+        if (savedTorrents.any {
+                it.state in setOf("QUEUED", "ADDING", "DOWNLOADING") ||
+                    (it.state in setOf("SEEDING", "FINISHED") && preferences.torrentSeedingEnabled())
+            }) {
             TorrentTransferScheduler.schedule(this)
         }
         if (app.pendingDownloadRequest != null && !app.isPickingDownloadDestination) {
