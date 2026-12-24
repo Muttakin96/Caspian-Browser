@@ -130,8 +130,11 @@ class BrowserDownloadCoordinator(
                     fileStore.publishToUri(record.filePath, target.destination)
                 }
             }
-            if (result.isFailure) synchronized(publishingPaths) {
+            synchronized(publishingPaths) {
                 publishingPaths.remove(record.filePath)
+            }
+            if (result.isFailure && record.isPrivate) {
+                fileStore.discard(record.filePath)
             }
         }
     }
