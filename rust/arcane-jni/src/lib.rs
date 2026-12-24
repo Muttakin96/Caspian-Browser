@@ -33,6 +33,7 @@ fn runtime() -> Result<&'static Runtime, String> {
         .get_or_init(|| {
             Builder::new_multi_thread()
                 .worker_threads(RUNTIME_WORKERS)
+                .max_blocking_threads(RUNTIME_WORKERS)
                 .thread_name("ArcaneNet")
                 .enable_all()
                 .build()
