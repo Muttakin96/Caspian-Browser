@@ -5,10 +5,13 @@ import android.view.View
 import android.view.ViewGroup
 import com.cefrium.CefriumBrowser
 import com.cefrium.CefriumChromeClient
+import com.cefrium.CefriumDownloadClient
 import com.cefrium.CefriumLoadError
 import com.cefrium.CefriumNavigationClient
 import com.cefrium.CefriumPermission
 import com.cefrium.CefriumPermissionRequest
+import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
+import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadUpdate
 import com.revivelabs.arcanebrowser.engine.api.BrowserNavigationState
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionRequest
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionType
@@ -121,6 +124,46 @@ internal class CefriumBrowserSession(
             ) {
                 pendingPermissionRequests.remove(request)?.let(
                     listener::onPermissionRequestCanceled
+                )
+            }
+        })
+        browser.setDownloadClient(object : CefriumDownloadClient {
+            override fun onBeforeDownload(
+                browser: CefriumBrowser,
+                item: CefriumBrowser.DownloadItem,
+                callback: CefriumBrowser.BeforeDownloadCallback
+            ) {
+                listener.onDownloadRequested(
+                    BrowserDownloadRequest(
+                        id = item.id,
+                        url = item.url,
+                        suggestedName = item.suggestedName,
+                        mimeType = item.mimeType,
+                        allowAction = callback::allow,
+                        cancelAction = callback::cancel
+                    )
+                )
+            }
+
+            override fun onDownloadUpdated(
+                browser: CefriumBrowser,
+                item: CefriumBrowser.DownloadItem
+            ) {
+                listener.onDownloadUpdated(
+                    BrowserDownloadUpdate(
+                        id = item.id,
+                        url = item.url,
+                        fileName = item.suggestedName,
+                        mimeType = item.mimeType,
+                        destinationPath = item.fullPath,
+                        receivedBytes = item.receivedBytes,
+                        totalBytes = item.totalBytes,
+                        percentComplete = item.percentComplete,
+                        isComplete = item.isComplete,
+                        isCanceled = item.isCanceled,
+                        isInterrupted = item.isInterrupted,
+                        interruptionReason = item.interruptReason
+                    )
                 )
             }
         })
