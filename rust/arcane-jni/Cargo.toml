@@ -1,0 +1,13 @@
+[package]
+name = "arcane-jni"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "arcane_jni"
+crate-type = ["cdylib"]
+
+[dependencies]
+arcane-core = { path = "../arcane-core" }
+jni = "=0.21.1"
