@@ -2,6 +2,8 @@
 
 ## 2026-12-24
 
+- Added a folder-preserving torrent publisher. Completed torrent directory trees can be copied to `Downloads/Arcane Browser/<torrent name>` or to one user-selected SAF folder, retaining subdirectories. Torrent session and UI integration remain pending.
+
 - Enabled Cefrium native Android media sessions for browser media playback and system media controls. Added libtorrent4j 2.1.0-39 Java and Android native artifacts for arm, arm64, and x86_64. No build or ABI packaging verification run.
 
 - Added global torrent seeding preferences in Settings. Seeding is off by default; enabled seeding uses configurable ratio and time limits, defaulting to 1.0 and 60 minutes. At least one limit must remain active. Recorded libtorrent4j selection, native media-session direction, and Android transfer lifecycle in ADR 0022.
