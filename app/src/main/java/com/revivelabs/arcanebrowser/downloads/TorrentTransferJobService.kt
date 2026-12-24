@@ -35,6 +35,7 @@ class TorrentTransferJobService : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         activeParams = params
         finished = false
+        TorrentTransferScheduler.markStarted()
         createNotificationChannel()
         setNotification(
             params,
@@ -59,6 +60,7 @@ class TorrentTransferJobService : JobService() {
         mainHandler.removeCallbacks(monitor)
         engine?.setListener(null)
         engine?.pauseAllForInterruption()
+        TorrentTransferScheduler.markStopped()
         activeParams = null
         return false
     }
@@ -68,6 +70,7 @@ class TorrentTransferJobService : JobService() {
         finished = true
         mainHandler.removeCallbacks(monitor)
         engine?.setListener(null)
+        TorrentTransferScheduler.markStopped()
         activeParams?.let { jobFinished(it, false) }
         activeParams = null
         stopSelf()
