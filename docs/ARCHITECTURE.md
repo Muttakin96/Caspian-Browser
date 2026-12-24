@@ -44,6 +44,10 @@ Persistent profile deletion closes all sessions using that profile before deleti
 
 ArcaneApplication owns TabWorkspace and BrowserSessionManager. MainActivity activates the selected tab, attaches its session surface to the browser content host, forwards Activity pause/resume, detaches sessions on configuration recreation, and closes all sessions when the Activity is finishing. The workspace also clears private-tab metadata on task finish so a later Activity instance cannot recreate private tabs after their in-memory context has been destroyed. The manager replaces per-session listener delegates on activation and clears Activity-owned delegates when surfaces detach, avoiding stale Activity references. On Activity recreation, the adapter rebinds the surface through Cefrium's experimental moveToActivity(Activity). Process death destroys live sessions; restore normal metadata and recreate normal pages from last URLs.
 
+## Bookmarks and history
+
+`storage/BrowserDataStore` uses Android SQLite to store bookmarks and browsing history locally, separated by profile ID. History is recorded after successful page loads and capped at the latest 500 entries per profile. Private-tab page loads are never written to history, and private tabs cannot add bookmarks. Existing normal-profile bookmarks and history remain readable while a private tab is active. The current More menu provides add-bookmark, bookmarks, and history actions; selecting an entry navigates the active tab.
+
 ## Search preferences
 
 `settings/SearchEngine` defines the supported search providers and query URL construction. `BrowserPreferences` stores the selected provider in app-private SharedPreferences; Google is the fallback when no preference has been saved or a stored value is invalid. The current More menu exposes a compact single-choice provider picker. No first-launch prompt is shown.
