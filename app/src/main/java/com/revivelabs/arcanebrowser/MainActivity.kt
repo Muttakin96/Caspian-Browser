@@ -177,12 +177,6 @@ class MainActivity : AppCompatActivity() {
         if (savedTorrents.any { it.state !in setOf("COMPLETED", "PAUSED", "ERROR") }) {
             app.torrentEngine.start()
         }
-        if (savedTorrents.any {
-                it.state in setOf("QUEUED", "ADDING", "DOWNLOADING") ||
-                    (it.state in setOf("SEEDING", "FINISHED") && preferences.torrentSeedingEnabled())
-            }) {
-            TorrentTransferScheduler.schedule(this)
-        }
         if (app.pendingDownloadRequest != null && !app.isPickingDownloadDestination) {
             showDownloadDestinationDialog(app.pendingDownloadRequest!!)
         }
@@ -201,6 +195,13 @@ class MainActivity : AppCompatActivity() {
         if (::sessions.isInitialized) sessions.onHostResume()
         if (::workspace.isInitialized) applyProfileCustomization()
         if (::workspace.isInitialized && activeSession != null) applyContentProtectionPreferences()
+        val app = application as ArcaneApplication
+        if (app.torrentStore.records().any {
+                it.state in setOf("QUEUED", "ADDING", "DOWNLOADING") ||
+                    (it.state in setOf("SEEDING", "FINISHED") && preferences.torrentSeedingEnabled())
+            }) {
+            TorrentTransferScheduler.schedule(this)
+        }
     }
 
     override fun onPause() {
