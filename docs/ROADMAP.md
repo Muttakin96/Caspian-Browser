@@ -29,8 +29,8 @@ A stage is complete only when implementation, documentation, and verification cr
 - [x] Add pinned Rust toolchain and Android native build integration through cargo-ndk.
 - [x] Add a minimal direct JNI bootstrap crate and Kotlin-to-Rust compatibility handshake.
 - [x] Load and check the native library asynchronously from Application startup.
-- [ ] Define stable request/result/event contracts, progress coalescing, and idempotent cancellation for actual native operations.
-- [ ] Define bounded worker, buffer, and concurrency policy for native operations.
+- [x] Define profile-bound operation request/result/event contracts, progress snapshots, and idempotent cooperative cancellation.
+- [x] Set the bounded-work policy: coalesce progress snapshots, avoid generic queues/pools, and set numeric worker/buffer limits per subsystem from measurements.
 - [ ] Document and implement native operation ownership, threading, shutdown, panic containment, and error propagation.
 - [ ] Add actual Rust networking, download, and media processing APIs in their planned stages.
 - [ ] Build and verify all configured Android ABIs during Stage 10.
