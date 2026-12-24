@@ -74,6 +74,7 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Add dedicated Settings screen and route it from More; place search engine and saved site-permission management there while retaining immediate actions in More.
 - [x] Manual renderer-crash recovery with per-tab state and explicit user reload.
 - [x] Preserve the last selected normal tab while private browsing; restore it when the final private tab closes, the task finishes, or the process is restored.
+- [x] Ignore malformed or duplicate saved tab entries without discarding other valid normal tabs.
 - [ ] Complete remaining robust tab restore and broader session recovery behavior.
 
 ## Stage 4 — Profiles and customization
