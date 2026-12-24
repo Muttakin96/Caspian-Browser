@@ -477,6 +477,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showDownloads() {
+        downloadCoordinator.refresh {
+            showDownloadList()
+        }
+    }
+
+    private fun showDownloadList() {
         val records = downloadCoordinator.records()
         if (records.isEmpty()) {
             AlertDialog.Builder(this)
