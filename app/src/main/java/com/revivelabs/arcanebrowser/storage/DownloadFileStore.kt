@@ -20,7 +20,7 @@ class DownloadFileStore(context: Context) {
         ".arcane-staging"
     ).apply { mkdirs() }
 
-    fun stagingPath(suggestedName: String): String {
+    fun stagingPath(suggestedName: String, isPrivate: Boolean = false): String {
         if (!stagingDirectory.exists() && !stagingDirectory.mkdirs()) {
             throw IOException("Could not create download staging directory")
         }
@@ -29,7 +29,14 @@ class DownloadFileStore(context: Context) {
             .substringAfterLast('\\')
             .replace(Regex("[^A-Za-z0-9._ -]"), "_")
             .ifBlank { "download" }
-        return File(stagingDirectory, "${UUID.randomUUID()}_${safeName}").absolutePath
+        val prefix = if (isPrivate) "private_" else ""
+        return File(stagingDirectory, "$prefix${UUID.randomUUID()}_${safeName}").absolutePath
+    }
+
+    fun cleanupPrivateStaging() {
+        stagingDirectory.listFiles()
+            ?.filter { it.name.startsWith("private_") }
+            ?.forEach(File::delete)
     }
 
     fun rememberDestination(stagingPath: String, destination: Uri?, fileName: String): Boolean =
@@ -100,12 +107,23 @@ class DownloadFileStore(context: Context) {
             FileInputStream(stagingPath).use { input -> input.copyTo(output) }
         } ?: throw IOException("Could not open selected destination")
         File(stagingPath).delete()
+        releaseWritePermission(destination)
         forgetDestination(stagingPath)
     }
 
     fun discard(stagingPath: String) {
+        rememberedDestination(stagingPath)?.let(::releaseWritePermission)
         File(stagingPath).delete()
         forgetDownload(stagingPath)
+    }
+
+    fun releaseWritePermission(destination: Uri) {
+        runCatching {
+            appContext.contentResolver.releasePersistableUriPermission(
+                destination,
+                android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+            )
+        }
     }
 
     private fun uniqueDisplayName(fileName: String): String =
