@@ -30,6 +30,9 @@ class BrowserSessionManager(
         activity: Activity,
         listener: BrowserSessionListener
     ): BrowserSession {
+        if (activeTabId != tab.id) {
+            activeTabId?.let(sessions::get)?.detachFromHost()
+        }
         val existing = sessions[tab.id]
         if (existing != null) {
             activeTabId = tab.id
