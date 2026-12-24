@@ -38,6 +38,7 @@ class CefriumBrowserEngine(
             else -> CefriumBrowser.createWithSurface(activity)
         }
         browser.setAdBlockEnabled(if (configuration.isPrivate) true else preferences.adBlockingEnabled(profileId))
+        browser.setMediaSessionEnabled(true)
         return CefriumBrowserSession(browser, activity, listener, configuration.isPrivate, profile)
     }
     override fun observeDownloads(
