@@ -50,7 +50,10 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Add Site permissions management for saved allow/block decisions.
 - [x] Gate grants on Android runtime permissions where the platform delivers the website request.
 - [x] Add user-initiated app-level Location access preauthorization; websites still require a separate per-origin decision.
-- [ ] Implement downloads, media, and renderer recovery integration.
+- [x] Forward renderer termination through the engine-neutral session listener.
+- [x] Add per-tab manual recovery state; do not auto-reload after a renderer crash or LRU session recreation.
+- [x] Add explicit Reload page action that replaces the dead session and restores the last URL.
+- [ ] Implement downloads and media integration.
 
 ## Stage 3 — Core browsing
 **Status: In progress; Google default and provider selection implemented in source**
@@ -63,7 +66,8 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Local profile-scoped bookmarks and history; private browsing excluded; history can be cleared per profile.
 - [x] Website permission prompt and saved-decision management.
 - [ ] Remaining essential settings.
-- Robust tab restore and session recovery behavior.
+- [x] Manual renderer-crash recovery with per-tab state and explicit user reload.
+- [ ] Robust tab restore and broader session recovery behavior.
 
 ## Stage 4 — Profiles and customization
 **Status: Planned**
