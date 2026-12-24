@@ -20,7 +20,7 @@
 ## Implementation contract
 
 - `activate(privateTab, ...)` creates the keeper first if it does not exist, then creates or restores the private page session.
-- Call `synchronizePrivateContext(hasPrivateTabs, activity)` after workspace tab creation/closure and whenever the selected workspace state is reconciled. Pass true while at least one private tab exists.
+- Call `synchronizePrivateContext(hasPrivateTabs, activity)` after workspace tab creation/closure and when a new Activity instance takes ownership. Pass true while at least one private tab exists. If the keeper already exists, synchronization attaches it briefly to the new Activity and immediately detaches its surface so the adapter can transfer its browser host without displaying it.
 - When the final private tab is closed, call `closeTab(finalPrivateTabId)` first, then synchronize with false. This ensures the page browser closes before the keeper.
 - The manager counts the keeper in `liveSessionCount()`. Its surface is detached immediately and is never attached or navigated.
 - The manager enforces the reserved single page slot while the keeper exists, even if the non-private cache limit is configured higher.
