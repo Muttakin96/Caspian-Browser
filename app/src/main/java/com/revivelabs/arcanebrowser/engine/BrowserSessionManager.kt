@@ -1,6 +1,8 @@
 package com.revivelabs.arcanebrowser.engine
 
 import android.app.Activity
+import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
+import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadUpdate
 import com.revivelabs.arcanebrowser.engine.api.BrowserEngine
 import com.revivelabs.arcanebrowser.engine.api.BrowserNavigationState
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionRequest
@@ -170,6 +172,10 @@ class BrowserSessionManager(
             onRendererTerminated(tabId)
             delegate.onRendererTerminated(status, errorCode)
         }
+        override fun onDownloadRequested(request: BrowserDownloadRequest) =
+            delegate.onDownloadRequested(request)
+        override fun onDownloadUpdated(update: BrowserDownloadUpdate) =
+            delegate.onDownloadUpdated(update)
         override fun onPermissionRequest(request: BrowserPermissionRequest) =
             delegate.onPermissionRequest(request)
         override fun onPermissionRequestCanceled(requestId: String) =
@@ -192,6 +198,8 @@ class BrowserSessionManager(
         const val DEFAULT_MAX_LIVE_SESSIONS = 2
 
         val NO_OP_LISTENER = object : BrowserSessionListener {
+            override fun onDownloadRequested(request: BrowserDownloadRequest) = request.cancel()
+            override fun onDownloadUpdated(update: BrowserDownloadUpdate) = Unit
             override fun onPermissionRequest(request: BrowserPermissionRequest) = request.deny()
             override fun onPermissionRequestCanceled(requestId: String) = Unit
             override fun onNavigationStateChanged(state: BrowserNavigationState) = Unit
