@@ -16,7 +16,7 @@ import com.revivelabs.arcanebrowser.settings.PrivateContentProtectionState
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
-class ArcaneApplication : Application() {
+class ArcaneApplication : Application() {\n    private val torrentEngineDelegate = lazy(LazyThreadSafetyMode.SYNCHRONIZED) {\n        TorrentEngine(torrentStore, browserPreferences)\n    }
     private val browserPreferences by lazy(LazyThreadSafetyMode.SYNCHRONIZED) { BrowserPreferences(this) }
 
     override fun onCreate() {
@@ -67,7 +67,14 @@ class ArcaneApplication : Application() {
         TorrentStore(this)
     }
 
-    val torrentEngine: TorrentEngine by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
-        TorrentEngine(torrentStore, browserPreferences)
+    val torrentEngine: TorrentEngine by torrentEngineDelegate
+
+    fun saveTorrentResumeDataIfStarted() {
+        if (torrentEngineDelegate.isInitialized()) torrentEngineDelegate.value.saveAllResumeData()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_UI_HIDDEN) saveTorrentResumeDataIfStarted()
     }
 }
