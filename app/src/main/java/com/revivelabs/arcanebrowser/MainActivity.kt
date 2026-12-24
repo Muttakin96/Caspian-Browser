@@ -4,6 +4,8 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Build
+import android.content.pm.PackageManager
 import android.util.Patterns
 import android.view.Gravity
 import android.view.View
@@ -21,6 +23,9 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.revivelabs.arcanebrowser.engine.BrowserSessionManager
 import com.revivelabs.arcanebrowser.engine.api.BrowserNavigationState
+import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionDecision
+import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionRequest
+import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionType
 import com.revivelabs.arcanebrowser.engine.api.BrowserSession
 import com.revivelabs.arcanebrowser.engine.api.BrowserSessionListener
 import com.revivelabs.arcanebrowser.tabs.BrowserTab
@@ -28,6 +33,7 @@ import com.revivelabs.arcanebrowser.tabs.TabWorkspace
 import com.revivelabs.arcanebrowser.settings.BrowserPreferences
 import com.revivelabs.arcanebrowser.settings.SearchEngine
 import com.revivelabs.arcanebrowser.storage.BrowserDataStore
+import com.revivelabs.arcanebrowser.storage.BrowserPermissionStore
 import com.revivelabs.arcanebrowser.storage.SavedPage
 
 class MainActivity : AppCompatActivity() {
@@ -35,6 +41,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var sessions: BrowserSessionManager
     private lateinit var preferences: BrowserPreferences
     private lateinit var dataStore: BrowserDataStore
+    private lateinit var permissionStore: BrowserPermissionStore
+    private val permissionDialogs = mutableMapOf<String, AlertDialog>()
+    private var pendingOsPermission: PendingWebsitePermission? = null
     private lateinit var browserScreen: View
     private lateinit var tabOverview: View
     private lateinit var tabGrid: GridLayout
@@ -58,6 +67,7 @@ class MainActivity : AppCompatActivity() {
         sessions = app.browserSessions
         preferences = BrowserPreferences(this)
         dataStore = BrowserDataStore(this)
+        permissionStore = BrowserPermissionStore(this)
         browserScreen = findViewById(R.id.browser_screen)
         tabOverview = findViewById(R.id.tab_overview)
         tabGrid = findViewById(R.id.tab_grid)
@@ -125,6 +135,9 @@ class MainActivity : AppCompatActivity() {
                 workspace.clearPrivateTabs()
             }
         }
+        permissionDialogs.values.forEach(AlertDialog::dismiss)
+        permissionDialogs.clear()
+        if (isFinishing && ::permissionStore.isInitialized) permissionStore.clearPrivateDecisions()
         if (::dataStore.isInitialized) dataStore.close()
         super.onDestroy()
     }
@@ -164,6 +177,22 @@ class MainActivity : AppCompatActivity() {
         private fun currentTab(): BrowserTab? =
             if (workspace.selectedTab().id == tabId) workspace.allTabs().firstOrNull { it.id == tabId }
             else null
+
+        override fun onPermissionRequest(request: BrowserPermissionRequest) {
+            val tab = currentTab()
+            if (tab == null) {
+                request.deny()
+            } else {
+                handleWebsitePermissionRequest(request, tab)
+            }
+        }
+
+        override fun onPermissionRequestCanceled(requestId: String) {
+            permissionDialogs.remove(requestId)?.dismiss()
+            if (pendingOsPermission?.request?.id == requestId) {
+                pendingOsPermission = null
+            }
+        }
 
         override fun onNavigationStateChanged(state: BrowserNavigationState) {
             val tab = currentTab() ?: return
@@ -481,6 +510,138 @@ class MainActivity : AppCompatActivity() {
         } else {
             super.onBackPressed()
         }
+    }
+
+
+    private fun handleWebsitePermissionRequest(
+        request: BrowserPermissionRequest,
+        tab: BrowserTab
+    ) {
+        val decisions = request.permissions.map {
+            permissionStore.decision(tab.profileId, tab.isPrivate, request.origin, it)
+        }
+        if (decisions.any { it == BrowserPermissionDecision.BLOCK }) {
+            request.deny()
+            return
+        }
+        if (decisions.isNotEmpty() && decisions.all { it == BrowserPermissionDecision.ALLOW }) {
+            grantWebsitePermission(request, tab, persist = false)
+            return
+        }
+
+        val names = request.permissions.joinToString(", ") { permissionLabel(it) }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.website_permission_title)
+            .setMessage(getString(R.string.website_permission_message, request.origin, names))
+            .setNegativeButton(R.string.permission_block) { _, _ ->
+                permissionStore.save(
+                    tab.profileId, tab.isPrivate, request.origin,
+                    request.permissions, BrowserPermissionDecision.BLOCK
+                )
+                request.deny()
+            }
+            .setNeutralButton(R.string.permission_allow_once) { _, _ ->
+                grantWebsitePermission(request, tab, persist = false)
+            }
+            .setPositiveButton(R.string.permission_always_allow) { _, _ ->
+                grantWebsitePermission(request, tab, persist = true)
+            }
+            .create()
+        dialog.setOnCancelListener { request.deny() }
+        permissionDialogs[request.id] = dialog
+        dialog.setOnDismissListener { permissionDialogs.remove(request.id) }
+        dialog.show()
+    }
+
+    private fun grantWebsitePermission(
+        request: BrowserPermissionRequest,
+        tab: BrowserTab,
+        persist: Boolean
+    ) {
+        if (pendingOsPermission != null) {
+            request.deny()
+            return
+        }
+        val required = buildList {
+            request.permissions.forEach { permission ->
+                when (permission) {
+                    BrowserPermissionType.CAMERA -> add(android.Manifest.permission.CAMERA)
+                    BrowserPermissionType.MICROPHONE -> add(android.Manifest.permission.RECORD_AUDIO)
+                    BrowserPermissionType.GEOLOCATION -> {
+                        add(android.Manifest.permission.ACCESS_FINE_LOCATION)
+                        add(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+                    }
+                    BrowserPermissionType.NOTIFICATIONS -> {
+                        if (Build.VERSION.SDK_INT >= 33) {
+                            add(android.Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    }
+                    BrowserPermissionType.NFC -> add(android.Manifest.permission.NFC)
+                    BrowserPermissionType.CLIPBOARD_READ,
+                    BrowserPermissionType.OTHER -> Unit
+                }
+            }
+        }.distinct()
+        val missing = required.filter {
+            checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missing.isEmpty()) {
+            completeWebsitePermission(request, tab, persist)
+        } else {
+            pendingOsPermission = PendingWebsitePermission(request, tab, persist)
+            requestPermissions(missing.toTypedArray(), WEBSITE_PERMISSION_REQUEST)
+        }
+    }
+
+    private fun completeWebsitePermission(
+        request: BrowserPermissionRequest,
+        tab: BrowserTab,
+        persist: Boolean
+    ) {
+        if (persist) {
+            permissionStore.save(
+                tab.profileId, tab.isPrivate, request.origin,
+                request.permissions, BrowserPermissionDecision.ALLOW
+            )
+        }
+        request.grant()
+    }
+
+    private fun permissionLabel(permission: BrowserPermissionType): String =
+        when (permission) {
+            BrowserPermissionType.CAMERA -> getString(R.string.permission_camera)
+            BrowserPermissionType.CLIPBOARD_READ -> getString(R.string.permission_clipboard)
+            BrowserPermissionType.GEOLOCATION -> getString(R.string.permission_location)
+            BrowserPermissionType.MICROPHONE -> getString(R.string.permission_microphone)
+            BrowserPermissionType.NFC -> getString(R.string.permission_nfc)
+            BrowserPermissionType.NOTIFICATIONS -> getString(R.string.permission_notifications)
+            BrowserPermissionType.OTHER -> getString(R.string.permission_other)
+        }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != WEBSITE_PERMISSION_REQUEST) return
+        val pending = pendingOsPermission ?: return
+        pendingOsPermission = null
+        if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) {
+            completeWebsitePermission(pending.request, pending.tab, pending.persist)
+        } else {
+            pending.request.deny()
+        }
+    }
+
+    private data class PendingWebsitePermission(
+        val request: BrowserPermissionRequest,
+        val tab: BrowserTab,
+        val persist: Boolean
+    )
+
+    private companion object {
+        const val WEBSITE_PERMISSION_REQUEST = 4207
     }
 
     private fun dp(value: Number): Int =
