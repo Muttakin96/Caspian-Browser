@@ -48,12 +48,13 @@ A stage is complete only when its implementation, required documentation, and fi
 - [ ] Implement permissions, downloads, media, and renderer recovery integration.
 
 ## Stage 3 — Core browsing
-**Status: In progress; provider choice pending**
+**Status: In progress; Google default and provider selection implemented in source**
 
-- URL and search resolution, including a selected default search provider and configurable preference.
+- [x] Resolve web addresses separately from plain-text search queries.
+- [x] Default to Google and let users select Google, Bing, DuckDuckGo, or Brave Search from the More menu; persist the preference.
 - [x] Back, forward, reload, and stop controls with navigation-state enablement.
 - [x] Address focus selection and page-loading progress feedback.
-- [ ] URL/search resolution and configurable search-engine preference (provider choice pending).
+- [x] URL/search resolution and configurable search-engine preference.
 - Bookmarks, history, permissions, and essential settings.
 - Robust tab restore and session recovery behavior.
 
