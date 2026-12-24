@@ -171,3 +171,31 @@ These are source-level observations. Android scheduling restrictions, Cefrium pr
 - Correct stale download display-name metadata cleanup as part of the narrowly scoped download-storage lifecycle work, not as a broad storage rewrite.
 - Add and commit a Cargo.lock after dependency resolution is deliberately established; include it as a native task input and use locked dependency resolution. Do this as a planned build-system change, not during this source-only audit.
 - Native build reproducibility still requires a pinned Gradle wrapper and documented cargo-ndk installation/version. Defer actual build validation to Stage 8.
+
+
+### Dependency and third-party notice audit
+
+- The version catalog declares eight direct Android runtime libraries: Cefrium SDK 0.23.0, libtorrent4j 2.1.0-39 plus its three Android ABI artifacts, and AndroidX AppCompat 1.7.0, MediaRouter 1.7.0, Core 1.16.0, and Browser 1.8.0. The Android Gradle plugin is pinned to 9.4.0.
+- The Rust workspace has three local crates. External direct dependencies are JNI 0.21.1, Reqwest 0.12.24 with Rustls and streaming, Bytes 1.10.1, and Tokio 1.48.0 with explicitly selected runtime/time/network features. The Rust core crate has no external dependencies.
+- Exact direct versions are pinned in Gradle's version catalog and Rust manifests. The repository has no Cargo.lock, so transitive Rust versions are not reproducibly fixed. No Gradle dependency lockfiles or dependency-verification metadata were found in the repository tree.
+- `docs/THIRD_PARTY_NOTICES.md` documents EasyList/EasyPrivacy, libtorrent4j, Reqwest, Tokio, and Bytes. It explicitly leaves the transitive Rust license inventory pending.
+- The notice file does not currently document Cefrium SDK licensing/redistribution terms or the full AndroidX/AGP and transitive Android dependency inventory. Confirm Cefrium's applicable commercial/open-source terms and the shipped native component notices before release. Do not infer the license from the Maven coordinate.
+- The complete transitive license inventory cannot be established from manifests alone. It requires resolved dependency metadata (Gradle dependency report and Cargo.lock/license metadata), which is deferred until the approved build/verification stage.
+
+### Content-filter subscription lifecycle
+
+- `ArcaneApplication.onCreate()` starts Cefrium's EasyList load and, from its callback, requests EasyPrivacy from `https://easylist.to/easylist/easyprivacy.txt`. The callback's result parameters are ignored; no app-level error reporting or retry policy is implemented in this call site.
+- The app does not bundle or parse filter rules itself. Cefrium owns fetching/caching and applying the subscriptions. The source does not expose an Arcane-controlled refresh interval, background scheduler, cache expiry policy, or explicit readiness barrier before the first browser session.
+- Per-profile ad blocking defaults to enabled and is stored in `BrowserPreferences`. Normal profiles store exceptions per profile. Private browsing forces blocking enabled and uses the in-memory `PrivateContentProtectionState`; exceptions are cleared when the final private tab closes or the Activity finishes.
+- The browser adapter applies the profile's exception set when creating a session and applies enabled/disabled state to each browser. MainActivity reapplies these settings when activating normal/private tabs and both panes in split view.
+- Audit disposition: retain Cefrium as the filter-list owner. Verify Cefrium's actual cache/update/error semantics from its authoritative API documentation or runtime evidence before designing a custom updater. Do not add an app-level scheduler or duplicate filter cache based only on the current call site.
+
+### Split-view, private-context, and session-host lifecycle
+
+- `TabWorkspace` persists normal tabs and the last selected normal tab. Private tabs are memory-only. Creating a private tab clears persisted split selection; split selection is rejected if either selected tab is private or if any private tab exists.
+- `BrowserSessionManager` owns an access-ordered process-level session map. The default live-session budget is two. Normal split view keeps exactly two requested normal sessions and closes other cached sessions. Single-tab activation retains a bounded LRU cache.
+- A private context creates a separate detached incognito keeper session. While it exists, page-session capacity is reduced to one; the active private page plus keeper consume the two-session budget. The keeper is closed when the final private tab closes. Split view is rejected while the keeper exists.
+- Closing the private session closes its page sessions first, clears private tabs, permission decisions, pending private download consent, and private content-protection exceptions, then synchronizes the manager to close the keeper. Finishing the Activity closes all browser sessions and clears private workspace state. Configuration changes detach sessions and replace Activity listener delegates on reactivation rather than closing the process-owned sessions.
+- The Cefrium session stores the Activity as a WeakReference and calls `browser.moveToActivity(newActivity)` when reattached to a different Activity. Session listener proxies are reset to a no-op delegate on detach/close and rebound on activation. This is consistent with avoiding a strong Activity retention path.
+- `detachFromHost()` denies all pending Cefrium permission requests and clears the adapter's pending map, but it does not notify the Activity listener through `onPermissionRequestCanceled`. This confirms the previously identified stale Android-runtime-permission callback risk: an OS permission result already in flight may still be processed by Activity state that was not marked canceled. Keep this as an unresolved lifecycle issue until the callback is explicitly invalidated or Cefrium cancellation behavior is verified.
+- Audit disposition: preserve the current bounded session/keeper design. No source evidence justifies increasing the session budget or changing split/private behavior. Resolve permission callback invalidation before relying on detach/reattach through Activity recreation.
