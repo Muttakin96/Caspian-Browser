@@ -19,6 +19,7 @@ class BrowserDownloadCoordinator(
     private val fileStore = DownloadFileStore(context)
     private val records = LinkedHashMap<String, BrowserDownloadRecord>()
     private val publishingPaths = mutableSetOf<String>()
+    private val privatePaths = mutableMapOf<String, String>()
     private val normalSubscription: BrowserDownloadSubscription
     private var privateSubscription: BrowserDownloadSubscription? = null
 
@@ -80,18 +81,28 @@ class BrowserDownloadCoordinator(
     }
 
     private fun onDownloadChanged(record: BrowserDownloadRecord) {
-        val previous = if (record.isPrivate) null else records[record.id]
-        if (!record.isPrivate) records[record.id] = record
+        val previousPath = if (record.isPrivate) {
+            privatePaths[record.id].orEmpty()
+        } else {
+            records[record.id]?.filePath.orEmpty()
+        }
+        if (record.isPrivate) {
+            if (record.filePath.isNotBlank()) privatePaths[record.id] = record.filePath
+        } else {
+            records[record.id] = record
+        }
 
         if (record.state == "CANCELED") {
-            val path = record.filePath.ifBlank { previous?.filePath.orEmpty() }
+            val path = record.filePath.ifBlank { previousPath }
             if (path.isNotBlank()) fileStore.discard(path)
+            privatePaths.remove(record.id)
             return
         }
         if (record.state != "COMPLETE" || record.filePath.isBlank()) return
         if (!fileStore.hasRememberedDestination(record.filePath)) return
 
         val destination = fileStore.rememberedDestination(record.filePath)
+        privatePaths.remove(record.id)
         val shouldPublish = synchronized(publishingPaths) { publishingPaths.add(record.filePath) }
         if (!shouldPublish) return
         val fileName = fileStore.rememberedFileName(record.filePath)
