@@ -1,118 +1,113 @@
-# Architecture
+# Arcane Browser Architecture
 
-**Status:** Initial Android scaffold, engine-neutral contracts, Cefrium 0.23.0 surface adapter, tab workspace, bounded session manager, and first Activity/session integration are implemented in source. Compilation against the resolved artifact and runtime verification remain pending.
+**Status:** Architectural reset in progress. The current Kotlin/Cefrium implementation is a legacy implementation baseline and candidate source for selective reuse. It is not considered compliant with the revised architecture until audited and rewritten or explicitly retained. No Rust source, Cargo workspace, Rust toolchain configuration, or Kotlin–Rust bridge is currently present in the repository. No builds or tests have been run.
 
-## Goals
-- Android-first delivery.
-- High performance and predictable resource use.
-- Modular responsibilities without unnecessary abstraction.
-- Extensive customization without unrelated subsystem coupling.
-- A genuinely engine-agnostic browser boundary.
-- Privacy and profile isolation designed into ownership boundaries.
+## Product and engineering goals
 
-## Android baseline
+- Android-first browser, with possible future platform expansion kept out of the current implementation scope.
+- High performance, predictable memory use, low idle CPU/battery use, and bounded background work.
+- Kotlin owns Android UI and platform lifecycle; Rust owns performance-sensitive networking and processing.
+- Native Android Views/XML only. Jetpack Compose is excluded.
+- Browser-engine APIs stay behind an application-owned adapter.
+- Complete isolation between user-created browser profiles, including storage and network policy.
+- Minimal modules and abstractions: split components only where ownership, lifecycle, security, or measurable performance justifies them.
+- Premium-minimal Arcane visual identity with refined, responsive, restrained animations. Respect Android reduced-motion/accessibility settings and avoid expensive continuous effects.
 
-One Gradle application module (:app), Kotlin, and native Android Views/XML. Application ID: com.revivelabs.arcanebrowser; initial version: 0.1.0 / code 1. Baseline: minSdk 29, compileSdk 37, targetSdk 37, JDK 25, Gradle 9.7.1, AGP 9.4.0. AGP 9 built-in Kotlin support is used; the legacy org.jetbrains.kotlin.android plugin is not applied. App-owned bytecode initially targets JVM 17; JDK 25 is required to read Cefrium's published Java 25 classes.
+## Technology ownership
 
-Cefrium SDK/plugin are pinned to 0.23.0. Documented ABIs: arm64-v8a, armeabi-v7a, x86_64. Maven repository: https://maven.cefrium.com. Recheck requirements before upgrades. Cefrium is pre-1.0 and its public API may change between minor releases.
+### Kotlin / Android
 
-## Engine boundary
+Kotlin owns:
+- Android application entry points, Activities, Services, notifications, permissions, SAF/MediaStore, and OS lifecycle.
+- Native Views/XML UI, navigation shell, Settings, dialogs, accessibility, and motion.
+- Tab collection, tab ordering/selection, split-window presentation, and tab-to-profile association.
+- Profile registry and user-facing profile management.
+- Browser session orchestration and the browser-engine adapter boundary.
+- Android-facing persistence and coordination where platform APIs are required.
+- User consent, permission prompts, and presentation of network/download/media state.
 
-Cefrium is the selected initial engine, not the architecture itself. The application-owned contract lives in engine/api; Cefrium-specific classes, lifecycle behavior, storage formats, and assumptions must not leak into browser-domain or UI code. The contract covers session creation, rendering View, navigation, loading/navigation state, renderer termination, website permission requests and cancellation, host pause/resume, and close.
+### Rust core
 
-The initial adapter lives in engine/cefrium. It creates surface-mode Cefrium browsers, maps navigation/loading/title callbacks to app-owned listener events, uses named Cefrium profiles for normal tabs, and creates private browsers through Cefrium's incognito surface API. Its used public method and callback signatures have been reviewed against Cefrium 0.23.0 documentation. Activity reattachment uses Cefrium's experimental moveToActivity(Activity) API and remains isolated in the adapter. This documentation review does not replace compilation against the resolved artifact.
+Rust is a required part of the application architecture, not an optional future experiment. It owns performance-sensitive, platform-independent work where Rust provides a concrete benefit:
+- HTTP/HTTPS networking used by Arcane-owned transfer features.
+- The regular-download transfer engine, including optional segmented HTTP Range downloads, bounded concurrency, integrity/length checks, safe writes, cancellation, pause/resume coordination, and single-stream fallback.
+- Network utilities and shared transfer primitives that can be reused without coupling browser UI to the networking implementation.
+- Media/stream processing and playlist parsing/processing. Web-page playback itself remains in the browser engine unless a separately approved player feature is designed.
+- CPU-/I/O-intensive processing that benefits from explicit ownership, bounded workers, and memory-safe native code.
 
-Future engines must be evaluated on capabilities, Android/web compatibility, performance, security, licensing, and maintenance. No future engine is preselected.
+Rust must not be introduced merely to duplicate a stable Android or browser-engine capability. Every Rust subsystem needs a clear Kotlin-facing contract, bounded resource policy, cancellation semantics, error mapping, and lifecycle owner.
 
-## UI technology and visual direction
+### Browser engine
 
-Use native Android Views with XML layouts. Jetpack Compose is not part of the initial stack.
+Cefrium 0.23.0 is the current initial Chromium integration candidate. Keep it behind an engine-neutral adapter. Cefrium/Chromium remains responsible for rendering and normal web-page execution; do not move browser rendering or the browser engine into Rust.
 
-The approved direction is Arcane identity with premium minimalism: near-black cool surfaces, restrained violet accents, low-contrast separation, compact familiar browser controls, and portal-inspired identity used selectively. Avoid pervasive glow, neon, decorative gradients, and visual clutter. The shell uses a compact brand/profile row, address/search field with an adjacent reload/stop control, a thin page-progress indicator, spacious home canvas, and bottom navigation.
+Cefrium is pre-1.0 and its APIs may change. Existing adapter code and documented API assumptions require compile/runtime verification after the revised foundation is in place. Do not leak Cefrium types into browser-domain, profile, Rust-core, or UI code.
 
-Tab overview direction: a dedicated two-column card grid on phones, quiet page previews/placeholders, subtle violet active-tab cue, compact close affordances, and a clear new-tab action. Private tabs are visually distinguishable but retain the same overall visual system.
+### Torrent engine
 
-## Tabs, profiles, and lifecycle
+The current source uses libtorrent4j 2.1.0-39 with Android native artifacts. This is an existing implementation, not proof that a Rust torrent engine is required. Preserve it as the initial torrent-engine candidate behind an Arcane-owned torrent contract. Do not replace it with a Rust BitTorrent implementation unless a measured comparison demonstrates a material benefit in performance, reliability, package size, maintenance, or profile isolation. The shared acceleration control may adjust torrent peer/connection and piece-transfer concurrency through the chosen engine.
 
-Durable tab metadata is separate from live engine sessions. A tab has an app-owned ID, profile context, private flag, last known URL/title, and ordering/selection metadata. A live session is an expendable resource owned by BrowserSessionManager, not the durable identity of the tab.
+## Kotlin–Rust boundary
 
-Use a global budget of two live Cefrium browser instances. With no private tabs, both slots may hold tab sessions (active plus one recently used inactive tab). While any private tabs exist, reserve one slot for a hidden, unattached private-context keeper browser; the remaining slot is used by the active tab page, and inactive page sessions are restored from their last URLs when revisited. The keeper preserves Cefrium's shared in-memory incognito context across private tab-session eviction. Create it when the first private tab opens and close it only after the final private tab closes. It is not a user-visible tab and must not load user content.
+The Rust core must be isolated behind a small, versioned interface. Kotlin passes immutable request/configuration values and receives structured events/results; Rust must not own Android Views, Activities, Context objects, or UI state.
 
-Normal tabs use named persistent profiles; the built-in default ID is `default`. `BrowserProfileStore` persists stable Cefrium-compatible IDs, display names, and the profile selected for future normal tabs. New normal tabs inherit that selected profile; existing tabs retain their saved profile ID. Profile creation and rename change only Arcane metadata, not the engine ID. The built-in Default profile cannot be renamed or deleted. Private tabs share Cefrium's isolated in-memory incognito context and are excluded from durable tab restore storage. This policy trades one warm page slot for private-data continuity while keeping the total browser-instance budget at two. The keeper's unattached lifecycle behavior must be verified against the actual SDK/runtime before relying on it; if it fails, stop and reassess rather than silently allowing private data loss.
+The exact Android binding technology (JNI/C ABI, UniFFI, or another supported bridge) is an implementation decision for the Rust foundation stage. Select it only after a small Android integration spike compares build/toolchain complexity, API safety, callback/cancellation behavior, binary size, and maintenance. Do not create a broad generated API or expose Rust implementation types directly.
 
-Persistent profile deletion is available in Settings only when no normal tab or active download uses the profile. Arcane calls the engine-neutral profile-deletion contract; the Cefrium adapter delegates to `CefriumProfile.delete(id)`. A false return means Cefrium has accepted deletion for the next process start because it already opened that profile during this run. Arcane never edits or deletes Cefrium profile directories directly. Deletion also removes Arcane's bookmarks, history, saved website permissions, and profile-specific search preference.
+Boundary requirements:
+- Explicit profile ID and operation ID on every profile-scoped request.
+- Cancellation and completion are idempotent.
+- Events are correlated to the originating operation and profile.
+- No callbacks into destroyed Activities; Kotlin owns observer attachment and detachment.
+- No unbounded queues, polling loops, or per-chunk UI callbacks.
+- Bounded worker counts, buffers, and concurrent transfers.
+- Rust errors map to stable app-level error categories; raw native errors do not leak into UI.
+- Rust never reads another profile's storage or credentials through a caller-supplied path.
+- All filesystem paths and output destinations are validated by the owning layer.
 
-ArcaneApplication owns TabWorkspace and BrowserSessionManager. MainActivity activates the selected tab, attaches its session surface to the browser content host, forwards Activity pause/resume, detaches sessions on configuration recreation, and closes all sessions when the Activity is finishing. The workspace also clears private-tab metadata on task finish so a later Activity instance cannot recreate private tabs after their in-memory context has been destroyed. The manager replaces per-session listener delegates on activation and clears Activity-owned delegates when surfaces detach, avoiding stale Activity references. On Activity recreation, the adapter rebinds the surface through Cefrium's experimental moveToActivity(Activity). Process death destroys live sessions; restore normal metadata and recreate normal pages from last URLs.
+## Profile isolation
 
-## Renderer crash recovery
+Profiles are independent browser identities, not merely visual presets. Each normal profile has a stable opaque ID and isolated:
+- Browser-engine profile/context, cookies, cache, local storage, IndexedDB, service workers, permissions, history, bookmarks, and profile-specific preferences.
+- Network policy, proxy/routing policy, transfer ownership, and profile-scoped credentials or authentication state.
+- Rust-side state, caches, request queues, temporary files, and transfer metadata.
 
-Cefrium renderer termination is forwarded through an engine-neutral listener event. The process-owned session-manager callback marks the tab before forwarding to the Activity delegate, so the recovery marker is retained even while the Activity listener is detached for recreation. Arcane marks the affected tab as requiring recovery and displays an inline Reload page action; it does not automatically reload. The marker remains with the tab across tab switches and is persisted for normal tabs. Choosing Reload page closes the dead session, clears the marker, creates a fresh session, and restores the last known URL. Navigating elsewhere or choosing Home also clears the marker. A tab marked for recovery must not load its URL when its session is recreated by LRU eviction. Private recovery markers remain memory-only with private tab metadata. Cefrium documents this callback on Android 11 and later; Android 10 may not report some early renderer deaths. See ADR 0013.
+Every Rust request must carry a profile identity and be authorized against a Kotlin-owned profile registry. Rust must not infer a profile from the active tab or use a mutable global “current profile”. Profile deletion must stop or reject new work, cancel or finish owned operations according to policy, clear profile-owned Rust state, then remove browser/app storage. Cross-profile sharing is prohibited unless the user explicitly requests a shared resource and the design records that exception.
 
-## Bookmarks and history
+Private browsing is a separate ephemeral context. It must not write persistent history, cookies, profile metadata, or Rust transfer metadata. Explicitly saved downloads may remain in the user-selected destination; temporary private transfer state is discarded when the private context ends. The existing private-context behavior requires re-audit against the revised ownership model.
 
-`storage/BrowserDataStore` uses Android SQLite to store bookmarks and browsing history locally, separated by profile ID. History is recorded after successful page loads and capped at the latest 500 entries per profile. Private-tab page loads are never written to history, and private tabs cannot add bookmarks. Existing normal-profile bookmarks and history remain readable while a private tab is active. The current More menu provides add-bookmark, bookmarks, history, and profile-scoped history clearing; selecting an entry navigates the active tab.
+## Tabs and split window
 
-## Search preferences
+Use one shared tab collection. Split view displays two entries from that collection; it does not create a separate tab universe or duplicate tab records. Each tab retains its owning profile and independent navigation/session state. Focus determines which tab receives shared address/navigation controls. Split rendering is a presentation concern owned by Kotlin.
 
-`settings/SearchEngine` defines the supported search providers and query URL construction. `BrowserPreferences` stores the selected provider per profile in app-private SharedPreferences; Google is the fallback when no preference has been saved or a stored value is invalid. The dedicated Settings screen exposes profile selection for future normal tabs, profile management, and a compact single-choice provider picker for the selected profile. No first-launch prompt is shown. The More menu contains immediate browsing actions and a Settings entry; search engine and saved site-permission management live on the Settings screen. Location access remains a More action because it is an immediate Android prerequisite rather than a persistent website preference.
+Existing source uses a two-live-browser-instance budget and makes split view unavailable while private tabs exist. Treat that as the current resource policy candidate, not an unchangeable architectural rule; preserve it unless source/runtime measurements show it is incorrect or the user changes it.
 
-## Ads and tracker protection
+## Downloads and acceleration
 
-Cefrium loads the EasyList and EasyPrivacy filter lists through its daily-cached loader from the Application startup path. The lists are downloaded outside the APK and parsed by Cefrium; request matching is performed inside the engine rather than by app-side per-request Java work. Blocking is enabled by default for normal browser instances and can be disabled per profile with the browser-level switch. Profile site exceptions are stored by Arcane and applied to the matching CefriumProfile at session creation and when changed from the active tab's More menu. Settings lets the user choose a protection profile, toggle protection, and remove exceptions. A site exception exempts the entire host and its subdomains, as defined by Cefrium. Private sessions keep protection enabled and do not persist exceptions. Filter-list availability is required for actual blocking; until the lists load successfully, the setting remains enabled but no list-based requests can be blocked.
+The user-facing setting is one shared **Download Acceleration** toggle under Settings → Downloads. It independently configures two engine-specific behaviors under one control:
+- Regular HTTP/HTTPS: when enabled, use bounded parallel HTTP Range segments only when the server advertises/accepts byte ranges and the response validators/lengths allow safe assembly. If unsupported or unsafe, transparently use one stream. When disabled, use a single stream.
+- Torrent: when enabled, raise bounded peer/connection and piece-transfer concurrency within safe engine/device limits. When disabled, use conservative default concurrency. Torrent piece-based transfer is not to be reimplemented as HTTP segmentation.
 
-Torrent transfers are a Stage 6 application-owned subsystem, separate from Cefrium browser downloads. `downloads/TorrentStore` persists torrent source records, staging paths, imported `.torrent` metadata, destination-tree URI, fast-resume bytes, last-known progress for paused/completed items, and lifecycle fields in app-private storage. Progress writes are skipped when values have not changed. Native libtorrent handles are not persisted; active sessions are recreated from stored records when the browser or background transfer component starts. Final process-death recovery remains unverified.
+Do not hard-code aggressive concurrency. Defaults and upper bounds must be selected from measurements and exposed only if a later user-facing advanced control is approved. Avoid duplicate download stacks: Kotlin owns Android destination selection, notifications, SAF/MediaStore publication, and lifecycle; Rust owns regular HTTP transfer processing. The existing libtorrent4j subsystem remains isolated behind the torrent contract pending comparative evaluation.
 
-The application-owned session contract also exposes content-protection enablement and profile exception updates without exposing Cefrium types. The Cefrium adapter maps these controls to per-browser blocking and the profile's site-exception collection.
+## Media
 
-## Site data and cookies
+Web-page media playback and media-session controls remain with Chromium/Cefrium. Rust may process media metadata, playlist formats, stream manifests, or transfer-related data where this is a concrete feature requirement. Do not silently introduce stream extraction, DRM circumvention, or a second playback engine. A standalone player is outside the current scope unless separately approved.
 
-The engine-neutral BrowserEngine exposes profile-scoped site-data inventory and clear operations through BrowserSiteData. Cefrium maps these to CefriumProfile.listSiteData and clearSiteData. Settings lists each site's reported storage size and cookie count for the selected normal profile and offers an explicit per-site clear action. Clearing removes cookies, local/session storage, IndexedDB, Cache Storage, service workers and other site-owned stores. Chromium's shared HTTP cache is not attributed to a site and is not included. Individual cookie inspection/deletion is exposed through an engine-neutral BrowserCookie model. The Cefrium adapter uses the experimental profile cookie manager. Settings shows cookie name, domain, path, expiry class, SameSite, Secure and HttpOnly metadata, but never displays cookie values. Deletion uses Cefrium's URL-plus-name operation; if a site has multiple matching cookies with the same name, the engine may remove more than one. The shared HTTP cache remains outside per-site storage clearing.
+## Tor
 
-The More menu exposes a confirmed Clear private session action whenever private tabs exist. Confirming it closes every private page session before closing the hidden incognito keeper, removes all private-tab metadata, clears temporary website permission decisions and content-protection exceptions, cancels a pending private download-destination request, and discards unfinished private staging files through the download coordinator. Normal tabs and persistent profile data are retained. Automatic cleanup still runs when the final private tab closes, the task finishes, or the process dies.
+Tor is **deferred and excluded from the current implementation pass** at the user's direction on 2026-12-24. No Orbot integration, bundled daemon, Arti dependency, Tor settings, or Tor routing code should be added now. The earlier architectural direction identified Rust/Arti and per-profile Tor routing, but that work is postponed. Keep profile network policy modular enough that Tor can be designed later; do not implement speculative Tor abstractions now.
 
-Private browsing does not appear in persistent Settings inventory and its site data remains in the in-memory incognito profile. Private cookies and site data are intentionally not exposed through a separate inspection or selective-deletion interface; the regular site-data manager operates only on the selected normal profile. Users can clear the entire private context immediately through Clear private session, or end it by closing the final private tab. Current-session private content-protection exceptions are held only in ArcaneApplication memory and applied to the shared incognito profile; they are cleared when the final private tab closes, the task finishes, or the process dies. Clear private session also closes private page sessions before the keeper and discards unfinished private staging data. See ADR 0021.
+## Current repository baseline and reset policy
 
-## Website permissions
+The repository currently contains one Android application module (:app), Kotlin source, XML layouts, Cefrium 0.23.0, and libtorrent4j 2.1.0-39. The current source includes browser shell/session integration, tabs, profiles, permissions, history/bookmarks, privacy controls, regular downloads, torrent transfers, media-session integration, and split view. These are source-level implementations whose final compilation/runtime verification has been deferred.
 
-Website permission requests use an application-owned request model; Cefrium request objects and permission enums remain isolated in `engine/cefrium`. The first-request prompt offers Allow this time, Always allow, and Block. Normal-profile decisions are stored by profile, exact origin, and permission type. Private decisions are process-memory-only and are cleared when the final private tab closes. The Settings screen's Site permissions view lets users return a saved decision to Ask every time or change it to Allow or Block for the selected profile.
+The repository currently has no Rust source files, Cargo workspace, Rust build integration, JNI bridge, or UniFFI setup. The revised work must add Rust deliberately from the foundation. Existing Kotlin implementations are to be audited subsystem by subsystem:
+1. Retain only code that satisfies the revised ownership, profile-isolation, lifecycle, and performance rules.
+2. Rewrite code that crosses the new Kotlin/Rust ownership boundary incorrectly.
+3. Do not delete working feature behavior merely to make the tree look new.
+4. Do not claim old source-level completion as verified functionality.
+5. Keep documentation and decisions synchronized with each implementation pass.
 
-Android runtime permissions are separate from website consent. For permission requests Cefrium delivers to Arcane, the app requests required Android permissions only after the user chooses an allow action, and it persists Always allow only after Android prerequisites succeed. Geolocation is an exception: Cefrium 0.23.0 refuses it before the website permission callback if Android location permission is absent or device location is disabled. Arcane therefore exposes an explicit Location access action in More options to request Android location permission before a site asks; device location must also be enabled. This OS-level preauthorization remains separate from the per-origin website decision. Clipboard reads can also be refused before the callback when the page is not focused; only the active visible page is intended to request them.
+## Build and verification policy
 
-## Downloads
-
-The selected behavior is to save to the public Android Downloads collection by default, under an Arcane Browser folder, while offering a per-download Android document picker destination. Cefrium's download callback accepts a filesystem path, whereas Android's Storage Access Framework returns a content URI. Arcane therefore stages downloads in app-specific external storage and copies completed files to MediaStore or the selected URI; broad storage permissions are not required. The per-download prompt offers Save to Downloads, Choose another location, and cancellation. The app-owned download request and profile-record contracts keep Cefrium types inside the adapter. An Application-owned BrowserDownloadCoordinator observes each registered persistent profile independently of the initiating browser and Activity, restores profile download lists, and publishes completed staging files. Private-profile observation and destination metadata exist only in process memory while the private context exists; private records are not included in persistent download history. Completed files explicitly saved by the user remain in the selected destination, but unfinished private staging files are discarded when the final private context closes or the process restarts. Private SAF write grants are not persisted. The Downloads view exposes pause, resume, cancel, and remove-from-list actions. Destination metadata is retained across Activity/process recreation so completed and resumed downloads can be published to the user's selected destination. See ADR 0014.
-
-## Media and torrent transfers
-
-Web-page audio and video remain inside the active Chromium surface. The Cefrium adapter enables Cefrium 0.23.0's native Android media-session bridge for lock-screen and notification controls; Arcane will not extract media streams or create a parallel player. Media-session lifecycle and metadata callbacks stay inside the Cefrium adapter and are forwarded through engine-neutral app models only where the UI needs them.
-
-Torrent transfers are a separate application-owned subsystem, not Cefrium downloads and not browser-engine sessions. The selected engine is libtorrent4j 2.1.0-39, isolated behind an Arcane torrent adapter. The dependency must include native artifacts for every shipped ABI (arm64-v8a, armeabi-v7a, x86_64). The subsystem accepts magnet URIs and Android-opened .torrent files. `TorrentStore` persists magnet source strings or copies imported `.torrent` metadata into per-torrent app-private storage, separate from the payload directory. `TorrentEngine` owns one application-level `SessionManager`, adds magnets and torrent files asynchronously, maps add alerts back to app records by staging path, and publishes engine-neutral status snapshots. Native handle mutations run on a dedicated worker; alert callbacks are marshalled there before touching engine state. The completion alert performs one immediate handle pause on the alert thread when seeding is disabled, preventing auto-managed upload from starting before worker bookkeeping runs. UI listeners receive snapshots from the worker and must dispatch before touching Android views. Libtorrent fast-resume bytes and resolved magnet metadata are written atomically to app-private files from save-resume alerts. The engine requests resume data when a torrent is paused and when the app backgrounds, and restores active records on browser startup using the saved metadata/resume file when available. Final process-death recovery remains unverified. Payload data remains in app-specific staging until publication. `downloads/TorrentFilePublisher` publishes completed directory trees under `Download/Arcane Browser/<torrent name>` in MediaStore or inside a user-selected SAF folder, preserving relative subdirectories. The custom-folder route creates one torrent folder under the selected tree; the default route creates one Downloads subfolder. Completion triggers publication on a dedicated executor, and partially published output is removed if a copy fails. The Downloads list includes browser and torrent records, live in-memory torrent progress, pause/resume/remove actions, and per-torrent destination-folder selection. Magnets can be submitted in the address field or opened through Android intents; `.torrent` files can be selected from More or opened/shared into Arcane.
-
-Seeding is disabled by default. If enabled, the default limits are an upload ratio of 1.0 and a duration of 60 minutes; either limit independently may be disabled, but at least one must remain enabled. The engine pauses a torrent immediately on its completion alert when seeding is disabled. If enabled, it records the start time and upload baseline, then pauses when the first enabled ratio or time limit is reached. Normal peer uploads while the torrent is still downloading are unaffected. Enforcement remains subject to final runtime verification. The policy is global to the app, not profile-scoped, because torrent transfers are independent of browser profile identity.
-
-For user-started long-running transfers, `TorrentTransferScheduler` schedules an Android 14+ User-Initiated Data Transfer job while the Activity is visible, with a required network and a JobService notification that includes a pause-all action. The scheduler avoids duplicate jobs across Activity recreation and removes its notification when the job ends. If scheduling fails, it falls back to a `dataSync` foreground service with the same pause-all notification action. The UIDT notification is removed automatically when its job ends. Android 10–13 use the foreground-service fallback directly. Job/Service stop callbacks pause active torrents and request fast-resume data; users can resume them later. The API 35+ foreground-service timeout callback also pauses transfers and stops the service promptly. UIDT and foreground execution are still subject to system health, user stop actions, and platform limits; no execution mode is treated as unlimited. Runtime behavior remains unverified. The engine must stop uploading immediately when seeding is disabled or a configured limit is reached.
-
-## Per-profile appearance and toolbar preferences
-
-Appearance and toolbar preferences are keyed by stable browser profile ID, independently of the profile selected for future tabs. Settings has a separate Customize profile selector, so changing the customization target does not change new-tab behavior. Each profile can select Arcane Violet, Midnight Blue, or Obsidian and optionally override the palette accent with a six-digit hex color. Initial toolbar options control the Home shortcut and compact spacing; back, forward, tabs, and More remain available. Private tabs use the built-in Default appearance because their browsing context has no persistent profile ID. Palette application covers the active browser shell, address field, navigation accents, tab-overview surface and actions, and each tab card using that tab's own profile palette. Settings remains a neutral management surface; changing a palette applies when a tab from that profile is active. Component-level verification is deferred with the rest of final verification.
-
-## Motion and interaction
-
-Use a small shared native-View motion helper rather than introducing an animation framework. Screen changes use a restrained fade/scale entrance with a short ease-out curve; activity content uses the same entrance treatment. Respect the Android animator duration scale by skipping custom motion when system animations are disabled. Motion should communicate hierarchy and state, not decorate every interaction. Keep durations short, avoid large directional movement, glow, and perpetual animation, and do not animate expensive browser surfaces or trigger work during background states. AlertDialogs use the shared fade/scale entrance, and only the selected tab card is animated when the overview is rendered to avoid animating every card in a large tab collection. Sheets and control feedback remain to be considered. Motion polish and reduced-motion behavior remain part of final verification.
-
-## Initial source organization
-
-Keep one app module. Organize by responsibility:
-- engine/api: application-owned engine contracts and navigation state.
-- engine/cefrium: Cefrium adapter.
-- browser: browser-level state and navigation coordination.
-- tabs, profiles, bookmarks, history, downloads, privacy, settings, storage: feature/data responsibilities.
-- ui: screens, reusable Views, XML layouts, and presentation resources.
-
-These are package responsibilities, not a commitment to create a Gradle module per feature. Extract modules only for a concrete dependency, build-time, isolation, or maintainability benefit.
-
-## Current implementation boundary
-
-The Application retains the tab workspace, profile registry, session manager, and process-owned download coordinator. Normal-tab metadata (ID, profile ID, last URL, title, and selected normal tab) is persisted in app-private SharedPreferences. Restore skips malformed entries, missing/blank IDs, and duplicate IDs while retaining other valid saved tabs. The last selected normal tab is retained while a private tab is active. Closing the final private tab or finishing the browser task returns selection to that normal tab when it still exists; process restoration also returns to it without persisting private selection or metadata. Private-tab metadata remains process-memory-only and is excluded from restore storage. The two-column tab overview selects, closes, and creates normal/private tabs. Long-press tab actions support moving a tab earlier/later, opening a normal tab in split view, and closing other tabs. Split mode stores two normal tab IDs, uses both existing browser-session slots, and restores the pair when both tabs remain available. Portrait uses stacked panes and landscape uses side-by-side panes; pane headers switch focus, while the shared address and navigation controls target the focused pane. Split mode is unavailable while any private tab exists, and opening a private tab exits split mode before creating the incognito keeper. Closing either split member returns to single-tab mode. See ADR 0023. Normal-tab restoration is metadata-based: stable tab ID, profile ID, ordering, selected normal tab, last known URL/title, and renderer-recovery marker are restored. Recreated sessions navigate to the last URL; browser back/forward history, JavaScript heap, form input, media playback, and in-page scroll position are not guaranteed after session eviction or process death, as recorded in ADR 0007. Selecting a tab now activates its engine session; newly created sessions restore their last saved URL and their surface is attached to the browser content host. Back, forward, home, reload, and stop are connected to the active session. Back/forward controls reflect the current navigation state; address focus selects the current text, and page loading is shown through a restrained progress line. Address submission distinguishes HTTP(S) URLs and domain-like hosts from plain-text queries. Plain text is sent to the selected search provider. Google is the initial default; users can choose Google, Bing, DuckDuckGo, or Brave Search in Settings, with the selection scoped to the selected profile. The selection is persisted in app-private preferences per profile.
-
-The manager implements bounded LRU retention and the private-context keeper. The keeper is synchronized when private tabs are created/closed and when a new Activity takes ownership. It remains an unverified design assumption that a detached Cefrium incognito browser reliably preserves shared private state. The Cefrium adapter's public API signatures have been reviewed against the 0.23.0 reference, but compilation against the resolved artifact remains pending. Website permission requests are mapped through the engine-neutral listener, with normal-profile persistence, private in-memory decisions, a three-choice prompt, Android runtime permission checks, and a Site permissions management view. Renderer termination is also mapped through the engine-neutral listener; affected tabs retain a recovery marker and wait for explicit user reload rather than silently reloading after a crash. Geolocation has a separate Location access action because Cefrium refuses it before the website callback when OS location permission or device location is unavailable. No build or device verification has been performed; all verification is deferred until implementation stages are complete.
+No builds or tests during the implementation stages. After all planned implementation is complete, perform the consolidated build, ABI/package, integration, lifecycle, privacy, security, performance, and device verification pass. Keep exact verification status visible in the roadmap.
