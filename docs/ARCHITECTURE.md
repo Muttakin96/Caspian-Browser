@@ -1,6 +1,6 @@
 # Arcane Browser Architecture
 
-**Status:** Architectural reset in progress. The initial Rust workspace and platform-independent core contract now exist. Kotlin–Rust binding, Android native build integration, networking implementation, and source migration remain pending. Existing Kotlin/Cefrium source is a legacy implementation baseline and candidate for selective reuse, not automatically accepted as compliant. No builds or tests have been run.
+**Status:** Architectural reset in progress. A platform-independent Rust core, direct JNI bootstrap crate, Kotlin bridge, and Gradle cargo-ndk integration now exist at source level. No builds or tests have been run. Existing Kotlin/Cefrium source is a legacy implementation baseline and candidate for selective reuse, not automatically accepted as compliant.
 
 ## Goals and constraints
 
@@ -32,13 +32,11 @@ Rust must not duplicate stable Android or browser-engine capabilities. Each subs
 
 ### Initial Rust scaffold
 
-A root Cargo workspace and rust/arcane-core library now exist. The first crate defines:
-- ProfileId: validated opaque profile identity supplied by Kotlin.
-- OperationId: correlation identity for one operation.
-- CancellationToken: cooperative shared cancellation.
-- CoreError / CoreResult: typed boundary errors.
+A root Cargo workspace contains two crates:
+- `arcane-core`: platform-independent profile/operation identities, typed errors, cooperative cancellation, and native API identity constants.
+- `arcane-jni`: Android shared-library crate (`cdylib`) containing only thin JNI exports and depending on `arcane-core`.
 
-This is only a foundational scaffold. It does not yet perform networking/download/media work and is not yet callable from Android. Do not claim Rust integration is complete until the binding and Android native build are implemented and verified.
+The current JNI bootstrap exposes a version and core-name handshake. Kotlin validates both before marking the native core available. This confirms the library boundary at source level but does not yet expose networking, downloads, operation handles, or worker management.
 
 ### Browser engine
 
@@ -54,11 +52,13 @@ The current source uses libtorrent4j 2.1.0-39 with Android native artifacts. Pre
 
 The shared Kotlin–Rust bridge standard is **direct JNI**. This is the same bridge technology already implemented by StreamPortal. Do not introduce UniFFI or a second binding framework in Arcane Browser.
 
-Arcane's JNI integration must use a narrow, stable native API with explicit handle ownership, profile/operation identity, cancellation, structured errors, bounded callbacks/events, and deterministic shutdown. Keep JNI entry points thin; move networking and processing logic into Rust. Avoid per-chunk or per-frame JNI calls where batching is practical. Kotlin owns Android lifecycle and authorization; Rust must not retain Activity, View, or Context references.
+The Kotlin bridge lives in `com.revivelabs.arcanebrowser.nativecore.NativeCoreBridge`. It loads `arcane_jni` once and declares static native methods for API version and core identity. The matching Rust exports use the JNI-mangled class/method names. `NativeCoreRuntime` performs the compatibility handshake on a short-lived background thread during Application startup; it does not block the main thread. A failed load or incompatible API is logged and leaves native availability false, without preventing the existing browser shell from starting.
 
-Use the `jni` Rust crate and Android `System.loadLibrary`/Kotlin `external` declarations, with exported symbols and signatures kept synchronized. Native library packaging and supported ABIs must be handled by the Android build integration. Do not claim the bridge is integrated until the native build, load path, method signatures, lifecycle, and error/cancellation paths are implemented and later verified.
+Gradle's `:app:preBuild` depends on `:app:buildRustAndroid`. That task invokes pinned cargo-ndk 3.5.4 for arm64-v8a, armeabi-v7a, and x86_64, writing shared libraries into the app's generated `src/main/jniLibs` directory for Android packaging. The Rust compiler is pinned by `rust-toolchain.toml`; the Android NDK remains an installed SDK prerequisite. Generated libraries are not committed.
 
-Boundary requirements:
+The bootstrap deliberately allocates no long-lived native runtime handle. Until a native subsystem owns resources, there is no artificial shutdown call: Android's process/library lifecycle is sufficient. Future native managers must define explicit handles, cancellation, bounded workers, and deterministic release before introducing long-lived resources.
+
+Boundary requirements for subsequent native APIs:
 - Every profile-scoped request carries explicit ProfileId and OperationId.
 - Kotlin owns profile authorization and observer attachment/detachment.
 - Rust never owns Android Views, Activities, Context objects, or UI state.
@@ -103,14 +103,7 @@ Tor is deferred and excluded from the current implementation pass at the user's 
 
 The repository currently contains one Android application module (:app), Kotlin source, XML layouts, Cefrium 0.23.0, and libtorrent4j 2.1.0-39. Existing source includes browser shell/session integration, tabs, profiles, permissions, history/bookmarks, privacy controls, Cefrium downloads, torrent transfers, media-session integration, and split view. These are source-level implementations; final compilation/runtime verification was deferred.
 
-The repository initially had no Rust source or native bridge. A Cargo workspace/core scaffold has since been added. The shared bridge decision is now direct JNI, matching StreamPortal; Arcane's JNI source, Android native build integration, and Kotlin call path remain pending.
-
-Audit existing Kotlin implementations subsystem by subsystem:
-1. Retain code that satisfies revised ownership, profile-isolation, lifecycle, and performance rules.
-2. Rewrite code that crosses the new Kotlin/Rust boundary incorrectly.
-3. Do not delete working feature behavior merely to make the tree look new.
-4. Do not treat old source-level completion as verified functionality.
-5. Keep source, ADRs, architecture, roadmap, and changelog synchronized.
+The shared bridge decision is direct JNI, matching StreamPortal. The initial JNI bootstrap and Gradle native build path now exist in source. Networking, download processing, and full cross-profile operation management remain future work.
 
 ## Build and verification policy
 
