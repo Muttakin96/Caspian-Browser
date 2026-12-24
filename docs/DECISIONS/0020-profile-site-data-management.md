@@ -16,7 +16,7 @@ Cefrium 0.23.0 exposes profile-level site inventory and clearing. Its inventory 
 - Keep all Cefrium types inside the Cefrium adapter.
 - Do not expose private browsing data in the persistent Settings inventory.
 - Do not claim per-site clearing removes the shared HTTP cache.
-- Use Cefrium's experimental profile cookie manager through engine-neutral BrowserCookie metadata and URL-plus-name deletion. When the site inventory reports a bare host rather than an origin, query cookies using an HTTPS URL for that host. Never display cookie values. Note that URL-plus-name deletion may remove multiple same-name cookies visible to that URL.
+- Use Cefrium's experimental profile cookie manager through engine-neutral BrowserCookie metadata. Enumerate the profile's cookies and filter by the selected site's host, including parent-domain cookies applicable to that host. Delete through the manager's URL-plus-name API using the cookie's domain context, path, and Secure attribute. Never display cookie values. Cefrium does not expose a deletion key for an individual cookie object, so cookies sharing the same applicable URL and name may be removed together.
 
 ## Consequences
 
