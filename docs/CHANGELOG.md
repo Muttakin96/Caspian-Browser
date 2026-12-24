@@ -2,6 +2,8 @@
 
 ## 2026-12-24
 
+- Added an Application-owned libtorrent session manager with asynchronous magnet and `.torrent` additions, alert-driven status snapshots, and engine-level pause/resume/remove controls. Added fast-resume and resolved magnet metadata persistence; save requests run when a torrent is paused or the app backgrounds, and active records are queued for restoration on browser startup. Enforced seeding-off-by-default plus configured ratio/time limits. Downloads UI and Android background execution remain pending; no builds or tests run.
+
 - Added `TorrentStore` for durable torrent source records, imported `.torrent` metadata, isolated staging directories, resume-data path allocation, and persisted per-torrent SAF destination selection. Native libtorrent sessions and fast-resume serialization are still pending.
 
 - Added a folder-preserving torrent publisher. Completed torrent directory trees can be copied to `Downloads/Arcane Browser/<torrent name>` or to one user-selected SAF folder, retaining subdirectories. Torrent session and UI integration remain pending.
