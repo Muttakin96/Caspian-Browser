@@ -111,6 +111,7 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Add EasyList/EasyPrivacy attribution and dual-license notice in Settings and `docs/THIRD_PARTY_NOTICES.md`.
 - [x] Keep private browsing protected by default without persisting private site exceptions.
 - [x] Add private-session-only site exceptions; clear them when the final private tab closes, the task finishes, or the process dies.
+- [x] Add a confirmed Clear private session action in More; close every private page session before the incognito keeper and clear temporary private permissions, content-protection exceptions, pending download consent, and unfinished private staging data.
 - [ ] Complete remaining private privacy controls and final privacy UX.
 - [x] Add profile-scoped site-data inventory and per-site clear actions using Cefrium's profile API.
 - [x] Add per-site cookie inspection/deletion through Cefrium's experimental profile cookie manager; display metadata only, never cookie values.
