@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Initial Android scaffold, engine-neutral contracts, Cefrium 0.23.0 surface adapter, tab workspace, and bounded session manager are implemented in source. UI/session wiring and build verification remain pending.
+**Status:** Initial Android scaffold, engine-neutral contracts, Cefrium 0.23.0 surface adapter, tab workspace, and bounded session manager are implemented in source. The adapter's used public API signatures have been reviewed against the official 0.23.0 reference; binary compilation, UI/session wiring, and runtime verification remain pending.
 
 ## Goals
 - Android-first delivery.
@@ -20,7 +20,7 @@ Cefrium SDK/plugin are pinned to 0.23.0. Documented ABIs: arm64-v8a, armeabi-v7a
 
 Cefrium is the selected initial engine, not the architecture itself. The application-owned contract lives in engine/api; Cefrium-specific classes, lifecycle behavior, storage formats, and assumptions must not leak into browser-domain or UI code. The contract covers session creation, rendering View, navigation, loading/navigation state, host pause/resume, and close.
 
-The initial adapter lives in engine/cefrium. It creates surface-mode Cefrium browsers, maps navigation/loading/title callbacks to app-owned listener events, uses named Cefrium profiles for normal tabs, and creates private browsers through Cefrium's incognito surface API. Activity reattachment uses Cefrium's experimental moveToActivity(Activity) API and remains isolated in the adapter.
+The initial adapter lives in engine/cefrium. It creates surface-mode Cefrium browsers, maps navigation/loading/title callbacks to app-owned listener events, uses named Cefrium profiles for normal tabs, and creates private browsers through Cefrium's incognito surface API. Its used public method and callback signatures have been reviewed against Cefrium 0.23.0 documentation. Activity reattachment uses Cefrium's experimental moveToActivity(Activity) API and remains isolated in the adapter. This documentation review does not replace compilation against the resolved artifact.
 
 Future engines must be evaluated on capabilities, Android/web compatibility, performance, security, licensing, and maintenance. No future engine is preselected.
 
@@ -59,4 +59,4 @@ These are package responsibilities, not a commitment to create a Gradle module p
 
 The Activity renders the Arcane home shell and a tab overview backed by an Application-retained TabWorkspace. Normal-tab metadata (ID, profile ID, last URL, title, and selected normal tab) is persisted in app-private SharedPreferences. Private-tab metadata remains process-memory-only and is excluded from restore storage. The tab overview supports selecting, closing, and creating normal/private tab metadata. It currently displays text previews rather than live thumbnails.
 
-The engine-neutral contract, Cefrium surface adapter, and application-owned two-session LRU manager are implemented in source. The adapter maps Cefrium navigation, loading, progress, errors, and title callbacks into app-owned events; it also handles surface attachment, Activity transfer, lifecycle, and close. The manager is not yet instantiated by ArcaneApplication or wired to MainActivity. The address field, browser navigation controls, and tab-to-page rendering remain presentation-only. No build or device verification has been performed.
+The engine-neutral contract, Cefrium surface adapter, and application-owned two-session LRU manager are implemented in source. The adapter's used Cefrium 0.23.0 API signatures have been checked against the official reference, but compilation against the resolved artifact remains pending. The adapter maps Cefrium navigation, loading, progress, errors, and title callbacks into app-owned events; it also handles surface attachment, Activity transfer, lifecycle, and close. The manager is not yet instantiated by ArcaneApplication or wired to MainActivity. The address field, browser navigation controls, and tab-to-page rendering remain presentation-only. No build or device verification has been performed.
