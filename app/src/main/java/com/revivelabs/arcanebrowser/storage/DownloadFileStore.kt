@@ -82,7 +82,9 @@ class DownloadFileStore(context: Context) {
             } ?: throw IOException("Could not open Downloads destination")
             values.clear()
             values.put(MediaStore.MediaColumns.IS_PENDING, 0)
-            appContext.contentResolver.update(uri, values, null, null)
+            if (appContext.contentResolver.update(uri, values, null, null) <= 0) {
+                throw IOException("Could not publish Downloads entry")
+            }
             File(stagingPath).delete()
             forgetDestination(stagingPath)
             return uri
