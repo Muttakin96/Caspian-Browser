@@ -40,7 +40,6 @@ import com.revivelabs.arcanebrowser.engine.api.BrowserSessionListener
 import com.revivelabs.arcanebrowser.tabs.BrowserTab
 import com.revivelabs.arcanebrowser.tabs.TabWorkspace
 import com.revivelabs.arcanebrowser.settings.BrowserPreferences
-import com.revivelabs.arcanebrowser.settings.SearchEngine
 import com.revivelabs.arcanebrowser.storage.BrowserDataStore
 import com.revivelabs.arcanebrowser.storage.BrowserPermissionStore
 import com.revivelabs.arcanebrowser.storage.SavedPage
