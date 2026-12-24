@@ -137,7 +137,10 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Persist libtorrent fast-resume bytes and magnet metadata; request saves when paused or the app backgrounds, and restore active transfers on browser startup.
 - [x] Enforce seeding disabled-by-default and configured ratio/time limits in the torrent engine; normal peer uploads during download remain unaffected.
 - [ ] Verify torrent ingestion, folder publishing, native session lifecycle, fast-resume, seeding enforcement, and process-death recovery (deferred).
-- [ ] Implement Android user-initiated transfer execution on API 34+ and a compatible fallback for API 29–33; handle system stops and API 35+ execution limits.
+- [x] Add Android 14+ user-initiated data-transfer jobs with required network and job notification; schedule only from visible user actions and fall back to a data-sync foreground service if scheduling fails.
+- [x] Add Android 10–13 data-sync foreground-service fallback; pause transfers and request resume data when the system stops execution.
+- [x] Handle Android 15+ data-sync foreground-service timeout by pausing transfers and stopping the service promptly.
+- [ ] Verify JobScheduler/foreground-service execution, notification behavior, system stops, and process recovery on API 29–35+ (deferred).
 
 ## Stage 7 — Advanced capabilities
 **Status: Planned**
