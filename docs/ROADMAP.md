@@ -32,7 +32,7 @@ A stage is complete only when implementation, documentation, and verification cr
 - [x] Define profile-bound operation request/result/event contracts, progress snapshots, and idempotent cooperative cancellation.
 - [x] Set the bounded-work policy: coalesce progress snapshots, avoid generic queues/pools, and set numeric worker/buffer limits per subsystem from measurements.
 - [ ] Document and implement native operation ownership, threading, shutdown, panic containment, and error propagation.
-- [ ] Add actual Rust networking, download, and media processing APIs in their planned stages.
+- [ ] Add JNI operation entry points and native lifecycle/error propagation; implement transfer management and media processing in their planned stages.
 - [ ] Build and verify all configured Android ABIs during Stage 10.
 
 ## Stage 2 — Android shell and browser-engine boundary
