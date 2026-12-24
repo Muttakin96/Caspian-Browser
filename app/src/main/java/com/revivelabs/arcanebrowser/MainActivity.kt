@@ -447,8 +447,15 @@ class MainActivity : AppCompatActivity() {
         if (destination != null) runCatching {
             contentResolver.takePersistableUriPermission(destination, Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         }
-        downloadCoordinator.beginDownload(request, destination)
-        Toast.makeText(this, R.string.download_started, Toast.LENGTH_SHORT).show()
+        Toast.makeText(
+            this,
+            if (downloadCoordinator.beginDownload(request, destination)) {
+                R.string.download_started
+            } else {
+                R.string.download_save_failed
+            },
+            Toast.LENGTH_SHORT
+        ).show()
     }
 
     private fun showDownloads() {
