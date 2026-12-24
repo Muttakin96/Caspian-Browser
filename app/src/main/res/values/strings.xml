@@ -25,6 +25,8 @@
     <string name="enable_protection_for_site">Enable protection on this site</string>
     <string name="protection_disabled_for_site">Protection disabled for this site in this profile.</string>
     <string name="protection_enabled_for_site">Protection enabled for this site.</string>
+    <string name="private_protection_disabled_for_site">Protection disabled for this site until the private session ends.</string>
+    <string name="private_protection_enabled_for_site">Protection enabled for this site in the private session.</string>
     <string name="settings_site_permissions_summary">Manage saved website access decisions</string>
     <string name="site_data">Site data</string>
     <string name="site_data_summary">Review storage and cookies saved by websites</string>
