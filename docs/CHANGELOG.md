@@ -1,3 +1,5 @@
+- Closed the remaining Stage 3 tab-restore implementation gap by documenting the exact metadata restored and the transient browser state intentionally not guaranteed across eviction or process death. No build or tests run; verification remains deferred until all stages are implemented.
+
 - Hardened normal-tab metadata restoration to skip malformed entries and duplicate or missing tab IDs while retaining other valid saved tabs.
 
 - Extended private-tab exit handling to return to the previously selected normal tab when the final private tab closes or the browser task finishes, provided that normal tab still exists.
