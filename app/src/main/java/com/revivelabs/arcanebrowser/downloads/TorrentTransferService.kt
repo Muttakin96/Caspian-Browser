@@ -49,7 +49,6 @@ class TorrentTransferService : Service() {
         mainHandler.removeCallbacks(monitor)
         engine?.setListener(null)
         engine?.pauseAllForInterruption()
-        engine?.saveAllResumeData()
         super.onDestroy()
     }
 
