@@ -129,13 +129,14 @@ A stage is complete only when its implementation, required documentation, and fi
 - [x] Enable Cefrium native Android media-session integration for browser audio/video playback and system media controls; media remains inside Chromium.
 - [x] Select libtorrent4j as the isolated native torrent engine; support magnet links and .torrent files across the configured Android ABIs.
 - [x] Define seeding policy: disabled by default; when enabled, stop at the first enabled limit (default ratio 1.0 or 60 minutes). Both limits are independently configurable; at least one must remain enabled (ADR 0022).
-- [x] Add folder-preserving torrent destination publishing for the public Downloads collection or a user-selected SAF folder; keep torrent payloads in app-specific staging until publication.
+- [x] Add folder-preserving torrent destination publishing to MediaStore Downloads or a user-selected SAF folder; automatically publish completed payloads while retaining staging for seeding.
+- [x] Add magnet-link entry from the address field and Android VIEW intents; add `.torrent` file selection and Android share/open intents.
+- [x] Add torrent records to the Downloads list with progress, pause/resume, remove, and per-torrent destination-folder selection.
 - [x] Add durable app-private torrent records, imported `.torrent` metadata copies, per-torrent staging directories, and destination-tree persistence.
 - [x] Implement app-owned libtorrent session ownership, asynchronous magnet and `.torrent` addition, alert-driven status snapshots, and pause/resume/remove engine controls.
 - [x] Persist libtorrent fast-resume bytes and magnet metadata; request saves when paused or the app backgrounds, and restore active transfers on browser startup.
 - [x] Enforce seeding disabled-by-default and configured ratio/time limits in the torrent engine; normal peer uploads during download remain unaffected.
-- [ ] Connect magnet and `.torrent` ingestion, torrent controls, status/progress, destination picker, and folder publisher to the Downloads UI.
-- [ ] Verify native session lifecycle, fast-resume, seeding enforcement, and process-death recovery (deferred).
+- [ ] Verify torrent ingestion, folder publishing, native session lifecycle, fast-resume, seeding enforcement, and process-death recovery (deferred).
 - [ ] Implement Android user-initiated transfer execution on API 34+ and a compatible fallback for API 29–33; handle system stops and API 35+ execution limits.
 
 ## Stage 7 — Advanced capabilities
