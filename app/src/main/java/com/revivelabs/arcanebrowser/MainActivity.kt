@@ -444,8 +444,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun beginDownload(request: BrowserDownloadRequest, destination: Uri?) {
-        if (destination != null) runCatching {
-            contentResolver.takePersistableUriPermission(destination, Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        if (destination != null) {
+            val permissionRetained = runCatching {
+                contentResolver.takePersistableUriPermission(
+                    destination,
+                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                )
+            }.isSuccess
+            if (!permissionRetained) {
+                request.cancel()
+                Toast.makeText(this, R.string.download_save_failed, Toast.LENGTH_SHORT).show()
+                return
+            }
         }
         Toast.makeText(
             this,
