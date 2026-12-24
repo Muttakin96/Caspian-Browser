@@ -471,7 +471,7 @@ class TorrentEngine(
     }
 
     private fun stopSessionIfIdle() {
-        if (!started || hasActiveTransfers()) return
+        if (!started || hasActiveTransfers() || pendingRemovalDeletePayload.isNotEmpty()) return
         runCatching { session.stop() }
         started = false
         handles.clear()
