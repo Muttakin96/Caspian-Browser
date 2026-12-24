@@ -12,6 +12,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import android.text.util.Linkify
+import android.text.method.LinkMovementMethod
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.revivelabs.arcanebrowser.engine.api.BrowserCookie
@@ -131,6 +133,10 @@ class SettingsActivity : AppCompatActivity() {
             content, R.string.site_permissions,
             getString(R.string.settings_site_permissions_summary)
         ) { showSitePermissions() }
+        addRow(
+            content, R.string.filter_list_credits,
+            getString(R.string.filter_list_credits_summary)
+        ) { showFilterListCredits() }
 
         setContentView(root)
         BrowserMotion.enter(root)
@@ -447,6 +453,23 @@ class SettingsActivity : AppCompatActivity() {
         bytes < 1024L -> getString(R.string.site_data_bytes, bytes)
         bytes < 1024L * 1024L -> getString(R.string.site_data_kilobytes, bytes / 1024.0)
         else -> getString(R.string.site_data_megabytes, bytes / (1024.0 * 1024.0))
+    }
+
+    private fun showFilterListCredits() {
+        val message = TextView(this).apply {
+            text = getString(R.string.filter_list_credits_message)
+            textSize = 14f
+            setTextColor(Color.rgb(182, 178, 194))
+            setLinkTextColor(Color.rgb(177, 138, 232))
+            autoLinkMask = Linkify.WEB_URLS
+            movementMethod = LinkMovementMethod.getInstance()
+            setPadding(dp(22), dp(12), dp(22), dp(12))
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.filter_list_credits)
+            .setView(message)
+            .setPositiveButton(android.R.string.ok, null)
+            .showWithMotion()
     }
 
     private fun showSitePermissions() {
