@@ -190,18 +190,16 @@ class TorrentEngine(
     }
 
     fun pauseAllForInterruption() {
-        worker.execute {
-            handles.forEach { (id, handle) ->
-                if (id !in pausedIds && handle.isValid) {
-                    runCatching {
-                        handle.unsetFlags(TorrentFlags.AUTO_MANAGED)
-                        handle.pause()
-                        handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT)
-                    }
-                    pausedIds += id
-                    pausedStates[id] = "PAUSED"
-                    persistState(id, "PAUSED")
+        handles.forEach { (id, handle) ->
+            if (id !in pausedIds && handle.isValid) {
+                runCatching {
+                    handle.unsetFlags(TorrentFlags.AUTO_MANAGED)
+                    handle.pause()
+                    handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT)
                 }
+                pausedIds += id
+                pausedStates[id] = "PAUSED"
+                persistState(id, "PAUSED")
             }
         }
     }
