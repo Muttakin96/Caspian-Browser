@@ -44,4 +44,11 @@
     <string name="renderer_crashed_title">This page stopped unexpectedly</string>
     <string name="renderer_crashed_message">The page is no longer available. Reload it when you are ready.</string>
     <string name="reload_page">Reload page</string>
+    <string name="download_title">Download file</string>
+    <string name="download_to_arcane_downloads">Save to Downloads</string>
+    <string name="download_choose_location">Choose another location</string>
+    <string name="download_destination_busy">Finish choosing the previous download destination first.</string>
+    <string name="download_started">Download started</string>
+    <string name="download_saved">Download saved</string>
+    <string name="download_save_failed">Could not save the downloaded file</string>
 </resources>
