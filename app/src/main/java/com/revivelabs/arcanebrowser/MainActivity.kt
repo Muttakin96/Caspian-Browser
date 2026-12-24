@@ -645,13 +645,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun showTabs() {
         renderTabs()
-        browserScreen.visibility = View.GONE
-        tabOverview.visibility = View.VISIBLE
+        BrowserMotion.show(tabOverview, browserScreen)
     }
 
     private fun showBrowser() {
-        tabOverview.visibility = View.GONE
-        browserScreen.visibility = View.VISIBLE
+        BrowserMotion.show(browserScreen, tabOverview)
         activateSelectedTab()
         renderTabCount()
     }
