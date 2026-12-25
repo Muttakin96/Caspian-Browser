@@ -340,3 +340,11 @@ This checkpoint supersedes earlier open findings where a later implementation en
 - **Privacy defect found:** Private tabs have `profileId == null`, but the browser menu resolves that to the literal `"default"` when opening Bookmarks, History, and Clear history. As a result, a private session can display the Default profile's persistent bookmarks/history, and Clear history from a private tab can delete the Default profile's history. This crosses the normal/private boundary and is not consistent with the existing private-browsing policy.
 - No source change applied yet. The narrow recommended correction is to hide or disable the persistent Bookmarks, History, and Clear history menu actions while the selected tab is private. Normal-tab behavior remains unchanged. Do not add a private history store.
 - Address/search resolution and normal-profile history recording were inspected; no additional defect was established in this bounded pass.
+
+
+### Stage 3 private browsing-data menu fix — 2026-12-25
+
+- Approved and applied the targeted correction in `MainActivity.showBrowserMenu()`: persistent Bookmarks, History, and Clear history menu actions are now added only when the selected tab is not private.
+- The existing Bookmark page creation entry remains disabled in private tabs. Normal-profile menu behavior and `BrowserDataStore` storage semantics are unchanged; no private history store was introduced.
+- This removes the private-tab path that could read the Default profile's saved pages or clear its history through the `profileId ?: "default"` fallback.
+- Source changed on `main`: `app/src/main/java/com/revivelabs/arcanebrowser/MainActivity.kt`. No build or tests were run, in accordance with the Stage 8 verification boundary. Menu visibility and normal/private behavior remain to be verified at Stage 8.
