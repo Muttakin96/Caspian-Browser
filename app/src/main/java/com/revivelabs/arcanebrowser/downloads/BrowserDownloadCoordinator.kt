@@ -70,6 +70,8 @@ class BrowserDownloadCoordinator(
 
     fun refresh(onComplete: (() -> Unit)? = null) {
         records.clear()
+        loadedDownloadProfiles.clear()
+        loadingDownloadProfiles.clear()
         syncNormalProfiles()
         val profileIds = profiles.profiles().map { it.id }
         if (profileIds.isEmpty()) {
@@ -78,6 +80,7 @@ class BrowserDownloadCoordinator(
         }
         var remaining = profileIds.size
         profileIds.forEach { profileId ->
+            loadingDownloadProfiles += profileId
             sessions.getDownloads(profileId, false) { downloads ->
                 downloads.forEach(::onDownloadChanged)
                 loadedDownloadProfiles += profileId
