@@ -234,7 +234,8 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [ ] Use safe single-stream fallback when HTTP Range requests, known length, validators, authentication context, or response consistency do not support safe segmented assembly.
 - [x] Obtain approval and define the request-scoped, in-memory, profile-bound cookie bridge. Use Cefrium's per-profile `CefriumCookieManager.getCookie(url, callback)` for the exact request URL; do not enumerate or persist the cookie jar.
 - [x] Add originating profile identity and a transient URL-scoped cookie-provider capability to the engine-neutral download request; bind it to the exact normal or incognito Cefrium profile.
-- [ ] Pass the transient cookie value through direct JNI into Rust with strict URL/origin scoping; implement redirect re-fetch and sensitive-value cleanup.
+- [x] Add an optional request-scoped Cookie argument to direct JNI/Rust; redact it from request debug output, disable automatic redirects, and expose only allowlisted response metadata.
+- [ ] Implement caller-managed redirect handling that obtains fresh cookies for each exact destination URL, enforces redirect limits/origin scope, and drops cookie references on every terminal path.
 - [ ] Do not duplicate torrent piece scheduling with the HTTP segment downloader.
 
 ### Torrent engine and Android background execution

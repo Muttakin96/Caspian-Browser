@@ -1,3 +1,10 @@
+## 2026-12-26 — Scoped cookie argument in native HTTP bridge
+
+- Added an optional Cookie argument to the direct JNI HTTP-open contract and a separate Rust request field; request Debug output reports only whether a cookie is present, never its value.
+- Disabled automatic Reqwest redirects so a request-scoped cookie cannot be implicitly forwarded; the caller must resolve redirects and obtain a fresh URL-matched cookie header for each request.
+- Added a response-header accessor restricted to Location, Content-Length, Accept-Ranges, Content-Range, ETag, Last-Modified, Content-Type and Content-Encoding. Sensitive cookie and authentication response headers are not exposed.
+- The native path remains unconnected to the Kotlin download coordinator. Manual redirect handling, transfer ownership/lifecycle, segmented downloads, and torrent acceleration remain pending. No builds or tests were run.
+
 ## 2026-12-26 — Profile-bound download cookie capability
 
 - Extended the engine-neutral download request with its originating normal-profile identity and a transient URL-scoped cookie-header provider.
