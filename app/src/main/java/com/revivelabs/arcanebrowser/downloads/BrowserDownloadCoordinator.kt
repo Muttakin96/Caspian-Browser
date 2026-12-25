@@ -86,12 +86,15 @@ class BrowserDownloadCoordinator(
 
     fun removeProfile(profileId: String) {
         normalSubscriptions.remove(profileId)?.close()
+        records.values.filter { it.profileId == profileId }
+            .forEach { fileStore.forgetDisplayName(it.filePath) }
         records.entries.removeAll { it.value.profileId == profileId }
     }
 
-    fun hasActiveDownloads(profileId: String): Boolean =
+    /** Any non-terminal transfer prevents profile deletion, including paused/interrupted items. */
+    fun hasUnfinishedDownloads(profileId: String): Boolean =
         records.values.any {
-            it.profileId == profileId && it.state == "IN_PROGRESS"
+            it.profileId == profileId && it.state !in TERMINAL_DOWNLOAD_STATES
         }
 
     fun records(): List<BrowserDownloadRecord> =
@@ -172,4 +175,8 @@ class BrowserDownloadCoordinator(
         val destination: Uri?,
         val fileName: String
     )
+
+    private companion object {
+        val TERMINAL_DOWNLOAD_STATES = setOf("COMPLETE", "CANCELED")
+    }
 }
