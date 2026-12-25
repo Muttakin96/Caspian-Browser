@@ -29,10 +29,25 @@ Therefore, routing regular downloads through Rust without an explicit credential
 
 Any approved credential bridge must be request-scoped and in-memory only: no cookie persistence, logging, cross-profile reuse, or private-cookie retention. The transfer must fall back to Cefrium when safe authenticated transfer cannot be established.
 
+## Approved authentication bridge
+
+The user approved a request-scoped, in-memory cookie bridge on 2026-12-26.
+
+- The Cefrium adapter obtains the cookie header for the exact download URL from the originating `CefriumProfile` via `CefriumCookieManager.getCookie(url, callback)`. This API returns the cookies that profile would send to that URL; do not enumerate the profile's entire cookie jar.
+- Normal downloads resolve only their originating named profile. Private downloads resolve only Cefrium's in-memory incognito profile. Never fall back from a missing private profile to Default.
+- Cookie values are passed directly through the Kotlin → direct JNI → Rust request boundary in memory. They must not enter preferences, download records, logs, crash messages, persistent queues, or UI models. Release references as soon as the request/redirect chain no longer needs them.
+- Rust may attach the cookie header only to the matching request URL. Redirect handling must re-check URL scope and must never forward a cookie header to a different origin. Range segment requests must use the same validated final resource URL and the same profile-scoped cookie source.
+- Do not enable a general-purpose cookie jar or credential store in Rust. No cookies are copied back from Rust responses.
+- Cookie bridging does not automatically cover HTTP Basic/Digest authentication, client certificates, browser-generated authorization headers, or other Chromium-only authentication state. If the native path cannot safely preserve the required authentication behavior, retain the Cefrium download path for that request.
+- Private cookie strings are transient and must be dropped on cancellation, completion, private-context teardown, and all error paths.
+- Before replacing Cefrium transfer execution, define and implement operation cancellation, profile-scoped stop/reject-new-work and drain behavior, pause/resume policy, and profile deletion coordination. Existing Cefrium downloads must not be orphaned during migration.
+
+The current Cefrium adapter already holds the exact `CefriumProfile` used by each browser session. Its existing cookie-management UI intentionally exposes cookie metadata only; the new transfer-only method must remain separate and must not widen the UI model.
+
 ## Tradeoffs
 
 Higher concurrency can increase throughput when the server/network is the bottleneck, but can also increase CPU, memory, battery, thermal and network load. It cannot guarantee faster downloads. All levels must remain bounded, and the Fast level must not create unbounded workers or requests.
 
 ## Implementation status
 
-The three levels and Balanced default are accepted. The preference, Settings UI, regular segmented downloader, and torrent connection tuning are **not implemented** by this decision. Regular-download integration remains blocked on approval and design of the request-scoped authentication bridge. No build or test is authorized before Stage 8.
+The three levels and Balanced default are accepted. The preference, Settings UI, regular segmented downloader, and torrent connection tuning are **not implemented** by this decision. Regular-download integration is approved to proceed with the request-scoped, in-memory cookie bridge described below. No build or test is authorized before Stage 8.
