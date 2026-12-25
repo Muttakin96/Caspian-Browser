@@ -153,7 +153,7 @@ impl HttpTransport {
         let final_url = response.url().as_str().to_owned();
         let status_code = response.status().as_u16();
         let headers = response.headers().iter()
-            .filter(|(name, _)| !is_sensitive_response_header(name.as_str()))
+            .filter(|(name, _)| is_exposed_response_header(name.as_str()))
             .filter_map(|(name, value)| {
                 value.to_str().ok().map(|value| (name.as_str().to_owned(), value.to_owned()))
             })
