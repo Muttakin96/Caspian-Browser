@@ -24,6 +24,8 @@ class BrowserDownloadCoordinator(
     private val privatePaths = mutableMapOf<String, String>()
     private val privateDestinations = mutableMapOf<String, PrivateDestination>()
     private val normalSubscriptions = mutableMapOf<String, BrowserDownloadSubscription>()
+    private val loadedDownloadProfiles = mutableSetOf<String>()
+    private val loadingDownloadProfiles = mutableSetOf<String>()
     private var privateSubscription: BrowserDownloadSubscription? = null
 
     init {
@@ -78,6 +80,8 @@ class BrowserDownloadCoordinator(
         profileIds.forEach { profileId ->
             sessions.getDownloads(profileId, false) { downloads ->
                 downloads.forEach(::onDownloadChanged)
+                loadedDownloadProfiles += profileId
+                loadingDownloadProfiles -= profileId
                 remaining--
                 if (remaining == 0) onComplete?.invoke()
             }
@@ -86,16 +90,30 @@ class BrowserDownloadCoordinator(
 
     fun removeProfile(profileId: String) {
         normalSubscriptions.remove(profileId)?.close()
+        loadedDownloadProfiles -= profileId
+        loadingDownloadProfiles -= profileId
         records.values.filter { it.profileId == profileId }
             .forEach { fileStore.forgetDisplayName(it.filePath) }
         records.entries.removeAll { it.value.profileId == profileId }
     }
 
     /** Any non-terminal transfer prevents profile deletion, including paused/interrupted items. */
-    fun hasUnfinishedDownloads(profileId: String): Boolean =
-        records.values.any {
+    fun hasUnfinishedDownloads(profileId: String): Boolean {
+        if (profileId !in loadedDownloadProfiles) {
+            syncNormalProfiles()
+            if (loadingDownloadProfiles.add(profileId)) {
+                sessions.getDownloads(profileId, false) { downloads ->
+                    downloads.forEach(::onDownloadChanged)
+                    loadedDownloadProfiles += profileId
+                    loadingDownloadProfiles -= profileId
+                }
+            }
+            return true
+        }
+        return records.values.any {
             it.profileId == profileId && it.state !in TERMINAL_DOWNLOAD_STATES
         }
+    }
 
     fun records(): List<BrowserDownloadRecord> =
         records.values.sortedByDescending(BrowserDownloadRecord::startTimeMillis)
