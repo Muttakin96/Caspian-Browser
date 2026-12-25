@@ -1,3 +1,9 @@
+## 2026-12-26 — Native HTTP contract version 2
+
+- Bumped the Kotlin-facing native API handshake to version 2 because HTTP-open now carries optional Cookie, Range and If-Range request arguments and exposes allowlisted response headers.
+- Kotlin and Rust version constants are updated together so an older native library fails the compatibility check rather than being called with the new JNI signature.
+- No builds or tests were run.
+
 ## 2026-12-26 — Validated Range request plumbing
 
 - Added optional single-byte-range and If-Range parameters to the Kotlin → direct JNI → Rust HTTP request contract.

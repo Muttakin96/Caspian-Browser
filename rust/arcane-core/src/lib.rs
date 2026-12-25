@@ -16,7 +16,7 @@ pub use operation::{
 };
 
 /// Version of the Kotlin-facing native API contract.
-pub const NATIVE_API_VERSION: u32 = 1;
+pub const NATIVE_API_VERSION: u32 = 2;
 
 /// Stable core identifier used by the JNI compatibility handshake.
 pub const CORE_NAME: &str = "arcane-core";

@@ -2,7 +2,7 @@ package com.revivelabs.arcanebrowser.nativecore
 
 internal class NativeCoreBridge private constructor() {
     companion object {
-        private const val EXPECTED_API_VERSION = 1
+        private const val EXPECTED_API_VERSION = 2
         private const val EXPECTED_CORE_NAME = "arcane-core"
         private const val HTTP_GET = 0
         private const val HTTP_HEAD = 1
