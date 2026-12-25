@@ -121,6 +121,7 @@
     <string name="torrent_publish">Save completed torrent</string>
     <string name="torrent_destination_saved">Torrent destination saved</string>
     <string name="torrent_added">Torrent added</string>
+    <string name="private_torrent_unavailable">Torrents cannot be added from private tabs.</string>
     <string name="torrent_transfer_channel">Torrent transfers</string>
     <string name="torrent_transfer_title">Arcane Browser torrent transfer</string>
     <string name="torrent_transfer_message">Your selected torrent transfers are running.</string>
