@@ -1,3 +1,10 @@
+## 2026-12-26 — Profile-bound download cookie capability
+
+- Extended the engine-neutral download request with its originating normal-profile identity and a transient URL-scoped cookie-header provider.
+- Bound the provider to the exact Cefrium profile used by the originating session; private sessions use their in-memory incognito profile and expose no persistent profile ID.
+- Restricted cookie lookup to HTTP(S) URLs and suppress callback values after the originating session closes. The capability is separate from cookie metadata UI and does not enumerate or persist cookies.
+- JNI/Rust cookie transport, redirect re-scoping, regular-download execution, operation draining, segmented transfers, and torrent acceleration remain pending. No builds or tests were run.
+
 ## 2026-12-24 — Lazy Tokio runtime and JNI HTTP streaming
 
 - Added one process-level Tokio multi-thread runtime, initialized lazily on the first native HTTP request and bounded to two worker threads; it is reused rather than created per operation.

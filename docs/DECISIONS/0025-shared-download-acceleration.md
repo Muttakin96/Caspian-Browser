@@ -23,7 +23,7 @@ The torrent setting must adjust actual connection concurrency, not the peer-list
 
 ## Security and integration gate
 
-The current engine-neutral `BrowserDownloadRequest` contains URL, suggested filename, MIME type, tab identity and private-mode identity, but no request headers. The current Rust JNI API exposes GET/HEAD without custom request headers, and the Rust transport rejects Cookie and Authorization headers and has no credential store.
+The engine-neutral `BrowserDownloadRequest` now contains the originating normal-profile ID (null for private sessions) and a transient cookie-header provider bound by the Cefrium adapter to the exact originating profile. The provider retrieves only the cookies matching the supplied HTTP(S) URL and refuses results after session closure. The Rust JNI API still exposes GET/HEAD without a cookie argument, and the Rust transport rejects Cookie and Authorization headers and has no credential store.
 
 Therefore, routing regular downloads through Rust without an explicit credential bridge could break authenticated downloads or silently download login/error pages. Do not bypass Cefrium's current download path until the integration preserves the originating profile's authentication context, private-session behavior, cancellation, and profile-deletion drain semantics.
 
@@ -42,7 +42,7 @@ The user approved a request-scoped, in-memory cookie bridge on 2026-12-26.
 - Private cookie strings are transient and must be dropped on cancellation, completion, private-context teardown, and all error paths.
 - Before replacing Cefrium transfer execution, define and implement operation cancellation, profile-scoped stop/reject-new-work and drain behavior, pause/resume policy, and profile deletion coordination. Existing Cefrium downloads must not be orphaned during migration.
 
-The current Cefrium adapter already holds the exact `CefriumProfile` used by each browser session. Its existing cookie-management UI intentionally exposes cookie metadata only; the new transfer-only method must remain separate and must not widen the UI model.
+The Cefrium adapter holds the exact `CefriumProfile` used by each browser session and now exposes that profile through an engine-neutral, transfer-only URL cookie provider. Its existing cookie-management UI intentionally exposes cookie metadata only; the transfer capability remains separate and does not widen the UI model.
 
 ## Tradeoffs
 
@@ -50,4 +50,4 @@ Higher concurrency can increase throughput when the server/network is the bottle
 
 ## Implementation status
 
-The three levels and Balanced default are accepted. The preference, Settings UI, regular segmented downloader, and torrent connection tuning are **not implemented** by this decision. Regular-download integration is approved to proceed with the request-scoped, in-memory cookie bridge described below. No build or test is authorized before Stage 8.
+The three levels and Balanced default are accepted. The preference, Settings UI, regular segmented downloader, JNI/Rust cookie transport, and torrent connection tuning are **not implemented** by this decision. The engine-neutral request capability and Cefrium profile binding are implemented in source; the native bridge and transfer lifecycle integration remain pending. No build or test is authorized before Stage 8.
