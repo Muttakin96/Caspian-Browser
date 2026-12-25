@@ -465,3 +465,16 @@ A cross-check of the Stage 6 torrent entry points found one privacy-policy gap t
 - The planned single Download Acceleration setting remains unimplemented. Regular HTTP should use bounded Range segmentation only when validators/length support safe assembly, with single-stream fallback. Torrent acceleration should tune libtorrent peer/connection concurrency, not duplicate piece scheduling. Exact setting levels/defaults still require confirmation before implementation.
 - SAF partial-document cleanup is a targeted hardening candidate. No source changes were made in this checkpoint.
 - No build or test was run.
+
+
+### Stage 6 private torrent entry-point restriction — 2026-12-25
+
+The user selected policy A: torrents cannot be created from private tabs. Normal-tab torrent transfers remain app-wide and persistent; existing transfers are not stopped when a private tab opens or closes.
+
+Implementation on main:
+- Hide the Add torrent file tab-menu item while the selected tab is private.
+- Guard both magnet creation and .torrent file import at their shared entry methods. This covers the address bar, external VIEW/SHARE intents, and file-picker results that return after the user changes tabs.
+- Show a concise explanation when a private-tab entry is rejected.
+- No changes to torrent storage, transfer execution, existing app-wide transfers, or normal-tab ingestion.
+- Source commit: 614f6b25433d704be4866a93ff15664709e9d05a. String commit: e455eb443c880c0ce4fe10c169fc60ce4d6ee850.
+- Source-only verification required; no build/test before Stage 8.
