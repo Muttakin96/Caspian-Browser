@@ -166,7 +166,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 ## Stage 5 — Privacy and content control
 
-**Status: Privacy and content-control source audit complete; runtime/security verification remains pending for Stage 8**
+**Status: Source audit complete for reviewed paths; private-origin torrent persistence policy remains unresolved; runtime/security verification pending for Stage 8**
 
 - [x] Load EasyList and EasyPrivacy through Cefrium's daily-cached filter-list loader.
 - [x] Enable request blocking by default for each normal profile, with a per-profile off switch.
@@ -186,7 +186,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Preserve private-session-only permission and protection decisions during any session-manager or profile changes.
 - [x] Preserve normal-profile site-data inventory and cookie metadata-only inspection; never expose cookie values.
 - [x] Keep private site data out of persistent inventory and provide whole-session clearing only.
-- [x] Review network paths, DNS, redirects, downloads, media processing, and background jobs for profile isolation/privacy leakage.
+- [ ] Resolve private-tab magnet and .torrent entry points, which currently create app-wide persistent torrent records; then close the network-path/privacy review.
 - [ ] Final privacy, filtering, and isolation verification in Stage 8.
 
 **Exit criteria:** Privacy controls work as documented without unnecessarily breaking ordinary sites, leaking profile data, or persisting private-session state.
