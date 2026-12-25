@@ -166,7 +166,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 ## Stage 5 — Privacy and content control
 
-**Status: Privacy controls implemented in source; revised profile-bound audit and final verification pending**
+**Status: Privacy and content-control source audit complete; runtime/security verification remains pending for Stage 8**
 
 - [x] Load EasyList and EasyPrivacy through Cefrium's daily-cached filter-list loader.
 - [x] Enable request blocking by default for each normal profile, with a per-profile off switch.
@@ -181,12 +181,12 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Add profile-scoped site-data inventory and per-site clear actions using Cefrium's profile API.
 - [x] Add per-site cookie inspection/deletion through Cefrium's experimental profile cookie manager; display metadata only, never cookie values.
 - [x] Keep website permission decisions profile-scoped; private decisions are ephemeral.
-- [ ] Audit per-profile website permissions and Android runtime prerequisites.
-- [ ] Audit EasyList/EasyPrivacy loading and profile-specific protection exceptions.
-- [ ] Preserve private-session-only permission and protection decisions during any session-manager or profile changes.
-- [ ] Preserve normal-profile site-data inventory and cookie metadata-only inspection; never expose cookie values.
-- [ ] Keep private site data out of persistent inventory and provide whole-session clearing only.
-- [ ] Review network paths, DNS, redirects, downloads, media processing, and background jobs for profile isolation/privacy leakage.
+- [x] Audit per-profile website permissions and Android runtime prerequisites.
+- [x] Audit EasyList/EasyPrivacy loading and profile-specific protection exceptions.
+- [x] Preserve private-session-only permission and protection decisions during any session-manager or profile changes.
+- [x] Preserve normal-profile site-data inventory and cookie metadata-only inspection; never expose cookie values.
+- [x] Keep private site data out of persistent inventory and provide whole-session clearing only.
+- [x] Review network paths, DNS, redirects, downloads, media processing, and background jobs for profile isolation/privacy leakage.
 - [ ] Final privacy, filtering, and isolation verification in Stage 8.
 
 **Exit criteria:** Privacy controls work as documented without unnecessarily breaking ordinary sites, leaking profile data, or persisting private-session state.
