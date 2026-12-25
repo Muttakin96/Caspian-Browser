@@ -193,7 +193,9 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 ## Stage 6 — Media and downloads
 
-**Status: Cefrium download coordination, media-session bridge, and libtorrent4j torrent foundation exist in source; Rust transfer engine and shared acceleration are not implemented**
+**Status: Existing regular-download and libtorrent4j pipelines source-audited; Rust transfer integration and shared acceleration remain unimplemented**
+
+**Source checkpoint (2026-12-25):** Cefrium remains the regular browser-download executor; Kotlin owns consent, staging, destination selection, records, publishing and lifecycle. TorrentEngine owns one libtorrent4j session and uses default peer/connection settings; torrent records remain app-wide. Rust HTTP GET/HEAD/JNI is a dormant foundation with no Kotlin product-flow caller, no Range segmentation or transfer-level pause/resume/progress contract. SAF publishing may leave a partial selected document on write failure; a targeted cleanup hardening item is recorded in RESET_AUDIT.md. Private-tab magnet/.torrent persistence remains a separate unresolved privacy-policy decision.
 
 ### Existing browser downloads and file publishing
 - [x] Define engine-neutral download request, progress, and profile-record contracts.
@@ -202,9 +204,9 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Use app-specific staging and MediaStore/SAF publishing without broad storage permissions.
 - [x] Support process-owned profile observation, persistent-profile restore, and independent download lifecycle.
 - [x] Add download list and pause/resume/cancel/remove controls.
-- [ ] Audit current `BrowserDownloadCoordinator`, Cefrium download callback, staging, and `DownloadFileStore` behavior before changing transfer ownership.
-- [ ] Preserve Kotlin ownership of destination selection, staging paths, MediaStore/SAF publishing, download records, and Android lifecycle coordination.
-- [ ] Preserve normal/private download rules, profile ownership, interrupted-download recovery, and staging cleanup.
+- [x] Audit current `BrowserDownloadCoordinator`, Cefrium download callback, staging, and `DownloadFileStore` behavior before changing transfer ownership.
+- [x] Preserve Kotlin ownership of destination selection, staging paths, MediaStore/SAF publishing, download records, and Android lifecycle coordination.
+- [x] Preserve normal/private download rules, profile ownership, interrupted-download recovery, and staging cleanup.
 - [ ] Verify normal and private downloads, interrupted/resumed downloads, storage-provider behavior, and process restart in Stage 8.
 
 ### Rust regular HTTP/HTTPS transfer engine
@@ -244,11 +246,11 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Add Android 14+ user-initiated data-transfer jobs with required network and job notification; schedule only from visible user actions and fall back to a data-sync foreground service if scheduling fails.
 - [x] Add Android 10–13 data-sync foreground-service fallback; pause transfers and request resume data when the system stops execution.
 - [x] Handle Android 15+ data-sync foreground-service timeout by pausing transfers and stopping the service promptly.
-- [ ] Audit and retain/adapt libtorrent4j integration, native ABI packaging, torrent store, fast-resume, and background scheduling.
-- [ ] Keep torrent engine state and native handles behind the torrent contract.
-- [ ] Preserve magnet and .torrent ingestion, folder-preserving publishing, and pause/resume/remove behavior.
-- [ ] Preserve seeding disabled by default and configured ratio/time limits.
-- [ ] Keep Android background execution bounded and compliant; do not promise indefinite background execution.
+- [x] Audit and retain/adapt libtorrent4j integration, native ABI packaging, torrent store, fast-resume, and background scheduling.
+- [x] Keep torrent engine state and native handles behind the torrent contract.
+- [x] Preserve magnet and .torrent ingestion, folder-preserving publishing, and pause/resume/remove behavior.
+- [x] Preserve seeding disabled by default and configured ratio/time limits.
+- [x] Keep Android background execution bounded and compliant; do not promise indefinite background execution.
 - [ ] Verify torrent ingestion, folder publishing, native session lifecycle, fast-resume, seeding enforcement, and process-death recovery in Stage 8.
 - [ ] Verify JobScheduler/foreground-service execution, notification behavior, system stops, and process recovery on API 29–35+ in Stage 8.
 
