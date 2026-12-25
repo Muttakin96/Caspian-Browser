@@ -130,7 +130,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 ## Stage 4 — Profiles and customization
 
-**Status: Profile management and per-profile customization implemented in source; Kotlin/Rust isolation source audit ongoing, download-snapshot readiness race corrected**
+**Status: Kotlin/Rust profile identity and current isolation boundaries audited in source; download-snapshot readiness race corrected; full native-operation deletion safety remains gated on Stage 6 integration**
 
 ### Profiles and data isolation
 - [x] Persistent profile registry with stable engine IDs and editable display names.
@@ -142,11 +142,13 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Remove Arcane bookmarks, history, search preferences, and saved website permissions when deleting a profile.
 - [x] Scope search provider preference and download observation/history by profile.
 - [ ] Enforce profile ownership on every browser session, Rust request, transfer, cache, and temporary file.
-- [ ] Keep Rust operations bound to explicit validated profile IDs; never use a mutable global active-profile value.
+- [x] Keep Rust operations bound to explicit validated profile IDs; never use a mutable global active-profile value.
 - [ ] Isolate browser storage, cookies, cache, service workers, permissions, history, bookmarks, and preferences per profile.
 - [ ] Implement safe profile deletion across native work: stop/reject new work, settle or cancel profile operations, clear Rust-owned state, then remove browser/app data.
-- [ ] Keep private browsing ephemeral and out of persistent profile/Rust metadata.
-- [ ] Re-audit stable profile ID format and Kotlin/Rust validation compatibility.
+- [x] Keep private browsing ephemeral and out of persistent profile/Rust metadata.
+- [x] Re-audit stable profile ID format and Kotlin/Rust validation compatibility.
+
+**Stage 4 source-audit note (2026-12-25):** Kotlin and Rust profile ID validation are compatible; Rust requests carry explicit profile and operation identity, and no global active-profile state exists. Private tabs are memory-only and use Cefrium incognito context. The Rust HTTP bridge has no current Kotlin product-flow caller, so it owns no active profile-scoped transfer/cache state today. When Stage 6 connects Rust transfers, profile deletion must gain profile-scoped stop/reject-new-work and operation-drain handling before Rust-owned resources are introduced. Download snapshot readiness is now fail-closed in the coordinator. Runtime isolation and UI behavior remain Stage 8 verification.
 
 ### Appearance and toolbar
 - [x] Add an independent Customize profile selector that does not change the profile inherited by new tabs.
