@@ -130,7 +130,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 ## Stage 4 — Profiles and customization
 
-**Status: Profile management and per-profile customization implemented in source; revised Kotlin/Rust isolation audit and motion polish pending**
+**Status: Profile management and per-profile customization implemented in source; Kotlin/Rust isolation audit found a download-snapshot readiness race requiring correction**
 
 ### Profiles and data isolation
 - [x] Persistent profile registry with stable engine IDs and editable display names.
