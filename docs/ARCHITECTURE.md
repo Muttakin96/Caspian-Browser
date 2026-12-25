@@ -41,7 +41,7 @@ The current JNI bootstrap exposes a version and core-name handshake. Kotlin vali
 
 ### Browser engine
 
-Cefrium 0.23.0 is the current initial Chromium integration candidate, not the architecture itself. Keep it behind an engine-neutral adapter. Chromium remains responsible for rendering and normal web-page execution; Rust does not replace the browser engine. Cefrium-specific types and lifecycle assumptions must not leak into browser-domain, profile, Rust-core, or UI code.
+Cefrium 0.23.0 remains the currently pinned Chromium integration, not the architecture itself. Upstream 0.24.0 is now available and supersedes 0.23.0; review the security fixes, dependency graph, and paired plugin/SDK compatibility before explicitly approving an update. Keep the selected version behind an engine-neutral adapter. Chromium remains responsible for rendering and normal web-page execution; Rust does not replace the browser engine. Cefrium-specific types and lifecycle assumptions must not leak into browser-domain, profile, Rust-core, or UI code.
 
 Cefrium is pre-1.0. Existing adapter assumptions require compile/runtime verification after the revised foundation is in place. Future engine changes require evaluation of capability, compatibility, performance, security, licensing, and maintenance.
 
