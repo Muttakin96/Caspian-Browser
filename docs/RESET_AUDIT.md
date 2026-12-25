@@ -478,3 +478,22 @@ Implementation on main:
 - No changes to torrent storage, transfer execution, existing app-wide transfers, or normal-tab ingestion.
 - Source commit: 614f6b25433d704be4866a93ff15664709e9d05a. String commit: e455eb443c880c0ce4fe10c169fc60ce4d6ee850.
 - Source-only verification required; no build/test before Stage 8.
+
+
+### Stage 6 shared Download Acceleration — integration checkpoint — 2026-12-25
+
+The user approved the shared three-level setting: **Off**, **Balanced**, and **Fast**, with **Balanced** as the default. This confirms product behavior only; it does not authorize unsafe transfer-path replacement.
+
+Source findings:
+- `BrowserDownloadRequest` currently carries URL, suggested filename, MIME type, tab ID and private-mode identity, but no originating request headers.
+- `NativeCoreBridge.nativeHttpOpen` currently accepts profile ID, operation ID, URL and GET/HEAD method only. Rust `HttpRequestInput` supports headers internally, but the JNI bridge does not expose them.
+- Rust transport deliberately rejects Cookie and Authorization request headers and has no cookie/auth store. It is not yet a regular-download executor.
+- Cefrium remains responsible for regular transfer execution. Replacing it with Rust without a request-scoped authentication bridge risks breaking authenticated downloads or saving login/error responses.
+- The pinned libtorrent4j 2.1.0-39 source exposes session-wide `SessionManager.maxConnections(int)` and `SettingsPack.connectionsLimit(int)`. The inspected `TorrentHandle` API does not expose a per-torrent connection-limit setter. `maxPeers` / `maxPeerlistSize` controls the known-peer list, not live connection concurrency.
+- Therefore torrent acceleration should tune the session-wide connection limit; do not mislabel peer-list size as active peer concurrency. Preserve libtorrent's default when Off. Numeric Balanced/Fast caps remain to be chosen conservatively.
+- Regular HTTP segmentation must use bounded Range requests, known length and validators, verify every response range, assemble safely, and fall back to Cefrium/single-stream when the server or authentication context cannot be handled.
+- A request-scoped, in-memory, profile-bound cookie/auth bridge is the outstanding security decision. It must never persist or log cookie values, reuse credentials across profiles, or retain private-session credentials. Profile deletion must cancel and drain native operations before profile-owned data is removed.
+
+Decision record: `docs/DECISIONS/0025-shared-download-acceleration.md`.
+
+No implementation source changed in this checkpoint. The preference, Settings UI, regular segmented downloader and torrent connection tuning remain unimplemented. No build or test was run; Stage 8 restriction remains in force.
