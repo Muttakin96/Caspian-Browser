@@ -1,3 +1,10 @@
+## 2026-12-26 — Explicit profile-cookie redirect resolution
+
+- Added a worker-thread Kotlin request helper that follows at most ten HTTP redirects without relying on Reqwest automatic redirects.
+- Each redirect response is closed before the next request; each destination URL is validated as credential-free HTTP(S) and obtains a fresh cookie header from the originating profile provider.
+- Cookie lookup has a bounded callback wait; late callback results are discarded after timeout/interruption. The helper is not yet connected to the download coordinator, and cancellation during lookup remains pending.
+- No builds or tests were run.
+
 ## 2026-12-26 — Scoped cookie argument in native HTTP bridge
 
 - Added an optional Cookie argument to the direct JNI HTTP-open contract and a separate Rust request field; request Debug output reports only whether a cookie is present, never its value.

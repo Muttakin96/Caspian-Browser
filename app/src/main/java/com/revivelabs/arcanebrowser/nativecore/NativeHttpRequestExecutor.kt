@@ -1,0 +1,112 @@
+package com.revivelabs.arcanebrowser.nativecore
+
+import android.os.Looper
+import com.revivelabs.arcanebrowser.engine.api.BrowserCookieHeaderProvider
+import java.net.URI
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
+
+/**
+ * Opens one HTTP request while resolving redirects explicitly.
+ *
+ * Must run on a worker thread: Cefrium delivers cookie callbacks on the UI thread,
+ * while native HTTP open/read operations are synchronous to their caller.
+ */
+internal class NativeHttpRequestExecutor {
+    fun open(
+        profileId: String,
+        operationId: String,
+        initialUrl: String,
+        cookieProvider: BrowserCookieHeaderProvider,
+        headOnly: Boolean = false
+    ): NativeHttpResponse {
+        check(Looper.myLooper() != Looper.getMainLooper()) {
+            "Native HTTP requests must run off the main thread"
+        }
+
+        var targetUrl = validateUrl(initialUrl)
+        repeat(MAX_REDIRECTS + 1) { redirectCount ->
+            var cookieHeader = readCookieHeader(cookieProvider, targetUrl)
+            val response = try {
+                NativeCoreBridge.openHttp(
+                    profileId = profileId,
+                    operationId = operationId,
+                    url = targetUrl,
+                    headOnly = headOnly,
+                    cookieHeader = cookieHeader
+                )
+            } finally {
+                cookieHeader = null
+            }
+
+            if (response.statusCode !in REDIRECT_STATUSES) return response
+            val location = response.header("location")
+            if (location.isNullOrBlank()) return response
+            if (redirectCount == MAX_REDIRECTS) {
+                response.close()
+                throw IllegalStateException("HTTP redirect limit exceeded")
+            }
+
+            val nextUrl = try {
+                URI(targetUrl).resolve(location).toString()
+            } catch (error: Exception) {
+                response.close()
+                throw IllegalStateException("Invalid HTTP redirect target", error)
+            }
+            response.close()
+            targetUrl = validateUrl(nextUrl)
+        }
+        throw IllegalStateException("HTTP redirect resolution failed")
+    }
+
+    private fun readCookieHeader(
+        provider: BrowserCookieHeaderProvider,
+        url: String
+    ): String? {
+        val result = AtomicReference<String?>()
+        val completed = AtomicBoolean(false)
+        val latch = CountDownLatch(1)
+        provider.getCookieHeader(url) { value ->
+            if (completed.compareAndSet(false, true)) {
+                result.set(value?.takeIf(String::isNotBlank))
+                latch.countDown()
+            }
+        }
+        try {
+            if (!latch.await(COOKIE_CALLBACK_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+                completed.set(true)
+                result.set(null)
+                throw IllegalStateException("Profile cookie lookup timed out")
+            }
+        } catch (error: InterruptedException) {
+            completed.set(true)
+            result.set(null)
+            Thread.currentThread().interrupt()
+            throw IllegalStateException("Profile cookie lookup interrupted", error)
+        }
+        return result.getAndSet(null)
+    }
+
+    private fun validateUrl(value: String): String {
+        val uri = try {
+            URI(value)
+        } catch (error: Exception) {
+            throw IllegalArgumentException("Invalid download URL", error)
+        }
+        require(
+            uri.scheme?.lowercase() in HTTP_SCHEMES &&
+                !uri.host.isNullOrBlank() &&
+                uri.rawUserInfo == null
+        ) { "Only credential-free HTTP and HTTPS URLs are supported" }
+        return uri.toASCIIString()
+    }
+
+    private companion object {
+        const val MAX_REDIRECTS = 10
+        const val COOKIE_CALLBACK_TIMEOUT_SECONDS = 5L
+        val HTTP_SCHEMES = setOf("http", "https")
+        val REDIRECT_STATUSES = setOf(301, 302, 303, 307, 308)
+    }
+}
