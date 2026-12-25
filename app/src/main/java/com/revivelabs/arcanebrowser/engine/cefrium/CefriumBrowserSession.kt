@@ -196,8 +196,11 @@ internal class CefriumBrowserSession(
     }
 
     private fun denyPendingPermissionRequests() {
-        pendingPermissionRequests.keys.toList().forEach { it.deny() }
-        pendingPermissionRequests.clear()
+        pendingPermissionRequests.entries.toList().forEach { (request, requestId) ->
+            pendingPermissionRequests.remove(request)
+            listener.onPermissionRequestCanceled(requestId)
+            request.deny()
+        }
     }
 
     private fun publishNavigationState(
