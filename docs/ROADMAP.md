@@ -228,9 +228,11 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 ### Shared download acceleration
 - [ ] Add one shared **Download Acceleration** setting in Settings → Downloads.
-- [ ] When enabled, tune regular HTTP segment concurrency and torrent peer/connection/piece concurrency independently through their respective engines.
-- [ ] When disabled, use single-stream regular downloads and conservative/default torrent concurrency.
-- [ ] Use safe single-stream fallback when HTTP Range requests are unsupported or response validators/lengths cannot safely support segmented assembly.
+- [ ] Implement the approved three levels: Off, Balanced (default), and Fast; tune regular HTTP segment concurrency and torrent session connection concurrency independently.
+- [ ] Off uses single-stream regular downloads and preserves libtorrent's default connection behavior.
+- [ ] Balanced and Fast use bounded, independently selected HTTP segment and libtorrent session-connection limits.
+- [ ] Use safe single-stream fallback when HTTP Range requests, known length, validators, authentication context, or response consistency do not support safe segmented assembly.
+- [ ] Approve and design a request-scoped, in-memory, profile-bound cookie/auth bridge before routing authenticated regular downloads through Rust; never persist or log credentials.
 - [ ] Do not duplicate torrent piece scheduling with the HTTP segment downloader.
 
 ### Torrent engine and Android background execution
