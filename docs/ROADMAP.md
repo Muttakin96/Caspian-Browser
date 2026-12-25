@@ -195,7 +195,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 **Status: Existing regular-download and libtorrent4j pipelines source-audited; Rust transfer integration and shared acceleration remain unimplemented**
 
-**Source checkpoint (2026-12-25):** Cefrium remains the regular browser-download executor; Kotlin owns consent, staging, destination selection, records, publishing and lifecycle. TorrentEngine owns one libtorrent4j session and uses default peer/connection settings; torrent records remain app-wide. Rust HTTP GET/HEAD/JNI is a dormant foundation with no Kotlin product-flow caller, no Range segmentation or transfer-level pause/resume/progress contract. SAF publishing may leave a partial selected document on write failure; a targeted cleanup hardening item is recorded in RESET_AUDIT.md. Private-tab magnet/.torrent persistence remains a separate unresolved privacy-policy decision.
+**Source checkpoint (2026-12-25):** Cefrium remains the regular browser-download executor; Kotlin owns consent, staging, destination selection, records, publishing and lifecycle. TorrentEngine owns one libtorrent4j session and uses default peer/connection settings; torrent records remain app-wide. Rust HTTP GET/HEAD/JNI is a dormant foundation with no Kotlin product-flow caller, no Range segmentation or transfer-level pause/resume/progress contract. SAF publishing may leave a partial selected document on write failure; a targeted cleanup hardening item is recorded in RESET_AUDIT.md. Private tabs now reject torrent creation through the address bar, tab menu, and shared import entry points; existing app-wide transfers remain unchanged.
 
 ### Existing browser downloads and file publishing
 - [x] Define engine-neutral download request, progress, and profile-record contracts.
@@ -239,6 +239,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Add folder-preserving torrent destination publishing to MediaStore Downloads or a user-selected SAF folder; automatically publish completed payloads while retaining staging for seeding.
 - [x] Add magnet-link entry from the address field and Android VIEW intents; add `.torrent` file selection and Android share/open intents.
 - [x] Add torrent records to the Downloads list with progress, pause/resume, remove, and per-torrent destination-folder selection.
+- [x] Block torrent creation from private tabs while preserving app-wide transfers started from normal tabs.
 - [x] Add durable app-private torrent records, imported `.torrent` metadata copies, per-torrent staging directories, and destination-tree persistence.
 - [x] Implement app-owned libtorrent session ownership, asynchronous magnet and `.torrent` addition, alert-driven status snapshots, and pause/resume/remove engine controls.
 - [x] Persist libtorrent fast-resume bytes and magnet metadata; request saves when paused or the app backgrounds, and restore active transfers on browser startup.
