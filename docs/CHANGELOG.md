@@ -1,3 +1,10 @@
+## 2026-12-26 — Validated Range request plumbing
+
+- Added optional single-byte-range and If-Range parameters to the Kotlin → direct JNI → Rust HTTP request contract.
+- Rust accepts only one valid `bytes=start-end` or `bytes=start-` range, rejects malformed and multi-range values, and requires Range when If-Range is supplied.
+- Redirect resolution retains the Range request but drops the prior If-Range validator after a redirect so the destination is revalidated independently.
+- This is request plumbing only; safe segment planning, validator comparison, concurrent transfer, assembly, fallback and resume remain unimplemented. No builds or tests were run.
+
 ## 2026-12-26 — Explicit profile-cookie redirect resolution
 
 - Added a worker-thread Kotlin request helper that follows at most ten HTTP redirects without relying on Reqwest automatic redirects.

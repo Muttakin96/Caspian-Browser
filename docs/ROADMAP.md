@@ -235,6 +235,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Obtain approval and define the request-scoped, in-memory, profile-bound cookie bridge. Use Cefrium's per-profile `CefriumCookieManager.getCookie(url, callback)` for the exact request URL; do not enumerate or persist the cookie jar.
 - [x] Add originating profile identity and a transient URL-scoped cookie-provider capability to the engine-neutral download request; bind it to the exact normal or incognito Cefrium profile.
 - [x] Add an optional request-scoped Cookie argument to direct JNI/Rust; redact it from request debug output, disable automatic redirects, and expose only allowlisted response metadata.
+- [x] Add validated single-byte-range and optional If-Range request parameters through Kotlin/JNI/Rust; reject malformed or multi-range input.
 - [x] Add bounded worker-thread redirect resolution: close each redirect response, validate credential-free HTTP(S) targets, and request a fresh cookie header for every destination URL.
 - [ ] Integrate redirect resolution with the download coordinator and transfer lifecycle; enforce cancellation during cookie lookup and drop all request references on every terminal path.
 - [ ] Do not duplicate torrent piece scheduling with the HTTP segment downloader.
