@@ -426,3 +426,13 @@ This checkpoint supersedes earlier open findings where a later implementation en
 - Rust transfer integration must retain the existing Stage 4/6 gate: before native transfers become product flows, design profile-scoped operation cancellation/drain and settle active work before deleting profile-owned data. Do not add unused APIs now.
 - Runtime behavior, filter-list effectiveness/update failures, actual Chromium/Cefrium storage isolation, DNS/cache behavior, cookie API semantics, and Android permission callback ordering remain Stage 8 verification items. The source audit does not claim network anonymity or per-profile DNS isolation.
 - No build or test was run.
+
+### Stage 5 follow-up — private-origin torrent persistence policy unresolved — 2026-12-25
+
+A cross-check of the Stage 6 torrent entry points found one privacy-policy gap that must not be silently treated as approved:
+- MainActivity.navigate() sends a magnet URI directly to the app-wide TorrentEngine without checking whether the selected tab is private.
+- The More menu exposes Add torrent file outside the normal-tab-only menu guard, so a private tab can launch the persistent torrent import flow.
+- TorrentStore persists the magnet source or imported metadata, resume-data path, progress/state, and destination tree in app-owned storage. These records are intentionally app-wide rather than profile-owned, but prior user decisions did not explicitly resolve whether private tabs may create them.
+- This can persist activity initiated from a private tab. No source change has been made because the intended private-mode behavior is not established.
+
+**Required decision:** explicitly choose whether private tabs may start app-wide persistent torrents. Until decided, do not claim the private-origin torrent path is covered by the private-session ephemeral guarantee. The Stage 5 network-path/privacy exit item remains open for this specific behavior.
