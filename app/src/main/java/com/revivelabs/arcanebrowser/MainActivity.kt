@@ -767,13 +767,15 @@ class MainActivity : AppCompatActivity() {
                         }
                 }
             }
-            menu.add(R.string.bookmarks).setOnMenuItemClickListener {
-                showSavedPages(dataStore.bookmarks(tab.profileId ?: "default"), R.string.bookmarks)
-                true
-            }
-            menu.add(R.string.history).setOnMenuItemClickListener {
-                showSavedPages(dataStore.history(tab.profileId ?: "default"), R.string.history)
-                true
+            if (!tab.isPrivate) {
+                menu.add(R.string.bookmarks).setOnMenuItemClickListener {
+                    showSavedPages(dataStore.bookmarks(tab.profileId ?: "default"), R.string.bookmarks)
+                    true
+                }
+                menu.add(R.string.history).setOnMenuItemClickListener {
+                    showSavedPages(dataStore.history(tab.profileId ?: "default"), R.string.history)
+                    true
+                }
             }
             menu.add(R.string.downloads).setOnMenuItemClickListener {
                 showDownloads()
@@ -793,16 +795,18 @@ class MainActivity : AppCompatActivity() {
                 chooseTorrentFile.launch(arrayOf("application/x-bittorrent", "application/octet-stream"))
                 true
             }
-            menu.add(R.string.clear_history).setOnMenuItemClickListener {
-                AlertDialog.Builder(this@MainActivity)
-                    .setTitle(R.string.clear_history)
-                    .setMessage(R.string.clear_history_confirmation)
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .setPositiveButton(R.string.clear) { _, _ ->
-                        dataStore.clearHistory(tab.profileId ?: "default")
-                    }
-                    .showWithMotion()
-                true
+            if (!tab.isPrivate) {
+                menu.add(R.string.clear_history).setOnMenuItemClickListener {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle(R.string.clear_history)
+                        .setMessage(R.string.clear_history_confirmation)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(R.string.clear) { _, _ ->
+                            dataStore.clearHistory(tab.profileId ?: "default")
+                        }
+                        .showWithMotion()
+                    true
+                }
             }
             if (workspace.allTabs().any(BrowserTab::isPrivate)) {
                 menu.add(R.string.clear_private_session).setOnMenuItemClickListener {
