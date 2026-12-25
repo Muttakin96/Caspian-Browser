@@ -377,3 +377,31 @@ This checkpoint supersedes earlier open findings where a later implementation en
 - Adjusted only their internal padding to preserve the previous icon artwork dimensions; the toolbar row and address-bar height remain unchanged.
 - Source commit: `0b7dc797295658ffc9fc5bd0029e92f842a73739`.
 - No build or interaction test was run; visual fit, touch response, and narrow-screen layout remain Stage 8 verification items.
+
+
+### Stage 4 profile isolation source checkpoint — 2026-12-25
+
+**Scope:** Kotlin profile registry and preferences, tab ownership/restoration, Cefrium profile resolution/deletion, site permissions and saved data, download ownership/deletion guards, and the current Rust core/network/JNI profile-operation boundary.
+
+**Confirmed**
+- Kotlin profile IDs are generated as `profile_` plus UUID hex, validated to the same 1–64 ASCII alphanumeric/underscore/hyphen format as Rust `ProfileId`; both reject the literal `null`.
+- New normal tabs capture the selected profile ID. Existing tabs retain their ID after profile selection changes. Private tabs store no profile ID, are not persisted, and use Cefrium's incognito profile.
+- Cefrium normal sessions resolve explicit named profiles; private sessions resolve incognito. Site-data and cookie management use the explicitly supplied normal profile ID.
+- Search, appearance, toolbar, ad/tracker settings, bookmarks/history, and normal permission decisions are profile-scoped. Private permission decisions use an in-memory map and are cleared with the private context.
+- Profile deletion is blocked for normal tabs referencing the profile and delegates browser data deletion to Cefrium. Arcane-owned preferences, permission rows, history/bookmarks, and download metadata are removed after the engine deletion call returns without throwing. Deferred Cefrium deletion is surfaced to the user.
+- Rust `ProfileId` is an opaque validated value. `OperationRequest` carries explicit profile and operation IDs plus a cancellation token; the JNI bridge validates both IDs and indexes active/cancelable work by the pair. No mutable global active-profile value or Rust profile storage/cache exists.
+- The Kotlin native bridge currently has no product-flow call site for `openHttp` or `cancelHttp`; the Rust HTTP transport is a foundation, not an integrated download executor. Therefore there is no current Rust profile-owned transfer/cache state for profile deletion to clear.
+
+**Defect — download-state readiness race**
+- `BrowserDownloadCoordinator` starts asynchronous Cefrium download enumeration during initialization/refresh, but `hasUnfinishedDownloads(profileId)` checks only the in-memory `records` map and has no per-profile initial-snapshot readiness state.
+- Settings can attempt profile deletion before the asynchronous initial enumeration callback has populated records. An existing paused/interrupted/unknown transfer could therefore be missed by the deletion guard.
+- Required correction: fail closed for deletion until the profile's initial download snapshot has completed; then apply the existing non-terminal-state policy. Do not change torrent ownership or terminal-state policy.
+
+**Rust integration gate**
+- Before Stage 6 connects Rust HTTP execution to Cefrium download requests, add a profile-scoped cancellation/drain path so deletion can stop or reject new native operations and settle all active operations for that profile before deleting profile-owned data. Do not add no-op APIs while Rust has no profile-owned persistent resources.
+- Keep the existing direct JNI bridge and explicit profile/operation identity. Do not route ordinary page requests through Rust.
+
+**Disposition**
+- Stage 4 source audit: partial. Profile identity propagation and current ownership boundaries are understood; the download readiness race requires a targeted fix.
+- Rust profile-aware HTTP contract reviewed; actual download integration remains Stage 6 work.
+- No build or tests were run.
