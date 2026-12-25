@@ -44,3 +44,21 @@ Arcane Browser's asynchronous Rust HTTP transport exposes response chunks using 
 
 - Project: https://github.com/tokio-rs/bytes
 - License: https://github.com/tokio-rs/bytes/blob/master/LICENSE
+
+## Cefrium SDK and embedded engine
+
+Arcane Browser uses the standard Cefrium Android SDK 0.23.0 (`com.cefrium:cefrium-sdk:0.23.0`) and the matching Gradle plugin. Cefrium is licensed under the GNU Lesser General Public License version 3.0 or later. The embedded CEF and Chromium components are licensed under BSD 3-Clause and include additional third-party components with their own notices.
+
+**Required attribution:**
+
+This app uses Cefrium (https://cefrium.com), licensed under the GNU Lesser General Public License v3.0 or later (https://www.gnu.org/licenses/lgpl-3.0.html). Cefrium includes CEF and Chromium, licensed under the BSD 3-Clause license. Their third-party notices are in the NOTICE file published with each Cefrium release. Source: https://codeberg.org/cefrium/cef-android/src/tag/v0.23.0
+
+**Release-specific notice:** The exact upstream `cefrium-sdk-0.23.0-NOTICE.txt` and `cefrium-sdk-0.23.0.spdx.json` are the authoritative version-specific third-party inventory. They have not yet been independently retrieved and inspected or copied into this repository. Do not treat this summary as a replacement. Before distribution, include the exact NOTICE with the app's open-source notices and retain the SBOM/checksum verification record.
+
+**Redistribution constraints:** Keep the Cefrium library replaceable, including `libcef.so` as a separate file and the SDK's ProGuard rules; retain copyright and license notices; publish corresponding source for any modifications made to Cefrium itself; and do not prohibit reverse engineering of the library for debugging in the app's terms. The selected standard SDK includes H.264 and AAC; codec patent/distribution responsibility remains a release review item.
+
+- Project: https://cefrium.com/
+- Source tag: https://codeberg.org/cefrium/cef-android/src/tag/v0.23.0
+- Release verification: https://cefrium.com/verify/
+- License and redistribution policy: https://cefrium.com/policy/
+
