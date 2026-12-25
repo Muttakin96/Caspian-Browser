@@ -261,3 +261,12 @@ These are source-level observations. Android scheduling restrictions, Cefrium pr
 - `SettingsActivity.deleteProfile()` uses the new guard and, after the Cefrium profile and profile registry are successfully removed, immediately calls `BrowserDownloadCoordinator.removeProfile()`.
 - `removeProfile()` closes the profile's observer subscription, removes its in-memory download records, and clears the remembered display-name metadata associated with those records. Existing published download files are not deleted.
 - Source changed on `main`: `BrowserDownloadCoordinator.kt` and `SettingsActivity.kt`. No build or tests were run, in accordance with the Stage 8 verification boundary. Runtime behavior and callback-race handling remain to be verified at Stage 8.
+
+
+### Browser-session permission cancellation fix — 2026-12-25
+
+- Approved targeted fix: adapter-driven cancellation during session detach, renderer termination, and close now notifies `BrowserSessionListener.onPermissionRequestCanceled(requestId)` before denying the underlying Cefrium request.
+- The adapter removes each request from its identity map before notifying the listener and denying it. This makes a later Cefrium cancellation callback harmless: it cannot emit a duplicate notification for the same request.
+- This invalidates `MainActivity`'s matching pending Android runtime-permission flow, setting its canceled flag before a later OS result can grant the stale website request or persist an ALLOW decision.
+- Explicit Cefrium-originated cancellation continues through the existing callback path. User-driven grant/deny behavior is unchanged.
+- Source changed on `main`: `engine/cefrium/CefriumBrowserSession.kt`. No build or tests were run, in accordance with the Stage 8 verification boundary. Runtime callback ordering and teardown behavior remain to be verified at Stage 8.
