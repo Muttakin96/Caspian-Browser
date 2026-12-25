@@ -317,7 +317,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun deleteProfile(profile: BrowserProfile) {
         val app = application as ArcaneApplication
         if (app.tabWorkspace.allTabs().any { !it.isPrivate && it.profileId == profile.id } ||
-            app.downloadCoordinator.hasActiveDownloads(profile.id)
+            app.downloadCoordinator.hasUnfinishedDownloads(profile.id)
         ) {
             Toast.makeText(this, R.string.profile_in_use, Toast.LENGTH_LONG).show()
             return
@@ -328,6 +328,7 @@ class SettingsActivity : AppCompatActivity() {
                 return
             }
         if (!profileStore.remove(profile.id)) return
+        app.downloadCoordinator.removeProfile(profile.id)
         preferences.removeProfile(profile.id)
         permissionStore.deleteProfile(profile.id)
         dataStore.deleteProfile(profile.id)
