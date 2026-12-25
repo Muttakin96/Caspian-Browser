@@ -252,3 +252,12 @@ These are source-level observations. Android scheduling restrictions, Cefrium pr
 - Cefrium's release policy states that security fixes are delivered in newer engine releases and are not backported to older releases. Therefore the 0.23.0 pin is now a security-maintenance review item, not a version that should be silently upgraded during this audit. Before implementation/release, compare the exact 0.24.0 dependency graph, plugin/SDK pairing, adapter API compatibility, and Guava resolution; then explicitly decide whether to update both plugin and SDK together.
 - Cefrium's release page says each release includes a version-specific SPDX SBOM, NOTICE, and signed SHA-256 sums. The exact 0.24.0 artifacts have not yet been independently retrieved or inspected here. The 0.23.0 artifacts remain the relevant notices for the currently pinned app until an SDK update is approved.
 - Official source: https://cefrium.com/releases/ (checked 2026-12-25). No build or test was run.
+
+
+### Profile deletion policy and source fix — 2026-12-25
+
+- Approved policy: a profile cannot be deleted while it has any unfinished regular download, including paused or interrupted items. Completed and canceled downloads are terminal and do not block deletion. Torrent records remain app-wide and are not part of this profile policy.
+- `BrowserDownloadCoordinator.hasUnfinishedDownloads(profileId)` now treats every state except `COMPLETE` and `CANCELED` as unfinished. This is intentionally conservative: an unknown/non-terminal engine state also blocks deletion rather than risking loss of resumable work.
+- `SettingsActivity.deleteProfile()` uses the new guard and, after the Cefrium profile and profile registry are successfully removed, immediately calls `BrowserDownloadCoordinator.removeProfile()`.
+- `removeProfile()` closes the profile's observer subscription, removes its in-memory download records, and clears the remembered display-name metadata associated with those records. Existing published download files are not deleted.
+- Source changed on `main`: `BrowserDownloadCoordinator.kt` and `SettingsActivity.kt`. No build or tests were run, in accordance with the Stage 8 verification boundary. Runtime behavior and callback-race handling remain to be verified at Stage 8.
