@@ -791,9 +791,11 @@ class MainActivity : AppCompatActivity() {
                         true
                     }
                 }
-            menu.add(R.string.torrent_add_file).setOnMenuItemClickListener {
-                chooseTorrentFile.launch(arrayOf("application/x-bittorrent", "application/octet-stream"))
-                true
+            if (!tab.isPrivate) {
+                menu.add(R.string.torrent_add_file).setOnMenuItemClickListener {
+                    chooseTorrentFile.launch(arrayOf("application/x-bittorrent", "application/octet-stream"))
+                    true
+                }
             }
             if (!tab.isPrivate) {
                 menu.add(R.string.clear_history).setOnMenuItemClickListener {
@@ -988,7 +990,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun rejectPrivateTorrentAction(): Boolean {
+        if (!::workspace.isInitialized || !workspace.selectedTab().isPrivate) return false
+        Toast.makeText(this, R.string.private_torrent_unavailable, Toast.LENGTH_SHORT).show()
+        return true
+    }
+
     private fun addTorrentMagnet(uri: String) {
+        if (rejectPrivateTorrentAction()) return
         (application as ArcaneApplication).torrentEngine.addMagnet(uri) { record ->
             runOnUiThread {
                 if (record == null || record.state == "ERROR") {
@@ -1008,6 +1017,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun importTorrentFile(uri: Uri) {
+        if (rejectPrivateTorrentAction()) return
         (application as ArcaneApplication).torrentEngine.importTorrentFile(uri, null) { record ->
             runOnUiThread {
                 if (record == null || record.state == "ERROR") {
