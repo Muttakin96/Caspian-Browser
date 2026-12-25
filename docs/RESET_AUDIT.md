@@ -243,3 +243,12 @@ These are source-level observations. Android scheduling restrictions, Cefrium pr
 - Relevant source files: `engine/cefrium/CefriumBrowserSession.kt`, `engine/BrowserSessionManager.kt`, and `MainActivity.kt`.
 
 **Stage 0 status remains open.** This pass confirms a concrete permission-cancellation lifecycle gap in addition to the previously recorded profile-download cleanup question. No application source was changed and no build/test was run.
+
+
+### Cefrium 0.24.0 update review — 2026-12-25
+
+- The official Cefrium releases page now lists **0.24.0** (released 2026-12-24) as current, tracking Chromium 158.0.8127.108. Arcane remains intentionally pinned to plugin/SDK 0.23.0, which tracks Chromium 158.0.8127.18 and is now marked superseded upstream.
+- The 0.24.0 release notes describe additive APIs for profile-trusted X.509 certificates and isolated-world JavaScript evaluation, plus an initialization-time Guava version diagnostic and a Gradle-plugin guard against resolving Guava below 31. The published notes do not identify a breaking change to the APIs Arcane currently uses; source/build compatibility has not been verified.
+- Cefrium's release policy states that security fixes are delivered in newer engine releases and are not backported to older releases. Therefore the 0.23.0 pin is now a security-maintenance review item, not a version that should be silently upgraded during this audit. Before implementation/release, compare the exact 0.24.0 dependency graph, plugin/SDK pairing, adapter API compatibility, and Guava resolution; then explicitly decide whether to update both plugin and SDK together.
+- Cefrium's release page says each release includes a version-specific SPDX SBOM, NOTICE, and signed SHA-256 sums. The exact 0.24.0 artifacts have not yet been independently retrieved or inspected here. The 0.23.0 artifacts remain the relevant notices for the currently pinned app until an SDK update is approved.
+- Official source: https://cefrium.com/releases/ (checked 2026-12-25). No build or test was run.
