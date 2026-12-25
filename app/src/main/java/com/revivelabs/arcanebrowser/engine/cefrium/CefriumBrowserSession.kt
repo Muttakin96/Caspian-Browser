@@ -11,6 +11,7 @@ import com.cefrium.CefriumNavigationClient
 import com.cefrium.CefriumPermission
 import com.cefrium.CefriumPermissionRequest
 import com.cefrium.CefriumProfile
+import com.revivelabs.arcanebrowser.engine.api.BrowserCookieHeaderProvider
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
 import com.revivelabs.arcanebrowser.engine.api.BrowserNavigationState
 import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionRequest
@@ -26,7 +27,8 @@ internal class CefriumBrowserSession(
     activity: Activity,
     private val listener: BrowserSessionListener,
     private val isPrivate: Boolean,
-    private val profile: CefriumProfile
+    private val profile: CefriumProfile,
+    private val profileId: String?
 ) : BrowserSession {
     private var hostActivity = WeakReference(activity)
     private var surface = browser.surfaceContainer
@@ -138,7 +140,20 @@ internal class CefriumBrowserSession(
                 listener.onDownloadRequested(
                     BrowserDownloadRequest(
                         tabId = "",
+                        profileId = profileId,
                         isPrivate = isPrivate,
+                        cookieHeaderProvider = BrowserCookieHeaderProvider { url, callback ->
+                            val uri = android.net.Uri.parse(url)
+                            if (closed || uri.host.isNullOrBlank() ||
+                                (uri.scheme != "http" && uri.scheme != "https")
+                            ) {
+                                callback(null)
+                            } else {
+                                profile.cookieManager.getCookie(url) { cookieHeader ->
+                                    callback(cookieHeader?.takeIf { !closed && it.isNotBlank() })
+                                }
+                            }
+                        },
                         url = item.getUrl(),
                         suggestedName = item.getSuggestedName(),
                         mimeType = item.getMimeType(),

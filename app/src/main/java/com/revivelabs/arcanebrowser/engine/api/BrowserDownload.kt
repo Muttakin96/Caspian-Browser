@@ -1,9 +1,16 @@
 package com.revivelabs.arcanebrowser.engine.api
 
+/** Supplies cookies scoped to one URL from the originating browser profile. */
+fun interface BrowserCookieHeaderProvider {
+    fun getCookieHeader(url: String, callback: (String?) -> Unit)
+}
+
 /** Engine-neutral request raised before a website download starts. */
 data class BrowserDownloadRequest(
     val tabId: String,
+    val profileId: String?,
     val isPrivate: Boolean,
+    val cookieHeaderProvider: BrowserCookieHeaderProvider,
     val url: String,
     val suggestedName: String,
     val mimeType: String,
