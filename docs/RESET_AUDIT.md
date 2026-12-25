@@ -62,18 +62,18 @@ This audit records observed source ownership, not runtime correctness. No builds
 | Gradle wrapper | `gradlew`, `gradlew.bat`, wrapper JAR and `gradle/wrapper/gradle-wrapper.properties` are absent from the repository tree. ADR 0004 already records that the wrapper is not included. | Outstanding Stage 0 setup task; add only from the pinned Gradle distribution and verify in Stage 8. |
 | Gradle native build | `:app:preBuild` invokes pinned cargo-ndk targets for arm64-v8a, armeabi-v7a and x86_64, builds `arcane-jni` in release mode, and writes generated libraries under `app/src/main/jniLibs`. Generated libraries are git-ignored. | Present in source; inspect variant/build-cache behavior during the build-system audit. No build validation yet. |
 | Rust workspace | Root Cargo workspace contains `arcane-core`, `arcane-net`, and `arcane-jni`. Rust 1.85.1 and Android targets are pinned. | Retain; compile and ABI verification deferred to Stage 8. |
-| Kotlin/JNI boundary | Kotlin bridge declarations match the current Rust JNI export naming and expose API handshake, HTTP open/status/final URL/read/cancel/close. | Retain; JNI signature and lifecycle verification deferred to Stage 8. |
+| Kotlin/JNI boundary | Kotlin bridge declarations match the Rust JNI exports and expose API handshake, HTTP open/status/final URL/allowlisted response-header/read/cancel/close. HTTP open accepts one optional request-scoped Cookie value separately from ordinary headers. | Retain; JNI signature and lifecycle verification deferred to Stage 8. |
 | Native runtime | Startup performs a compatibility handshake on a daemon thread. Tokio runtime and Reqwest client are lazily initialized on the first native HTTP request. | Retain; thread/cancellation/error behavior needs integration review. |
-| Rust HTTP transport | Async GET/HEAD, HTTP(S)-only URL validation, bounded headers/redirects, TLS defaults, cancellation and streamed body reads are present. Cookie/authentication support is intentionally absent. | Retain as a primitive; not yet a complete download manager. |
+| Rust HTTP transport | Async GET/HEAD, HTTP(S)-only URL validation, bounded headers, TLS defaults, cancellation and streamed body reads are present. One optional request-scoped Cookie header is supported separately from ordinary headers; automatic redirects are disabled and only allowlisted response metadata is exposed. No cookie jar, credential store or disk cache exists. | Retain as a primitive; not yet a complete download manager. |
 | Browser engine | App-owned `BrowserEngine` interface and isolated Cefrium adapter/session classes are present. | Retain/adapt; audit all Cefrium API calls and Activity/View lifecycle. |
-| Downloads | Cefrium still owns regular download execution. Kotlin coordinator chooses staging paths, observes records and publishes through MediaStore/SAF. Rust HTTP is not connected to this path. | Adapt in Stage 6 only after the exact callback/authentication/ownership flow is approved. |
+| Downloads | Cefrium still owns regular download execution. Kotlin coordinator chooses staging paths, observes records and publishes through MediaStore/SAF. The engine-neutral request now carries profile identity and a URL-scoped cookie provider bound to the originating Cefrium profile; Rust remains unconnected to the transfer flow. | Adapt in Stage 6 after completing the approved authentication, lifecycle and transfer contracts. |
 | Profiles | Kotlin profile IDs use the same allowed character set, maximum length and reserved `null` rejection as Rust `ProfileId`. Generated IDs are `profile_` plus a hyphen-free UUID. | Retain; audit deletion and per-profile state ownership across every subsystem. |
 | Torrent | Kotlin/libtorrent4j engine, store, publisher, scheduler, job service and foreground-service source remain present. | Retain behind the Arcane-owned contract; audit native ABI and background lifecycle. |
 | Architecture decisions | ADR 0024 previously said bridge technology was open despite ADR 0011 accepting direct JNI. ADR 0024 has now been corrected to match the accepted direct-JNI decision and current crate layout. | Documentation conflict corrected. |
 
 ### Confirmed migration boundary
 
-The current regular-download path remains Cefrium -> Kotlin staging/coordination -> Android destination publishing. The Rust HTTP transport is currently independent of this path. Moving transfer execution to Rust requires preserving Cefrium's download-intent metadata, user consent, profile/private identity, destination selection, staging, pause/resume/cancel behavior, and authentication/cookie semantics. Do not replace the current path until those contracts are audited and the integration behavior is agreed.
+The current regular-download path remains Cefrium -> Kotlin staging/coordination -> Android destination publishing. The Rust HTTP transport is still independent of this path. The user approved a request-scoped, in-memory, profile-bound cookie bridge; the engine-neutral provider, JNI Cookie argument, redirect-disable behavior, response metadata allowlist and Kotlin redirect resolver now exist in source. Moving transfer execution still requires profile/private operation identity, destination/staging integration, pause/resume/cancel semantics, profile-scoped stop/reject-new-work and drain behavior, and safe segmented assembly. Do not replace the current path until these are implemented.
 
 ### Remaining Stage 0 audit work
 
@@ -418,7 +418,7 @@ This checkpoint supersedes earlier open findings where a later implementation en
 - The final private-tab close synchronizes and closes the incognito keeper, clears private permission decisions, clears private content-protection exceptions, and deactivates private download observation. Task finish and explicit Clear private session also clear private state. Explicit clearing closes private page sessions, cancels pending private download consent, clears ephemeral permission/protection state, and discards unpublished private staging through the download coordinator. Startup cleanup removes leftover private staging.
 - Site-data inventory, site-data deletion, cookie inspection, and cookie deletion are exposed only for an explicitly selected normal profile. Cookie UI receives name/domain/path/expiry/Secure/HttpOnly/SameSite metadata; cookie values are not mapped into the app-owned model or displayed. Private site data remains outside the persistent Settings inventory; whole-session clearing is the supported private cleanup path.
 - Android manifest sets allowBackup=false and usesCleartextTraffic=false. Browser page requests, cookies, and browser cache remain within Cefrium/Chromium; no custom app-level DNS or Tor path was introduced.
-- Rust HTTP transport remains without a Kotlin product-flow caller. It accepts only HTTP(S), rejects URL credentials and Cookie/Authorization/Proxy-Authorization request headers, omits Set-Cookie and authentication-challenge response headers from returned metadata, bounds redirects, and streams the body with cancellation/timeouts. It owns no cookie jar, credential store, or disk cache. It is not a substitute for browser page networking.
+- Rust HTTP transport remains without a Kotlin product-flow caller. It accepts only HTTP(S), rejects URL credentials and general Authorization/Proxy-Authorization request headers, and accepts a separate optional Cookie value for one request. Automatic redirects are disabled; the response exposes only allowlisted Location/range/validator/content metadata and never exposes Set-Cookie or authentication-challenge headers. It owns no cookie jar, credential store, or disk cache. It is not a substitute for browser page networking.
 
 **Disposition**
 - No new source-level privacy defect was established in the inspected Stage 5 paths; no code change was justified.
@@ -427,44 +427,46 @@ This checkpoint supersedes earlier open findings where a later implementation en
 - Runtime behavior, filter-list effectiveness/update failures, actual Chromium/Cefrium storage isolation, DNS/cache behavior, cookie API semantics, and Android permission callback ordering remain Stage 8 verification items. The source audit does not claim network anonymity or per-profile DNS isolation.
 - No build or test was run.
 
-### Stage 5 follow-up — private-origin torrent persistence policy unresolved — 2026-12-25
+### Stage 5 follow-up — private-origin torrent persistence policy resolved — 2026-12-26
 
-A cross-check of the Stage 6 torrent entry points found one privacy-policy gap that must not be silently treated as approved:
-- MainActivity.navigate() sends a magnet URI directly to the app-wide TorrentEngine without checking whether the selected tab is private.
-- The More menu exposes Add torrent file outside the normal-tab-only menu guard, so a private tab can launch the persistent torrent import flow.
-- TorrentStore persists the magnet source or imported metadata, resume-data path, progress/state, and destination tree in app-owned storage. These records are intentionally app-wide rather than profile-owned, but prior user decisions did not explicitly resolve whether private tabs may create them.
-- This can persist activity initiated from a private tab. No source change has been made because the intended private-mode behavior is not established.
+The user selected strict private mode: private tabs cannot create app-wide persistent torrents. Existing normal-tab torrents remain app-wide and continue when private tabs open or close.
 
-**Required decision:** explicitly choose whether private tabs may start app-wide persistent torrents. Until decided, do not claim the private-origin torrent path is covered by the private-session ephemeral guarantee. The Stage 5 network-path/privacy exit item remains open for this specific behavior.
+Implementation on main:
+- Hide Add torrent file from the private-tab menu.
+- Reject magnet submissions and torrent-file imports from private tabs at shared entry points, including external intents and delayed picker callbacks.
+- Show an explanation when private-tab torrent creation is rejected.
+- Source commits: `614f6b25433d704be4866a93ff15664709e9d05a`, `e455eb443c880c0ce4fe10c169fc60ce4d6ee850`.
+- Source-only verification recorded in the Stage 6 follow-up below; runtime verification remains Stage 8.
 
-### Stage 6 existing download and torrent pipeline source checkpoint — 2026-12-25
+### Stage 6 existing download and torrent pipeline source checkpoint — updated 2026-12-26
 
-**Scope:** Current Cefrium regular-download handoff; Kotlin download coordination, private/normal staging, destination persistence and MediaStore/SAF publishing; libtorrent4j engine/store and Android background scheduling; Rust HTTP/JNI contracts and Kotlin wrapper; current media/playlist ownership. No builds or tests.
+**Scope:** Cefrium regular-download handoff; Kotlin download coordination, private/normal staging, destination persistence and MediaStore/SAF publishing; libtorrent4j engine/store and Android background scheduling; Rust HTTP/JNI contracts, cookie boundary and redirect helper; current media/playlist ownership. No builds or tests.
 
 **Regular downloads confirmed**
-- Cefrium remains the actual HTTP/HTTPS browser-download executor. Kotlin owns the consent callback, profile/private identity, staging destination, destination selection, process-owned records, and publishing.
+- Cefrium remains the actual HTTP/HTTPS browser-download executor. Kotlin owns consent, profile/private identity, staging, destination selection, records and publishing.
+- The engine-neutral `BrowserDownloadRequest` now carries the originating normal-profile ID and a URL-scoped cookie provider bound to the exact Cefrium profile. Private requests carry no persistent profile ID and use the exact session's in-memory incognito profile. The provider rejects non-HTTP(S) URLs and suppresses results after session closure.
+- Rust JNI now accepts an optional Cookie value separately from ordinary headers. Rust redacts the value from request Debug output, disables automatic redirects, and exposes only allowlisted Location, range, validator and content metadata. It owns no cookie jar or credential store.
+- `NativeHttpRequestExecutor` resolves at most ten redirects on a worker thread, validates credential-free HTTP(S) targets, closes intermediate responses, and obtains a fresh cookie header for every destination URL. It is not yet connected to the download coordinator; cookie-lookup cancellation is not integrated.
+- The native HTTP path still has no Range segmentation, complete transfer worker, progress events, pause/resume checkpointing, retry policy, persistent native-download records, or profile-scoped operation drain. Cefrium remains the active transfer executor.
 - Normal destination URI and display-name metadata are persisted by staging path. Private destination state is held only in memory; private staging names are prefixed and cleaned on startup. Ending private context closes private observation, discards unpublished private staging, and clears private destination/path maps.
-- MediaStore publishing uses pending entries and removes the entry on copy/publish failure. SAF publishing writes to the user-selected document URI; a provider/write failure can leave a partial document because the current path does not attempt cleanup. This is a bounded Stage 6 hardening item, not a privacy boundary change.
+- MediaStore publishing uses pending entries and removes the entry on copy/publish failure. SAF publishing writes to the user-selected document URI; a provider/write failure can leave a partial document. Keep targeted cleanup hardening separate and never delete a URI unless it is confirmed to be newly created.
 - Pause/resume remains delegated to Cefrium. No source evidence establishes robust process-death resume guarantees for regular browser downloads; retain Stage 8 verification.
 
 **Torrent pipeline confirmed**
 - One process-owned TorrentEngine owns one libtorrent4j SessionManager. Mutations are serialized on its single worker; completed-file publishing uses a separate single-thread executor. TorrentStore persists app-wide records, source/magnet data, copied torrent metadata, resume paths, progress/state and destination tree; native handles are recreated, not persisted.
 - Magnet and .torrent entry points create persistent app-wide records. The engine currently uses libtorrent defaults and exposes no user-facing peer/connection concurrency control or shared Download Acceleration preference.
-- Resume-data saves are requested on explicit pause/interruption and lifecycle/background paths, with a 15-second debounce for repeated snapshots. Android 14+ uses a user-initiated transfer job; fallback/older versions use a data-sync foreground service. System stop/timeout paths pause and request resume data rather than promising indefinite execution.
-- Torrent records and settings are app-wide by design, not profile-owned. The private-tab entry-point gap is recorded separately above and remains an explicit policy decision.
+- Resume-data saves are requested on explicit pause/interruption and lifecycle/background paths, with a 15-second debounce for repeated snapshots. Android 14+ uses a user-initiated transfer job; fallback/older versions use a data-sync foreground service.
+- Torrent records and settings remain app-wide. Strict private-tab torrent rejection is implemented; existing normal-tab torrents remain unaffected by private-tab lifecycle.
 
-**Rust integration boundary confirmed**
-- Rust currently provides generic HTTP GET/HEAD request/response streaming, profile/operation identity, cooperative cancellation, and direct JNI handle/cancel/close entry points. NativeHttpResponse is AutoCloseable and documents background-thread use.
-- No Kotlin product-flow caller for NativeCoreBridge.openHttp/cancelHttp was found in the reviewed source/search. The Rust HTTP transport is not the current Cefrium download executor.
-- Current Rust transport has no Range segmentation, bounded multi-request assembly, transfer progress events, pause/resume checkpointing, retry policy, or profile-scoped operation drain for product transfers. It rejects URL credentials and sensitive cookie/auth request headers and has no cookie/auth store or disk cache. Do not wire it into browser downloads until those product-flow contracts and profile deletion drain are designed.
-- Browser playback and Android media-session integration remain in Cefrium/Chromium. No Rust media/playlist processing implementation exists in the current core/network/JNI workspace.
+**Download acceleration decision**
+- The user approved Off, Balanced and Fast, with Balanced as the default. HTTP segment concurrency and torrent session connection concurrency must be tuned independently.
+- The pinned libtorrent4j 2.1.0-39 API exposes session-wide connection-limit controls; no per-torrent connection-limit setter was found. Preserve libtorrent defaults for Off and use bounded limits for Balanced/Fast.
 
 **Disposition and implementation gates**
-- Existing Kotlin/Cefrium download and libtorrent ownership boundaries are understood; retain them while designing the Stage 6 migration.
-- Before implementation, preserve Kotlin ownership of Android destinations, staging, publishing, records and lifecycle. Rust should own only the explicitly approved transfer execution and bounded streaming/segmentation work; torrent piece scheduling stays in libtorrent4j.
-- The planned single Download Acceleration setting remains unimplemented. Regular HTTP should use bounded Range segmentation only when validators/length support safe assembly, with single-stream fallback. Torrent acceleration should tune libtorrent peer/connection concurrency, not duplicate piece scheduling. Exact setting levels/defaults still require confirmation before implementation.
-- SAF partial-document cleanup is a targeted hardening candidate. No source changes were made in this checkpoint.
-- No build or test was run.
+- The profile-bound cookie provider, optional JNI Cookie argument, Rust no-auto-redirect behavior, response metadata allowlist and Kotlin redirect resolver are source-implemented.
+- Next integration work must add safe Range/validator handling, native transfer state and persistence, cancellation/pause/resume/retry semantics, profile-scoped stop/reject-new-work and drain, and coordinator/UI integration before Cefrium execution can be replaced.
+- Keep Kotlin ownership of Android destinations, staging, publishing, records and lifecycle. Rust owns only explicitly routed HTTP transfer work; torrent piece scheduling stays in libtorrent4j.
+- No build or test was run; Stage 8 restriction remains in force.
 
 
 ### Stage 6 private torrent entry-point restriction — 2026-12-25
@@ -492,8 +494,8 @@ Source findings:
 - The pinned libtorrent4j 2.1.0-39 source exposes session-wide `SessionManager.maxConnections(int)` and `SettingsPack.connectionsLimit(int)`. The inspected `TorrentHandle` API does not expose a per-torrent connection-limit setter. `maxPeers` / `maxPeerlistSize` controls the known-peer list, not live connection concurrency.
 - Therefore torrent acceleration should tune the session-wide connection limit; do not mislabel peer-list size as active peer concurrency. Preserve libtorrent's default when Off. Numeric Balanced/Fast caps remain to be chosen conservatively.
 - Regular HTTP segmentation must use bounded Range requests, known length and validators, verify every response range, assemble safely, and fall back to Cefrium/single-stream when the server or authentication context cannot be handled.
-- A request-scoped, in-memory, profile-bound cookie/auth bridge is the outstanding security decision. It must never persist or log cookie values, reuse credentials across profiles, or retain private-session credentials. Profile deletion must cancel and drain native operations before profile-owned data is removed.
+- The request-scoped, in-memory, profile-bound cookie bridge is approved and its adapter/JNI/redirect groundwork is implemented. Remaining work is coordinator integration, operation cancellation/drain before profile deletion, and ensuring private credentials are discarded on every terminal path.
 
 Decision record: `docs/DECISIONS/0025-shared-download-acceleration.md`.
 
-No implementation source changed in this checkpoint. The preference, Settings UI, regular segmented downloader and torrent connection tuning remain unimplemented. No build or test was run; Stage 8 restriction remains in force.
+Source changes now implement the profile-bound cookie provider, JNI Cookie argument, manual redirect helper and related documentation. The preference, Settings UI, regular segmented downloader, native transfer lifecycle and torrent connection tuning remain unimplemented. No build or test was run; Stage 8 restriction remains in force.
