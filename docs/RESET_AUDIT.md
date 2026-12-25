@@ -292,3 +292,21 @@ This checkpoint supersedes earlier open findings where a later implementation en
 - Source-level findings that can be established without compiling or running the app are to be closed in this pass.
 - Build resolution, transitive dependency enumeration, native ABI packaging, wrapper execution, runtime lifecycle, security, and performance verification are Stage 8 work and must not be pulled forward.
 - Stage 0 is not declared complete until the exact release notice/SBOM and remaining documentation/reproducibility items above are resolved or explicitly recorded as release blockers. No build or test was run for this checkpoint.
+
+### Stage 1 shell and session lifecycle checkpoint — 2026-12-25
+
+**Scope:** Source-only review of `ArcaneApplication.kt`, `MainActivity.kt`, `BrowserSessionManager.kt`, `TabWorkspace.kt`, and the existing engine-neutral/Cefrium session boundary. No builds or tests.
+
+**Confirmed in current source**
+- The Application owns the process-retained tab workspace, browser-session manager, download coordinator, and lazy torrent subsystem. Native compatibility initialization is asynchronous; the Rust HTTP runtime remains lazy and process-scoped.
+- Activity recreation detaches browser sessions and listener delegates; session adapters use weak Activity references and rebind surfaces to the new Activity. Finishing the task closes sessions and clears ephemeral private state.
+- The session manager enforces a two-instance budget, reduces page capacity while the private-context keeper exists, and restricts split view to two normal tabs. Split activation closes unrequested cached sessions rather than exceeding the budget.
+- The tab workspace persists normal tabs and the last normal selection, keeps private tabs in memory only, and rejects/clears split selection when private tabs are present.
+- Renderer termination is surfaced through the per-tab listener proxy and the existing explicit recovery UI. Website permission cancellation during adapter teardown now invalidates the Activity-side pending OS permission request through the separately documented fix.
+- No additional source-level ownership defect was established in this bounded pass. The existing single-module/native-Views design and two-session budget remain unchanged.
+
+**Disposition**
+- Stage 1 shell/session source audit: complete for the inspected ownership and lifecycle paths.
+- Activity recreation, renderer recovery, private keeper, split-view memory budget, and permission callback ordering remain runtime-verification items for Stage 8.
+- No speculative shutdown API or broad Activity refactor is justified by this inspection. The process-scoped Rust runtime is intentionally not shut down during Activity destruction.
+- Continue to the next implementation stage without repeating this audit unless new source evidence or a runtime result identifies a defect.
