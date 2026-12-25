@@ -330,3 +330,13 @@ This checkpoint supersedes earlier open findings where a later implementation en
 - No builds or tests were run.
 
 **References:** Cefrium 0.23.0 release notes (including `moveToActivity`): https://www.cefrium.com/releases/ ; API reference: https://www.cefrium.com/docs/com/cefrium/Cefrium.html
+
+### Stage 3 browsing-data privacy finding — 2026-12-25
+
+**Scope:** Address/search resolution, profile-scoped bookmark/history storage, and the browser menu actions that read or clear saved pages.
+
+- `BrowserDataStore` correctly stores bookmarks and history under an explicit profile ID, excludes private visits from history, and deletes profile rows transactionally.
+- Bookmark creation is disabled in private tabs.
+- **Privacy defect found:** Private tabs have `profileId == null`, but the browser menu resolves that to the literal `"default"` when opening Bookmarks, History, and Clear history. As a result, a private session can display the Default profile's persistent bookmarks/history, and Clear history from a private tab can delete the Default profile's history. This crosses the normal/private boundary and is not consistent with the existing private-browsing policy.
+- No source change applied yet. The narrow recommended correction is to hide or disable the persistent Bookmarks, History, and Clear history menu actions while the selected tab is private. Normal-tab behavior remains unchanged. Do not add a private history store.
+- Address/search resolution and normal-profile history recording were inspected; no additional defect was established in this bounded pass.
