@@ -46,7 +46,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 ## Stage 1 — Browser architecture and application shell
 
-**Status: Original shell and session-management implementation exists in source; revised architecture audit and final verification pending**
+**Status: Shell/session source audit complete; runtime verification remains pending for Stage 8**
 
 - [x] Define application-owned browser engine/session contract.
 - [x] Define tab, profile, and live-session ownership/lifecycle policy, including private-context continuity.
@@ -68,7 +68,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 ## Stage 2 — Cefrium integration
 
-**Status: Cefrium 0.23.0 integration and several browser-engine features exist in source; revised adapter audit and verification pending**
+**Status: Cefrium 0.23.0 adapter source audit complete; artifact/build/runtime verification remains pending for Stage 8**
 
 ### Engine and navigation integration
 - [x] Create surface-mode browsers for normal and private tabs.
