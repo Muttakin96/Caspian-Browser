@@ -83,12 +83,25 @@ fn java_string(env: &mut JNIEnv<'_>, value: &JString<'_>) -> Result<String, Stri
         .map_err(|_| "invalid string argument".to_owned())
 }
 
+fn optional_java_string(
+    env: &mut JNIEnv<'_>,
+    value: &JString<'_>,
+) -> Result<Option<String>, String> {
+    if value.is_null() {
+        Ok(None)
+    } else {
+        java_string(env, value).map(Some)
+    }
+}
+
 fn open_http(
     env: &mut JNIEnv<'_>,
     profile_value: &JString<'_>,
     operation_value: &JString<'_>,
     url_value: &JString<'_>,
     cookie_value: &JString<'_>,
+    range_value: &JString<'_>,
+    if_range_value: &JString<'_>,
     method: jint,
 ) -> Result<jlong, String> {
     let profile_id = ProfileId::new(java_string(env, profile_value)?)
@@ -96,11 +109,9 @@ fn open_http(
     let operation_id = OperationId::new(java_string(env, operation_value)?)
         .map_err(|error| error.to_string())?;
     let url = java_string(env, url_value)?;
-    let cookie_header = if cookie_value.is_null() {
-        None
-    } else {
-        Some(java_string(env, cookie_value)?)
-    };
+    let cookie_header = optional_java_string(env, cookie_value)?;
+    let range_header = optional_java_string(env, range_value)?;
+    let if_range = optional_java_string(env, if_range_value)?;
 
     let method = match method {
         0 => HttpMethod::Get,
@@ -114,6 +125,11 @@ fn open_http(
     };
     if let Some(cookie_header) = cookie_header {
         input = input.with_cookie_header(cookie_header);
+    }
+    if let Some(range_header) = range_header {
+        input = input.with_range(range_header, if_range);
+    } else if if_range.is_some() {
+        return Err("If-Range requires a Range request".to_owned());
     }
     let request = OperationRequest::new(profile_id.clone(), operation_id.clone(), input);
     let cancellation = request.cancellation.clone();
@@ -266,10 +282,12 @@ pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBr
     operation_id: JString,
     url: JString,
     cookie_header: JString,
+    range_header: JString,
+    if_range: JString,
     method: jint,
 ) -> jlong {
     let result = catch_unwind(AssertUnwindSafe(|| {
-        open_http(&mut env, &profile_id, &operation_id, &url, &cookie_header, method)
+        open_http(&mut env, &profile_id, &operation_id, &url, &cookie_header, &range_header, &if_range, method)
     }));
     match result {
         Ok(Ok(handle)) => handle,

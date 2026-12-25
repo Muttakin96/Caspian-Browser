@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use arcane_core::{CancellationToken, OperationRequest, OperationId, ProfileId};
 use bytes::Bytes;
-use reqwest::header::{COOKIE, HeaderName, HeaderValue};
+use reqwest::header::{COOKIE, IF_RANGE, RANGE, HeaderName, HeaderValue};
 use reqwest::redirect::Policy;
 use reqwest::{Client, Response, Url};
 
@@ -20,6 +20,8 @@ const MAX_URL_BYTES: usize = 8 * 1024;
 const MAX_HEADERS: usize = 64;
 const MAX_HEADER_NAME_BYTES: usize = 256;
 const MAX_HEADER_VALUE_BYTES: usize = 8 * 1024;
+const MAX_RANGE_HEADER_BYTES: usize = 64;
+const MAX_IF_RANGE_BYTES: usize = 1024;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HttpMethod {
@@ -39,6 +41,8 @@ pub struct HttpRequestInput {
     pub method: HttpMethod,
     pub headers: Vec<HttpHeader>,
     pub cookie_header: Option<String>,
+    pub range_header: Option<String>,
+    pub if_range: Option<String>,
 }
 
 impl std::fmt::Debug for HttpRequestInput {
@@ -48,13 +52,15 @@ impl std::fmt::Debug for HttpRequestInput {
             .field("method", &self.method)
             .field("headers", &self.headers)
             .field("cookie_header_present", &self.cookie_header.is_some())
+            .field("range_header", &self.range_header)
+            .field("if_range", &self.if_range)
             .finish()
     }
 }
 
 impl HttpRequestInput {
     pub fn get(url: impl Into<String>) -> Self {
-        Self { url: url.into(), method: HttpMethod::Get, headers: Vec::new(), cookie_header: None }
+        Self { url: url.into(), method: HttpMethod::Get, headers: Vec::new(), cookie_header: None, range_header: None, if_range: None }
     }
 
     pub fn head(url: impl Into<String>) -> Self {
@@ -68,6 +74,16 @@ impl HttpRequestInput {
 
     pub fn with_cookie_header(mut self, value: impl Into<String>) -> Self {
         self.cookie_header = Some(value.into());
+        self
+    }
+
+    pub fn with_range(
+        mut self,
+        range_header: impl Into<String>,
+        if_range: Option<String>,
+    ) -> Self {
+        self.range_header = Some(range_header.into());
+        self.if_range = if_range;
         self
     }
 }
@@ -141,6 +157,15 @@ impl HttpTransport {
         }
         if let Some(cookie_header) = request.input.cookie_header.as_deref() {
             builder = builder.header(COOKIE, validate_cookie_header(cookie_header)?);
+        }
+        if let Some(range_header) = request.input.range_header.as_deref() {
+            builder = builder.header(RANGE, validate_range_header(range_header)?);
+        }
+        if let Some(if_range) = request.input.if_range.as_deref() {
+            if request.input.range_header.is_none() {
+                return Err(NetworkError::InvalidHeader);
+            }
+            builder = builder.header(IF_RANGE, validate_if_range(if_range)?);
         }
 
         let response = tokio::time::timeout(
@@ -262,7 +287,7 @@ fn validate_header(header: &HttpHeader) -> Result<(HeaderName, HeaderValue), Net
         .map_err(|_| NetworkError::InvalidHeader)?;
     if matches!(
         name.as_str(),
-        "cookie" | "authorization" | "proxy-authorization" | "host"
+        "cookie" | "authorization" | "proxy-authorization" | "host" | "range" | "if-range"
             | "content-length" | "transfer-encoding" | "connection" | "upgrade"
     ) {
         return Err(NetworkError::InvalidHeader);
@@ -282,6 +307,29 @@ fn is_exposed_response_header(name: &str) -> bool {
 
 fn validate_cookie_header(value: &str) -> Result<HeaderValue, NetworkError> {
     if value.is_empty() || value.len() > MAX_HEADER_VALUE_BYTES {
+        return Err(NetworkError::HeaderLimitExceeded);
+    }
+    HeaderValue::from_bytes(value.as_bytes()).map_err(|_| NetworkError::InvalidHeader)
+}
+
+fn validate_range_header(value: &str) -> Result<HeaderValue, NetworkError> {
+    if value.len() > MAX_RANGE_HEADER_BYTES {
+        return Err(NetworkError::HeaderLimitExceeded);
+    }
+    let range = value.strip_prefix("bytes=").ok_or(NetworkError::InvalidHeader)?;
+    let (start, end) = range.split_once('-').ok_or(NetworkError::InvalidHeader)?;
+    let start = start.parse::<u64>().map_err(|_| NetworkError::InvalidHeader)?;
+    if !end.is_empty() {
+        let end = end.parse::<u64>().map_err(|_| NetworkError::InvalidHeader)?;
+        if end < start {
+            return Err(NetworkError::InvalidHeader);
+        }
+    }
+    HeaderValue::from_bytes(value.as_bytes()).map_err(|_| NetworkError::InvalidHeader)
+}
+
+fn validate_if_range(value: &str) -> Result<HeaderValue, NetworkError> {
+    if value.is_empty() || value.len() > MAX_IF_RANGE_BYTES {
         return Err(NetworkError::HeaderLimitExceeded);
     }
     HeaderValue::from_bytes(value.as_bytes()).map_err(|_| NetworkError::InvalidHeader)

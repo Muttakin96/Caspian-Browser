@@ -26,6 +26,8 @@ internal class NativeCoreBridge private constructor() {
             operationId: String,
             url: String,
             cookieHeader: String?,
+            rangeHeader: String?,
+            ifRange: String?,
             method: Int
         ): Long
 
@@ -67,7 +69,9 @@ internal class NativeCoreBridge private constructor() {
             operationId: String,
             url: String,
             headOnly: Boolean = false,
-            cookieHeader: String? = null
+            cookieHeader: String? = null,
+            rangeHeader: String? = null,
+            ifRange: String? = null
         ): NativeHttpResponse {
             initialize()
             val handle = nativeHttpOpen(
@@ -75,6 +79,8 @@ internal class NativeCoreBridge private constructor() {
                 operationId,
                 url,
                 cookieHeader,
+                rangeHeader,
+                ifRange,
                 if (headOnly) HTTP_HEAD else HTTP_GET
             )
             check(handle > 0L) { "Native HTTP operation could not be opened" }

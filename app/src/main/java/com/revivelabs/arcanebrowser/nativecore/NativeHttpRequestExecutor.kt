@@ -20,13 +20,16 @@ internal class NativeHttpRequestExecutor {
         operationId: String,
         initialUrl: String,
         cookieProvider: BrowserCookieHeaderProvider,
-        headOnly: Boolean = false
+        headOnly: Boolean = false,
+        rangeHeader: String? = null,
+        ifRange: String? = null
     ): NativeHttpResponse {
         check(Looper.myLooper() != Looper.getMainLooper()) {
             "Native HTTP requests must run off the main thread"
         }
 
         var targetUrl = validateUrl(initialUrl)
+        var currentIfRange = ifRange
         repeat(MAX_REDIRECTS + 1) { redirectCount ->
             var cookieHeader = readCookieHeader(cookieProvider, targetUrl)
             val response = try {
@@ -35,7 +38,9 @@ internal class NativeHttpRequestExecutor {
                     operationId = operationId,
                     url = targetUrl,
                     headOnly = headOnly,
-                    cookieHeader = cookieHeader
+                    cookieHeader = cookieHeader,
+                    rangeHeader = rangeHeader,
+                    ifRange = currentIfRange
                 )
             } finally {
                 cookieHeader = null
@@ -62,6 +67,7 @@ internal class NativeHttpRequestExecutor {
             }
             response.close()
             targetUrl = validateUrl(nextUrl)
+            currentIfRange = null
         }
         throw IllegalStateException("HTTP redirect resolution failed")
     }
