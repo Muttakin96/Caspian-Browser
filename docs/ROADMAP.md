@@ -121,9 +121,9 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Ignore malformed or duplicate saved tab entries without discarding other valid normal tabs.
 - [x] Restore normal tab metadata, selected tab, last known URL/title, and manual renderer-recovery marker after process death; recreate the page from its last URL after session eviction.
 - [x] Define the recovery boundary: renderer history stack, JavaScript heap, form input, media playback, and in-page scroll position are not promised across eviction/process death (ADR 0007).
-- [ ] Re-audit address/search resolution, navigation state, tab restoration, bookmarks, history, and recovery behavior against the current source.
+- [x] Re-audit address/search resolution, navigation state, tab restoration, bookmarks, history, and recovery behavior against the current source; record remaining accessibility hit-area refinement in docs/RESET_AUDIT.md.
 - [ ] Keep page requests, cookies, browser cache, and page networking within Chromium/Cefrium; do not route ordinary page traffic through Rust's download transport.
-- [ ] Preserve compact familiar browser controls, keyboard/focus behavior, and accessible touch targets.
+- [ ] Preserve compact familiar browser controls, keyboard/focus behavior, and accessible touch targets; expand the profile and address-bar trailing-control hit areas to at least 48dp.
 - [ ] Final browsing and persistence verification in Stage 8.
 
 **Exit criteria:** Ordinary daily browsing works with predictable navigation and persistence, and browser page networking remains within the approved engine boundary.
