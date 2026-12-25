@@ -395,13 +395,13 @@ This checkpoint supersedes earlier open findings where a later implementation en
 **Defect — download-state readiness race**
 - `BrowserDownloadCoordinator` starts asynchronous Cefrium download enumeration during initialization/refresh, but `hasUnfinishedDownloads(profileId)` checks only the in-memory `records` map and has no per-profile initial-snapshot readiness state.
 - Settings can attempt profile deletion before the asynchronous initial enumeration callback has populated records. An existing paused/interrupted/unknown transfer could therefore be missed by the deletion guard.
-- Required correction: fail closed for deletion until the profile's initial download snapshot has completed; then apply the existing non-terminal-state policy. Do not change torrent ownership or terminal-state policy.
+- Corrected on 2026-12-25: coordinator now tracks loaded/loading download snapshots per profile. Unknown state triggers an asynchronous snapshot request and blocks deletion until its callback completes; refresh invalidates readiness while rebuilding records; profile removal clears readiness state. Existing non-terminal-state policy is unchanged. Source commits: `b8f9a66`, `8918c5d`.
 
 **Rust integration gate**
 - Before Stage 6 connects Rust HTTP execution to Cefrium download requests, add a profile-scoped cancellation/drain path so deletion can stop or reject new native operations and settle all active operations for that profile before deleting profile-owned data. Do not add no-op APIs while Rust has no profile-owned persistent resources.
 - Keep the existing direct JNI bridge and explicit profile/operation identity. Do not route ordinary page requests through Rust.
 
 **Disposition**
-- Stage 4 source audit: partial. Profile identity propagation and current ownership boundaries are understood; the download readiness race requires a targeted fix.
+- Stage 4 source audit: partial. Profile identity propagation and current ownership boundaries are understood; the download readiness race has a targeted source correction.
 - Rust profile-aware HTTP contract reviewed; actual download integration remains Stage 6 work.
 - No build or tests were run.
