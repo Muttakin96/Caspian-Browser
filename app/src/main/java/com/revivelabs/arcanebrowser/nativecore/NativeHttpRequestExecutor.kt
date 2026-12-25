@@ -42,7 +42,12 @@ internal class NativeHttpRequestExecutor {
             }
 
             if (response.statusCode !in REDIRECT_STATUSES) return response
-            val location = response.header("location")
+            val location = try {
+                response.header("location")
+            } catch (error: Throwable) {
+                response.close()
+                throw error
+            }
             if (location.isNullOrBlank()) return response
             if (redirectCount == MAX_REDIRECTS) {
                 response.close()
