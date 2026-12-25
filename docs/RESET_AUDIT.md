@@ -310,3 +310,23 @@ This checkpoint supersedes earlier open findings where a later implementation en
 - Activity recreation, renderer recovery, private keeper, split-view memory budget, and permission callback ordering remain runtime-verification items for Stage 8.
 - No speculative shutdown API or broad Activity refactor is justified by this inspection. The process-scoped Rust runtime is intentionally not shut down during Activity destruction.
 - Continue to the next implementation stage without repeating this audit unless new source evidence or a runtime result identifies a defect.
+
+### Stage 2 Cefrium adapter source checkpoint — 2026-12-25
+
+**Scope:** Current `CefriumBrowserEngine.kt`, `CefriumBrowserSession.kt`, and the app-owned `BrowserEngine`, `BrowserSession`, and `BrowserSessionListener` contracts. Compared the adapter's public API usage with the pinned 0.23.0 release/API documentation.
+
+**Confirmed**
+- Cefrium-specific browser, profile, cookie, download, and permission types remain inside the adapter package. The rest of the app uses the app-owned engine/session contracts.
+- Normal sessions resolve a named Cefrium profile; private sessions use Cefrium's incognito profile and private browser creation path. Profile-scoped filtering exceptions and enablement are applied when the session is created.
+- Browser surface attachment, Activity rebinding, navigation, renderer termination, permission requests/cancellation, download intent handoff, media-session enablement, and close/detach are all routed through the adapter.
+- The adapter's use of `moveToActivity(activity)` is supported by the pinned 0.23.0 release: it is explicitly listed among 0.23.0 additions. It is not an accidental dependency on 0.24.0.
+- Download observation and retrieval map Cefrium states to app-owned states, preserving interrupted/unknown status conservatively. Site-data and cookie APIs expose metadata only; cookie values are not returned to the UI contract.
+- No additional source-level adapter defect was established in this bounded review. The existing boundary is retained; no adapter rewrite or engine migration is justified.
+
+**Disposition**
+- Stage 2 adapter source audit: complete for the inspected engine/session/API boundary.
+- Artifact resolution, compilation, callback ordering, renderer lifecycle, private-profile isolation, cookie/site-data behavior, and downloads remain Stage 8 verification.
+- Cefrium 0.24.0 is the current upstream release as of 2026-12-25; 0.23.0 is superseded. The pinned version remains unchanged pending an explicit paired plugin/SDK update decision.
+- No builds or tests were run.
+
+**References:** Cefrium 0.23.0 release notes (including `moveToActivity`): https://www.cefrium.com/releases/ ; API reference: https://www.cefrium.com/docs/com/cefrium/Cefrium.html
