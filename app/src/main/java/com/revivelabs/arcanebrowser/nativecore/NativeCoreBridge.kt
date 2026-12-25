@@ -25,6 +25,7 @@ internal class NativeCoreBridge private constructor() {
             profileId: String,
             operationId: String,
             url: String,
+            cookieHeader: String?,
             method: Int
         ): Long
 
@@ -32,7 +33,13 @@ internal class NativeCoreBridge private constructor() {
         private external fun nativeHttpStatus(handle: Long): Int
 
         @JvmStatic
+        private external fun nativeHttpHeader(handle: Long, name: String): String?
+
+        @JvmStatic
         private external fun nativeHttpFinalUrl(handle: Long): String?
+
+        @JvmStatic
+        private external fun nativeHttpHeader(handle: Long, name: String): String?
 
         @JvmStatic
         private external fun nativeHttpRead(handle: Long): ByteArray?
@@ -62,13 +69,15 @@ internal class NativeCoreBridge private constructor() {
             profileId: String,
             operationId: String,
             url: String,
-            headOnly: Boolean = false
+            headOnly: Boolean = false,
+            cookieHeader: String? = null
         ): NativeHttpResponse {
             initialize()
             val handle = nativeHttpOpen(
                 profileId,
                 operationId,
                 url,
+                cookieHeader,
                 if (headOnly) HTTP_HEAD else HTTP_GET
             )
             check(handle > 0L) { "Native HTTP operation could not be opened" }
@@ -84,6 +93,8 @@ internal class NativeCoreBridge private constructor() {
                 throw error
             }
         }
+
+        internal fun responseHeader(handle: Long, name: String): String? = nativeHttpHeader(handle, name)
 
         internal fun readHttp(handle: Long): ByteArray? = nativeHttpRead(handle)
 

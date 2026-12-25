@@ -25,6 +25,7 @@ struct ActiveHttpOperation {
     cancellation: CancellationToken,
     status_code: u16,
     final_url: String,
+    headers: Vec<(String, String)>,
     body: Mutex<CancellableBody>,
 }
 
@@ -87,6 +88,7 @@ fn open_http(
     profile_value: &JString<'_>,
     operation_value: &JString<'_>,
     url_value: &JString<'_>,
+    cookie_value: &JString<'_>,
     method: jint,
 ) -> Result<jlong, String> {
     let profile_id = ProfileId::new(java_string(env, profile_value)?)
@@ -94,6 +96,11 @@ fn open_http(
     let operation_id = OperationId::new(java_string(env, operation_value)?)
         .map_err(|error| error.to_string())?;
     let url = java_string(env, url_value)?;
+    let cookie_header = if cookie_value.is_null() {
+        None
+    } else {
+        Some(java_string(env, cookie_value)?)
+    };
 
     let method = match method {
         0 => HttpMethod::Get,
@@ -101,14 +108,14 @@ fn open_http(
         _ => return Err("unsupported HTTP method".to_owned()),
     };
 
-    let request = OperationRequest::new(
-        profile_id.clone(),
-        operation_id.clone(),
-        match method {
-            HttpMethod::Get => HttpRequestInput::get(url),
-            HttpMethod::Head => HttpRequestInput::head(url),
-        },
-    );
+    let mut input = match method {
+        HttpMethod::Get => HttpRequestInput::get(url),
+        HttpMethod::Head => HttpRequestInput::head(url),
+    };
+    if let Some(cookie_header) = cookie_header {
+        input = input.with_cookie_header(cookie_header);
+    }
+    let request = OperationRequest::new(profile_id.clone(), operation_id.clone(), input);
     let cancellation = request.cancellation.clone();
     {
         let mut registry = cancellations()
@@ -148,6 +155,7 @@ fn open_http(
         cancellation,
         status_code: response.status_code,
         final_url: response.final_url,
+        headers: response.headers,
         body: Mutex::new(response.body),
     });
 
@@ -161,6 +169,20 @@ fn open_http(
     registry.insert(handle, operation);
 
     Ok(handle)
+}
+
+fn response_header(handle: jlong, name: &str) -> Result<Option<String>, String> {
+    if !matches!(
+        name.to_ascii_lowercase().as_str(),
+        "location" | "content-length" | "accept-ranges" | "content-range"
+            | "etag" | "last-modified" | "content-type" | "content-encoding"
+    ) {
+        return Err("unsupported response header".to_owned());
+    }
+    let operation = active_operation(handle)?;
+    Ok(operation.headers.iter()
+        .find(|(header, _)| header.eq_ignore_ascii_case(name))
+        .map(|(_, value)| value.clone()))
 }
 
 fn read_http(handle: jlong) -> Result<Option<Vec<u8>>, String> {
@@ -243,10 +265,11 @@ pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBr
     profile_id: JString,
     operation_id: JString,
     url: JString,
+    cookie_header: JString,
     method: jint,
 ) -> jlong {
     let result = catch_unwind(AssertUnwindSafe(|| {
-        open_http(&mut env, &profile_id, &operation_id, &url, method)
+        open_http(&mut env, &profile_id, &operation_id, &url, &cookie_header, method)
     }));
     match result {
         Ok(Ok(handle)) => handle,
@@ -297,6 +320,34 @@ pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBr
         }
         Err(_) => {
             throw_exception(&mut env, "java/lang/IllegalStateException", "native HTTP operation failed");
+            std::ptr::null_mut()
+        }
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBridge_nativeHttpHeader(
+    mut env: JNIEnv,
+    _class: JClass,
+    handle: jlong,
+    name: JString,
+) -> jstring {
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        let header_name = java_string(&mut env, &name)?;
+        response_header(handle, &header_name)
+    }));
+    match result {
+        Ok(Ok(Some(value))) => match env.new_string(value) {
+            Ok(value) => value.into_raw(),
+            Err(_) => std::ptr::null_mut(),
+        },
+        Ok(Ok(None)) => std::ptr::null_mut(),
+        Ok(Err(error)) => {
+            throw_exception(&mut env, "java/lang/IllegalStateException", &error);
+            std::ptr::null_mut()
+        }
+        Err(_) => {
+            throw_exception(&mut env, "java/lang/IllegalStateException", "native HTTP metadata failed");
             std::ptr::null_mut()
         }
     }

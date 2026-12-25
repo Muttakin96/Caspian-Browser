@@ -1,14 +1,14 @@
 //! Asynchronous, profile-correlated HTTP transport primitives for Arcane-owned work.
 //!
 //! This crate deliberately has no cookie jar, credential store, disk cache, or
-//! Android dependency. Callers must not pass browser cookies or authorization
-//! headers until a profile-scoped credential bridge has been explicitly designed.
+//! Android dependency. A caller may supply one URL-scoped Cookie header for a
+//! single request; redirects are returned to the caller and never followed here.
 
 use std::time::Duration;
 
 use arcane_core::{CancellationToken, OperationRequest, OperationId, ProfileId};
 use bytes::Bytes;
-use reqwest::header::{HeaderName, HeaderValue};
+use reqwest::header::{COOKIE, HeaderName, HeaderValue};
 use reqwest::redirect::Policy;
 use reqwest::{Client, Response, Url};
 
@@ -16,7 +16,6 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 const RESPONSE_HEADER_TIMEOUT: Duration = Duration::from_secs(60);
 const BODY_IDLE_TIMEOUT: Duration = Duration::from_secs(30);
 const CANCELLATION_POLL_INTERVAL: Duration = Duration::from_millis(100);
-const MAX_REDIRECTS: usize = 10;
 const MAX_URL_BYTES: usize = 8 * 1024;
 const MAX_HEADERS: usize = 64;
 const MAX_HEADER_NAME_BYTES: usize = 256;
@@ -34,24 +33,41 @@ pub struct HttpHeader {
     pub value: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct HttpRequestInput {
     pub url: String,
     pub method: HttpMethod,
     pub headers: Vec<HttpHeader>,
+    pub cookie_header: Option<String>,
+}
+
+impl std::fmt::Debug for HttpRequestInput {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        formatter.debug_struct("HttpRequestInput")
+            .field("url", &self.url)
+            .field("method", &self.method)
+            .field("headers", &self.headers)
+            .field("cookie_header_present", &self.cookie_header.is_some())
+            .finish()
+    }
 }
 
 impl HttpRequestInput {
     pub fn get(url: impl Into<String>) -> Self {
-        Self { url: url.into(), method: HttpMethod::Get, headers: Vec::new() }
+        Self { url: url.into(), method: HttpMethod::Get, headers: Vec::new(), cookie_header: None }
     }
 
     pub fn head(url: impl Into<String>) -> Self {
-        Self { url: url.into(), method: HttpMethod::Head, headers: Vec::new() }
+        Self { url: url.into(), method: HttpMethod::Head, headers: Vec::new(), cookie_header: None }
     }
 
     pub fn with_header(mut self, name: impl Into<String>, value: impl Into<String>) -> Self {
         self.headers.push(HttpHeader { name: name.into(), value: value.into() });
+        self
+    }
+
+    pub fn with_cookie_header(mut self, value: impl Into<String>) -> Self {
+        self.cookie_header = Some(value.into());
         self
     }
 }
@@ -96,7 +112,7 @@ impl HttpTransport {
     pub fn new() -> Result<Self, NetworkError> {
         let client = Client::builder()
             .connect_timeout(CONNECT_TIMEOUT)
-            .redirect(Policy::limited(MAX_REDIRECTS))
+            .redirect(Policy::none())
             .build()
             .map_err(|_| NetworkError::Transport)?;
         Ok(Self { client })
@@ -122,6 +138,9 @@ impl HttpTransport {
         for header in &request.input.headers {
             let (name, value) = validate_header(header)?;
             builder = builder.header(name, value);
+        }
+        if let Some(cookie_header) = request.input.cookie_header.as_deref() {
+            builder = builder.header(COOKIE, validate_cookie_header(cookie_header)?);
         }
 
         let response = tokio::time::timeout(
@@ -253,6 +272,17 @@ fn validate_header(header: &HttpHeader) -> Result<(HeaderName, HeaderValue), Net
     Ok((name, value))
 }
 
-fn is_sensitive_response_header(name: &str) -> bool {
-    matches!(name, "set-cookie" | "www-authenticate" | "proxy-authenticate")
+fn is_exposed_response_header(name: &str) -> bool {
+    matches!(
+        name,
+        "location" | "content-length" | "accept-ranges" | "content-range"
+            | "etag" | "last-modified" | "content-type" | "content-encoding"
+    )
+}
+
+fn validate_cookie_header(value: &str) -> Result<HeaderValue, NetworkError> {
+    if value.is_empty() || value.len() > MAX_HEADER_VALUE_BYTES {
+        return Err(NetworkError::HeaderLimitExceeded);
+    }
+    HeaderValue::from_bytes(value.as_bytes()).map_err(|_| NetworkError::InvalidHeader)
 }

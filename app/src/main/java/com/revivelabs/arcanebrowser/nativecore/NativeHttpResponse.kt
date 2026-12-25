@@ -12,6 +12,11 @@ internal class NativeHttpResponse internal constructor(
     @Volatile
     private var closed = false
 
+    fun header(name: String): String? {
+        check(!closed) { "HTTP response is closed" }
+        return NativeCoreBridge.responseHeader(handle, name)
+    }
+
     fun readNextChunk(): ByteArray? {
         check(!closed) { "HTTP response is closed" }
         return NativeCoreBridge.readHttp(handle)
