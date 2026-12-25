@@ -270,3 +270,25 @@ These are source-level observations. Android scheduling restrictions, Cefrium pr
 - This invalidates `MainActivity`'s matching pending Android runtime-permission flow, setting its canceled flag before a later OS result can grant the stale website request or persist an ALLOW decision.
 - Explicit Cefrium-originated cancellation continues through the existing callback path. User-driven grant/deny behavior is unchanged.
 - Source changed on `main`: `engine/cefrium/CefriumBrowserSession.kt`. No build or tests were run, in accordance with the Stage 8 verification boundary. Runtime callback ordering and teardown behavior remain to be verified at Stage 8.
+
+### Stage 0 closure checkpoint — 2026-12-25
+
+This checkpoint supersedes earlier open findings where a later implementation entry in this document records a fix.
+
+**Source-audit disposition**
+- The current source review has covered the Android shell and Settings responsibilities, engine adapter/session lifecycle, profile stores/deletion, website permission callbacks, regular-download coordination and publishing, torrent persistence/background execution, filter-list ownership, split/private session limits, Rust workspace/JNI/HTTP transport, dependency declarations, and native-build task configuration.
+- The profile-deletion guard and adapter-driven website-permission cancellation findings recorded above have targeted source fixes on `main`. Their runtime behavior remains unverified and belongs to Stage 8.
+- Cefrium remains pinned at 0.23.0. Its upstream release page now marks 0.24.0 as current; this is a security-maintenance decision to resolve explicitly before release, not an automatic upgrade.
+- The Cefrium attribution and redistribution summary has now been added to `docs/THIRD_PARTY_NOTICES.md`. The exact 0.23.0 NOTICE and SPDX SBOM are still not independently retrieved or inspected. The official guide identifies their exact filenames and confirms they are covered by the signed release checksum. The exact NOTICE remains mandatory for distribution; this summary does not replace it.
+- The attempted direct retrieval of the Codeberg release assets was inaccessible through the current retrieval path. No artifact contents or checksum/signature verification are claimed.
+
+**Remaining Stage 0 exit items**
+1. Obtain and inspect the exact Cefrium 0.23.0 NOTICE and SPDX SBOM; retain the signed checksum verification record.
+2. Complete reproducible dependency/license inventory after resolving the actual Gradle and Cargo dependency graphs. The repository currently has no Cargo.lock, Gradle wrapper, dependency lockfiles, or dependency-verification metadata.
+3. Finish the build-environment/CI reproducibility documentation, including a pinned wrapper and cargo-ndk version. Do not generate or validate these by running a build before Stage 8.
+4. Confirm no additional uncovered source ownership/lifecycle issue remains. Do not repeat already completed audits without new evidence.
+
+**Boundary and stopping rule**
+- Source-level findings that can be established without compiling or running the app are to be closed in this pass.
+- Build resolution, transitive dependency enumeration, native ABI packaging, wrapper execution, runtime lifecycle, security, and performance verification are Stage 8 work and must not be pulled forward.
+- Stage 0 is not declared complete until the exact release notice/SBOM and remaining documentation/reproducibility items above are resolved or explicitly recorded as release blockers. No build or test was run for this checkpoint.
