@@ -39,9 +39,6 @@ internal class NativeCoreBridge private constructor() {
         private external fun nativeHttpFinalUrl(handle: Long): String?
 
         @JvmStatic
-        private external fun nativeHttpHeader(handle: Long, name: String): String?
-
-        @JvmStatic
         private external fun nativeHttpRead(handle: Long): ByteArray?
 
         @JvmStatic
