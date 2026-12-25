@@ -195,7 +195,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 **Status: Existing regular-download and libtorrent4j pipelines source-audited; Rust transfer integration and shared acceleration remain unimplemented**
 
-**Source checkpoint (2026-12-25):** Cefrium remains the regular browser-download executor; Kotlin owns consent, staging, destination selection, records, publishing and lifecycle. TorrentEngine owns one libtorrent4j session and uses default peer/connection settings; torrent records remain app-wide. Rust HTTP GET/HEAD/JNI is a dormant foundation with no Kotlin product-flow caller, no Range segmentation or transfer-level pause/resume/progress contract. SAF publishing may leave a partial selected document on write failure; a targeted cleanup hardening item is recorded in RESET_AUDIT.md. Private tabs now reject torrent creation through the address bar, tab menu, and shared import entry points; existing app-wide transfers remain unchanged.
+**Source checkpoint (2026-12-26):** Cefrium remains the regular browser-download executor; Kotlin owns consent, staging, destination selection, records, publishing and lifecycle. TorrentEngine owns one libtorrent4j session and uses default peer/connection settings; torrent records remain app-wide. Rust HTTP GET/HEAD/JNI is a dormant foundation with no Kotlin product-flow caller, no Range segmentation or transfer-level pause/resume/progress contract. The user approved a request-scoped in-memory cookie bridge; ADR 0025 records its profile isolation, redirect-scope, private-data and fallback requirements. Cefrium's cookie manager exposes a URL-specific cookie-header callback, but the app-owned download request currently carries no profile ID or cookie provider. SAF publishing may leave a partial selected document on write failure; a targeted cleanup hardening item is recorded in RESET_AUDIT.md. Private tabs now reject torrent creation through the address bar, tab menu, and shared import entry points; existing app-wide transfers remain unchanged.
 
 ### Existing browser downloads and file publishing
 - [x] Define engine-neutral download request, progress, and profile-record contracts.
@@ -232,7 +232,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [ ] Off uses single-stream regular downloads and preserves libtorrent's default connection behavior.
 - [ ] Balanced and Fast use bounded, independently selected HTTP segment and libtorrent session-connection limits.
 - [ ] Use safe single-stream fallback when HTTP Range requests, known length, validators, authentication context, or response consistency do not support safe segmented assembly.
-- [ ] Approve and design a request-scoped, in-memory, profile-bound cookie/auth bridge before routing authenticated regular downloads through Rust; never persist or log credentials.
+- [x] Obtain approval and define the request-scoped, in-memory, profile-bound cookie bridge; implementation remains pending. Use Cefrium's per-profile `CefriumCookieManager.getCookie(url, callback)` for the exact request URL; do not enumerate or persist the cookie jar.
 - [ ] Do not duplicate torrent piece scheduling with the HTTP segment downloader.
 
 ### Torrent engine and Android background execution
