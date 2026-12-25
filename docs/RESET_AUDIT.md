@@ -405,3 +405,24 @@ This checkpoint supersedes earlier open findings where a later implementation en
 - Stage 4 source audit: partial. Profile identity propagation and current ownership boundaries are understood; the download readiness race has a targeted source correction.
 - Rust profile-aware HTTP contract reviewed; actual download integration remains Stage 6 work.
 - No build or tests were run.
+
+### Stage 5 privacy and content-control source checkpoint — 2026-12-25
+
+**Scope:** Current profile-scoped website permission decisions and Android runtime prerequisites; EasyList/EasyPrivacy initialization and profile-specific protection state; private-session permission/protection lifecycle; normal-profile site-data and cookie management; private-session clearing and private download staging; Android network/backup policy; and the current Rust HTTP/JNI boundary. Kotlin and Rust source were both included. No builds or tests.
+
+**Confirmed in current source**
+- BrowserPermissionStore persists normal decisions by profile, exact origin, and permission type. Private decisions use a separate in-memory map; the private path does not read or write the persistent Default-profile key space.
+- Website permission requests fail closed for empty/blocked requests. Saved ALLOW decisions are applied only after the Android runtime permission prerequisites are present. When Android permissions are missing, persistent ALLOW is saved only after the OS result confirms the prerequisites.
+- The existing adapter cancellation path notifies the Activity before denying detached/terminated/closed requests. The Activity marks a pending OS permission request canceled, and its eventual result is ignored.
+- EasyList and EasyPrivacy are initialized from ArcaneApplication; normal-profile enablement and exceptions are stored under profile-specific preference keys. Private browsing forces protection on and uses PrivateContentProtectionState, an in-memory exception set.
+- The final private-tab close synchronizes and closes the incognito keeper, clears private permission decisions, clears private content-protection exceptions, and deactivates private download observation. Task finish and explicit Clear private session also clear private state. Explicit clearing closes private page sessions, cancels pending private download consent, clears ephemeral permission/protection state, and discards unpublished private staging through the download coordinator. Startup cleanup removes leftover private staging.
+- Site-data inventory, site-data deletion, cookie inspection, and cookie deletion are exposed only for an explicitly selected normal profile. Cookie UI receives name/domain/path/expiry/Secure/HttpOnly/SameSite metadata; cookie values are not mapped into the app-owned model or displayed. Private site data remains outside the persistent Settings inventory; whole-session clearing is the supported private cleanup path.
+- Android manifest sets allowBackup=false and usesCleartextTraffic=false. Browser page requests, cookies, and browser cache remain within Cefrium/Chromium; no custom app-level DNS or Tor path was introduced.
+- Rust HTTP transport remains without a Kotlin product-flow caller. It accepts only HTTP(S), rejects URL credentials and Cookie/Authorization/Proxy-Authorization request headers, omits Set-Cookie and authentication-challenge response headers from returned metadata, bounds redirects, and streams the body with cancellation/timeouts. It owns no cookie jar, credential store, or disk cache. It is not a substitute for browser page networking.
+
+**Disposition**
+- No new source-level privacy defect was established in the inspected Stage 5 paths; no code change was justified.
+- Profile isolation, private-session cleanup, website permission prerequisites/cancellation, metadata-only cookie handling, and current Kotlin/Rust network boundaries are source-audited.
+- Rust transfer integration must retain the existing Stage 4/6 gate: before native transfers become product flows, design profile-scoped operation cancellation/drain and settle active work before deleting profile-owned data. Do not add unused APIs now.
+- Runtime behavior, filter-list effectiveness/update failures, actual Chromium/Cefrium storage isolation, DNS/cache behavior, cookie API semantics, and Android permission callback ordering remain Stage 8 verification items. The source audit does not claim network anonymity or per-profile DNS isolation.
+- No build or test was run.
