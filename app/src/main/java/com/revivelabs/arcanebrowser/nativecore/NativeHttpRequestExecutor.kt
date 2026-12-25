@@ -96,7 +96,7 @@ internal class NativeHttpRequestExecutor {
             throw IllegalArgumentException("Invalid download URL", error)
         }
         require(
-            uri.scheme?.lowercase() in HTTP_SCHEMES &&
+            uri.scheme?.lowercase()?.let(HTTP_SCHEMES::contains) == true &&
                 !uri.host.isNullOrBlank() &&
                 uri.rawUserInfo == null
         ) { "Only credential-free HTTP and HTTPS URLs are supported" }
