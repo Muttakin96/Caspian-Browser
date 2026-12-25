@@ -7,7 +7,7 @@ An Android-first browser focused on performance, flexibility, profile isolation,
 - **Android application:** Kotlin with native Android Views/XML. Jetpack Compose is excluded.
 - **Native core:** Rust is a required part of the architecture for performance-sensitive networking, regular HTTP/HTTPS download processing, reusable network utilities, and media/stream/playlist processing.
 - **Kotlin–Rust bridge:** Direct JNI, standardized with StreamPortal; UniFFI is not used.
-- **Browser engine:** Cefrium 0.23.0 is the initial Chromium integration candidate behind an engine-neutral adapter.
+- **Browser engine:** Cefrium 0.23.0 remains the pinned Chromium integration behind an engine-neutral adapter. Upstream 0.24.0 is now available; updating the paired plugin/SDK is a pending security-maintenance decision, not an automatic change.
 - **Torrent engine:** Existing libtorrent4j 2.1.0-39 implementation remains the initial candidate behind an Arcane-owned contract; replacement requires measured evidence.
 - **Profiles:** Strict isolation across browser storage, preferences, network requests, transfers, and Rust-owned temporary state.
 - **Tabs:** One shared tab collection for normal and split-window browsing.
