@@ -369,3 +369,11 @@ This checkpoint supersedes earlier open findings where a later implementation en
 - Stage 3 core browsing source audit: complete for the scoped navigation, data, tab-persistence, and recovery paths.
 - Runtime navigation, process restoration, history/bookmark behavior, and accessibility interaction remain Stage 8 verification items. The undersized top-bar hit areas remain a small source-level accessibility refinement before Stage 3 visual polish can be considered complete.
 - No build or tests were run.
+
+
+### Stage 3 top-bar touch-target correction — 2026-12-25
+
+- Expanded the profile, reload, and privacy controls in `activity_main.xml` to 48dp square hit areas.
+- Adjusted only their internal padding to preserve the previous icon artwork dimensions; the toolbar row and address-bar height remain unchanged.
+- Source commit: `0b7dc797295658ffc9fc5bd0029e92f842a73739`.
+- No build or interaction test was run; visual fit, touch response, and narrow-screen layout remain Stage 8 verification items.
