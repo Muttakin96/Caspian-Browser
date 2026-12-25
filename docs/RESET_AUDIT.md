@@ -348,3 +348,24 @@ This checkpoint supersedes earlier open findings where a later implementation en
 - The existing Bookmark page creation entry remains disabled in private tabs. Normal-profile menu behavior and `BrowserDataStore` storage semantics are unchanged; no private history store was introduced.
 - This removes the private-tab path that could read the Default profile's saved pages or clear its history through the `profileId ?: "default"` fallback.
 - Source changed on `main`: `app/src/main/java/com/revivelabs/arcanebrowser/MainActivity.kt`. No build or tests were run, in accordance with the Stage 8 verification boundary. Menu visibility and normal/private behavior remain to be verified at Stage 8.
+
+
+### Stage 3 core browsing source checkpoint — 2026-12-25
+
+**Scope:** Current address/search resolution, navigation callbacks and controls, profile-scoped bookmark/history storage, normal/private menu separation, normal-tab persistence/restoration, renderer recovery state, and the main browser/tab-overview XML layouts.
+
+**Confirmed**
+- Address input trims empty input, routes magnet links separately, accepts explicit HTTP(S), recognizes domain-like hosts, and otherwise builds a search URL from the selected profile's configured provider. Search query encoding is delegated to Android's URI encoder.
+- Back/forward/reload/stop controls are bound to the active engine session; navigation state and loading callbacks update the shell. Successful final navigations are recorded to the matching profile's history, while private visits are excluded.
+- Bookmark/history rows are explicitly profile-keyed; history is bounded to 500 rows per profile. Profile deletion removes that profile's rows transactionally.
+- Normal tab metadata, selected normal tab, last URL/title, and manual recovery marker are persisted. Private tabs are excluded from persistence, and the last normal selection is retained while a private tab is selected. Malformed/duplicate tab IDs are skipped; split references are validated against restored normal tabs.
+- The private browsing-data menu fix is present in current MainActivity.kt: persistent Bookmarks, History, and Clear history entries are only created for normal tabs. Bookmark creation remains disabled for private tabs.
+- Page networking, cookies, and browser cache remain owned by Cefrium/Chromium; the Rust HTTP transport is not used for ordinary page requests.
+
+**Accessibility follow-up**
+- The main browser layout gives the profile control a 38dp view and the address-bar reload/privacy controls 34dp/36dp views. These are below Android's commonly recommended 48dp minimum touch target. Bottom-toolbar controls are 48dp. No layout change was made during this audit; preserve the visual icon sizes while expanding the affected hit areas.
+
+**Disposition**
+- Stage 3 core browsing source audit: complete for the scoped navigation, data, tab-persistence, and recovery paths.
+- Runtime navigation, process restoration, history/bookmark behavior, and accessibility interaction remain Stage 8 verification items. The undersized top-bar hit areas remain a small source-level accessibility refinement before Stage 3 visual polish can be considered complete.
+- No build or tests were run.
