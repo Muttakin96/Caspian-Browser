@@ -231,6 +231,10 @@ These are source-level observations. Android scheduling restrictions, Cefrium pr
 
 ### Browser-session permission cancellation — source-level lifecycle finding
 
+- Follow-up against Cefrium's 0.23.0 public API documentation: `CefriumChromeClient.onPermissionRequest` explicitly allows answering later after asking the user; `onPermissionRequestCanceled` is documented for a request no longer wanted after page navigation, and answering that canceled request does nothing. This confirms Arcane must propagate cancellation to its pending UI/OS permission flow, but the public docs do not specify the effect of calling `grant()` after Arcane itself has already called `deny()`. Treat repeated-answer semantics as unverified; do not rely on it.
+- API reference: https://www.cefrium.com/docs/com/cefrium/CefriumChromeClient.html
+
+
 - Rechecked `CefriumBrowserSession.detachFromHost()`: it calls `denyPendingPermissionRequests()`, which denies every pending Cefrium request and clears the adapter's identity map. Unlike Cefrium's explicit `onPermissionRequestCanceled` callback, this local detach path does not call `BrowserSessionListener.onPermissionRequestCanceled`.
 - `BrowserSessionManager.activate()` detaches the previously active tab when switching tabs. The listener proxy remains delegated to the Activity listener during this ordinary tab switch; only manager-wide host detachment replaces delegates with the no-op listener.
 - `MainActivity` stores an in-flight Android runtime permission request in `pendingOsPermission`. Its result handler grants the website request if the Android permission is now present and the pending request's `canceled` flag is false. That flag is set by `onPermissionRequestCanceled`, not by the adapter's local detach denial.
