@@ -64,7 +64,14 @@ impl HttpRequestInput {
     }
 
     pub fn head(url: impl Into<String>) -> Self {
-        Self { url: url.into(), method: HttpMethod::Head, headers: Vec::new(), cookie_header: None }
+        Self {
+            url: url.into(),
+            method: HttpMethod::Head,
+            headers: Vec::new(),
+            cookie_header: None,
+            range_header: None,
+            if_range: None,
+        }
     }
 
     pub fn with_header(mut self, name: impl Into<String>, value: impl Into<String>) -> Self {
