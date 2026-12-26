@@ -34,3 +34,13 @@ The three libtorrent4j ABI artifacts are all present in the resolved graph. The 
 ## Verification boundary
 
 This successful run proves dependency graph resolution and generation of lock/checksum metadata in CI. It does not prove Android or Rust compilation, runtime compatibility, final APK contents, ABI packaging, native linkage, binary size, or application behavior. Those remain Stage 8 verification tasks.
+
+## Cefrium module choice: full Google integration versus no-Google runtime
+
+Cefrium's official component documentation confirms that `cefrium-sdk` is a POM aggregate for `cefrium-sdk-core`, `cefrium-gms`, and the codec-enabled native engine modules. It also documents a supported no-Google composition using `cefrium-sdk-core` plus one native engine module per ABI. The native engine module family has separate `native-codecs-<abi>` and `native-libre-<abi>` artifacts, so a core + native-codecs composition is the apparent way to retain H.264/AAC while leaving `cefrium-gms` out. Verify the exact 0.24.0 artifact names and plugin checks before changing the dependency declaration.
+
+The current full SDK brings the GMS surface into Arcane. Cefrium documents the no-Google trade-off: WebOTP, Cast, Web Push via FCM, and Barcode Detection are unavailable; platform location providers replace fused location. Cefrium also reports that the no-Google variant removes the Firebase/MlKit initializer providers, eleven manifest components, and three permissions (`WAKE_LOCK`, C2DM receive, and AICore bind-service). This is a real browser-feature decision, not a harmless dependency cleanup.
+
+**Current decision:** retain the full SDK for now. No GMS exclusions or dependency substitutions have been made. Before changing it, decide whether Arcane must support WebOTP, Cast, FCM-backed Web Push, and Barcode Detection. If those capabilities are not required, the no-Google composition deserves preference for smaller dependency surface, fewer startup components/permissions, and reduced third-party service integration. See Cefrium's [component inventory](https://cefrium.com/components/) and [adopting guide](https://cefrium.com/guides/adopting-cefrium/).
+
+The MediaRouter beta selection is associated with the GMS/Cast dependency branch in the resolved graph: `play-services-cast:22.2.0` brings MediaRouter, and Gradle selects `1.8.0-beta01` over Arcane's direct `1.7.0` request. The exact version-selection constraint has not yet been isolated with `dependencyInsight`; do not force a version until the GMS decision is made and the remaining request path is understood.
