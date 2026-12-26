@@ -743,3 +743,20 @@ Direct dependencies now documented in `docs/THIRD_PARTY_NOTICES.md`:
 Important unresolved issue: libtorrent4j 2.1.0-39 release notes identify native components including libtorrent, OpenSSL 3.5.5, Boost 1.90.0 and libdatachannel. The Java/SWIG wrapper's MIT metadata is not sufficient to establish the native binaries' complete license/notice obligations. This needs exact release artifact/source review.
 
 The Gradle dependency graph has not been resolved. Cargo.lock is committed, but no full transitive Cargo license report has been generated. Exact Cefrium release artifacts remain unavailable/unverified. Codec patent/distribution review remains separate. No Gradle task, wrapper invocation, build, Rust compilation or test was run; no Stage 8 restriction changed.
+
+
+## Stage 0 — libtorrent4j native dependency source trace (2026-12-26)
+
+Inspected the exact libtorrent4j 2.1.0-39 source commit `da7d2403f06a0939bc2c51a88e67a6c4a85512ef`, its release changelog, Android build script, `.gitmodules`, and upstream commit trees/license files.
+
+Pinned evidence:
+- libtorrent revision: `24a3adf35d3e689bde700371337aad61b160bafa` (from `LibTorrent.revision()`).
+- libdatachannel revision: `a4d3211da33bc1114ae50d2dd12f4186b67aaba4`.
+- OpenSSL 3.5.5 and Boost 1.90.0 (release changelog).
+- libdatachannel nested submodules: libjuice `5948a4162d37bc213d6051b67ee2876ccc5a99a6`, usrsctp `fec583d54493f879d2ae44a743423bf8a04371ab`, plog `94899e0b926ac1b0f4750bfbd495167b4a6ae9ef`, libsrtp `ee1a77c9f9dc02c42bda9901038c500c5efe4cfa`, nlohmann/json `55f93686c01528224f448c19128836e7df245f72`.
+
+Verified upstream license files: libtorrent BSD-style license bundle (including additional file-specific notices); libdatachannel and libjuice MPL-2.0; usrsctp BSD-style; plog MIT; libsrtp BSD-style; nlohmann/json MIT. OpenSSL 3.x uses Apache-2.0; Boost uses Boost Software License 1.0.
+
+Open items: establish which optional components are linked into each published Android ABI artifact; inspect actual build feature flags; map libtorrent's additional bundled notices to compiled files; verify corresponding-source availability/instructions for any MPL-covered executable components. Do not infer binary inclusion solely from submodule presence.
+
+No build, compile, Gradle dependency resolution or test was run.
