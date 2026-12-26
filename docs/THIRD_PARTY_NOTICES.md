@@ -17,6 +17,12 @@ AndroidX libraries are distributed under the Apache License 2.0.
 
 The complete resolved AndroidX transitive dependency list has not yet been captured. This direct-dependency notice is not a substitute for the eventual resolved runtime inventory.
 
+## Rust Cargo dependencies
+
+The locked Android-target Cargo inventory currently contains 119 unique registry packages. Exact license and notice files are retained in `docs/third-party/cargo-android-license-files.tar.gz`, with per-file SHA-256 entries in `docs/reports/cargo-license-files-manifest.md`. A bounded triage of less-common license families and package-level embedded notices is recorded in `docs/reports/cargo-license-uncommon-family-triage.md`.
+
+The inventory includes MIT/Apache alternatives and additional Unicode-3.0, ISC, Zlib, Boost Software License 1.0, Unlicense, CDLA-Permissive-2.0 and BSD-3-Clause declarations. Some crates contain additional third-party notices (notably ring, atomic-waker, cfg_aliases and tracing-core); these must be preserved alongside the package's primary license. The archive is a retained review input, not yet the final recipient-facing notice bundle. The final linked-component graph and selected license alternatives remain to be reconciled before distribution.
+
 ## Android Gradle Plugin
 
 The project uses Android Gradle Plugin 9.4.0 as a build-time tool. The plugin is licensed under Apache License 2.0.
