@@ -39,13 +39,14 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Define validated profile/operation identities, typed core errors, and cooperative cancellation.
 - [x] Select direct JNI as the Kotlin–Rust bridge standard, matching StreamPortal; do not introduce UniFFI unless explicitly approved.
 - [x] Define supported Android ABIs, pinned Rust toolchain, cargo-ndk integration, and generated native-library packaging.
+- [x] Enforce cargo-ndk 3.5.4 at the Gradle native-build boundary before invoking the Android Rust build.
 - [x] Cross-check the selected JDK 25 / Gradle 9.7.1 / AGP 9.4.0 combination against official Gradle, Android Gradle Plugin, and Cefrium compatibility requirements; build verification remains Stage 8.
 - [x] Complete bounded source ownership audits for Stages 1–7 and record retain/adapt decisions for the components reviewed; an exhaustive repository-wide file-by-file classification is not claimed.
 - [x] Map the audited feature behavior, persistence, dependencies, and lifecycle ownership in `docs/RESET_AUDIT.md` and the stage checkpoints.
 - [x] Commit Cargo.lock and wire it into Gradle native-task input tracking; the workflow performs dependency resolution only and is not a build/test.
 - [ ] Complete the remaining reproducible build/CI setup and full resolved dependency/license audit; exact Cefrium release NOTICE/SBOM retrieval remains a distribution blocker.
 
-**Exit criteria:** The original Android project baseline and product requirements remain documented; Kotlin/Rust/engine boundaries and bounded Stages 1–7 source audits are explicit. The wrapper and Cargo lockfile inputs are committed. Reproducible CI execution, resolved dependency/license inventory, and exact Cefrium release artifacts remain open prerequisites; Stage 8 verifies build/runtime behavior.
+**Exit criteria:** The original Android project baseline and product requirements remain documented; Kotlin/Rust/engine boundaries and bounded Stages 1–7 source audits are explicit. The wrapper and Cargo lockfile inputs are committed, and Gradle now rejects an unpinned cargo-ndk version before native compilation. Reproducible CI execution, resolved dependency/license inventory, and exact Cefrium release artifacts remain open prerequisites; Stage 8 verifies build/runtime behavior.
 
 ## Stage 1 — Browser architecture and application shell
 
