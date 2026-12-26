@@ -226,3 +226,8 @@ The generated Cargo metadata preserves several legacy slash-form license strings
 References: https://crates.io/crates/cesu8/1.1.0, https://github.com/jni-rs/jni-rs, https://docs.rs/crate/serde_urlencoded/0.7.1, https://docs.rs/crate/same-file/1.0.6, and https://crates.io/crates/walkdir/2.5.1.
 
 This resolves the meaning of the five slash-form metadata labels at the package-description level; it does not replace retaining the actual license files from the exact locked crate archives or checking every other package's license text. The generated report remains a raw metadata inventory and must not be treated as an SPDX-validated SBOM.
+
+
+## Cargo license archive integrity verification
+
+The committed `docs/third-party/cargo-android-license-files.tar.gz` archive has been extracted and checked by the metadata-only workflow. All **210/210** file entries in `docs/reports/cargo-license-files-manifest.md` match their recorded SHA-256 hashes; zero files were missing and zero hashes mismatched. The workflow also extracted the exact `tracing-core 0.1.37/src/spin/LICENSE` text, an additional MIT notice (copyright Mathijs van de Nes, 2014), recorded in `docs/reports/cargo-license-archive-verification.md`. This establishes archive/manifest integrity, not the final native link graph, license election, legal clearance or recipient-facing notice bundle.
