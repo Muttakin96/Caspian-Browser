@@ -225,7 +225,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Implement standalone segmented HTTP Range transfer with bounded parallel requests, validator/length checks, safe positional assembly, and a clear unsupported-range result for single-stream fallback.
 - [x] Connect segmented/single-stream selection to the coordinator and expose native transfer records/actions.
 - [x] Add throttled progress callbacks marshaled to the main thread; keep transfer and segment queues bounded.
-- [x] Implement native transfer cancellation, pause/resume boundaries, checkpoint validation, private teardown drain, profile admission gates, and staging cleanup. Retry policy beyond Cefrium fallback remains pending.
+- [x] Implement native transfer cancellation, pause/resume boundaries, checkpoint validation, private teardown drain, profile admission gates, and staging cleanup. Retry remains user-triggered; resumed transfers preserve the last verified checkpoint on ordinary failure, while uncheckpointed bytes are retried on the next Resume.
 - [x] Keep browser page networking inside Chromium; Rust networking is for explicitly routed native operations such as downloads.
 
 ### Shared download acceleration
@@ -277,7 +277,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Approve validator-safe resume rules: retain partial bytes only with byte-range support and a strong ETag or Last-Modified validator; resume with Range/If-Range and verify status, exact range, total length, final URL, encoding and validator.
 - [x] Require discard-and-restart from zero whenever the server cannot prove the partial data still belongs to the same resource version.
 - [x] Separate pause from cancellation; explicit cancel and private-context teardown discard partial data. Normal checkpoints must be atomic/profile-scoped and credential-free; private checkpoints are memory-only and discarded with private context.
-- [x] Add the checkpoint metadata/store foundation: AtomicFile persistence for normal profiles, memory-only private checkpoints, profile/operation scoping, staging identity, identity encoding, validator and completed-range metadata; no authentication material is stored.
+- [x] Add the checkpoint metadata/store foundation: AtomicFile persistence for normal profiles, memory-only private checkpoints, profile/operation scoping, exact staging path/length validation, identity encoding, validator and completed-range metadata; no authentication material is stored.
 - [x] Implement validator-verified single-stream pause/resume. A checkpoint is retained only with known length, byte-range support, identity encoding and a strong ETag or Last-Modified validator; resume verifies 206, exact Content-Range, total, final URL, encoding and validator.
 - [x] Make segmented transfers stop on pause without treating it as user cancellation; atomically checkpoint completed segment batches and resume only missing ranges with the original validator and segment size.
 - [x] Preserve the originating HTTP method in the engine-neutral download request; native takeover is GET-only, while POST/form downloads remain on Cefrium.
