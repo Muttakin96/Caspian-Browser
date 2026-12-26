@@ -35,7 +35,7 @@ rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-and
 cargo install cargo-ndk --version 3.5.4 --locked
 ```
 
-Gradle's `:app:preBuild` task invokes `cargo ndk` and expects the Android NDK to be discoverable by cargo-ndk from the installed Android SDK/environment. Generated native libraries are ignored by Git and rebuilt as part of Android builds.
+Gradle's `:app:preBuild` task invokes `cargo ndk` and expects the Android NDK to be discoverable by cargo-ndk from the installed Android SDK/environment. Generated native libraries are ignored by Git and rebuilt as part of Android builds. The repository does not yet contain `Cargo.lock`; use the manually dispatched **Generate Cargo.lock** workflow in GitHub Actions to resolve and commit it with the pinned Rust 1.85.1 toolchain. This workflow performs dependency resolution only and does not build or test the app. After the lockfile is committed, declare it as an input to the Gradle native-build task before Stage 8 verification.
 
 No builds or tests have been run. Per project instruction, verification is deferred until all implementation stages are complete.
 
