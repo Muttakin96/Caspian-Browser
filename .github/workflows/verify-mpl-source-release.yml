@@ -45,4 +45,40 @@ jobs:
           test -n "$expected"
           test "$actual" = "$expected"
           echo "Downloaded archive matches GitHub's independently reported asset digest: $actual"
+
+          tar -tzf "dist/$archive" > archive-file-list.txt
+          required_files=(
+            "libtorrent4j/swig/android-build/Dockerfile"
+            "libtorrent4j/swig/android-build/b2-arm64.sh"
+            "libtorrent4j/swig/android-build/build-arm64.sh"
+            "libtorrent4j/swig/config/android-arm64-config.jam"
+            "libtorrent4j/swig/Jamfile"
+            "metadata/SOURCE-MANIFEST.md"
+          )
+          for path in "${required_files[@]}"; do
+            grep -Fxq "$path" archive-file-list.txt
+          done
+
+          required_submodules=(
+            "libtorrent4j/swig/deps/libtorrent/deps/asio-gnutls"
+            "libtorrent4j/swig/deps/libtorrent/deps/json"
+            "libtorrent4j/swig/deps/libtorrent/deps/try_signal"
+            "libtorrent4j/swig/deps/libtorrent/deps/libsimulator"
+            "libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/json"
+            "libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libsrtp"
+            "libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/plog"
+            "libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp"
+            "libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice"
+          )
+          for path in "${required_submodules[@]}"; do
+            grep -Fq "$path/" archive-file-list.txt
+          done
+
+          tar -xOf "dist/$archive" metadata/SOURCE-MANIFEST.md > source-manifest.md
+          grep -Fq "libtorrent4j commit: da7d2403f06a0939bc2c51a88e67a6c4a85512ef" source-manifest.md
+          grep -Fq "libtorrent submodule: 24a3adf35d3e689bde700371337aad61b160bafa" source-manifest.md
+          grep -Fq "libdatachannel submodule: a4d3211da33bc1114ae50d2dd12f4186b67aaba4" source-manifest.md
+          grep -Fq "libjuice submodule: 5948a4162d37bc213d6051b67ee2876ccc5a99a6" source-manifest.md
+
+          echo "Archive structure, Android build inputs, recursive submodule paths, and pinned source manifest verified."
           ls -lh "dist/$archive"
