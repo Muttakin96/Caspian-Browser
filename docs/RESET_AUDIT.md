@@ -681,7 +681,7 @@ These are source-level findings, not runtime or security certification. No build
 | Gradle resolution | Direct versions are in `gradle/libs.versions.toml`; no Gradle dependency lockfiles or dependency-verification metadata were found in the inspected project configuration. Transitive Android/plugin graph and artifact checksums are not established. | Open. |
 | Native Gradle task inputs | `:app:preBuild` invokes cargo-ndk for arm64-v8a, armeabi-v7a, and x86_64. `buildRustAndroid` declares root `Cargo.toml`, `Cargo.lock`, `rust/**`, and `rust-toolchain.toml` as inputs. | Source inspected; task caching/packaging not verified. |
 | Cefrium release evidence | The app now pins Cefrium SDK/plugin 0.24.0 as a paired update. The exact 0.24.0 release NOTICE, SPDX SBOM, checksum manifest, and detached signature have not been retrieved and verified. | Distribution blocker. |
-| Third-party inventory | Notices cover the known direct dependencies and EasyList/EasyPrivacy attribution. The full resolved transitive Android/Rust/native license inventory is incomplete. Codec patent/distribution review is also open. | Open. |
+| Third-party inventory | Notices cover the known direct dependencies and EasyList/EasyPrivacy attribution. The full resolved transitive Android/Rust/native license inventory is incomplete. Codec patent/distribution research is documented; actual patent clearance for the selected standard SDK remains unresolved. | Open. |
 | CI/build instructions | README records prerequisites, the committed wrapper, and the manual Cargo.lock generation workflow. Cargo.lock is committed; Gradle dependency locking/verification and CI execution remain open. | Partially prepared; reproducible Android build CI remains open. |
 
 ### Remaining Stage 0 work and stop criteria
@@ -820,3 +820,13 @@ Still open: inspect exact published ABI JARs/ELF dependencies or reproduce the b
 - The same license bundle's Boost notice for Python bindings and Apple APSL/BSD notice for `route.h` are not in the Android wrapper's declared source list; their mere presence in LICENSE is not evidence they are linked in the Android build.
 - This is source-list/configuration evidence, not proof of exact object inclusion in published ABI binaries. Maven Central JAR/ELF inspection remains open.
 - No build, compilation or test was run.
+
+
+## Stage 0 — H.264/AAC patent research checkpoint (2026-12-27)
+
+- Reviewed Cefrium's current codec policy and component inventory. The selected `cefrium-sdk` variant includes H.264 and AAC; `cefrium-sdk-libre` is a separate royalty-free-codec variant. Cefrium explicitly states that patent responsibility for codecs it distributes rests with the distributor; LGPL redistribution permission does not itself grant codec patent rights.
+- Reviewed Via Licensing Alliance's current AVC/H.264 and AAC program descriptions. Their published materials identify decoder/end-user software and mobile products as potentially covered product classes. AAC bitstream distribution is distinguished from distributing an AAC encoder/decoder product.
+- Reviewed Android's Compatibility Definition Document warning that Android codec implementations are not represented as free of third-party patents. Device/platform support is not evidence that Arcane's separately distributed app is covered.
+- Updated `docs/THIRD_PARTY_NOTICES.md` with the research, limitations and distribution gate.
+- **Disposition:** research pass complete; legal clearance is not. Do not claim Arcane is licensed, exempt or royalty-free. Obtain written confirmation of the applicable rights for the intended territories/distribution model, including whether Cefrium has a relevant sublicense or Arcane/the distributor must license independently. Keep the standard SDK only if rights are confirmed; otherwise evaluate `cefrium-sdk-libre` and its media-compatibility impact. No dependency change was made.
+- Public patent-pool pages are not a legal determination of Arcane's obligations. No build, compilation or test was run.
