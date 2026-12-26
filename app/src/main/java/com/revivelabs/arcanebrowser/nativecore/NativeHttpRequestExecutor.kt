@@ -71,7 +71,12 @@ internal class NativeHttpRequestExecutor {
                 response.close()
                 throw IllegalStateException("Invalid HTTP redirect target", error)
             }
-            val validatedNextUrl = validateUrl(nextUrl)
+            val validatedNextUrl = try {
+                validateUrl(nextUrl)
+            } catch (error: Throwable) {
+                response.close()
+                throw error
+            }
             val previousScheme = URI(targetUrl).scheme
             val nextScheme = URI(validatedNextUrl).scheme
             response.close()
