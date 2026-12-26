@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: cargo-license-inventory
@@ -83,12 +83,18 @@ jobs:
           print(f"Packages: {len(packages)}; missing license metadata: {len(missing)}")
           PY
 
-      - name: Upload inventory artifacts
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: cargo-dependency-license-inventory
-          path: |
-            cargo-dependency-licenses.md
-            cargo-metadata.json
-          if-no-files-found: error
-          retention-days: 30
+      - name: Commit generated inventory
+        run: |
+          mkdir -p docs/reports
+          mv cargo-dependency-licenses.md docs/reports/cargo-dependency-licenses.md
+          git fetch origin main
+          git rebase origin/main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/reports/cargo-dependency-licenses.md
+          if git diff --cached --quiet; then
+            echo "Cargo license inventory is already up to date."
+            exit 0
+          fi
+          git commit -m "docs: update generated Rust dependency license inventory"
+          git push origin HEAD:main
