@@ -1,6 +1,6 @@
 # Architecture reset source audit
 
-**Status:** Historical initial inventory followed by bounded source audits for Stages 1–7. Those scoped audits are complete at source level; this is not a claim that every repository file has received an exhaustive line-by-line audit. Stage 0 reproducibility and dependency/license closure remain open.  
+**Status:** Historical initial inventory followed by bounded source audits for Stages 1–7. Those scoped audits are complete at source level; this is not a claim that every repository file has received an exhaustive line-by-line audit. Later sections below preserve historical findings and subsequent corrections. The Gradle wrapper, Cargo.lock, paired Cefrium 0.24.0 SDK/plugin, native download integration, permission cancellation fixes, profile deletion coordination, and source archive verification supersede several earlier observations. Stage 8 build/runtime verification and final dependency/license reconciliation remain open.  
 **Baseline:** main at commit bfdf0a1bb1393c078b41cb7a7bd5154b0059280b, before the reset documentation commits.
 
 This audit records observed source ownership, not runtime correctness. No builds or tests have been run.
@@ -98,7 +98,6 @@ The UI classes are large, but size alone is not evidence that a rewrite or new m
 
 
 ### Profile deletion, regular downloads, and torrent lifecycle inspection
-
 **Profile deletion**
 - `BrowserProfileStore.remove()` removes the profile registry entry and resets the selected profile to Default when needed. It does not itself delete engine or subsystem data.
 - `SettingsActivity.deleteProfile()` refuses deletion while a normal tab references the profile or `BrowserDownloadCoordinator.hasActiveDownloads()` reports an `IN_PROGRESS` record. It then calls `BrowserSessionManager.deleteProfile()` (delegating to `CefriumProfile.delete()`), removes the profile registry entry, and clears profile preferences, website permissions, and browser data.
@@ -197,8 +196,7 @@ These are source-level observations. Android scheduling restrictions, Cefrium pr
 - A private context creates a separate detached incognito keeper session. While it exists, page-session capacity is reduced to one; the active private page plus keeper consume the two-session budget. The keeper is closed when the final private tab closes. Split view is rejected while the keeper exists.
 - Closing the private session closes its page sessions first, clears private tabs, permission decisions, pending private download consent, and private content-protection exceptions, then synchronizes the manager to close the keeper. Finishing the Activity closes all browser sessions and clears private workspace state. Configuration changes detach sessions and replace Activity listener delegates on reactivation rather than closing the process-owned sessions.
 - The Cefrium session stores the Activity as a WeakReference and calls `browser.moveToActivity(newActivity)` when reattached to a different Activity. Session listener proxies are reset to a no-op delegate on detach/close and rebound on activation. This is consistent with avoiding a strong Activity retention path.
-- `detachFromHost()` denies all pending Cefrium permission requests and clears the adapter's pending map, but it does not notify the Activity listener through `onPermissionRequestCanceled`. This confirms the previously identified stale Android-runtime-permission callback risk: an OS permission result already in flight may still be processed by Activity state that was not marked canceled. Keep this as an unresolved lifecycle issue until the callback is explicitly invalidated or Cefrium cancellation behavior is verified.
-- Audit disposition: preserve the current bounded session/keeper design. No source evidence justifies increasing the session budget or changing split/private behavior. Resolve permission callback invalidation before relying on detach/reattach through Activity recreation.
+- `detachFromHost()` denies all pending Cefrium permission requests and clears the adapter's pending map, but it does not notify the Activity listener through `onPermissionRequestCanceled`. This confirms the previously identified stale Android-runtime-permission callback risk: an OS permission result already in flight may still be processed by Activity state that was not marked canceled. Keep this as an unresolved lifecycle issue until the callback is explicitly invalidated or Cefrium cancellation behavior is verified.- Audit disposition: preserve the current bounded session/keeper design. No source evidence justifies increasing the session budget or changing split/private behavior. Resolve permission callback invalidation before relying on detach/reattach through Activity recreation.
 
 
 ### Cefrium toolchain and license reconciliation
@@ -297,8 +295,7 @@ This checkpoint supersedes earlier open findings where a later implementation en
 
 **Scope:** Source-only review of `ArcaneApplication.kt`, `MainActivity.kt`, `BrowserSessionManager.kt`, `TabWorkspace.kt`, and the existing engine-neutral/Cefrium session boundary. No builds or tests.
 
-**Confirmed in current source**
-- The Application owns the process-retained tab workspace, browser-session manager, download coordinator, and lazy torrent subsystem. Native compatibility initialization is asynchronous; the Rust HTTP runtime remains lazy and process-scoped.
+**Confirmed in current source**- The Application owns the process-retained tab workspace, browser-session manager, download coordinator, and lazy torrent subsystem. Native compatibility initialization is asynchronous; the Rust HTTP runtime remains lazy and process-scoped.
 - Activity recreation detaches browser sessions and listener delegates; session adapters use weak Activity references and rebind surfaces to the new Activity. Finishing the task closes sessions and clears ephemeral private state.
 - The session manager enforces a two-instance budget, reduces page capacity while the private-context keeper exists, and restricts split view to two normal tabs. Split activation closes unrequested cached sessions rather than exceeding the budget.
 - The tab workspace persists normal tabs and the last normal selection, keeps private tabs in memory only, and rejects/clears split selection when private tabs are present.
@@ -397,8 +394,7 @@ This checkpoint supersedes earlier open findings where a later implementation en
 - Settings can attempt profile deletion before the asynchronous initial enumeration callback has populated records. An existing paused/interrupted/unknown transfer could therefore be missed by the deletion guard.
 - Corrected on 2026-12-25: coordinator now tracks loaded/loading download snapshots per profile. Unknown state triggers an asynchronous snapshot request and blocks deletion until its callback completes; refresh invalidates readiness while rebuilding records; profile removal clears readiness state. Existing non-terminal-state policy is unchanged. Source commits: `b8f9a66`, `8918c5d`.
 
-**Rust integration gate**
-- Before Stage 6 connects Rust HTTP execution to Cefrium download requests, add a profile-scoped cancellation/drain path so deletion can stop or reject new native operations and settle all active operations for that profile before deleting profile-owned data. Do not add no-op APIs while Rust has no profile-owned persistent resources.
+**Rust integration gate**- Before Stage 6 connects Rust HTTP execution to Cefrium download requests, add a profile-scoped cancellation/drain path so deletion can stop or reject new native operations and settle all active operations for that profile before deleting profile-owned data. Do not add no-op APIs while Rust has no profile-owned persistent resources.
 - Keep the existing direct JNI bridge and explicit profile/operation identity. Do not route ordinary page requests through Rust.
 
 **Disposition**
@@ -497,7 +493,6 @@ Source findings:
 - The request-scoped, in-memory, profile-bound cookie bridge is approved and its adapter/JNI/redirect groundwork is implemented. Remaining work is coordinator integration, operation cancellation/drain before profile deletion, and ensuring private credentials are discarded on every terminal path.
 
 Decision record: `docs/DECISIONS/0025-shared-download-acceleration.md`.
-
 Source changes now implement the profile-bound cookie provider, JNI Cookie argument, manual redirect helper, single-stream worker and standalone segmented worker. The preference, Settings UI, coordinator/UI integration, native transfer lifecycle and torrent connection tuning remain unimplemented. No build or test was run; Stage 8 restriction remains in force.
 
 
@@ -597,8 +592,7 @@ This is an approved policy, not an implemented feature. Current native workers s
 - Replaced the random temporary file with the coordinator's stable staging-side `.part` path so startup recovery can identify the exact partial file.
 - A segmented checkpoint stores the source/final URL, profile/operation identity, exact staging path and total length, MIME type, identity encoding, strong ETag or Last-Modified validator, original segment size and completed ranges. No cookies or authentication values are stored.
 - The worker persists an empty checkpoint before segment execution, then after each bounded batch forces the file bytes before atomically adding the exact completed ranges. A batch interrupted by pause is not checkpointed; any incomplete or uncheckpointed segment is safely re-requested.
-- Resume validates the source URL, staging path and total file length, original segment size, and every completed range's exact segment boundaries. It uses the saved final URL and If-Range validator for remaining segments and verifies 206, exact Content-Range, total, final URL, identity encoding, validator and actual byte count.
-- The runner preserves the saved transfer mode and segment size even if the global acceleration preference changes while paused. Invalid/unsafe range state deletes the partial and falls back to a fresh single-stream transfer. Explicit cancel deletes both checkpoint and partial file; private checkpoints remain memory-only.
+- Resume validates the source URL, staging path and total file length, original segment size, and every completed range's exact segment boundaries. It uses the saved final URL and If-Range validator for remaining segments and verifies 206, exact Content-Range, total, final URL, identity encoding, validator and actual byte count.- The runner preserves the saved transfer mode and segment size even if the global acceleration preference changes while paused. Invalid/unsafe range state deletes the partial and falls back to a fresh single-stream transfer. Explicit cancel deletes both checkpoint and partial file; private checkpoints remain memory-only.
 - Coordinator recovery now counts the sum of completed ranges rather than assuming they are contiguous.
 - Source-only implementation; no build or test was run. Stage 8 must verify concurrent pause/cancel races, process death around file sync and AtomicFile writes, validator changes, disk-full behavior, and performance overhead.
 
@@ -697,7 +691,6 @@ These are source-level findings, not runtime or security certification. No build
 
 
 ## Stage 0 Cargo lockfile closure — 2026-12-26
-
 - The pinned Rust 1.85.1 GitHub Actions workflow completed successfully after adding a fetch/rebase step before the lockfile commit. Both dependency resolution and the commit step succeeded.
 - The generated root `Cargo.lock` is present on `main`; it records the workspace crates and resolved registry dependencies with checksums.
 - `app/build.gradle.kts` now declares the root `Cargo.lock` as an input to `buildRustAndroid`, alongside `Cargo.toml`, `rust/**`, and `rust-toolchain.toml`.
@@ -797,8 +790,7 @@ At this 2026-12-26 checkpoint, published ABI inspection, exact try_signal pin/li
 ## Stage 0 — try_signal license evidence update (2026-12-26)
 
 - Confirmed the pinned libtorrent4j Android build recipe links `try_signal` statically into the JNI library.
-- Retrieved the upstream `arvidn/try_signal` repository's `LICENSE`: BSD 3-Clause, copyright 2016 Arvid Norberg. An independent libtorrent source-package record also classifies `deps/try_signal/*` as BSD-3-Clause.
-- Updated `docs/THIRD_PARTY_NOTICES.md` to record the BSD 3-Clause attribution and the static-link relationship.
+- Retrieved the upstream `arvidn/try_signal` repository's `LICENSE`: BSD 3-Clause, copyright 2016 Arvid Norberg. An independent libtorrent source-package record also classifies `deps/try_signal/*` as BSD-3-Clause.- Updated `docs/THIRD_PARTY_NOTICES.md` to record the BSD 3-Clause attribution and the static-link relationship.
 - This checkpoint's limitation was closed on 2026-12-27: the exact `deps/try_signal` gitlink SHA and BSD 3-Clause license were confirmed, file-specific notices were mapped against the configured Android source lists, and published Maven Central ABI binaries were inspected. See the later Stage 0 artifact verification section.
 - No build, compilation or test was run.
 
