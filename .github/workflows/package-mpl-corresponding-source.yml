@@ -27,7 +27,7 @@ jobs:
           git -C "$root/libdatachannel" checkout --detach a4d3211da33bc1114ae50d2dd12f4186b67aaba4
           git -C "$root/libdatachannel" submodule update --init --recursive
           test "$(git -C "$root/libdatachannel" rev-parse HEAD)" = "a4d3211da33bc1114ae50d2dd12f4186b67aaba4"
-          test "$(git -C "$root/libdatachannel/libjuice" rev-parse HEAD)" = "5948a4162d37bc213d6051b67ee2876ccc5a99a6"
+          test "$(git -C "$root/libdatachannel/deps/libjuice" rev-parse HEAD)" = "5948a4162d37bc213d6051b67ee2876ccc5a99a6"
 
           mkdir -p "$root/metadata"
           {
