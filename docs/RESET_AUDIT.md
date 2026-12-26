@@ -780,3 +780,8 @@ The corrected `.github/workflows/cargo-license-inventory.yml` completed successf
 | x86_64 | 119 | 0 |
 
 This replaces the earlier unfiltered 157-package snapshot as the current Android-targeted metadata result. The workflow performs metadata extraction only: it does not compile, run tests, validate SPDX expressions, inspect full license texts, prove final binary linkage, or cover Gradle/native binary dependencies. Gradle runtime inventory, libtorrent4j native linkage/source obligations, exact Cefrium release artifacts, and codec review remain open. No build or test was run; Stage 8 remains deferred.
+
+
+## Stage 0 — Rust dual-license metadata follow-up (2026-12-26)
+
+Reviewed the five slash-form license labels present in the target-specific Cargo inventory. Upstream documentation confirms the dual-license meaning for `cesu8 1.1.0`, `jni 0.21.1`, `serde_urlencoded 0.7.1`, `same-file 1.0.6`, and `walkdir 2.5.1`; references and redistribution notes are recorded in `docs/THIRD_PARTY_NOTICES.md`. `cesu8` specifically notes adapted Rust standard-library code covered by `LICENSE-RUST.txt`; preserve that notice. This does not validate every Cargo license expression or replace inspection/retention of the exact license files in each locked crate archive.
