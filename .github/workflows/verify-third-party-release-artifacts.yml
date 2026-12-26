@@ -257,7 +257,6 @@ jobs:
               done
               grep -Ei 'OpenSSL|libtorrent|WebTorrent|libdatachannel|usrsctp|libjuice|Boost|3\.5\.5|1\.90\.0' "$work/$abi-strings.txt" | sort -u > "$work/$abi-matched-strings.txt" || true
               sed -n '1,160p' "$work/$abi-matched-strings.txt"
-              sed -n '1,160p' "$work/$abi-matched-strings.txt"
               printf '```\n'
             } >> "$report"
           }
