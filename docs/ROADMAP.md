@@ -285,7 +285,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Persist completed segmented ranges and resume only missing segments; integrate native GET transfer records/actions with BrowserDownloadCoordinator and UI, cancellation/drain and profile deletion.
 - [ ] Verify restart, pause/resume, cancellation races and profile deletion during Stage 8.
 
-**Stage 6 history update (2026-12-26):** Normal-profile native download metadata is now persisted in atomic per-record files on record/state transitions and terminal changes, restored into the existing Downloads list, and removed with the record or owning profile. Progress callbacks do not cause disk writes. Private records remain memory-only; cookies and authentication material are excluded. Broader retry policy and Stage 8 verification remain open; SAF partial-document truncation is implemented with provider-dependent behavior to verify.
+**Stage 6 history update (2026-12-26):** Normal-profile native download metadata is now persisted in atomic per-record files on record/state transitions and terminal changes, restored into the existing Downloads list, and removed with the record or owning profile. Progress callbacks do not cause disk writes. Private records remain memory-only; cookies and authentication material are excluded. Automatic retry/backoff remains intentionally absent; a user-triggered Resume retries manually. On ordinary failures during a resumed transfer, the last verified single-stream offset or completed segmented batches are now retained, while uncheckpointed bytes are discarded logically and re-requested. Stage 8 verification remains open; SAF truncation is provider-dependent.
 
 ## Stage 7 — Advanced capabilities
 
