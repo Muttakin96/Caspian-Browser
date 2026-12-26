@@ -1,3 +1,10 @@
+## 2026-12-27 — Publish MPL source candidates as GitHub pre-releases
+
+- Replaced the temporary Actions artifact upload with a GitHub pre-release containing the pinned libdatachannel/libjuice source archive and SHA-256 file as durable release assets.
+- Each candidate release is tagged to the exact Arcane Browser workflow commit; reruns for the same commit replace the two assets, while different commits receive separate candidate tags.
+- Release notes explicitly state that the archive is not yet reconciled with the exact shipped native binary and must not be treated as final MPL corresponding-source delivery.
+- Updated the source-delivery procedure, third-party notice checkpoint and Stage 0 roadmap. The new workflow has not yet been run; exact binary/source reconciliation remains open. No Gradle/Rust/Android build or tests were run.
+
 ## 2026-12-27 — MPL corresponding-source package candidate
 
 - Added push-on-workflow-change execution and archive checksum/content-path checks to the pinned libdatachannel/libjuice source-packaging workflow.
