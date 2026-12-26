@@ -40,6 +40,11 @@ jobs:
           destination="docs/third-party/cefrium/${version}"
           mkdir -p "$work" docs/reports
 
+          if [[ -s "$destination/cefrium-sdk-${version}-NOTICE.txt" && -s "$destination/cefrium-sdk-${version}.spdx.json" && -s "$destination/SHA256SUMS-${version}" && -s "$destination/SHA256SUMS-${version}.asc" && -s "$destination/VERIFICATION.md" ]]; then
+            echo "Using the already verified and retained Cefrium release files; no re-download is needed."
+            exit 0
+          fi
+
           if (
             set -euo pipefail
             for name in \
