@@ -55,7 +55,7 @@ The user approved the following policy on 2026-12-26:
 - Checkpoint metadata must be durable and atomic for normal downloads, scoped to the originating profile and operation, and must not contain cookie values or other authentication material. Private download checkpoints are memory-only and are discarded when the private context ends; they are never recovered after process death.
 - Until durable checkpointing, cancellation/drain, profile deletion coordination and UI state transitions are integrated, Cefrium remains the active regular-download executor. Do not expose native pause/resume controls prematurely.
 
-The current standalone native workers still delete their temporary files on cancellation and do not yet implement this checkpoint lifecycle. This policy is approved; implementation and Stage 8 verification remain pending.
+The current standalone native workers still delete their temporary files on cancellation and do not yet implement this checkpoint lifecycle. A first checkpoint-store foundation now exists: normal-profile metadata is written through Android AtomicFile, private metadata remains in memory, records are keyed by profile/operation, and persisted fields exclude cookies/authentication. It records resource URLs, staging path and identity, total length, identity encoding, validator, transfer mode and completed byte ranges. The store is not yet connected to either worker or coordinator; safe pause/resume remains unimplemented. Stage 8 verification remains pending.
 
 ## Tradeoffs
 
