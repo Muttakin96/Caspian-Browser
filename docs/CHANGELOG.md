@@ -364,3 +364,10 @@
 - Enabled Gradle dependency locking for the app and added `.github/workflows/gradle-dependency-inventory.yml`. The workflow resolves release/debug runtime graphs, writes dependency locks and SHA-256 verification metadata, and commits the reports without compiling Android or Rust code.
 - First workflow run is queued: [52020582979](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52020582979). No Android build, Rust compilation, APK packaging or device test has been run.
 - Moved the broader motion-polish review into the Stage 8 device/UI pass so changes are based on observed behavior rather than speculative animation.
+
+
+## 2026-12-27 — Correct Gradle dependency catalog accessor
+
+- Inspected failed Stage 8 dependency-inventory run [52020919344](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52020919344). Gradle reached project configuration but failed because `libs.findLibrary(...)` is not a generated version-catalog accessor; the x86_64 alias is exposed as `libs.libtorrent4j.android.x86_64`.
+- Replaced the invalid lookup with the generated typed accessor in `app/build.gradle.kts` (commit `ac7241e9e90c264c2d951d22a16b59cbebe0b4f2`). The workflow is configured to rerun on this path; dependency graph and metadata generation remain unverified pending that run.
+- This is dependency-resolution/configuration work only. No Rust compilation, Android build, APK packaging or device test was performed.
