@@ -556,3 +556,13 @@ This is an approved policy, not an implemented feature. Current native workers s
 - The manager separates transfer execution (2 workers, queue capacity 8) from segmented request execution (6 workers, queue capacity 24). Both use bounded queues and reject overload rather than accumulating unbounded work.
 - It constructs the existing strategy runner and checkpoint store, and exposes operation-scoped start, pause/cancel control, and private-context checkpoint clearing. The manager itself does not own destination consent, UI records, publication, or browser profile policy.
 - This is execution infrastructure only. `BrowserDownloadCoordinator` does not yet invoke it; no native download is active in the app. Private cancellation still needs coordinator-level drain/teardown ordering before the feature can be enabled. No build or test was run.
+
+
+
+## Stage 6 — Native transfer admission and teardown gate (2026-12-26)
+
+- Updated `NativeHttpDownloadManager` so transfer admission and teardown share one synchronization boundary. A start racing with profile/private teardown is either admitted before the gate closes and becomes visible to the drain, or rejected after closure.
+- Added profile-scoped `blockProfileAndDrain(profileId)` and `unblockProfile(profileId)`. A timed-out drain leaves that profile blocked; unblocking is only appropriate when profile deletion is abandoned and the profile remains valid.
+- Private-context deactivation closes admission before canceling and waiting for existing operations. The private checkpoint store is cleared only after a successful drain; a timeout leaves the context closed and does not clear checkpoint data while an operation may still be using it.
+- Source commit: `5c6a5adb66e35a4db07ed907b8ca92f736e7cc68`.
+- This does not yet connect the manager to `BrowserDownloadCoordinator`, profile deletion UI, or download actions. Cefrium remains the active regular-download executor. No build or test was run.
