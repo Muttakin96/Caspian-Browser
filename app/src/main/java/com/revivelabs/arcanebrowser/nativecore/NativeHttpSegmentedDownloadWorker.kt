@@ -75,11 +75,12 @@ internal class NativeHttpSegmentedDownloadWorker(
                 file.setLength(probe.totalBytes)
                 file.channel.force(true)
             }
-            checkpoint = createCheckpoint(
+            val initialCheckpoint = createCheckpoint(
                 control, url, temporary, probe, segmentSizeBytes, emptyList(), isPrivate,
                 UUID.randomUUID().toString()
             )
-            checkpointStore.save(checkpoint)
+            checkpoint = initialCheckpoint
+            checkpointStore.save(initialCheckpoint)
         }
 
         val totalSegments = segmentCount(probe.totalBytes, segmentSizeBytes)
@@ -88,16 +89,16 @@ internal class NativeHttpSegmentedDownloadWorker(
             temporary.delete()
             return null
         }
-        val stagingFileId = checkpoint!!.stagingFileId
-        val completedIndices = completedSegmentIndices(checkpoint!!, totalSegments, segmentSizeBytes)
+        val activeCheckpoint = checkNotNull(checkpoint)
+        val stagingFileId = activeCheckpoint.stagingFileId
+        val completedIndices = completedSegmentIndices(activeCheckpoint, totalSegments, segmentSizeBytes)
             ?: run {
                 checkpointStore.remove(control.profileId, control.operationId, isPrivate)
                 temporary.delete()
                 return null
             }
-        val completedRanges = checkpoint!!.completedRanges.toMutableList()
-        val completedBytes = AtomicLong(completedRanges.sumOf { it.endInclusive - it.start + 1L })
-        val received = AtomicLong(completedBytes.get())
+        val completedRanges = activeCheckpoint.completedRanges.toMutableList()
+        val received = AtomicLong(completedRanges.sumOf { it.endInclusive - it.start + 1L })
         val lastProgressAt = AtomicLong(0L)
         val missingIndices = (0 until totalSegments.toInt()).filterNot(completedIndices::contains)
         val operationIds = missingIndices.associateWith { control.childOperationId("seg-$it") }
@@ -179,12 +180,12 @@ internal class NativeHttpSegmentedDownloadWorker(
                         completedRanges += NativeHttpCompletedRange(start, start + length - 1L)
                     }
                     completedRanges.sortBy(NativeHttpCompletedRange::start)
-                    checkpoint = createCheckpoint(
+                    val updatedCheckpoint = createCheckpoint(
                         control, url, temporary, probe, segmentSizeBytes, completedRanges, isPrivate,
                         stagingFileId
                     )
-                    checkpointStore.save(checkpoint!!)
-                    completedBytes.set(completedRanges.sumOf { it.endInclusive - it.start + 1L })
+                    checkpoint = updatedCheckpoint
+                    checkpointStore.save(updatedCheckpoint)
                     first = endExclusive
                 }
 
