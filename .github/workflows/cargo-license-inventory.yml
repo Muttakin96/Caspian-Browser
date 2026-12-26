@@ -101,9 +101,10 @@ jobs:
       - name: Commit generated inventory
         run: |
           mkdir -p docs/reports
-          mv cargo-dependency-licenses.md docs/reports/cargo-dependency-licenses.md
+          mv cargo-dependency-licenses.md /tmp/cargo-dependency-licenses.md
           git fetch origin main
           git rebase origin/main
+          mv /tmp/cargo-dependency-licenses.md docs/reports/cargo-dependency-licenses.md
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/reports/cargo-dependency-licenses.md
