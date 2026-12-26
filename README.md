@@ -33,9 +33,10 @@ Install the Rust toolchain pinned in [rust-toolchain.toml](rust-toolchain.toml),
 rustup component add rustfmt
 rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
 cargo install cargo-ndk --version 3.5.4 --locked
+cargo ndk --version # must report cargo-ndk 3.5.4
 ```
 
-Gradle's `:app:preBuild` task invokes `cargo ndk` and expects the Android NDK to be discoverable by cargo-ndk from the installed Android SDK/environment. Generated native libraries are ignored by Git and rebuilt as part of Android builds. The root `Cargo.lock` is committed and is an input to the Gradle native-build task. The manually dispatched **Generate Cargo.lock** workflow in GitHub Actions regenerates it with the pinned Rust 1.85.1 toolchain. This workflow performs dependency resolution only and does not build or test the app.
+Gradle's `:app:preBuild` task first runs `verifyCargoNdk`, which rejects any `cargo ndk --version` output that does not identify cargo-ndk 3.5.4, then invokes `cargo ndk`. The Android NDK must be discoverable by cargo-ndk from the installed Android SDK/environment. Generated native libraries are ignored by Git and rebuilt as part of Android builds. The root `Cargo.lock` is committed and is an input to the Gradle native-build task. The manually dispatched **Generate Cargo.lock** workflow in GitHub Actions regenerates it with the pinned Rust 1.85.1 toolchain. This workflow performs dependency resolution only and does not build or test the app.
 
 No builds or tests have been run. Per project instruction, verification is deferred until all implementation stages are complete.
 
