@@ -785,3 +785,10 @@ This replaces the earlier unfiltered 157-package snapshot as the current Android
 ## Stage 0 — Rust dual-license metadata follow-up (2026-12-26)
 
 Reviewed the five slash-form license labels present in the target-specific Cargo inventory. Upstream documentation confirms the dual-license meaning for `cesu8 1.1.0`, `jni 0.21.1`, `serde_urlencoded 0.7.1`, `same-file 1.0.6`, and `walkdir 2.5.1`; references and redistribution notes are recorded in `docs/THIRD_PARTY_NOTICES.md`. `cesu8` specifically notes adapted Rust standard-library code covered by `LICENSE-RUST.txt`; preserve that notice. This does not validate every Cargo license expression or replace inspection/retention of the exact license files in each locked crate archive.
+
+
+## Stage 0 — libtorrent4j Android build-recipe evidence (2026-12-26)
+
+Inspected the pinned libtorrent4j 2.1.0-39 Android Dockerfile, ABI scripts, wrapper Jamfile, pinned libtorrent Jamfile and pinned libdatachannel Boost.Build Jamfile. The recipe pins NDK r29, Boost 1.90.0 and OpenSSL 3.5.5; produces a shared JNI `libtorrent4j.so` per ABI; statically links libtorrent, try_signal and libdatachannel; and configures libdatachannel with media/WebSocket/libnice disabled, OpenSSL selected, and static usrsctp/libjuice. This is source-level build recipe evidence only, not verification of Maven Central binary contents. `docs/THIRD_PARTY_NOTICES.md` records the evidence and limits.
+
+Still open: inspect exact published ABI JARs/ELF dependencies or reproduce the build; establish actual object/symbol inclusion; identify try_signal license/source; map libtorrent's file-specific notices to compiled files. No compilation, build or test was run.
