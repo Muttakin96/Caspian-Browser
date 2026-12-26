@@ -578,6 +578,15 @@ This is an approved policy, not an implemented feature. Current native workers s
 - The native runner resumes a saved single-stream checkpoint using its original validator/range protocol even if the user changes the acceleration setting while paused. Segmented pause still discards in-flight data and resumes from zero.
 - Startup removes uncheckpointed native partial files and recovers completed staging files that were atomically renamed just before process death but not yet published. The old unused standalone transfer primitive was removed in favor of the bounded manager.
 - Restored checkpoints are discarded if their owning profile no longer exists. Profile cleanup preserves display-name metadata for staged files awaiting publication. Native-owned staging paths suppress any late Cefrium cancellation callback so it cannot delete a completed native file. Checkpoints also retain the originating MIME type so resumed HTML downloads are not misclassified as authentication pages.
-- Remaining source gaps: completed native-download history is not yet durable after process death; segmented completed-range checkpoints are not implemented; a restored native transfer that encounters an auth-only response cannot hand back to a prior Cefrium callback and is marked interrupted; SAF partial-document cleanup remains unresolved. These do not change the Stage 8 no-build/no-test rule.
+- Remaining source gaps: segmented completed-range checkpoints are not implemented; a restored native transfer that encounters an auth-only response cannot hand back to a prior Cefrium callback and is marked interrupted; SAF partial-document cleanup remains unresolved. These do not change the Stage 8 no-build/no-test rule.
 - Relevant implementation commits include 256245ba, 9627c5c6, af7cadbd, 303de804, b3383fcf, 5a7d6895, fba43fd5, eeaeda1c, 2fbdba6c, 28d4a798, and subsequent targeted lifecycle/fallback fixes. Current main source must be fetched before further edits.
 - No builds or tests were run.
+
+
+## Stage 6 — Durable native download history (2026-12-26, source-only)
+
+- Added a SharedPreferences-backed metadata store for normal-profile native download records. It stores operation/profile identity, source URL, staging path, MIME type, byte counts, state, timestamps and display name; cookie headers and other authentication material are excluded.
+- The coordinator persists only record creation and durable state changes (including pause/resume and terminal transitions). Progress callbacks update the in-memory record but do not trigger repeated disk writes.
+- History is restored into the existing Downloads list. Non-terminal entries are normalized to Interrupted after process death; a matching valid checkpoint restores resumability. Completed entries whose staged file remains are retried through the existing publisher recovery path.
+- Removing a native record or deleting its profile removes the corresponding history metadata. Private records are rejected by the store and remain process-memory-only.
+- Source-only implementation; no build or test was run. Stage 8 must verify process-death recovery, storage behavior and list actions.
