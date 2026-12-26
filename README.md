@@ -17,7 +17,7 @@ An Android-first browser focused on performance, flexibility, profile isolation,
 
 ## Android baseline
 
-The Android baseline is JDK 25, Gradle 9.7.1, AGP 9.4.0, compile/target SDK 37, min SDK 29, Cefrium SDK/plugin 0.24.0, and ABIs arm64-v8a, armeabi-v7a, and x86_64. The JDK/Gradle/AGP version requirements have been cross-checked against the official compatibility documentation; this is not a substitute for the still-pending build verification. The Gradle wrapper is not yet committed. See [ADR 0004](docs/DECISIONS/0004-android-project-baseline.md).
+The Android baseline is JDK 25, Gradle 9.7.1, AGP 9.4.0, compile/target SDK 37, min SDK 29, Cefrium SDK/plugin 0.24.0, and ABIs arm64-v8a, armeabi-v7a, and x86_64. The JDK/Gradle/AGP version requirements have been cross-checked against the official compatibility documentation. The Gradle 9.7.1 wrapper is committed with the official Gradle 9.7.1 startup scripts and wrapper JAR; its distribution URL is pinned with the official SHA-256 checksum. This establishes the wrapper configuration, not a successful project build. See [ADR 0004](docs/DECISIONS/0004-android-project-baseline.md).
 
 ## Reset and native integration status
 
@@ -35,7 +35,7 @@ rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-and
 cargo install cargo-ndk --version 3.5.4 --locked
 ```
 
-Gradle's `:app:preBuild` task invokes `cargo ndk` and expects the Android NDK to be discoverable by cargo-ndk from the installed Android SDK/environment. Generated native libraries are ignored by Git and rebuilt as part of Android builds. The repository does not yet contain `Cargo.lock`; use the manually dispatched **Generate Cargo.lock** workflow in GitHub Actions to resolve and commit it with the pinned Rust 1.85.1 toolchain. This workflow performs dependency resolution only and does not build or test the app. After the lockfile is committed, declare it as an input to the Gradle native-build task before Stage 8 verification.
+Gradle's `:app:preBuild` task invokes `cargo ndk` and expects the Android NDK to be discoverable by cargo-ndk from the installed Android SDK/environment. Generated native libraries are ignored by Git and rebuilt as part of Android builds. The root `Cargo.lock` is committed and is an input to the Gradle native-build task. The manually dispatched **Generate Cargo.lock** workflow in GitHub Actions regenerates it with the pinned Rust 1.85.1 toolchain. This workflow performs dependency resolution only and does not build or test the app.
 
 No builds or tests have been run. Per project instruction, verification is deferred until all implementation stages are complete.
 
