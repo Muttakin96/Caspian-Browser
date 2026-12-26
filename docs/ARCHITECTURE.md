@@ -1,6 +1,6 @@
 # Arcane Browser Architecture
 
-**Status:** Architectural reset in progress. A platform-independent Rust core, direct JNI bootstrap crate, Kotlin bridge, and Gradle cargo-ndk integration now exist at source level. No builds or tests have been run. Existing Kotlin/Cefrium source is a legacy implementation baseline and candidate for selective reuse, not automatically accepted as compliant.
+**Status:** Revised Kotlin + Rust + direct-JNI architecture and Stages 1–7 source implementation/audits are substantially complete. Cefrium 0.24.0 remains the selected Chromium integration behind the engine-neutral adapter. Stage 8 consolidated build, runtime, security, compatibility and performance verification has not yet been performed. No builds or tests have been run.
 
 ## Goals and constraints
 
@@ -41,7 +41,7 @@ The current JNI bootstrap exposes a version and core-name handshake. Kotlin vali
 
 ### Browser engine
 
-Cefrium 0.23.0 remains the currently pinned Chromium integration, not the architecture itself. Upstream 0.24.0 is now available and supersedes 0.23.0; review the security fixes, dependency graph, and paired plugin/SDK compatibility before explicitly approving an update. Keep the selected version behind an engine-neutral adapter. Chromium remains responsible for rendering and normal web-page execution; Rust does not replace the browser engine. Cefrium-specific types and lifecycle assumptions must not leak into browser-domain, profile, Rust-core, or UI code.
+Cefrium 0.24.0 is the pinned Chromium integration, not the architecture itself. The SDK and matching Gradle plugin are updated together to 0.24.0. Keep the selected version behind the engine-neutral adapter. Chromium remains responsible for rendering and normal web-page execution; Rust does not replace the browser engine. Cefrium-specific types and lifecycle assumptions must not leak into browser-domain, profile, Rust-core, or UI code.
 
 Cefrium is pre-1.0. Existing adapter assumptions require compile/runtime verification after the revised foundation is in place. Future engine changes require evaluation of capability, compatibility, performance, security, licensing, and maintenance.
 
@@ -83,7 +83,7 @@ Profiles are independent browser identities, not visual presets. Each normal pro
 
 Every Rust request must carry a profile identity and be authorized against Kotlin's profile registry. Rust must not infer a profile from the active tab or use a mutable global current-profile value. Profile deletion must stop/reject new work, cancel or finish owned operations according to policy, clear profile-owned Rust state, then remove browser/app storage. Cross-profile sharing is prohibited unless explicitly requested and documented.
 
-Private browsing is ephemeral and must not write persistent history, cookies, profile metadata, or Rust transfer metadata. Explicitly saved downloads may remain in the user-selected destination; temporary private transfer state is discarded when the private context ends. Existing private-context behavior must be re-audited against revised ownership.
+Private browsing is ephemeral and must not write persistent history, cookies, profile metadata, or Rust transfer metadata. Explicitly saved downloads may remain in the user-selected destination; temporary private transfer state is discarded when the private context ends. Private-context source ownership and persistence behavior have been audited; runtime isolation and process-death behavior remain Stage 8 verification.
 
 ## Tabs and split window
 
@@ -98,7 +98,6 @@ The user-facing setting is one shared **Download Acceleration** toggle under Set
 - Torrent: when enabled, raise bounded peer/connection and piece-transfer concurrency within safe engine/device limits. When disabled, use conservative/default concurrency.
 
 Do not hard-code aggressive concurrency. Choose defaults and upper bounds from measurements. Kotlin owns Android destination selection, notifications, SAF/MediaStore publication, and lifecycle. Rust owns regular HTTP transfer processing. Keep torrent behavior behind its own contract and do not duplicate piece scheduling in the HTTP downloader.
-
 Source integration status (2026-12-26): The native manager is connected to the existing download coordinator and list/actions for eligible GET requests. Kotlin retains destination consent, staging, profile/private lifecycle, records and publication; Rust performs the HTTP transfer. Normal single-stream checkpoints and segmented completed-batch checkpoints use atomic, profile/operation-scoped metadata with no cookies or authentication values. Segmented resume requests only missing ranges using the saved final URL, segment size and validator. Normal-profile native history is persisted in atomic per-record files on state transitions; private records/checkpoints remain memory-only. Native failures and unsupported Range behavior fall back to Cefrium while the original callback is available. This is source-only integration; builds, device behavior, performance, Android trust-store/proxy handling and process-death races remain unverified.
 
 ## Media
@@ -111,7 +110,7 @@ Tor is deferred and excluded from the current implementation pass at the user's 
 
 ## Repository reset policy
 
-The repository currently contains one Android application module (:app), Kotlin source, XML layouts, Cefrium 0.23.0, and libtorrent4j 2.1.0-39. Existing source includes browser shell/session integration, tabs, profiles, permissions, history/bookmarks, privacy controls, Cefrium downloads, torrent transfers, media-session integration, and split view. These are source-level implementations; final compilation/runtime verification was deferred.
+The repository contains one Android application module (:app), Kotlin source, XML layouts, Cefrium 0.24.0, Rust core/network/JNI crates, and libtorrent4j 2.1.0-39. Browser shell/session integration, tabs, profiles, permissions, history/bookmarks, privacy controls, native regular downloads, torrent transfers, media-session integration, and split view are implemented at source level. Bounded Stages 1–7 source audits are complete; final compilation/runtime verification remains Stage 8.
 
 The shared bridge decision is direct JNI, matching StreamPortal. The JNI layer exposes HTTP GET/HEAD response streaming, status/final-URL metadata, request-scoped Cookie and Range/If-Range inputs, operation cancellation, and deterministic handle close. The process-level Tokio runtime and reusable HTTP client are initialized only on the first native HTTP request. Eligible HTTP(S) GET browser downloads are connected through the coordinator; POST/non-GET requests and unsafe/native-failure cases remain on Cefrium. Android trust-store/proxy integration and Stage 8 cross-profile/runtime verification remain open.
 
