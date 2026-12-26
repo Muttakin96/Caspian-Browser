@@ -638,3 +638,11 @@ This is an approved policy, not an implemented feature. Current native workers s
 - Appearance palette, custom accent, home-button visibility and compact-toolbar settings are keyed by profile ID. Split-pane headers use each pane's profile; focusing a pane applies that profile's toolbar/customization to shared controls.
 - `BrowserMotion` centralizes short native-View entrance/dialog transitions, respects disabled system animations, and does not animate Chromium surfaces. Broader UI polish is not claimed complete.
 - No additional source-level defect was established in this bounded pass. Stage 8 must verify split navigation independence, pane focus, renderer recovery, orientation/activity recreation, split-pair restoration, private-mode transitions, cached-session recreation, and visual/touch behavior.
+
+
+## Stage 7 — Motion helper cleanup (2026-12-26, source-only)
+
+- Reviewed `BrowserMotion.kt`, all `MainActivity` call sites and the browser/tab-overview layouts. Current transitions are limited to native screen entrance, selected tab-card/header emphasis and dialogs; Chromium browser surfaces are not animated. The helper honors Android's disabled-animator setting and cancels prior view-property animation before starting a new entrance.
+- Found one redundant operation: `AlertDialog.Builder.showWithMotion()` called `show()` and then passed the already-shown dialog to `BrowserMotion.showDialog()`, which called `show()` again. Changed the extension to call `create()` and let the shared helper show the dialog exactly once.
+- No new animation framework, per-frame work, timers, or Chromium-surface transformations were added. Broader visual motion direction remains a UI-review item; actual timing/appearance and reduced-animation behavior remain Stage 8 runtime verification.
+- No build or test was run.
