@@ -136,6 +136,27 @@ internal class NativeHttpDownloadManager(
         return drained
     }
 
+    fun loadNormalCheckpoints(): List<NativeHttpCheckpoint> =
+        checkpointStore.loadAllNormal()
+
+    fun removeProfileCheckpoints(profileId: String) {
+        checkpointStore.removeProfile(profileId)
+    }
+
+    /** Removes a paused checkpoint only when no worker still owns this operation. */
+    fun discardPaused(
+        profileId: String,
+        operationId: String,
+        isPrivate: Boolean,
+        destination: File
+    ): Boolean {
+        if (controls.containsKey(operationId)) return false
+        checkpointStore.remove(profileId, operationId, isPrivate)
+        File(destination.absolutePath + ".part").delete()
+        destination.delete()
+        return true
+    }
+
     /** Cancels selected operations and confirms their native response handles have closed. */
     fun cancelAndAwait(
         profileId: String? = null,
