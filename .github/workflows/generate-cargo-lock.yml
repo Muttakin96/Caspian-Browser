@@ -1,0 +1,47 @@
+name: Generate Cargo.lock
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch to generate Cargo.lock on
+        required: true
+        default: main
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cargo-lock-${{ inputs.branch }}
+  cancel-in-progress: false
+
+jobs:
+  generate-lockfile:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ inputs.branch }}
+          fetch-depth: 0
+
+      - name: Install pinned Rust toolchain
+        run: |
+          rustup toolchain install 1.85.1 --profile minimal
+          rustup default 1.85.1
+
+      - name: Resolve and generate Cargo.lock
+        run: cargo generate-lockfile --manifest-path Cargo.toml
+
+      - name: Commit lockfile if changed
+        run: |
+          if git diff --quiet -- Cargo.lock && git ls-files --error-unmatch Cargo.lock >/dev/null 2>&1; then
+            echo "Cargo.lock is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Cargo.lock
+          git commit -m "build: generate Rust dependency lockfile"
+          git push origin "HEAD:${{ inputs.branch }}"
