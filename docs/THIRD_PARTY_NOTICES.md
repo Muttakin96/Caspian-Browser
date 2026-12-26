@@ -65,7 +65,19 @@ The upstream release source is pinned to libtorrent4j commit `da7d2403f06a0939bc
 | libsrtp | `ee1a77c9f9dc02c42bda9901038c500c5efe4cfa` (libdatachannel submodule) | BSD-style 3-clause license. | Its presence as a submodule does not by itself prove it is enabled in this Android build; confirm build flags and binary linkage. |
 | nlohmann/json | `55f93686c01528224f448c19128836e7df245f72` (libdatachannel submodule) | MIT. | Upstream README describes it as required for examples; do not attribute it as bundled in the app without build evidence. |
 
-The exact libtorrent4j release source also shows its Android build scripts configure Boost and OpenSSL and build the SWIG native library. OpenSSL 3.5.5's exact upstream tag contains the Apache-2.0 license text; Boost 1.90.0's exact upstream tag contains the Boost Software License 1.0 text. The libtorrent source tree pins libdatachannel as a submodule. The libdatachannel tree pins the listed nested submodules.
+**Pinned Android build-recipe trace (source-level, not binary inspection):**
+
+The exact 2.1.0-39 release source was inspected at commit `da7d2403f06a0939bc2c51a88e67a6c4a85512ef`:
+
+- `swig/android-build/Dockerfile` pins Android NDK r29, Boost 1.90.0 and OpenSSL 3.5.5. It builds OpenSSL separately for armeabi-v7a, arm64-v8a, x86 and x86_64 using Android API 28 Clang toolchains.
+- The per-ABI `b2-*.sh` scripts produce `libtorrent4j.so` for the corresponding ABI, then strip it and run `llvm-readelf -d`. The release scripts package the native output into the corresponding Android JAR artifact.
+- `swig/Jamfile` builds the JNI wrapper as a shared library, requests libtorrent as a static dependency, selects OpenSSL crypto and enables WebTorrent. It uses C++17.
+- At the pinned libtorrent revision, its `Jamfile` links `try_signal` statically and, with WebTorrent enabled, links libdatachannel statically into the shared wrapper.
+- At the pinned libdatachannel revision, its Boost.Build `Jamfile` disables media and WebSocket support, disables libnice, selects OpenSSL, and links static usrsctp and libjuice. Its build rules produce static `libusrsctp.a` and `libjuice-openssl.a`; plog is supplied through headers. This is stronger evidence than submodule presence alone and indicates the generic libdatachannel CMake defaults (including media/libsrtp) are not the build configuration used by this libtorrent4j recipe.
+
+These files establish the upstream build recipe and intended static-link relationships. They do **not** prove the exact object files or symbol set in Maven Central's published ABI binaries, nor independently verify the release was built from this exact source without modification. The exact release binaries still need extraction and ELF inspection (or a reproducible rebuild and comparison) before the final native component inventory can be closed. The `try_signal` source/license and libtorrent file-specific notices also need mapping to compiled files.
+
+OpenSSL 3.5.5's exact upstream tag contains the Apache-2.0 license text; Boost 1.90.0's exact upstream tag contains the Boost Software License 1.0 text. The libtorrent source tree pins libdatachannel as a submodule, and the libdatachannel tree pins the listed nested submodules.
 
 - OpenSSL 3.5.5 license: https://github.com/openssl/openssl/blob/openssl-3.5.5/LICENSE.txt
 - Boost 1.90.0 license: https://github.com/boostorg/boost/blob/boost-1.90.0/LICENSE_1_0.txt These source references establish dependency relationships and declared licenses, but they do not yet prove which optional components are linked into each published Android ABI binary.
