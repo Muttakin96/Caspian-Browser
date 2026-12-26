@@ -1,8 +1,8 @@
 # libtorrent4j 2.1.0-39 published Android ABI inspection
 
-Generated: 2026-12-26T18:27:01Z
+Generated: 2026-12-26T18:30:27Z
 Source: Maven Central exact-version ABI JARs.
-Workflow run: https://github.com/Muttakin96/Arcane-Browser/actions/runs/51989662924
+Workflow run: https://github.com/Muttakin96/Arcane-Browser/actions/runs/51990063327
 
 This report inspects the published JARs and ELF shared objects. Dynamic dependencies, build IDs, exported symbols and embedded strings are evidence, not a complete reconstruction of statically linked object files. A stripped binary may not retain enough information to prove every source file's inclusion.
 
@@ -237,13 +237,13 @@ Representative selected symbols:
    523: 002d496c    16 FUNC    GLOBAL DEFAULT   15 Java_org_libtorrent4j_swig_libtorrent_1jni_session_1error_1alert_1alert_1type_1get
 
 Selected embedded strings:
-Embedded string matches for boost/: 58
-Embedded string matches for openssl-3\\.5\\.5: 0
-Embedded string matches for libjuice/src: 13
-Embedded string matches for usrsctp/: 4
-Embedded string matches for libdatachannel: 23
-Embedded string matches for try_signal: 0
-Embedded string matches for srtp: 29
+Embedded string matches for boost/: 1
+Embedded string matches for openssl-3\.5\.5: 1
+Embedded string matches for libjuice/src: 1
+Embedded string matches for usrsctp/: 1
+Embedded string matches for libdatachannel: 1
+Embedded string matches for try_signal: 1
+Embedded string matches for srtp: 1
  KMACOpenSSL NIST SP 800-90A DRBG
 !"08N10libtorrent3dht11dht_trackerE
 (Lorg/libtorrent4j/swig/alert_notify_callback;)V
@@ -332,6 +332,7 @@ Embedded string matches for srtp: 29
 /home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/netinet/sctputil.c
 /home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/user_socket.c
 /home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/src/websocket_tracker_connection.cpp
+3.5.5
 ;N10libtorrent13crypto_pluginE
 AES for ARMv4, CRYPTOGAMS by <appro@openssl.org>
 Attempt to dereference null libtorrent::add_piece_flags_t
@@ -403,7 +404,6 @@ FNSt6__ndk110unique_ptrIN10libtorrent14disk_interfaceENS_14default_deleteIS2_EEE
 FNSt6__ndk110unique_ptrIN10libtorrent3dht21dht_storage_interfaceENS_14default_deleteIS3_EEEERKNS1_18settings_interfaceEE
 FvRKNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES7_RN10libtorrent13storage_errorEE
 GF(2^m) Multiplication for ARMv4/NEON, CRYPTOGAMS by <appro@openssl.org>
-GHASH for ARMv4/NEON, CRYPTOGAMS by <appro@openssl.org>
 ```
 
 ## arm64-v8a (libtorrent4j-android-arm64)
@@ -637,13 +637,13 @@ Representative selected symbols:
    521: 000000000052ed14     8 FUNC    GLOBAL DEFAULT   15 Java_org_libtorrent4j_swig_libtorrent_1jni_peer_1flags_1t_1to_1int
 
 Selected embedded strings:
-Embedded string matches for boost/: 58
-Embedded string matches for openssl-3\\.5\\.5: 0
-Embedded string matches for libjuice/src: 13
-Embedded string matches for usrsctp/: 4
-Embedded string matches for libdatachannel: 23
+Embedded string matches for boost/: 1
+Embedded string matches for openssl-3\.5\.5: 1
+Embedded string matches for libjuice/src: 1
+Embedded string matches for usrsctp/: 1
+Embedded string matches for libdatachannel: 1
 Embedded string matches for try_signal: 1
-Embedded string matches for srtp: 29
+Embedded string matches for srtp: 1
  KMACOpenSSL NIST SP 800-90A DRBG
 !"08N10libtorrent3dht11dht_trackerE
 (Lorg/libtorrent4j/swig/alert_notify_callback;)V
@@ -732,6 +732,7 @@ Embedded string matches for srtp: 29
 /home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/netinet/sctputil.c
 /home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/user_socket.c
 /home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/src/websocket_tracker_connection.cpp
+3.5.5
 Attempt to dereference null libtorrent::add_piece_flags_t
 Attempt to dereference null libtorrent::address
 Attempt to dereference null libtorrent::bdecode_node
@@ -803,7 +804,6 @@ GHASH for ARMv8, CRYPTOGAMS by <appro@openssl.org>
 Generating certificate (OpenSSL)
 Importing certificate from PEM file (OpenSSL): 
 Importing certificate from PEM string (OpenSSL)
-Initializing DTLS transport (OpenSSL)
 ```
 
 ## x86_64 (libtorrent4j-android-x86_64)
@@ -1037,13 +1037,13 @@ Representative selected symbols:
    522: 0000000000475400   557 FUNC    GLOBAL DEFAULT   15 Java_org_libtorrent4j_swig_libtorrent_1jni_read_1resume_1data_1ex_1_1SWIG_11
 
 Selected embedded strings:
-Embedded string matches for boost/: 58
-Embedded string matches for openssl-3\\.5\\.5: 0
-Embedded string matches for libjuice/src: 13
-Embedded string matches for usrsctp/: 4
-Embedded string matches for libdatachannel: 23
+Embedded string matches for boost/: 1
+Embedded string matches for openssl-3\.5\.5: 1
+Embedded string matches for libjuice/src: 1
+Embedded string matches for usrsctp/: 1
+Embedded string matches for libdatachannel: 1
 Embedded string matches for try_signal: 1
-Embedded string matches for srtp: 30
+Embedded string matches for srtp: 1
 !"08N10libtorrent3dht11dht_trackerE
 (Lorg/libtorrent4j/swig/alert_notify_callback;)V
 (Lorg/libtorrent4j/swig/list_files_listener;Ljava/lang/String;)Z
@@ -1131,6 +1131,7 @@ Embedded string matches for srtp: 30
 /home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/netinet/sctputil.c
 /home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/user_socket.c
 /home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/src/websocket_tracker_connection.cpp
+3.5.5
 AES for Intel AES-NI, CRYPTOGAMS by <appro@openssl.org>
 AES for x86_64, CRYPTOGAMS by <appro@openssl.org>
 AES-NI GCM module for x86_64, CRYPTOGAMS by <appro@openssl.org>
@@ -1203,5 +1204,4 @@ ENGINESDIR: "/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openss
 FNSt6__ndk110shared_ptrIN10libtorrent14torrent_pluginEEERKNS1_14torrent_handleENS1_13client_data_tEE
 FNSt6__ndk110unique_ptrIN10libtorrent14disk_interfaceENS_14default_deleteIS2_EEEERN5boost4asio10io_contextERKNS1_18settings_interfaceERNS1_8countersEE
 FNSt6__ndk110unique_ptrIN10libtorrent3dht21dht_storage_interfaceENS_14default_deleteIS3_EEEERKNS1_18settings_interfaceEE
-FvRKNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES7_RN10libtorrent13storage_errorEE
 ```
