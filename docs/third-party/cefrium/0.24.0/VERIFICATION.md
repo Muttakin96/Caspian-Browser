@@ -5,4 +5,4 @@
 - Detached signature: verified by GnuPG.
 - Exact upstream NOTICE, SPDX SBOM, signed checksum manifest and detached signature are retained in this directory.
 - SDK AAR checksum verification is tracked separately in docs/reports/cefrium-0.24.0-verification.md.
-- Workflow run: https://github.com/Muttakin96/Arcane-Browser/actions/runs/51989224469
+- Workflow run: https://github.com/Muttakin96/Arcane-Browser/actions/runs/51989297458
