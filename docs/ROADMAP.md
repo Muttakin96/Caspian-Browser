@@ -8,7 +8,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 ## Stage 0 — Foundation and architecture
 
-**Status: Android/Kotlin/Rust boundaries and bounded source audits for Stages 1–7 are documented; the Gradle 9.7.1 wrapper and Cargo.lock are committed; exact Cefrium release artifacts, complete dependency/license inventory, reproducible CI closure, and Stage 8 verification remain open**
+**Status: Android/Kotlin/Rust boundaries and bounded source audits for Stages 1–7 are documented; the Gradle 9.7.1 wrapper and Cargo.lock are committed; Cefrium release assets/signature/AAR checksum are verified (the signed SBOM needs correction), complete dependency/license inventory, reproducible CI closure, codec patent clearance, and Stage 8 verification remain open**
 
 ### Original project foundation
 - [x] Establish project identity, private repository, and documentation baseline.
@@ -46,7 +46,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Commit Cargo.lock and wire it into Gradle native-task input tracking; the workflow performs dependency resolution only and is not a build/test.
 - [ ] Complete the remaining reproducible build/CI setup and full resolved dependency/license audit; exact Cefrium release NOTICE/SBOM retrieval remains a distribution blocker.
 
-**Exit criteria:** The original Android project baseline and product requirements remain documented; Kotlin/Rust/engine boundaries and bounded Stages 1–7 source audits are explicit. The wrapper and Cargo lockfile inputs are committed, and Gradle now rejects an unpinned cargo-ndk version before native compilation. Reproducible CI execution, resolved dependency/license inventory, and exact Cefrium release artifacts remain open prerequisites; Stage 8 verifies build/runtime behavior.
+**Exit criteria:** The original Android project baseline and product requirements remain documented; Kotlin/Rust/engine boundaries and bounded Stages 1–7 source audits are explicit. The wrapper and Cargo lockfile inputs are committed, and Gradle now rejects an unpinned cargo-ndk version before native compilation. Reproducible CI execution and resolved dependency/license inventory remain open prerequisites; Cefrium's signed release files are retained, but its SPDX SBOM has dangling references and omits bundled component records. Stage 8 verifies build/runtime behavior.
 
 ## Stage 1 — Browser architecture and application shell
 
@@ -382,10 +382,10 @@ The direct dependency manifests and existing notices were reconciled. `docs/THIR
 The inventory must not be marked complete yet. Open evidence includes:
 
 - Resolved Gradle release runtime graph and its transitive license/notice data.
-- Full Cargo.lock transitive license report, including missing/ambiguous metadata.
-- Exact native components and notices actually bundled in libtorrent4j 2.1.0-39 Android artifacts (release notes identify libtorrent, OpenSSL 3.5.5, Boost 1.90.0 and libdatachannel).
-- Exact Cefrium 0.24.0 NOTICE, SPDX SBOM, signed checksum manifest and verified signature.
-- Separate H.264/AAC codec patent/distribution review.
+- Exact license-file retention and full expression review for the target-filtered Cargo.lock package set; the metadata report is generated and uncommon expressions have targeted upstream review.
+- Correlate the inspected libtorrent4j 2.1.0-39 ABI ELF symbols/source paths with all configured static components and notices; binary hashes, architectures, build IDs and dynamic dependencies are recorded.
+- Correct the Cefrium 0.24.0 SPDX SBOM's unresolved IDs and component-coverage limitation; the exact NOTICE, SBOM, signed checksum manifest, signature and SDK AAR checksum are verified and retained.
+- Written H.264/AAC patent clearance for the standard SDK; public-source research is complete but does not establish Arcane's legal coverage.
 
 No Gradle dependency-resolution task, wrapper invocation, build, Rust compilation or test was run. Stage 8 build/test restrictions remain unchanged.
 
@@ -396,7 +396,7 @@ The libtorrent4j 2.1.0-39 source revision and nested source references have been
 
 The source licenses identify MPL-2.0 for libdatachannel and libjuice, BSD-style terms for libtorrent and usrsctp, MIT for plog and nlohmann/json, and BSD-style terms for libsrtp. OpenSSL 3.5.5 and Boost 1.90.0 are recorded from the exact release changelog.
 
-This is a source-level dependency trace, not proof of each component's inclusion in the published Android ABI binaries. Exact binary linkage, optional feature flags, file-specific libtorrent notices and MPL corresponding-source delivery remain open. Do not close the native inventory until those are verified.
+The pinned source recipe establishes the intended static-link relationships and disabled media/WebSocket/libnice features. The exact published ABI JARs have since been downloaded and their ELF metadata inspected; only Android system libraries appear as dynamic dependencies. Source-path strings corroborate Boost, OpenSSL 3.5.5, libjuice and usrsctp in the binaries. This still does not prove every object file or all MPL-covered component boundaries; correlate the full symbol tables and verify corresponding-source delivery before closing native compliance.
 
 
 ## Stage 0 Cargo transitive license metadata workflow — 2026-12-26
@@ -410,7 +410,7 @@ This is metadata extraction only; it does not compile or test Rust or Android co
 
 - Updated `.github/workflows/cargo-license-inventory.yml` to run locked Cargo metadata separately for `aarch64-linux-android`, `armv7-linux-androideabi`, and `x86_64-linux-android`.
 - Successful workflow run `51981859364` generated and committed `docs/reports/cargo-dependency-licenses.md`: arm64-v8a 118 packages, armeabi-v7a 118, x86_64 119; zero packages missing both license expression and license-file metadata for each target.
-- This closes the target-specific Cargo metadata-generation step only. It does not validate SPDX expressions or license texts, prove final binary linkage, cover Gradle/native third-party binaries, or establish legal compliance. Gradle runtime inventory, libtorrent4j binary/source obligations, Cefrium release artifacts and codec review remain open.
+- This closes the target-specific Cargo metadata-generation step only. It does not validate all SPDX expressions or license texts, prove final Rust linkage, cover Gradle/native third-party binaries, or establish legal compliance. Targeted reviews of uncommon expressions are documented; exact archive license retention and Gradle runtime inventory remain open. Libtorrent ABI binaries and Cefrium release assets are now inspected/verified, but native object/source correlation, the Cefrium SBOM defect and codec patent clearance remain open.
 - Metadata-only workflow; no Gradle task, build, Rust compilation or test was run. Stage 8 restrictions remain unchanged.
 
 
@@ -423,4 +423,15 @@ Reviewed the five slash-form labels in the target-filtered Cargo report. Upstrea
 
 Inspected the exact libtorrent4j 2.1.0-39 release source and pinned libtorrent/libdatachannel build files. The Android Dockerfile pins NDK r29, Boost 1.90.0 and OpenSSL 3.5.5; per-ABI scripts build `libtorrent4j.so` for armv7, arm64 and x86_64 (the source Dockerfile also prepares x86 OpenSSL). The wrapper Jamfile requests static libtorrent, OpenSSL crypto and WebTorrent; libtorrent's Jamfile requests static try_signal and libdatachannel; libdatachannel's Boost.Build Jamfile disables media/WebSocket/libnice, uses OpenSSL, and links static usrsctp and libjuice. The detailed evidence is in `docs/THIRD_PARTY_NOTICES.md`.
 
-This narrows the native dependency set substantially and distinguishes the actual Boost.Build recipe from generic CMake defaults (in particular, the recipe disables media, so do not assume libsrtp is included). It still does not establish the exact contents of the published Maven ABI binaries or map all file-specific notices to compiled objects. Extract/inspect those binaries or perform a reproducible rebuild before closing native compliance. The try_signal license/source and libtorrent file-specific notices remain open. No build or test was run.
+This narrows the native dependency set substantially and distinguishes the actual Boost.Build recipe from generic CMake defaults (in particular, the recipe disables media, so do not assume libsrtp is included). Later Stage 0 follow-up verified the exact try_signal submodule pin/license and mapped libtorrent file-specific notices to the configured Android source lists. The published ABI binaries have since been inspected; exact object-level correlation and MPL corresponding-source delivery remain open. No build or test was run.
+
+
+## Stage 0 artifact verification and compliance follow-up — 2026-12-27
+
+- Added `.github/workflows/verify-third-party-release-artifacts.yml`. The workflow is metadata/artifact inspection only: it downloads official release artifacts, verifies signatures/checksums, extracts published native ABI libraries and inspects ELF metadata/symbols. It does not invoke Gradle, compile Rust, build Android, or run tests.
+- Cefrium 0.24.0: the exact upstream NOTICE, SPDX SBOM, SHA256SUMS and detached signature were retrieved from Codeberg and retained unchanged under `docs/third-party/cefrium/0.24.0/`. GnuPG verified the signature against primary fingerprint `2A84 0ED0 0DE6 69F4 219B 8B33 02A7 9E3B 8215 1695`. The standard SDK AAR downloaded from the official release endpoint matches the signed SHA-256 manifest.
+- The Cefrium SPDX file is not a complete bundled-component SBOM: it contains one Chromium package record, zero file records and explicitly says bundled third-party components are omitted because their versions are unknown and are instead listed in the NOTICE. The NOTICE contains 327 license-notice sections. The SPDX file also references undefined ID `SPDXRef-Package-Chromium` in both `documentDescribes` and a `CONTAINS` relationship; the declared package ID is `SPDXRef-Package-chromium-engine`. Preserve the signed file unchanged and request a corrected SBOM from upstream. The exact structural review is recorded in `docs/reports/cefrium-0.24.0-spdx-review.md`.
+- libtorrent4j 2.1.0-39: the published Maven Central ABI JARs for armeabi-v7a, arm64-v8a and x86_64 were downloaded and their native ELF files inspected. All are the expected architecture, are not stripped, and dynamically depend only on `libdl.so`, `libm.so` and `libc.so`. SHA-256 values and build IDs are recorded in `docs/reports/libtorrent4j-2.1.0-39-abi-inspection.md`. Embedded source-path strings include Boost.Asio/Beast/JSON, OpenSSL 3.5.5, libjuice and usrsctp source trees. This corroborates the pinned upstream static build recipe but does not prove every object-file inclusion or the precise boundaries of all MPL-covered components.
+- Cargo metadata expression review has been extended beyond the five slash-form labels to Unicode-3.0, ring's Apache-2.0 AND ISC, CDLA-Permissive-2.0, and multi-option Zlib/MIT/Apache expressions. The targeted findings and exact notice implications are in `docs/THIRD_PARTY_NOTICES.md`. Full exact crate-archive license retention/review remains open.
+- H.264/AAC research is documented. The standard Cefrium SDK still requires written patent-clearance confirmation for Arcane's intended territories and distribution model; no codec variant change was made.
+- No Gradle dependency resolution, Gradle wrapper invocation, build, Rust compilation or tests were run. Stage 8 remains deferred.
