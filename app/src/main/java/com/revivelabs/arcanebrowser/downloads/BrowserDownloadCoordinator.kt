@@ -113,7 +113,10 @@ class BrowserDownloadCoordinator internal constructor(
         privateSubscription = null
         nativeTransfers.values.filter { it.isPrivate }.toList().forEach { transfer ->
             transfer.request?.takeIf { transfer.callbackPending }?.cancel()
-            fileStore.discard(transfer.stagingPath)
+            val isPublishing = synchronized(publishingPaths) {
+                transfer.stagingPath in publishingPaths
+            }
+            if (!isPublishing) fileStore.discard(transfer.stagingPath)
             nativeRecords.remove(transfer.operationId)
             nativeTransfers.remove(transfer.operationId)
             nativeNames.remove(transfer.operationId)
