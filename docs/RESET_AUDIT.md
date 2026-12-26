@@ -693,7 +693,7 @@ These are source-level findings, not runtime or security certification. No build
 5. Resolve the Gradle dependency graph, add dependency locking and verification metadata, and inventory the resolved runtime/native licenses during the permitted Stage 8 verification. Keep H.264/AAC patent clearance distinct from open-source license attribution.
 6. After Stages 0–7 implementation is complete, perform the consolidated Stage 8 build, ABI, runtime, security, compatibility, and performance verification. Do not run builds or tests before then.
 
-**Stop condition for this source-only pass:** The architecture and bounded source-audit records are reconciled. The remaining items require upstream release artifacts, a deliberate toolchain/maintenance decision, dependency resolution, or Stage 8 verification; no additional source change is justified without that evidence. No build or test was run for this checkpoint.
+**Stop condition for this source-only pass:** The architecture and bounded source-audit records are reconciled. The remaining items require upstream correction/rights confirmation, legal review, Gradle dependency resolution, or Stage 8 verification; no additional source change is justified without that evidence. No build or test was run for this checkpoint.
 
 
 ## Stage 0 Cargo lockfile closure — 2026-12-26
@@ -716,7 +716,7 @@ These are source-level findings, not runtime or security certification. No build
 
 - The official Cefrium releases page confirms 0.24.0 is the current release, identifies Chromium 158.0.8127.108, and states that each release publishes a version-specific SPDX SBOM, NOTICE and signed SHA-256 manifest. The official verification guide identifies the signature fingerprint as `2A84 0ED0 0DE6 69F4 219B 8B33 02A7 9E3B 8215 1695`.
 - The exact required files are `cefrium-sdk-0.24.0-NOTICE.txt`, `cefrium-sdk-0.24.0.spdx.json`, `SHA256SUMS-0.24.0`, and `SHA256SUMS-0.24.0.asc`.
-- Direct retrieval of each Codeberg release asset was attempted again, but the retrieval channel returned inaccessible/internal errors. No file contents, signature, or artifact checksum are claimed as verified. Keep this as a distribution blocker; do not synthesize substitutes.
+- At this 2026-12-26 checkpoint, direct retrieval of each Codeberg release asset returned inaccessible/internal errors; no file contents, signature or checksum were then verified. This retrieval limitation was superseded on 2026-12-27 when the official files were downloaded, signature-verified and retained unchanged. The later finding is that the signed SPDX file itself is defective/incomplete; see the 2026-12-27 artifact verification checkpoint. Do not synthesize substitute upstream files.
 - Official references: https://cefrium.com/releases/ and https://cefrium.com/verify/.
 
 
@@ -740,7 +740,7 @@ Direct dependencies now documented in `docs/THIRD_PARTY_NOTICES.md`:
 - Rust direct crates: Reqwest 0.12.24 (MIT OR Apache-2.0), Tokio 1.48.0 (MIT), bytes 1.10.1 (MIT), JNI 0.21.1 (MIT OR Apache-2.0).
 - Cefrium SDK and matching Gradle plugin 0.24.0 — LGPL-3.0-or-later; embedded CEF/Chromium and bundled third-party components carry additional notices.
 
-Important unresolved issue: libtorrent4j 2.1.0-39 release notes identify native components including libtorrent, OpenSSL 3.5.5, Boost 1.90.0 and libdatachannel. The Java/SWIG wrapper's MIT metadata is not sufficient to establish the native binaries' complete license/notice obligations. This needs exact release artifact/source review.
+Important unresolved issue: libtorrent4j 2.1.0-39 release notes identify native components including libtorrent, OpenSSL 3.5.5, Boost 1.90.0 and libdatachannel. The Java/SWIG wrapper's MIT metadata is not sufficient to establish the native binaries' complete license/notice obligations. The exact ABI JARs have since been inspected and their symbol tables corroborate the core static components; exact object-level boundaries and MPL corresponding-source distribution remain open.
 
 The Gradle dependency graph has not been resolved. Cargo.lock, target-filtered Cargo metadata, and an exact license-file archive for all 119 Android-target registry packages are committed (210 files, zero packages missing a license/notice file). Manual review of all license terms/selected alternatives and the Gradle runtime graph remains open. Cefrium release assets/signature/AAR checksum are verified, but its SPDX SBOM has dangling IDs and omits the bundled component records. Codec patent research is complete; legal clearance remains unresolved. No Gradle task, wrapper invocation, build, Rust compilation or test was run; no Stage 8 restriction changed.
 
@@ -757,7 +757,7 @@ Pinned evidence:
 
 Verified upstream license files: libtorrent BSD-style license bundle (including additional file-specific notices); libdatachannel and libjuice MPL-2.0; usrsctp BSD-style; plog MIT; libsrtp BSD-style; nlohmann/json MIT. OpenSSL 3.x uses Apache-2.0; Boost uses Boost Software License 1.0.
 
-Open items: establish which optional components are linked into each published Android ABI artifact; inspect actual build feature flags; map libtorrent's additional bundled notices to compiled files; verify corresponding-source availability/instructions for any MPL-covered executable components. Do not infer binary inclusion solely from submodule presence.
+Open items after the 2026-12-27 published ABI inspection: exact object-level correlation for every source-list file; final confirmation of optional component boundaries; and a recipient-facing corresponding-source delivery mechanism for MPL-covered libdatachannel/libjuice components. The inspected symbols and pinned build recipe corroborate the core static components, but do not infer every object inclusion solely from submodule presence.
 
 No build, compile, Gradle dependency resolution or test was run.
 
