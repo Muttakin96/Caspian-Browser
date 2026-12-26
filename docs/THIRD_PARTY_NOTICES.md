@@ -152,6 +152,24 @@ Public patent-pool materials establish a material licensing risk that must be re
 
 **Implementation choice remains open:** retain `cefrium-sdk` only if the applicable H.264/AAC patent rights are confirmed for the intended release. Otherwise evaluate switching the paired SDK dependency to `cefrium-sdk-libre` and verify the resulting media compatibility impact. Do not change the dependency variant without an explicit project decision. The libre variant reduces exposure to these two codec families but should not be described as a blanket patent-clearance guarantee.
 
+## Rust target-filtered license-expression follow-up
+
+The Android-targeted Cargo report includes several less-common expressions. The following package-specific meanings and notice implications have been checked against upstream package documentation/source:
+
+| Locked package(s) | Declared expression | Review finding / notice action |
+|---|---|---|
+| `unicode-ident 1.0.27` | `(MIT OR Apache-2.0) AND Unicode-3.0` | The Unicode Character Database-derived tables are governed by Unicode License v3; other crate intellectual property is available under MIT or Apache-2.0. Generated files derived from the database require compliance with both parts. Preserve `LICENSE-UNICODE` and the chosen MIT/Apache notice. |
+| ICU4X packages at `2.1.1` in the Cargo report | `Unicode-3.0` | ICU4X publishes the Unicode License v3 and identifies portions adapted from ICU4C/ICU4J, including IBM attribution. Preserve the exact Unicode license and accompanying adaptation notice from the locked crate archives. |
+| `ring 0.17.14` | `Apache-2.0 AND ISC` | The package documents ISC for new code and Apache-2.0 for BoringSSL-derived portions; it also includes separate third-party once_cell license files. Preserve the package's complete `LICENSE`, `LICENSE-other-bits`, `LICENSE-BoringSSL`, and applicable once_cell license files rather than reducing this to one generic notice. |
+| `webpki-roots 1.0.12` | `CDLA-Permissive-2.0` | The package contains Mozilla CA root data derived from CCADB and points to the CCADB Data Usage Terms. Preserve the exact CDLA-Permissive-2.0 agreement text distributed with the crate. |
+| `lru-slab 0.1.3` | `MIT OR Apache-2.0 OR Zlib` | Upstream declares three alternative licenses; retain the selected license text/notice. |
+| `memchr 2.8.4` | `Unlicense OR MIT` | Upstream confirms either the Unlicense or MIT; retain the selected license text/notice. |
+| `tinyvec 1.13.3` | `Zlib OR Apache-2.0 OR MIT` | Upstream declares three alternatives; retain the selected license text/notice. |
+
+References: unicode-ident 1.0.27 (https://docs.rs/crate/unicode-ident/1.0.27 and https://github.com/dtolnay/unicode-ident); ICU4X license (https://github.com/unicode-org/icu4x/blob/main/LICENSE); ring 0.17.14 (https://docs.rs/crate/ring/0.17.14/source/LICENSE and https://docs.rs/crate/ring/0.17.14/source/Cargo.toml.orig); webpki-roots 1.0.12 (https://crates.io/crates/webpki-roots/1.0.12); lru-slab 0.1.3 (https://docs.rs/crate/lru-slab/0.1.3); memchr 2.8.4 (https://crates.io/crates/memchr/2.8.4); tinyvec 1.13.3 (https://crates.io/crates/tinyvec/1.13.3).
+
+This is a targeted review of the less-common expressions in the generated Android-targeted report. It is not a complete manual review of every locked crate archive, does not establish which crates are linked into the final JNI library, and does not replace retaining the exact license files from the locked archives.
+
 ## Inventory status
 
 The sections above identify current direct dependencies and known upstream components. They do not constitute a complete resolved dependency inventory. The following evidence is still required:
