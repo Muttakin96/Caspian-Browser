@@ -316,12 +316,18 @@ class BrowserDownloadCoordinator internal constructor(
                         true, true
                     )
                 } else if (
-                    transfer.callbackPending &&
                     completed.mimeType?.equals("text/html", true) == true &&
                     !transfer.mimeType.equals("text/html", true)
                 ) {
                     File(transfer.stagingPath).delete()
-                    fallbackToCefrium(transfer)
+                    if (transfer.callbackPending) {
+                        fallbackToCefrium(transfer)
+                    } else {
+                        putNativeRecord(
+                            transfer, "INTERRUPTED", 0L, completed.totalBytes,
+                            false, false
+                        )
+                    }
                 } else {
                     if (transfer.callbackPending) {
                         transfer.request?.cancel()
