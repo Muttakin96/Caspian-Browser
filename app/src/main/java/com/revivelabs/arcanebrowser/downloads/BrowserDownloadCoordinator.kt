@@ -464,7 +464,9 @@ class BrowserDownloadCoordinator internal constructor(
     }
 
     private fun restoreNativeCheckpoints() {
-        nativeDownloads.loadNormalCheckpoints().forEach { checkpoint ->
+        val checkpoints = nativeDownloads.loadNormalCheckpoints()
+        fileStore.cleanupOrphanedPartialFiles(checkpoints.mapTo(mutableSetOf()) { it.stagingPath })
+        checkpoints.forEach { checkpoint ->
             val stagingPath = checkpoint.stagingPath.removeSuffix(PART_SUFFIX)
             val finalFile = File(stagingPath)
             if (finalFile.isFile) {
