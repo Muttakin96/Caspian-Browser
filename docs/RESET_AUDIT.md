@@ -726,3 +726,20 @@ These are source-level findings, not runtime or security certification. No build
 - `buildRustAndroid` depends on this check, so every Gradle path that builds the native JNI library checks the executable actually resolved from PATH before invoking it.
 - README installation remains pinned with `cargo install cargo-ndk --version 3.5.4 --locked` and now documents the expected version output.
 - This is source-level enforcement only. No Gradle task, wrapper invocation, Android build, Rust compilation, or test was run. Actual enforcement execution remains Stage 8.
+
+
+## Stage 0 — Direct dependency license inventory checkpoint (2026-12-26)
+
+Inspected the current root/workspace Cargo manifests, Cargo.lock, Gradle version catalog, app dependency declarations, settings repositories and existing third-party notices.
+
+Direct dependencies now documented in `docs/THIRD_PARTY_NOTICES.md`:
+
+- AndroidX AppCompat 1.7.0, MediaRouter 1.7.0, Core 1.16.0 and Browser 1.8.0 — Apache-2.0.
+- Android Gradle Plugin 9.4.0 (build-time only) — Apache-2.0.
+- libtorrent4j 2.1.0-39 and declared Android ABI artifacts — MIT at the wrapper/artifact metadata level.
+- Rust direct crates: Reqwest 0.12.24 (MIT OR Apache-2.0), Tokio 1.48.0 (MIT), bytes 1.10.1 (MIT), JNI 0.21.1 (MIT OR Apache-2.0).
+- Cefrium SDK and matching Gradle plugin 0.24.0 — LGPL-3.0-or-later; embedded CEF/Chromium and bundled third-party components carry additional notices.
+
+Important unresolved issue: libtorrent4j 2.1.0-39 release notes identify native components including libtorrent, OpenSSL 3.5.5, Boost 1.90.0 and libdatachannel. The Java/SWIG wrapper's MIT metadata is not sufficient to establish the native binaries' complete license/notice obligations. This needs exact release artifact/source review.
+
+The Gradle dependency graph has not been resolved. Cargo.lock is committed, but no full transitive Cargo license report has been generated. Exact Cefrium release artifacts remain unavailable/unverified. Codec patent/distribution review remains separate. No Gradle task, wrapper invocation, build, Rust compilation or test was run; no Stage 8 restriction changed.
