@@ -618,3 +618,10 @@ This is an approved policy, not an implemented feature. Current native workers s
 - On ordinary segmented batch failure, the worker retains the last AtomicFile checkpoint and preallocated staging file. Only previously forced and checkpointed ranges count as complete; partially written or uncheckpointed ranges are requested again in full.
 - Explicit cancellation, unsafe range responses, invalid checkpoint metadata and failed staging validation still remove the partial state. The coordinator receives durable progress rather than transient bytes after a failed attempt.
 - No build or test was run. Stage 8 must exercise failures before/during/after checkpoint writes, process death, disk-full conditions, repeated Resume and cancellation races.
+
+
+## Stage 6 — Media ownership scope (2026-12-26, source-only)
+
+- The current engine adapter explicitly enables Cefrium media-session support (`browser.setMediaSessionEnabled(true)`). Browser HTML5 audio/video playback remains owned by Chromium/Cefrium; there is no app-owned second player or custom stream-extraction path.
+- The current Rust workspace contains `arcane-core`, `arcane-net` and `arcane-jni`; there is no media/playlist crate. A Rust manifest/playlist parser is not currently required by an implemented Arcane feature, so adding one now would be unused scope. Revisit only if an approved custom playlist/manifest feature requires processing outside Chromium.
+- Source ownership is therefore complete for current media behavior. Android media-session behavior and playback compatibility remain Stage 8 runtime verification.
