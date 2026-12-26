@@ -51,9 +51,9 @@ jobs:
           }
 
           with open("cargo-dependency-licenses.md", "w", encoding="utf-8") as out:
-              out.write("# Resolved Rust Android dependency license inventory\\n\\n")
+              out.write("# Resolved Rust Android dependency license inventory\n\n")
               out.write("Generated from cargo metadata --locked --format-version 1 --filter-platform. ")
-              out.write("Metadata extraction only; no compilation or tests are performed.\\n\\n")
+              out.write("Metadata extraction only; no compilation or tests are performed.\n\n")
 
               for target, filename in targets.items():
                   with open(filename, encoding="utf-8") as f:
@@ -75,27 +75,27 @@ jobs:
                       if not license_expr and not license_file:
                           missing.append(f'{package["name"]} {package["version"]}')
 
-                  out.write(f"## {target}\\n\\n")
-                  out.write(f"- Registry packages: **{len(packages)}**\\n")
-                  out.write(f"- Packages missing both license expression and license_file metadata: **{len(missing)}**\\n\\n")
+                  out.write(f"## {target}\n\n")
+                  out.write(f"- Registry packages: **{len(packages)}**\n")
+                  out.write(f"- Packages missing both license expression and license_file metadata: **{len(missing)}**\n\n")
 
                   for license_expr in sorted(groups, key=str.lower):
-                      out.write(f"### {license_expr}\\n\\n")
+                      out.write(f"### {license_expr}\n\n")
                       for item in groups[license_expr]:
-                          out.write(f"- {item}\\n")
-                      out.write("\\n")
+                          out.write(f"- {item}\n")
+                      out.write("\n")
 
                   if missing:
-                      out.write("### Review required: missing license metadata\\n\\n")
+                      out.write("### Review required: missing license metadata\n\n")
                       for item in missing:
-                          out.write(f"- {item}\\n")
-                      out.write("\\n")
+                          out.write(f"- {item}\n")
+                      out.write("\n")
 
-              out.write("## Scope limitations\\n\\n")
-              out.write("- Target filtering narrows the resolved package graph for each Android ABI; it does not prove that every listed crate is linked into the final shared library.\\n")
-              out.write("- Cargo package metadata reports declared license expressions; it does not validate SPDX syntax or reproduce full license texts.\\n")
-              out.write("- Review license files and notices for all packages before distribution.\\n")
-              out.write("- This inventory covers Cargo registry packages only, not Android/Gradle or third-party native binaries such as libtorrent4j.\\n")
+              out.write("## Scope limitations\n\n")
+              out.write("- Target filtering narrows the resolved package graph for each Android ABI; it does not prove that every listed crate is linked into the final shared library.\n")
+              out.write("- Cargo package metadata reports declared license expressions; it does not validate SPDX syntax or reproduce full license texts.\n")
+              out.write("- Review license files and notices for all packages before distribution.\n")
+              out.write("- This inventory covers Cargo registry packages only, not Android/Gradle or third-party native binaries such as libtorrent4j.\n")
           PY
 
       - name: Commit generated inventory
