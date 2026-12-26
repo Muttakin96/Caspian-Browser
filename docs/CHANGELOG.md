@@ -1,3 +1,10 @@
+# Changelog
+
+## 2026-12-26 — Stage 0 reproducibility preparation
+
+- Added a manually dispatched GitHub Actions workflow that generates and commits `Cargo.lock` using the Rust 1.85.1 toolchain. It performs dependency resolution only; it does not build or test the project. The Gradle native task must declare the lockfile as an input after the generated lockfile is committed.
+- Updated third-party notices to identify Cefrium 0.24.0 and its exact release artifact names. The NOTICE, SPDX SBOM, checksum manifest and detached signature remain unverified and are still distribution blockers.
+
 ## 2026-12-26 — Cefrium 0.24.0 security-maintenance update
 
 - Updated the `cefrium-sdk` dependency and `com.cefrium` Gradle plugin together from 0.23.0 to 0.24.0.
