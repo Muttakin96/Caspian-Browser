@@ -97,8 +97,7 @@
 
 - Updated the `cefrium-sdk` dependency and `com.cefrium` Gradle plugin together from 0.23.0 to 0.24.0.
 - Kept the existing engine-neutral adapter and did not adopt the new extension or isolated-world APIs.
-- Reviewed the official 0.24.0 release notes: no breaking changes were listed for the existing public APIs used by the audited adapter. The published dependency inventory lists Guava 33.7.2-jre; the plugin enforces a minimum of 31, and the app has no direct Guava declaration.
-- The resolved Gradle graph, artifact resolution/integrity, adapter compilation and package-size impact remain Stage 8 verification items. No build or test was run.
+- Reviewed the official 0.24.0 release notes: no breaking changes were listed for the existing public APIs used by the audited adapter. The published dependency inventory lists Guava 33.7.2-jre; the plugin enforces a minimum of 31, and the app has no direct Guava declaration.- The resolved Gradle graph, artifact resolution/integrity, adapter compilation and package-size impact remain Stage 8 verification items. No build or test was run.
 
 # Changelog
 
@@ -198,7 +197,6 @@
 - This is request plumbing only; safe segment planning, validator comparison, concurrent transfer, assembly, fallback and resume remain unimplemented. No builds or tests were run.
 
 ## 2026-12-26 — Explicit profile-cookie redirect resolution
-
 - Added a worker-thread Kotlin request helper that follows at most ten HTTP redirects without relying on Reqwest automatic redirects.
 - Each redirect response is closed before the next request; each destination URL is validated as credential-free HTTP(S) and obtains a fresh cookie header from the originating profile provider.
 - Cookie lookup has a bounded callback wait; late callback results are discarded after timeout/interruption. The helper is not yet connected to the download coordinator, and cancellation during lookup remains pending.
@@ -297,8 +295,7 @@
 ## 2026-12-26 — SAF publication failure handling
 
 - SAF publication now opens the CreateDocument URI with truncating write mode so a retry replaces rather than appends to any prior partial content.
-- If copying fails, the publisher attempts to truncate the newly created document but does not delete it. The complete app-owned staging file and remembered destination remain available for a later retry.
-- Completed Cefrium download display-name metadata is intentionally retained after destination URI cleanup because the Downloads list still needs it.
+- If copying fails, the publisher attempts to truncate the newly created document but does not delete it. The complete app-owned staging file and remembered destination remain available for a later retry.- Completed Cefrium download display-name metadata is intentionally retained after destination URI cleanup because the Downloads list still needs it.
 - Provider-specific truncate behavior remains a Stage 8 verification item. No build or test was run.
 
 
@@ -351,3 +348,11 @@
 - Added `.github/workflows/cargo-license-inventory.yml`.
 - The workflow runs `cargo metadata --locked --format-version 1` using the pinned Rust 1.85.1 toolchain and commits the generated Markdown license-expression inventory to `docs/reports/cargo-dependency-licenses.md`. The first metadata pass resolved 157 registry packages with zero packages missing both `license` and `license_file` metadata. The initial artifact upload failed because the repository's Actions storage quota was exhausted; the workflow was changed to commit the report instead, and the corrected run succeeded.
 - The workflow does not run Cargo build, check, test, Gradle, NDK or Android compilation tasks. It reports declared Cargo license metadata only; license-text review and SPDX validation remain manual follow-up.
+
+## 2026-12-27 — Cefrium SBOM disposition and Stage 0 blocker correction
+
+- Sent the previously reviewed inquiry to `cefrium@proton.me`, asking about the undefined SPDX package references, intentionally omitted third-party package records, availability of a corrected signed artifact, and the authoritative relationship between the signed release and the separate 310-component inventory.
+- Recorded the decision in `docs/reports/cefrium-0.24.0-spdx-review.md`: keep the authentic upstream artifacts unchanged; track the defective/incomplete SBOM as a supply-chain documentation risk, not a development-entry blocker. Arcane work does not wait for Cefrium's reply.
+- Updated the roadmap and third-party notices accordingly. During Stage 8, generate and validate Arcane's own SBOM from the resolved Gradle graph and actual native-linkage evidence; do not represent it as a corrected Cefrium SBOM.
+- Clarified that exact MPL shipped-binary/source correspondence and recipient-accessible source publication are conditional release tasks if an APK is distributed. Arcane is currently personal-use only, so this does not block ongoing implementation. Applicable license and notice obligations remain tracked.
+- No engine, dependency, source implementation, or build configuration was changed. No Gradle invocation, build, Rust compilation, Android build or test was run.
