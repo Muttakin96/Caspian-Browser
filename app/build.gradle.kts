@@ -5,10 +5,27 @@ plugins {
 
 val rustJniLibsDir = layout.projectDirectory.dir("src/main/jniLibs")
 
+val verifyCargoNdk by tasks.registering(Exec::class) {
+    group = "verification"
+    description = "Require the project-pinned cargo-ndk 3.5.4 tool."
+
+    val versionOutput = java.io.ByteArrayOutputStream()
+    standardOutput = versionOutput
+    commandLine("cargo", "ndk", "--version")
+
+    doLast {
+        val actualVersion = versionOutput.toString(Charsets.UTF_8.name()).trim()
+        check(actualVersion.contains("cargo-ndk") && actualVersion.contains("3.5.4")) {
+            "Arcane requires cargo-ndk 3.5.4, but found: ${actualVersion.ifBlank { "no version output" }}"
+        }
+    }
+}
+
 val buildRustAndroid by tasks.registering(Exec::class) {
     group = "build"
     description = "Build Arcane's Rust JNI library for the configured Android ABIs."
 
+    dependsOn(verifyCargoNdk)
     workingDir(rootProject.projectDir)
     commandLine(
         "cargo", "ndk",
