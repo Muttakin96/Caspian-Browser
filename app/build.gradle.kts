@@ -1,3 +1,5 @@
+import java.io.ByteArrayOutputStream
+
 plugins {
     alias(libs.plugins.android.application)
     id("com.cefrium") version "0.24.0"
@@ -13,7 +15,7 @@ val verifyCargoNdk by tasks.registering(Exec::class) {
     group = "verification"
     description = "Require the project-pinned cargo-ndk 3.5.4 tool."
 
-    val versionOutput = java.io.ByteArrayOutputStream()
+    val versionOutput = ByteArrayOutputStream()
     standardOutput = versionOutput
     commandLine("cargo", "ndk", "--version")
 
@@ -77,7 +79,7 @@ dependencies {
     implementation(libs.libtorrent4j)
     implementation(libs.libtorrent4j.android.arm)
     implementation(libs.libtorrent4j.android.arm64)
-    implementation(libs.libtorrent4j.android.x86_64)
+    implementation(libs.findLibrary("libtorrent4j-android-x86_64").get())
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.mediarouter)
     implementation(libs.androidx.core)
