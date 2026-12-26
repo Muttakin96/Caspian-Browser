@@ -8,7 +8,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 ## Stage 0 — Foundation and architecture
 
-**Status: Android/Kotlin/Rust boundaries and bounded source audits for Stages 1–7 are documented; the Gradle 9.7.1 wrapper and Cargo.lock are committed; Cefrium release assets/signature/AAR checksum are verified (the signed SBOM needs correction), complete dependency/license inventory, reproducible CI closure, codec patent clearance, and Stage 8 verification remain open**
+**Status: Architecture and bounded Stages 1–7 source audits are documented; the Gradle 9.7.1 wrapper and Cargo.lock are committed; Cefrium release assets/signature/AAR checksum, libtorrent4j ABI binaries, and Cargo license-file collection are verified. Remaining gates: corrected Cefrium SBOM, Gradle resolved runtime graph/verification metadata, full legal review and MPL source-delivery plan, written codec patent clearance, reproducible build/CI closure, and Stage 8 verification.**
 
 ### Original project foundation
 - [x] Establish project identity, private repository, and documentation baseline.
@@ -23,7 +23,9 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Review Cefrium 0.23.0 public API signatures used by the adapter against official API documentation.
 - [ ] Verify Cefrium artifact resolution and adapter compilation during Stage 8.
 - [x] Generate and commit the root Cargo.lock with the pinned Rust 1.85.1 GitHub Actions workflow; declare it as an input to the Gradle native build task.
-- [ ] Establish reproducible build and CI instructions; complete dependency/license audit.
+- [ ] Establish and verify reproducible build/CI execution during Stage 8.
+- [ ] Resolve the Gradle runtime dependency graph, complete dependency locking and verification metadata during Stage 8.
+- [ ] Complete manual review of retained Cargo/native license texts, selected license alternatives, attribution and source-delivery obligations before distribution.
 
 ### Revised architecture and Rust foundation
 - [x] Establish Kotlin/native Views/XML + Rust core + Cefrium adapter technology split.
@@ -44,9 +46,14 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Complete bounded source ownership audits for Stages 1–7 and record retain/adapt decisions for the components reviewed; an exhaustive repository-wide file-by-file classification is not claimed.
 - [x] Map the audited feature behavior, persistence, dependencies, and lifecycle ownership in `docs/RESET_AUDIT.md` and the stage checkpoints.
 - [x] Commit Cargo.lock and wire it into Gradle native-task input tracking; the workflow performs dependency resolution only and is not a build/test.
-- [ ] Complete the remaining reproducible build/CI setup and full resolved dependency/license audit; exact Cefrium release NOTICE/SBOM retrieval remains a distribution blocker.
+- [ ] Complete reproducible build/CI verification and the Gradle runtime dependency graph/locking during Stage 8.
+- [x] Retrieve and verify Cefrium 0.24.0 NOTICE, SPDX SBOM, signed checksum manifest and detached signature; retain the signed upstream files unchanged. The SBOM itself is structurally defective and incomplete, so corrected upstream metadata remains a distribution/documentation gate.
+- [x] Inspect published libtorrent4j 2.1.0-39 ABI binaries for all supported Android ABIs and retain hashes, build IDs and symbol/source evidence.
+- [x] Collect and retain exact license/notice files for all 119 Android-target Cargo registry packages (210 files, zero missing); complete manual legal review separately.
+- [ ] Obtain written H.264/AAC patent-rights confirmation for the selected Cefrium SDK and intended distribution territories/model.
+- [ ] Define and verify recipient-facing MPL-2.0 corresponding-source delivery for statically linked libdatachannel/libjuice components.
 
-**Exit criteria:** The original Android project baseline and product requirements remain documented; Kotlin/Rust/engine boundaries and bounded Stages 1–7 source audits are explicit. The wrapper and Cargo lockfile inputs are committed, and Gradle now rejects an unpinned cargo-ndk version before native compilation. Reproducible CI execution and resolved dependency/license inventory remain open prerequisites; Cefrium's signed release files are retained, but its SPDX SBOM has dangling references and omits bundled component records. Stage 8 verifies build/runtime behavior.
+**Exit criteria:** The original Android project baseline and product requirements remain documented; Kotlin/Rust/engine boundaries and bounded Stages 1–7 source audits are explicit. The wrapper and Cargo lockfile inputs are committed, and Gradle rejects an unpinned cargo-ndk version before native compilation. Cefrium's signed release files, the published libtorrent4j ABI inspection and the exact Cargo license-file archive are retained. Remaining prerequisites are a corrected Cefrium SBOM, resolved Gradle runtime graph/locking, complete legal and MPL source-delivery review, written codec patent clearance, and reproducible CI verification. Stage 8 verifies build/runtime behavior.
 
 ## Stage 1 — Browser architecture and application shell
 
