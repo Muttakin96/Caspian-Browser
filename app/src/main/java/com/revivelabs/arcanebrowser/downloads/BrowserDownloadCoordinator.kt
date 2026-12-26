@@ -162,11 +162,13 @@ class BrowserDownloadCoordinator internal constructor(
         loadedDownloadProfiles -= profileId
         loadingDownloadProfiles -= profileId
         records.values.filter { it.profileId == profileId }
-            .forEach { fileStore.forgetDisplayName(it.filePath) }
+            .forEach {
+                if (!File(it.filePath).isFile) fileStore.forgetDisplayName(it.filePath)
+            }
         records.entries.removeAll { it.value.profileId == profileId }
         nativeRecords.values.filter { it.profileId == profileId }
             .forEach {
-                fileStore.forgetDisplayName(it.filePath)
+                if (!File(it.filePath).isFile) fileStore.forgetDisplayName(it.filePath)
                 nativeNames.remove(it.id)
             }
         nativeRecords.entries.removeAll { it.value.profileId == profileId }
@@ -480,10 +482,20 @@ class BrowserDownloadCoordinator internal constructor(
     }
 
     private fun restoreNativeCheckpoints() {
+        val validProfiles = profiles.profiles().mapTo(mutableSetOf()) { it.id }
         val checkpoints = nativeDownloads.loadNormalCheckpoints()
-        fileStore.cleanupOrphanedPartialFiles(checkpoints.mapTo(mutableSetOf()) { it.stagingPath })
+        fileStore.cleanupOrphanedPartialFiles(checkpoints
+            .filter { it.profileId in validProfiles }
+            .mapTo(mutableSetOf()) { it.stagingPath })
         checkpoints.forEach { checkpoint ->
             val stagingPath = checkpoint.stagingPath.removeSuffix(PART_SUFFIX)
+            if (checkpoint.profileId !in validProfiles) {
+                nativeDownloads.removeCheckpoint(
+                    checkpoint.profileId, checkpoint.operationId, false
+                )
+                fileStore.discard(stagingPath)
+                return@forEach
+            }
             val finalFile = File(stagingPath)
             if (finalFile.isFile) {
                 if (finalFile.length() == checkpoint.totalBytes) {
