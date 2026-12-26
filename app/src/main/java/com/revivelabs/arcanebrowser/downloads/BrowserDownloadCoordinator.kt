@@ -11,6 +11,7 @@ import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadObserver
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRecord
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadSubscription
+import com.revivelabs.arcanebrowser.nativecore.NativeDownloadHistoryStore
 import com.revivelabs.arcanebrowser.nativecore.NativeHttpDownloadManager
 import com.revivelabs.arcanebrowser.profiles.BrowserProfileStore
 import com.revivelabs.arcanebrowser.storage.DownloadFileStore
@@ -27,6 +28,7 @@ class BrowserDownloadCoordinator internal constructor(
     private val nativeDownloads: NativeHttpDownloadManager
 ) {
     private val fileStore = DownloadFileStore(context)
+    private val historyStore = NativeDownloadHistoryStore(context)
     private val mainHandler = Handler(Looper.getMainLooper())
     private val records = LinkedHashMap<String, BrowserDownloadRecord>()
     private val nativeRecords = LinkedHashMap<String, BrowserDownloadRecord>()
@@ -45,6 +47,7 @@ class BrowserDownloadCoordinator internal constructor(
 
     init {
         fileStore.cleanupPrivateStaging()
+        restoreNativeHistory()
         restoreNativeCheckpoints()
         syncNormalProfiles()
         refresh()
@@ -120,6 +123,7 @@ class BrowserDownloadCoordinator internal constructor(
             }
             if (!isPublishing) fileStore.discard(transfer.stagingPath)
             nativeRecords.remove(transfer.operationId)
+            historyStore.remove(transfer.operationId)
             nativeTransfers.remove(transfer.operationId)
             nativeNames.remove(transfer.operationId)
             nativeOwnedPaths.remove(transfer.stagingPath)
@@ -176,6 +180,7 @@ class BrowserDownloadCoordinator internal constructor(
                 nativeOwnedPaths.remove(it.filePath)
             }
         nativeRecords.entries.removeAll { it.value.profileId == profileId }
+        historyStore.removeProfile(profileId)
         nativeTransfers.values.filter { it.profileId == profileId }
             .map { it.operationId }.forEach { nativeTransfers.remove(it) }
         pendingFallbacks.entries.removeAll { it.value == profileId }
@@ -216,10 +221,11 @@ class BrowserDownloadCoordinator internal constructor(
             nativeDownloads.removeCheckpoint(
                 transfer.operationProfileId, transfer.operationId, transfer.isPrivate
             )
-            nativeNames.remove(record.id)
             nativeOwnedPaths.remove(transfer.stagingPath)
-            nativeRecords.remove(record.id)
         }
+        nativeNames.remove(record.id)
+        nativeRecords.remove(record.id)
+        historyStore.remove(record.id)
         fileStore.forgetDisplayName(record.filePath)
     }
 
@@ -471,7 +477,8 @@ class BrowserDownloadCoordinator internal constructor(
         paused: Boolean,
         canResume: Boolean
     ) {
-        nativeRecords[transfer.operationId] = BrowserDownloadRecord(
+        val previous = nativeRecords[transfer.operationId]
+        val record = BrowserDownloadRecord(
             id = transfer.operationId,
             profileId = transfer.profileId,
             isPrivate = transfer.isPrivate,
@@ -485,8 +492,33 @@ class BrowserDownloadCoordinator internal constructor(
             canResume = canResume,
             isPaused = paused,
             startTimeMillis = transfer.startTimeMillis,
-            endTimeMillis = if (state in TERMINAL_DOWNLOAD_STATES) System.currentTimeMillis() else 0L
+            endTimeMillis = if (state in TERMINAL_DOWNLOAD_STATES) {
+                previous?.endTimeMillis?.takeIf { it > 0L } ?: System.currentTimeMillis()
+            } else 0L
         )
+        nativeRecords[transfer.operationId] = record
+        val durableStateChanged = previous == null || previous.state != record.state ||
+            previous.isPaused != record.isPaused || previous.canResume != record.canResume ||
+            previous.endTimeMillis != record.endTimeMillis
+        if (durableStateChanged && !record.isPrivate && record.profileId != null) {
+            val name = nativeNames[record.id]
+                ?: fileStore.rememberedFileName(record.filePath)
+                ?: record.filePath.substringAfterLast('/')
+            historyStore.save(record, name)
+        }
+    }
+
+    private fun restoreNativeHistory() {
+        val validProfiles = profiles.profiles().mapTo(mutableSetOf()) { it.id }
+        historyStore.loadAll().forEach { entry ->
+            val record = entry.record
+            if (record.profileId !in validProfiles) {
+                historyStore.remove(record.id)
+                return@forEach
+            }
+            nativeRecords[record.id] = record
+            nativeNames[record.id] = entry.displayName
+        }
     }
 
     private fun restoreNativeCheckpoints() {
