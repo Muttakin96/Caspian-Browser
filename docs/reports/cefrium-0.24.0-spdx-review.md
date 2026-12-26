@@ -30,7 +30,7 @@ References:
 
 The current official Cefrium documentation now publishes a separate generated component inventory. Its “What is inside” page states that the engine builds in 310 third-party components and presents a component list; the verification page says each release's SBOM names the embedded engine and third-party components. This is useful supplementary inventory evidence, but it is not a corrected copy of the retained signed 0.24.0 SPDX artifact.
 
-The exact retained 0.24.0 SPDX file was re-read from the repository during this follow-up: it still contains one package record, zero file records, and one relationship with an undefined Chromium package reference; `documentDescribes` also points to that undefined ID. Its package comment explicitly omits the bundled third-party component records. The official Codeberg release download host was not accessible through the available retrieval path, so no replacement artifact or changed signature was independently obtained. Keep the signed original unchanged and leave the corrected-upstream-SPDX distribution gate open.
+The exact retained 0.24.0 SPDX file was re-read from the repository during this follow-up: it still contains one package record, zero file records, and one relationship with an undefined Chromium package reference; documentDescribes also points to that undefined ID. Its package comment explicitly omits the bundled third-party component records. The official Codeberg release download host was not accessible through the available retrieval path, so no replacement artifact or changed signature was independently obtained. Keep the signed original unchanged and leave the corrected-upstream-SPDX distribution gate open.
 
 Current official references:
 - Cefrium component inventory: https://cefrium.com/components/
@@ -48,7 +48,7 @@ Current official references:
 
 3. **The omitted component records appear intentional, not accidental truncation.** The package comment explicitly says third-party components are excluded because their versions are unknown and versionless entries are believed to cause scanner findings; the NOTICE carries their license texts. Cefrium's current component page separately lists 310 engine components by name. However, SPDX 2.2.2 makes PackageVersion optional (0..1), so unknown versions do not, by themselves, prevent recording package names as package entries. The stated scanner rationale is therefore a design choice, not a technical requirement of SPDX. The omission also conflicts with Cefrium's public verification/components documentation, which says the SBOM names the embedded engine and every third-party component.
 
-4. **The defect is machine-readable and material.** SPDX package IDs are the identifiers used by other elements, and relationships must refer to defined elements. A JSON parser accepting the file does not validate those cross-references. The file is syntactically valid JSON but semantically inconsistent as an SPDX document.
+4. **The defect is machine-readable and material.** SPDX package IDs are the identifiers used by other elements, and relationships must refer to defined elements. A JSON parser accepting the file does not validate these cross-references. The file is syntactically valid JSON but semantically inconsistent as an SPDX document.
 
 ### 0.23.0 comparison status
 
@@ -72,3 +72,16 @@ Cefrium's official release page confirms 0.23.0 was published with Chromium 158.
 - Chromium SPDX writer implementation (case-preserving ID generation and root references): https://chromium.googlesource.com/chromium/src/+/refs/tags/142.0.7444.176/tools/licenses/spdx_writer.py
 - SPDX 2.2.2 package version is optional: https://spdx.github.io/spdx-spec/v2.2.2/package-information/
 - SPDX 2.2.2 relationships: https://spdx.github.io/spdx-spec/v2.2.2/relationships-between-SPDX-elements/
+
+
+## Project decision — development is not blocked by the upstream SBOM (2026-12-27)
+
+The Cefrium 0.24.0 SBOM defect is retained as an upstream supply-chain documentation risk, **not a development-entry blocker**. Arcane remains pinned to Cefrium 0.24.0; no engine migration or dependency change is authorized by this finding.
+
+Work on Arcane's features, source, and documentation may continue. The corrected Cefrium SBOM is not required to complete implementation stages. During Stage 8, Arcane must independently generate and validate its own SBOM from the resolved Gradle dependency graph and evidence of actual native linked components. That independent inventory must not be presented as a correction to Cefrium's upstream SBOM. Any components that cannot be identified or reconciled must remain explicitly classified as unknown or requiring vendor confirmation; the project must not claim complete supply-chain coverage while material gaps remain.
+
+The signed upstream SBOM, NOTICE, checksum manifest, and signature remain preserved unchanged. The 310-component inventory and NOTICE remain supplementary evidence. The request for vendor clarification is useful but non-blocking.
+
+### Vendor inquiry sent
+
+On 2026-12-27, the previously reviewed Gmail draft was sent to `cefrium@proton.me` with subject `Cefrium 0.24.0 — request for corrected signed SPDX SBOM`. It asks whether the current SBOM is intentionally incomplete or defective, requests a corrected complete SPDX artifact with updated checksum/signature if available, and asks how the separate 310-component inventory should be associated with the signed release. No legal conclusion, distribution commitment, or dependency change was made.
