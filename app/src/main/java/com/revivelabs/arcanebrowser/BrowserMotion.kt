@@ -56,4 +56,4 @@ object BrowserMotion {
 }
 
 fun AlertDialog.Builder.showWithMotion(): AlertDialog =
-    BrowserMotion.showDialog(show())
+    BrowserMotion.showDialog(create())
