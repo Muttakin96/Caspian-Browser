@@ -373,3 +373,18 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - Updated the SDK and `com.cefrium` Gradle plugin together from 0.23.0 to 0.24.0, keeping the existing engine-neutral adapter and not adopting new extension or isolated-world features.
 - Official release notes list no breaking changes to the existing public APIs used by the audited adapter. The published 0.24.0 dependency inventory lists Guava 33.7.2-jre; the plugin enforces Guava 31 or newer. The app's direct catalog has no Guava override.
 - Actual Gradle resolution, adapter compilation, artifact integrity, and package-size impact remain unverified. No build or test was run; these remain Stage 8 checks.
+
+
+## Stage 0 dependency-license inventory checkpoint — 2026-12-26
+
+The direct dependency manifests and existing notices were reconciled. `docs/THIRD_PARTY_NOTICES.md` now records the direct AndroidX runtime dependencies, Android Gradle Plugin build tooling, libtorrent4j artifacts, and direct Rust crates with their declared licenses. This is a manifest-and-published-metadata inventory only.
+
+The inventory must not be marked complete yet. Open evidence includes:
+
+- Resolved Gradle release runtime graph and its transitive license/notice data.
+- Full Cargo.lock transitive license report, including missing/ambiguous metadata.
+- Exact native components and notices actually bundled in libtorrent4j 2.1.0-39 Android artifacts (release notes identify libtorrent, OpenSSL 3.5.5, Boost 1.90.0 and libdatachannel).
+- Exact Cefrium 0.24.0 NOTICE, SPDX SBOM, signed checksum manifest and verified signature.
+- Separate H.264/AAC codec patent/distribution review.
+
+No Gradle dependency-resolution task, wrapper invocation, build, Rust compilation or test was run. Stage 8 build/test restrictions remain unchanged.
