@@ -10,19 +10,22 @@ internal data class NativeHttpDownloadRunResult(
     val bytesWritten: Long,
     val totalBytes: Long,
     val mimeType: String?,
-    val finalUrl: String
+    val finalUrl: String,
+    val isPaused: Boolean = false,
+    val checkpointSaved: Boolean = false
 )
 
 /** Selects the approved HTTP strategy and falls back only when Range is unsupported or unsafe. */
 internal class NativeHttpDownloadRunner(
     preferences: BrowserPreferences,
     requestExecutor: NativeHttpRequestExecutor,
-    segmentExecutor: ExecutorService
+    segmentExecutor: ExecutorService,
+    checkpointStore: NativeHttpCheckpointStore
 ) {
     private val acceleration = preferences::downloadAcceleration
     private val segmentSize = preferences::httpSegmentSizeBytes
     private val concurrency = preferences::httpSegmentConcurrency
-    private val singleStream = NativeHttpDownloadWorker(requestExecutor)
+    private val singleStream = NativeHttpDownloadWorker(requestExecutor, checkpointStore)
     private val segmented = NativeHttpSegmentedDownloadWorker(requestExecutor, segmentExecutor)
 
     fun download(
@@ -30,14 +33,15 @@ internal class NativeHttpDownloadRunner(
         url: String,
         cookieProvider: BrowserCookieHeaderProvider,
         destination: File,
+        isPrivate: Boolean = false,
         onProgress: (receivedBytes: Long, totalBytes: Long) -> Unit = { _, _ -> }
     ): NativeHttpDownloadRunResult {
         if (acceleration() == DownloadAcceleration.OFF) {
-            return singleStream.download(control, url, cookieProvider, destination, onProgress)
+            return singleStream.download(control, url, cookieProvider, destination, isPrivate, onProgress)
                 .toNativeResult()
         }
 
-        val ranged = segmented.download(
+        val ranged = try { segmented.download(
             control = control,
             url = url,
             cookieProvider = cookieProvider,
@@ -45,7 +49,9 @@ internal class NativeHttpDownloadRunner(
             segmentSizeBytes = segmentSize(),
             maxConcurrency = concurrency(),
             onProgress = onProgress
-        )
+        ) } catch (paused: NativeHttpPauseException) {
+            return NativeHttpDownloadRunResult(0L, -1L, null, url, isPaused = true)
+        }
         if (ranged != null) {
             return NativeHttpDownloadRunResult(
                 ranged.bytesWritten,
@@ -54,10 +60,10 @@ internal class NativeHttpDownloadRunner(
                 ranged.finalUrl
             )
         }
-        return singleStream.download(control, url, cookieProvider, destination, onProgress)
+        return singleStream.download(control, url, cookieProvider, destination, isPrivate, onProgress)
             .toNativeResult()
     }
 
     private fun NativeHttpDownloadResult.toNativeResult() =
-        NativeHttpDownloadRunResult(bytesWritten, totalBytes, mimeType, finalUrl)
+        NativeHttpDownloadRunResult(bytesWritten, totalBytes, mimeType, finalUrl, isPaused, checkpointSaved)
 }
