@@ -45,7 +45,7 @@ The expanded workflow `.github/workflows/package-mpl-corresponding-source.yml` n
 
 ## Remaining verification
 
-- [ ] Manually dispatch the expanded source-package workflow and confirm the new GitHub pre-release and both assets.
+- [x] Expanded workflow completed successfully (run [52003501708](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52003501708)); the [candidate release](https://github.com/Muttakin96/Arcane-Browser/releases/tag/mpl-source-candidate-34a7f1d297e7) contains the source archive (74,064,348 bytes) and SHA256SUMS.txt. GitHub reports archive asset digest `sha256:2d236f7fe7dba9fe4c0455736d3586e9557385b447046900886eafaacb0f1dd9` and checksum-file asset digest `sha256:0838d61e75d681923d86adff8b7ac57f7d5efb720db0c38585f28e5bd030602e`.
 - [ ] Independently download the archive, verify `SHA256SUMS.txt`, inspect the archive manifest and confirm all recursive submodule source paths are present.
 - [ ] Reconcile the exact native shared-library SHA-256/build IDs used in the eventual APK against the inspected Maven JARs and pinned upstream build.
 - [ ] Determine whether any local patches, generated inputs, altered build settings or additional MPL-covered sources were incorporated; add them to the package if present.
