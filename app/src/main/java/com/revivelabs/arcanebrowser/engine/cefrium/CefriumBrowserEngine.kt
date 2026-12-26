@@ -8,6 +8,7 @@ import com.revivelabs.arcanebrowser.settings.BrowserPreferences
 import com.revivelabs.arcanebrowser.settings.PrivateContentProtectionState
 import com.cefrium.CefriumCookie
 import com.revivelabs.arcanebrowser.engine.api.BrowserCookie
+import com.revivelabs.arcanebrowser.engine.api.BrowserCookieHeaderProvider
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadAction
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadObserver
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRecord
@@ -48,6 +49,25 @@ class CefriumBrowserEngine(
             if (configuration.isPrivate) null else profileId
         )
     }
+    override fun cookieHeaderProvider(
+        profileId: String?,
+        isPrivate: Boolean
+    ): BrowserCookieHeaderProvider {
+        val profile = resolveProfile(profileId, isPrivate)
+        return BrowserCookieHeaderProvider { url, callback ->
+            val uri = Uri.parse(url)
+            if (uri.host.isNullOrBlank() ||
+                !(uri.scheme.equals("http", true) || uri.scheme.equals("https", true))
+            ) {
+                callback(null)
+            } else {
+                profile.cookieManager.getCookie(url) { value ->
+                    callback(value?.takeIf(String::isNotBlank))
+                }
+            }
+        }
+    }
+
     override fun observeDownloads(
         profileId: String?,
         isPrivate: Boolean,
