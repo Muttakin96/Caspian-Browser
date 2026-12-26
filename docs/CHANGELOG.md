@@ -1,3 +1,10 @@
+## 2026-12-27 — Reconcile Cargo notice-review status and personal-use distribution scope
+
+- Updated the uncommon-license triage checklist to reflect the bounded review now documented in `cargo-license-text-review.md`: canonical uncommon-license texts, targeted package mirrors, and every package-specific notice surfaced by the manifest-driven pass have been reviewed; all 210 retained files remain hash-recorded and archive-verified.
+- Kept the limits explicit: this is not a line-by-line legal review of all 210 files, final native link-graph reconciliation still belongs to Stage 8, and the recipient-facing consolidated notice bundle is a pre-distribution task.
+- Aligned the roadmap's Stage 0 exit criteria and historical codec note with the current personal-use intent. H.264/AAC patent clearance is deferred until public distribution is considered; no dependency or codec selection changed.
+- Documentation-only change. No Gradle, Rust, Android build or tests were run.
+
 ## 2026-12-27 — Independently verify the published MPL source candidate
 
 - Added a separate GitHub Actions verification workflow that downloads the expanded pre-release assets, checks the packaged SHA256SUMS file, and compares the downloaded archive bytes with GitHub's server-reported asset digest.
