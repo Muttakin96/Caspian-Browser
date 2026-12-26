@@ -511,3 +511,13 @@ The user approved validator-safe pause/resume behavior:
 - Normal checkpoints must be atomic, profile-scoped and credential-free. Private checkpoints are memory-only and discarded with the private context.
 
 This is an approved policy, not an implemented feature. Current native workers still delete temporary files on cancellation. Coordinator integration, durable checkpointing, cancellation/drain, profile deletion coordination and UI state transitions remain pending. Cefrium remains the active regular-download executor. No builds or tests were run.
+
+
+## Stage 6 — Native HTTP checkpoint-store foundation (2026-12-26)
+
+- Added `NativeHttpCheckpointStore` and metadata types in the nativecore package.
+- Normal-profile checkpoint files use Android `AtomicFile`; private checkpoints are held only in an in-memory map and cleared through an explicit private-context method. No private checkpoint is written to disk.
+- Checkpoints are keyed by profile and operation identity and validate credential-free HTTP(S) source/final URLs, strong ETag or Last-Modified validators, identity content encoding, total length, transfer mode, staging path/identity, and ordered non-overlapping completed byte ranges.
+- The persisted model contains no cookie header, Authorization value, or other authentication field. The store exposes normal-checkpoint enumeration and profile-scoped removal for later recovery/deletion integration.
+- This is storage groundwork only. Workers do not yet pause at durable boundaries or restore from these records; the coordinator, UI, native operation drain and profile deletion path are not integrated. Cefrium remains the active regular-download executor.
+- Source-only change; no build or test was run, consistent with the Stage 8 gate.
