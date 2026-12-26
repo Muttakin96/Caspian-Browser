@@ -44,3 +44,8 @@ The current full SDK brings the GMS surface into Arcane. Cefrium documents the n
 **Current decision:** retain the full SDK for now. No GMS exclusions or dependency substitutions have been made. Before changing it, decide whether Arcane must support WebOTP, Cast, FCM-backed Web Push, and Barcode Detection. If those capabilities are not required, the no-Google composition deserves preference for smaller dependency surface, fewer startup components/permissions, and reduced third-party service integration. See Cefrium's [component inventory](https://cefrium.com/components/) and [adopting guide](https://cefrium.com/guides/adopting-cefrium/).
 
 The MediaRouter beta selection is associated with the GMS/Cast dependency branch in the resolved graph: `play-services-cast:22.2.0` brings MediaRouter, and Gradle selects `1.8.0-beta01` over Arcane's direct `1.7.0` request. The exact version-selection constraint has not yet been isolated with `dependencyInsight`; do not force a version until the GMS decision is made and the remaining request path is understood.
+
+
+## Cast/MediaRouter source-use check
+
+A bounded source scan of all 43 Kotlin files under `app/src/main/java` found no imports or references to AndroidX MediaRouter, Google Cast APIs, or Google Play Services APIs. The app nevertheless declares `androidx.mediarouter:mediarouter:1.7.0` directly, while the resolved graph also brings it transitively through Cefrium's Cast/GMS branch and selects `1.8.0-beta01`. No dependency was removed: Cefrium may expose browser-level Cast integration without Arcane directly invoking those APIs, and the full-GMS versus no-Google decision remains open. This source scan does not prove that browser engine features are unused.
