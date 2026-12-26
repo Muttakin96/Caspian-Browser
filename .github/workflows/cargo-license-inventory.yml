@@ -217,7 +217,10 @@ jobs:
           mv /tmp/cargo-dependency-licenses.md docs/reports/cargo-dependency-licenses.md
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p docs/third-party\n          mv cargo-android-license-files.tar.gz docs/third-party/cargo-android-license-files.tar.gz\n          mv cargo-license-files-manifest.md docs/reports/cargo-license-files-manifest.md\n          git add docs/reports/cargo-dependency-licenses.md docs/reports/cargo-license-files-manifest.md docs/third-party/cargo-android-license-files.tar.gz
+          mkdir -p docs/reports docs/third-party
+          mv cargo-android-license-files.tar.gz docs/third-party/cargo-android-license-files.tar.gz
+          mv cargo-license-files-manifest.md docs/reports/cargo-license-files-manifest.md
+          git add docs/reports/cargo-dependency-licenses.md docs/reports/cargo-license-files-manifest.md docs/third-party/cargo-android-license-files.tar.gz
           if git diff --cached --quiet; then
             echo "Cargo license inventory is already up to date."
             exit 0
