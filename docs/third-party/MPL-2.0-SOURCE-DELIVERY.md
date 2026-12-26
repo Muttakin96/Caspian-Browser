@@ -32,9 +32,9 @@ Before shipping an APK that contains these components:
 - [x] Manual workflow added to package the pinned source trees and verify the nested libjuice revision.
 - [x] Initial package generation and checksum/path verification succeeded (run [51994864291](https://github.com/Muttakin96/Arcane-Browser/actions/runs/51994864291)); its Actions artifact upload failed because the repository storage quota was exhausted.
 - [x] Replaced temporary Actions artifact retention with a GitHub pre-release containing the archive and checksum as durable release assets.
-- [ ] Run the updated workflow and inspect/download the actual GitHub pre-release assets.
+- [x] Run the updated workflow successfully (run [51997904341](https://github.com/Muttakin96/Arcane-Browser/actions/runs/51997904341)); GitHub confirms the pre-release and both uploaded assets exist. The source archive asset digest reported by GitHub is `sha256:9858c4d35a67da30ff93f56ad5f71e9d02492bbe37fdd1cee8bb02bac7732465`. The archive bytes and embedded SHA256SUMS file have not yet been independently downloaded and verified.
 - [ ] Reconcile package contents against the exact native build inputs and any local modifications.
 - [ ] Publish the verified corresponding-source package alongside the exact APK release and add the recipient-facing link to notices.
 - [ ] Verify the source package accompanies the actual APK release.
 
-The MPL-2.0 source-delivery obligation remains **open**. The release-based publishing workflow is implemented, but it has not yet been executed; exact shipped-binary reconciliation and final recipient-facing publication remain outstanding. This document is an engineering procedure, not legal advice or a legal-compliance determination.
+The candidate is published at https://github.com/Muttakin96/Arcane-Browser/releases/tag/mpl-source-candidate-51ed8bde37b7. Its archive and checksum assets are present, and the packaging workflow succeeded. The MPL-2.0 source-delivery obligation remains **open**: independent archive/checksum verification, exact shipped-binary reconciliation (including modifications and build inputs), and final recipient-facing publication with the matching APK remain outstanding. This document is an engineering procedure, not legal advice or a legal-compliance determination.
