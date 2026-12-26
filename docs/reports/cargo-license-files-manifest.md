@@ -266,7 +266,9 @@ No compilation, build or test was run. Files are copied unchanged from the exact
 ## jni-sys-macros 0.4.1
 
 - Declared license: MIT OR Apache-2.0
-- No matching license/notice file found in the published crate archive; manual follow-up required.
+- Supplemental exact license files come from jni-rs/jni-sys commit 809b4c4939a2a581b84aa17018a5033b71c6d435 (workspace package version 0.4.1); the published crate archive did not contain them.
+- LICENSE-APACHE — SHA-256: c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08
+- LICENSE-MIT — SHA-256: 1d85bd754b04ceec93e98e890edd1fa3c6a22e81bcb32135806beeccefa51cd1
 
 ## libc 0.2.192
 
@@ -692,11 +694,7 @@ No compilation, build or test was run. Files are copied unchanged from the exact
 
 ## Summary
 
-- License/notice files copied: 208
-- Packages without a matching license/notice file: 1
+- License/notice files copied: 210
+- Packages without a matching license/notice file: 0
 
 The archive preserves exact files found in the locked crate archives. It does not decide which alternative license Arcane elects, prove every crate is linked into the final JNI library, or replace manual review of license obligations.
-
-### Manual follow-up
-
-- jni-sys-macros 0.4.1 (MIT OR Apache-2.0)
