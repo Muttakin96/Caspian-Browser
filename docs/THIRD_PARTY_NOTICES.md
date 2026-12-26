@@ -74,7 +74,7 @@ The upstream release source is pinned to libtorrent4j commit `da7d2403f06a0939bc
 
 **MPL-2.0 corresponding-source availability checkpoint:**
 
-A manual source-package workflow and release procedure are documented in [`third-party/MPL-2.0-SOURCE-DELIVERY.md`](MPL-2.0-SOURCE-DELIVERY.md). The workflow now publishes the pinned source-package candidate and SHA-256 file as GitHub pre-release assets, avoiding the Actions artifact-storage quota. This candidate is not final corresponding-source delivery: the source obligation remains open until the archive is reconciled with the exact shipped native binary (including modifications) and the verified source is published with the matching APK release.
+A manual source-package workflow and release procedure are documented in [`third-party/MPL-2.0-SOURCE-DELIVERY.md`](MPL-2.0-SOURCE-DELIVERY.md). The workflow succeeded (run [51997904341](https://github.com/Muttakin96/Arcane-Browser/actions/runs/51997904341)) and published the candidate at https://github.com/Muttakin96/Arcane-Browser/releases/tag/mpl-source-candidate-51ed8bde37b7 with the source archive and SHA256SUMS.txt assets. GitHub reports the archive asset digest as `sha256:9858c4d35a67da30ff93f56ad5f71e9d02492bbe37fdd1cee8bb02bac7732465`; this digest has not been independently checked against downloaded bytes. The candidate is not final corresponding-source delivery: independent archive verification, exact shipped-binary/source reconciliation (including modifications and build inputs), and publication with the matching APK remain outstanding.
 
 The pinned libtorrent4j 2.1.0-39 Android recipe statically links libdatachannel, whose pinned source tree includes libjuice. Their exact public source revisions are:
 
