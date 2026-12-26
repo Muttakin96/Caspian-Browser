@@ -67,7 +67,7 @@ internal class NativeHttpSegmentedDownloadWorker(
             checkpointStore.remove(control.profileId, control.operationId, isPrivate)
             temporary.delete()
             checkpoint = null
-            probe = probe(control, url, cookieProvider) ?: return null
+            probe = probe(control, url, cookieProvider, expectedMimeType) ?: return null
             if (probe.totalBytes <= 0L) return null
             val count = segmentCount(probe.totalBytes, segmentSizeBytes)
             if (count > MAX_SEGMENTS) return null
@@ -299,7 +299,8 @@ internal class NativeHttpSegmentedDownloadWorker(
     private fun probe(
         control: NativeHttpDownloadControl,
         url: String,
-        cookieProvider: BrowserCookieHeaderProvider
+        cookieProvider: BrowserCookieHeaderProvider,
+        expectedMimeType: String?
     ): Probe? {
         val operationId = control.childOperationId("probe")
         control.registerOperation(operationId)
