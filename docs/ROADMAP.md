@@ -23,7 +23,6 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Review Cefrium 0.23.0 public API signatures used by the adapter against official API documentation.
 - [ ] Verify Cefrium artifact resolution and adapter compilation during Stage 8.
 - [x] Generate and commit the root Cargo.lock with the pinned Rust 1.85.1 GitHub Actions workflow; declare it as an input to the Gradle native build task.
-- [ ] Add/verify the Gradle wrapper for the selected Gradle version.
 - [ ] Establish reproducible build and CI instructions; complete dependency/license audit.
 
 ### Revised architecture and Rust foundation
