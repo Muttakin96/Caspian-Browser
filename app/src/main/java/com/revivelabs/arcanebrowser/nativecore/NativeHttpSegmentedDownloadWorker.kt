@@ -87,7 +87,6 @@ internal class NativeHttpSegmentedDownloadWorker(
             return null
         }
         val activeCheckpoint = checkNotNull(checkpoint)
-        val stagingFileId = activeCheckpoint.stagingFileId
         val completedIndices = completedSegmentIndices(activeCheckpoint, totalSegments, segmentSizeBytes)
             ?: run {
                 checkpointStore.remove(control.profileId, control.operationId, isPrivate)
