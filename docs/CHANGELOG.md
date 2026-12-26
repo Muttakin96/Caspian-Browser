@@ -1,3 +1,10 @@
+## 2026-12-27 — Complete bounded Cargo package-specific notice pass
+
+- Extended the metadata-only archive verifier to extract and SHA-256-check the exact COPYRIGHT files for rand 0.10.5, rand_core 0.10.1, rand_pcg 0.10.3, utf8_iter 1.1.0 and utf_types 1.0.0.
+- Reviewed the archived texts: retained Rand Project/Rust Project attribution; Mozilla Foundation attribution; the Rust standard-library adaptation reference in utf8_iter; and utf_types' test-only public-domain qualification.
+- Confirmed the archive still verifies 210/210 entries with zero missing files or hash mismatches (workflow run 51994662570). Completed the bounded manifest-driven package-specific notice pass; full legal review, linked-component reconciliation, license election and recipient-facing notice packaging remain open.
+- Updated the Cargo review report, third-party notice index and Stage 0 roadmap. Metadata-only workflow; no Gradle build, Rust compilation, Android build or tests were run.
+
 ## 2026-12-27 — Cargo license archive integrity verification
 
 - Added a metadata-only GitHub Actions verification workflow. It extracted the committed archive and checked all 210 manifest entries against their SHA-256 hashes: 210 verified, zero missing, zero mismatches.
@@ -8,7 +15,7 @@
 
 - Reviewed canonical SPDX texts for Unicode-3.0, ISC, Zlib, Unlicense, CDLA-Permissive-2.0 and BSD-3-Clause, plus Boost Software License 1.0 from the Boost 1.90.0 source tag.
 - Reviewed public exact-version/source mirrors for ring 0.17.14, atomic-waker 1.1.2, cfg_aliases 0.2.2, cesu8 1.1.0, ryu 1.0.23 and tinyvec 1.13.3; documented retention conditions and attribution details.
-- The committed archive was retrievable only as base64 through the available connector, not as a container-readable archive. Its extracted texts were not compared byte-for-byte with the manifest hashes; tracing-core's nested spin license also remains uninspected.
+- At this earlier checkpoint, archive extraction and exact nested-notice inspection were still outstanding. This was superseded by the later successful archive-verification workflows 51994163219 and 51994662570, which verified all 210 entries and extracted the exact tracing-core and five additional package-specific COPYRIGHT texts.
 - Updated the third-party notice index and Stage 0 roadmap. This is a bounded source-text review, not legal clearance or proof of final linked components. No Gradle/Rust/Android build or tests were run.
 
 ## 2026-12-27 — Cargo uncommon license-family triage
