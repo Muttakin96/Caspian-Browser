@@ -694,3 +694,11 @@ These are source-level findings, not runtime or security certification. No build
 6. After Stages 0–7 implementation is complete, perform the consolidated Stage 8 build, ABI, runtime, security, compatibility, and performance verification. Do not run builds or tests before then.
 
 **Stop condition for this source-only pass:** The architecture and bounded source-audit records are reconciled. The remaining items require upstream release artifacts, a deliberate toolchain/maintenance decision, dependency resolution, or Stage 8 verification; no additional source change is justified without that evidence. No build or test was run for this checkpoint.
+
+
+## Stage 0 Cargo lockfile closure — 2026-12-26
+
+- The pinned Rust 1.85.1 GitHub Actions workflow completed successfully after adding a fetch/rebase step before the lockfile commit. Both dependency resolution and the commit step succeeded.
+- The generated root `Cargo.lock` is present on `main`; it records the workspace crates and resolved registry dependencies with checksums.
+- `app/build.gradle.kts` now declares the root `Cargo.lock` as an input to `buildRustAndroid`, alongside `Cargo.toml`, `rust/**`, and `rust-toolchain.toml`.
+- The workflow is dependency-resolution-only. No Android build, Rust compilation, or tests were run. Gradle wrapper, exact Cefrium release artifacts, complete resolved dependency/license inventory, and Stage 8 verification remain open.
