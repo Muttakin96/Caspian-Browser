@@ -26,6 +26,7 @@ import com.revivelabs.arcanebrowser.profiles.BrowserProfile
 import com.revivelabs.arcanebrowser.profiles.BrowserProfileStore
 import com.revivelabs.arcanebrowser.settings.AppearancePalette
 import com.revivelabs.arcanebrowser.settings.BrowserPreferences
+import com.revivelabs.arcanebrowser.settings.DownloadAcceleration
 import com.revivelabs.arcanebrowser.settings.SearchEngine
 import com.revivelabs.arcanebrowser.storage.BrowserDataStore
 import com.revivelabs.arcanebrowser.storage.BrowserPermissionStore
@@ -41,7 +42,8 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var appearanceValue: TextView
     private lateinit var accentValue: TextView
     private lateinit var toolbarValue: TextView
-    private lateinit var torrentSeedingValue: TextView
+    private lateinit var downloadAccelerationValue: TextView
+    private lateinit var torrentSeedingValue
     private lateinit var torrentLimitsValue: TextView
     private lateinit var protectionProfileValue: TextView
     private lateinit var protectionValue: TextView
@@ -117,6 +119,12 @@ class SettingsActivity : AppCompatActivity() {
             content, R.string.search_engine,
             preferences.searchEngine(profileStore.selectedProfileId()).displayName
         ) { showSearchEnginePicker() }
+
+        addSection(content, R.string.settings_downloads)
+        downloadAccelerationValue = addRow(
+            content, R.string.download_acceleration,
+            downloadAccelerationSummary()
+        ) { showDownloadAccelerationPicker() }
 
         addSection(content, R.string.settings_torrents)
         torrentSeedingValue = addRow(content, R.string.torrent_seeding, torrentSeedingSummary()) {
@@ -663,6 +671,31 @@ class SettingsActivity : AppCompatActivity() {
                         refreshProtectionRows()
                     }.showWithMotion()
             }.setNegativeButton(android.R.string.cancel, null).showWithMotion()
+    }
+
+    private fun downloadAccelerationSummary(): String = when (preferences.downloadAcceleration()) {
+        DownloadAcceleration.OFF -> getString(R.string.download_acceleration_off)
+        DownloadAcceleration.BALANCED -> getString(R.string.download_acceleration_balanced)
+        DownloadAcceleration.FAST -> getString(R.string.download_acceleration_fast)
+    }
+
+    private fun showDownloadAccelerationPicker() {
+        val modes = DownloadAcceleration.values()
+        val labels = arrayOf(
+            getString(R.string.download_acceleration_off),
+            getString(R.string.download_acceleration_balanced),
+            getString(R.string.download_acceleration_fast)
+        )
+        AlertDialog.Builder(this)
+            .setTitle(R.string.download_acceleration)
+            .setSingleChoiceItems(labels, modes.indexOf(preferences.downloadAcceleration())) { dialog, index ->
+                preferences.setDownloadAcceleration(modes[index])
+                (application as ArcaneApplication).torrentEngine.applyDownloadAcceleration()
+                downloadAccelerationValue.text = downloadAccelerationSummary()
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .showWithMotion()
     }
 
     private fun selectedCustomizationProfile(): BrowserProfile =

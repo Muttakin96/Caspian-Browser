@@ -21,6 +21,11 @@
     <string name="search_engine">Search engine</string>
     <string name="settings_title">Settings</string>
     <string name="settings_browsing">Browsing</string>
+    <string name="settings_downloads">Downloads</string>
+    <string name="download_acceleration">Download acceleration</string>
+    <string name="download_acceleration_off">Off · single HTTP stream, default torrent connections</string>
+    <string name="download_acceleration_balanced">Balanced · 3 HTTP segments, 300 torrent connections</string>
+    <string name="download_acceleration_fast">Fast · 6 HTTP segments, 450 torrent connections</string>
     <string name="settings_torrents">Torrents</string>
     <string name="torrent_seeding">Seeding after download</string>
     <string name="torrent_seeding_enabled">Enabled · stop at configured limits</string>

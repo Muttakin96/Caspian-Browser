@@ -3,6 +3,10 @@ package com.revivelabs.arcanebrowser.settings
 import android.content.Context
 import android.graphics.Color
 
+enum class DownloadAcceleration {
+    OFF, BALANCED, FAST
+}
+
 enum class AppearancePalette(
     val displayName: String,
     val backgroundColor: Int,
@@ -71,6 +75,33 @@ class BrowserPreferences(context: Context) {
         preferences.edit().putBoolean(compactToolbarKey(profileId), compact).apply()
     }
 
+    fun downloadAcceleration(): DownloadAcceleration =
+        DownloadAcceleration.values().firstOrNull {
+            it.name == preferences.getString(KEY_DOWNLOAD_ACCELERATION, DownloadAcceleration.BALANCED.name)
+        } ?: DownloadAcceleration.BALANCED
+
+    fun setDownloadAcceleration(value: DownloadAcceleration) {
+        preferences.edit().putString(KEY_DOWNLOAD_ACCELERATION, value.name).apply()
+    }
+
+    fun httpSegmentConcurrency(): Int = when (downloadAcceleration()) {
+        DownloadAcceleration.OFF -> 1
+        DownloadAcceleration.BALANCED -> 3
+        DownloadAcceleration.FAST -> 6
+    }
+
+    fun httpSegmentSizeBytes(): Long = when (downloadAcceleration()) {
+        DownloadAcceleration.OFF -> 4L * 1024L * 1024L
+        DownloadAcceleration.BALANCED -> 4L * 1024L * 1024L
+        DownloadAcceleration.FAST -> 8L * 1024L * 1024L
+    }
+
+    fun torrentConnectionLimit(): Int = when (downloadAcceleration()) {
+        DownloadAcceleration.OFF -> DEFAULT_TORRENT_CONNECTIONS
+        DownloadAcceleration.BALANCED -> BALANCED_TORRENT_CONNECTIONS
+        DownloadAcceleration.FAST -> FAST_TORRENT_CONNECTIONS
+    }
+
     fun torrentSeedingEnabled(): Boolean = preferences.getBoolean(KEY_TORRENT_SEEDING, false)
     fun setTorrentSeedingEnabled(enabled: Boolean) {
         preferences.edit().putBoolean(KEY_TORRENT_SEEDING, enabled).apply()
@@ -114,6 +145,10 @@ class BrowserPreferences(context: Context) {
     private companion object {
         const val PREFERENCES_FILE = "arcane_preferences"
         const val KEY_SEARCH_ENGINE = "search_engine"
+        const val KEY_DOWNLOAD_ACCELERATION = "download_acceleration"
+        const val DEFAULT_TORRENT_CONNECTIONS = 200
+        const val BALANCED_TORRENT_CONNECTIONS = 300
+        const val FAST_TORRENT_CONNECTIONS = 450
         const val KEY_TORRENT_SEEDING = "torrent_seeding_enabled"
         const val KEY_TORRENT_RATIO_ENABLED = "torrent_seed_ratio_enabled"
         const val KEY_TORRENT_RATIO = "torrent_seed_ratio"

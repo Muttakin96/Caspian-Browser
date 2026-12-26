@@ -102,6 +102,12 @@ class TorrentEngine(
 
     fun snapshot(id: String): TorrentSnapshot? = latestSnapshots[id]
 
+    fun applyDownloadAcceleration() {
+        worker.execute {
+            if (started) session.maxConnections(preferences.torrentConnectionLimit())
+        }
+    }
+
     fun setListener(value: Listener?) {
         listener = value
         if (value != null) worker.execute(::publishSnapshots)
@@ -298,6 +304,7 @@ class TorrentEngine(
     private fun ensureStarted(): Boolean {
         if (started) return false
         session.start()
+        session.maxConnections(preferences.torrentConnectionLimit())
         if (!alertListenerRegistered) {
             session.addListener(alerts)
             alertListenerRegistered = true

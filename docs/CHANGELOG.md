@@ -1,3 +1,11 @@
+## 2026-12-26 — Shared download acceleration preference
+
+- Added a global Off/Balanced/Fast setting under Settings → Downloads, defaulting to Balanced.
+- Regular HTTP policy values are one stream (Off), three 4 MiB segments (Balanced), and six 8 MiB segments (Fast). The worker integration is still pending, so these are policy values only at this point.
+- Torrent policy now applies session-wide libtorrent connection limits of 200 (Off/default), 300 (Balanced), and 450 (Fast). A setting change updates an already-running session on its serialized worker.
+- Values are bounded and provisional; they are not performance benchmarks. Stage 8 must verify device/network impact and tune if necessary.
+- No builds or tests were run.
+
 ## 2026-12-26 — Validator-backed segmented HTTP worker
 
 - Added a standalone segmented downloader using a one-byte Range probe. Segmentation is attempted only when the server confirms `206`, `Accept-Ranges: bytes`, a known total length, identity encoding and a strong ETag or Last-Modified validator.

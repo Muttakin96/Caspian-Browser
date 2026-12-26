@@ -1,6 +1,6 @@
 # ADR 0025 — Shared Download Acceleration Levels
 
-**Status:** Product behavior accepted; implementation gated by the regular-download authentication boundary  
+**Status:** Product behavior accepted; global preference and torrent connection tuning implemented; regular HTTP worker integration pending  
 **Date:** 2026-12-25
 
 ## Context
@@ -19,7 +19,7 @@ Expose one global **Download Acceleration** setting under Settings → Downloads
 
 Regular and torrent concurrency are tuned independently. Torrent downloads already fetch pieces concurrently; they must not be routed through or segmented by the regular HTTP downloader. Regular downloads must fall back to one stream when Range support, known length, validators, or response consistency are insufficient.
 
-The torrent setting must adjust actual connection concurrency, not the peer-list cache size. The pinned libtorrent4j 2.1.0-39 API exposes the session-wide `SessionManager.maxConnections(int)` / `SettingsPack.connectionsLimit(int)` controls. The inspected `TorrentHandle` API does not expose a per-torrent connection-limit setter, so the initial control is session-wide. Numeric caps remain an implementation detail to select conservatively; do not use unlimited values.
+The torrent setting must adjust actual connection concurrency, not the peer-list cache size. The pinned libtorrent4j 2.1.0-39 API exposes the session-wide `SessionManager.maxConnections(int)` / `SettingsPack.connectionsLimit(int)` controls. The inspected `TorrentHandle` API does not expose a per-torrent connection-limit setter, so the initial control is session-wide. Initial bounded values: Off retains libtorrent's 200-connection default; Balanced uses 300; Fast uses 450. Regular HTTP uses one stream for Off, three segments for Balanced, and six for Fast. Segment sizes are 4 MiB for Balanced and 8 MiB for Fast. These are conservative initial caps, not measured performance claims; validate and tune at Stage 8. Never use unlimited values.
 
 ## Security and integration gate
 
@@ -50,4 +50,4 @@ Higher concurrency can increase throughput when the server/network is the bottle
 
 ## Implementation status
 
-The three levels and Balanced default are accepted. The preference, Settings UI, coordinator integration, and torrent connection tuning are **not implemented** by this decision. The engine-neutral request capability, Cefrium profile binding, optional JNI/Rust Cookie argument, manual redirect helper, validated single-range/If-Range request parameters, redirect-disable behavior, allowlisted response metadata, bounded single-stream Kotlin worker, and standalone validator-backed segmented worker are implemented in source. The segmented worker requires `206`, `Accept-Ranges: bytes`, known length, a strong ETag or Last-Modified validator, stable final URL and exact per-segment metadata/byte counts. It uses bounded batches and positional writes, and returns unsupported when those conditions are not met so the caller can fall back to single-stream. Neither worker is yet connected to the coordinator. Coordinator/UI integration, profile-drain lifecycle, pause/resume and torrent connection tuning remain pending. No build or test is authorized before Stage 8.
+The three levels and Balanced default are accepted. The global preference, Settings UI, bounded HTTP concurrency/segment-size policy, and session-wide torrent connection tuning are implemented in source. Native worker/coordinator integration and runtime measurement remain pending. The engine-neutral request capability, Cefrium profile binding, optional JNI/Rust Cookie argument, manual redirect helper, validated single-range/If-Range request parameters, redirect-disable behavior, allowlisted response metadata, bounded single-stream Kotlin worker, and standalone validator-backed segmented worker are implemented in source. The segmented worker requires `206`, `Accept-Ranges: bytes`, known length, a strong ETag or Last-Modified validator, stable final URL and exact per-segment metadata/byte counts. It uses bounded batches and positional writes, and returns unsupported when those conditions are not met so the caller can fall back to single-stream. Neither worker is yet connected to the coordinator. Coordinator/UI integration, profile-drain lifecycle, pause/resume and torrent connection tuning remain pending. No build or test is authorized before Stage 8.
