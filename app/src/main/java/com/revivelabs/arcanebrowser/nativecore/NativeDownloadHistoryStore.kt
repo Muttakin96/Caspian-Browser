@@ -47,6 +47,9 @@ internal class NativeDownloadHistoryStore(context: Context) {
                 val value = JSONObject(raw)
                 val profileId = value.getString("profileId")
                 require(profileId.isNotBlank() && !profileId.startsWith(PRIVATE_PROFILE_PREFIX))
+                val storedState = value.optString("state", "INTERRUPTED")
+                val restoredState = storedState
+                    .takeIf { it == "COMPLETE" || it == "CANCELED" } ?: "INTERRUPTED"
                 val record = BrowserDownloadRecord(
                     id = value.getString("id"),
                     profileId = profileId,
@@ -56,10 +59,9 @@ internal class NativeDownloadHistoryStore(context: Context) {
                     mimeType = value.optString("mimeType", "application/octet-stream"),
                     receivedBytes = value.optLong("receivedBytes", 0L),
                     totalBytes = value.optLong("totalBytes", -1L),
-                    state = value.optString("state", "INTERRUPTED")
-                        .takeIf { it == "COMPLETE" || it == "CANCELED" } ?: "INTERRUPTED",
+                    state = restoredState,
                     interruptionReason = value.optInt("interruptionReason", 0),
-                    canResume = false,
+                    canResume = restoredState == "INTERRUPTED",
                     isPaused = false,
                     startTimeMillis = value.optLong("startTimeMillis", 0L),
                     endTimeMillis = value.optLong("endTimeMillis", 0L)
