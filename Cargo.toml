@@ -1,3 +1,5 @@
 [workspace]
 resolver = "3"
 members = ["rust/arcane-core", "rust/arcane-net", "rust/arcane-jni"]
+
+# Workspace dependency resolution is pinned by the committed Cargo.lock.
