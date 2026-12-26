@@ -8,7 +8,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 ## Stage 0 — Foundation and architecture
 
-**Status: Android/Kotlin/Rust architecture and Stages 1–7 source ownership audits are substantially documented; exact release artifacts, reproducible build setup, complete dependency/license inventory, and Stage 8 verification remain open**
+**Status: Android/Kotlin/Rust boundaries and bounded source audits for Stages 1–7 are documented; exact Cefrium release artifacts, reproducible build setup, complete dependency/license inventory, and Stage 8 verification remain open**
 
 ### Original project foundation
 - [x] Establish project identity, private repository, and documentation baseline.
@@ -38,11 +38,11 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Define validated profile/operation identities, typed core errors, and cooperative cancellation.
 - [x] Select direct JNI as the Kotlin–Rust bridge standard, matching StreamPortal; do not introduce UniFFI unless explicitly approved.
 - [x] Define supported Android ABIs, pinned Rust toolchain, cargo-ndk integration, and generated native-library packaging.
-- [ ] Audit every existing source area and classify each file/component as retain, adapt, rewrite, or remove.
-- [ ] Map existing feature behavior, persistence, dependencies, and lifecycle ownership before changing implementations.
-- [ ] Complete full build/dependency/license and CI documentation audit.
+- [x] Complete bounded source ownership audits for Stages 1–7 and record retain/adapt decisions for the components reviewed; an exhaustive repository-wide file-by-file classification is not claimed.
+- [x] Map the audited feature behavior, persistence, dependencies, and lifecycle ownership in `docs/RESET_AUDIT.md` and the stage checkpoints.
+- [ ] Complete the reproducible build/CI setup and full resolved dependency/license audit; exact Cefrium release NOTICE/SBOM retrieval remains a distribution blocker.
 
-**Exit criteria:** The original Android project baseline and product requirements remain documented; the Kotlin/Rust/engine boundaries are explicit; source audit and reproducible setup documentation are complete.
+**Exit criteria:** The original Android project baseline and product requirements remain documented; Kotlin/Rust/engine boundaries and bounded Stages 1–7 source audits are explicit. Reproducible setup, resolved dependency/license inventory, and exact Cefrium release artifacts remain open prerequisites; Stage 8 verifies build/runtime behavior.
 
 ## Stage 1 — Browser architecture and application shell
 
@@ -106,7 +106,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 ## Stage 3 — Core browsing
 
-**Status: Core browsing and Google-default search-provider selection implemented in source; revised audit and final verification pending**
+**Status: Core browsing and Google-default search-provider source audit complete; runtime verification remains pending for Stage 8**
 
 - [x] Resolve web addresses separately from plain-text search queries.
 - [x] Default to Google and let users select Google, Bing, DuckDuckGo, or Brave Search in Settings; persist the preference per profile.
@@ -130,7 +130,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 ## Stage 4 — Profiles and customization
 
-**Status: Kotlin/Rust profile identity and current isolation boundaries audited in source; download-snapshot readiness race corrected; full native-operation deletion safety remains gated on Stage 6 integration**
+**Status: Kotlin/Rust profile identity, isolation boundaries, download-snapshot readiness, and native-operation deletion coordination audited and implemented in source; runtime verification remains pending for Stage 8**
 
 ### Profiles and data isolation
 - [x] Persistent profile registry with stable engine IDs and editable display names.
