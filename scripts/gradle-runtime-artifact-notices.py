@@ -32,7 +32,7 @@ GOOGLE_GROUP_PREFIXES = (
     "com.google.android.firebase", "com.google.firebase",
     "com.google.mlkit", "com.google.android.datatransport",
 )
-NOTICE_NAME = re.compile(r"(?:^|[/_.-])(license|licence|notice|copying|copyright|third[-_ ]party|patent|eula|terms)(?:[/_.-]|$)", re.I)
+NOTICE_NAME = re.compile(r"(?:^|[/_.-])(license|licence|notice|copying|copyright|third[-_ ]party|patent|eula|terms|dependencies)(?:[/_.-]|$)", re.I)
 TEXT_SUFFIXES = {".txt", ".md", ".html", ".htm", ".xml", ".properties", ".rst", ".adoc", "", "."}
 MAX_ARTIFACT_BYTES = 80 * 1024 * 1024
 
@@ -150,6 +150,7 @@ def main():
     notice_count = 0
     inspected = 0
     archive_items = []
+    notice_details = []
     for coord, status, notices, metadata, detail in results:
         coordinate = ":".join(coord)
         if status.startswith("inspected:"):
@@ -158,6 +159,7 @@ def main():
             safe_prefix = "__".join(coord)
             archive_name = str(PurePosixPath(safe_prefix) / internal_name)
             archive_items.append((archive_name, body))
+            notice_details.append((coordinate, internal_name, hashlib.sha256(body).hexdigest()))
             notice_count += 1
         sha = metadata[0] if metadata else ""
         url = metadata[1] if len(metadata) > 1 else ""
