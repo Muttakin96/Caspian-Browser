@@ -356,3 +356,11 @@
 - Updated the roadmap and third-party notices accordingly. During Stage 8, generate and validate Arcane's own SBOM from the resolved Gradle graph and actual native-linkage evidence; do not represent it as a corrected Cefrium SBOM.
 - Clarified that exact MPL shipped-binary/source correspondence and recipient-accessible source publication are conditional release tasks if an APK is distributed. Arcane is currently personal-use only, so this does not block ongoing implementation. Applicable license and notice obligations remain tracked.
 - No engine, dependency, source implementation, or build configuration was changed. No Gradle invocation, build, Rust compilation, Android build or test was run.
+
+
+## 2026-12-27 — Stage 8 dependency verification started
+
+- Confirmed Stages 1–7 bounded source audits are complete; remaining functional, lifecycle, security, compatibility and performance checks require Stage 8 runtime evidence.
+- Enabled Gradle dependency locking for the app and added `.github/workflows/gradle-dependency-inventory.yml`. The workflow resolves release/debug runtime graphs, writes dependency locks and SHA-256 verification metadata, and commits the reports without compiling Android or Rust code.
+- First workflow run is queued: [52020582979](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52020582979). No Android build, Rust compilation, APK packaging or device test has been run.
+- Moved the broader motion-polish review into the Stage 8 device/UI pass so changes are based on observed behavior rather than speculative animation.
