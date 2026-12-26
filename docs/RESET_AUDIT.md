@@ -792,3 +792,12 @@ Reviewed the five slash-form license labels present in the target-specific Cargo
 Inspected the pinned libtorrent4j 2.1.0-39 Android Dockerfile, ABI scripts, wrapper Jamfile, pinned libtorrent Jamfile and pinned libdatachannel Boost.Build Jamfile. The recipe pins NDK r29, Boost 1.90.0 and OpenSSL 3.5.5; produces a shared JNI `libtorrent4j.so` per ABI; statically links libtorrent, try_signal and libdatachannel; and configures libdatachannel with media/WebSocket/libnice disabled, OpenSSL selected, and static usrsctp/libjuice. This is source-level build recipe evidence only, not verification of Maven Central binary contents. `docs/THIRD_PARTY_NOTICES.md` records the evidence and limits.
 
 Still open: inspect exact published ABI JARs/ELF dependencies or reproduce the build; establish actual object/symbol inclusion; identify try_signal license/source; map libtorrent's file-specific notices to compiled files. No compilation, build or test was run.
+
+
+## Stage 0 — try_signal license evidence update (2026-12-26)
+
+- Confirmed the pinned libtorrent4j Android build recipe links `try_signal` statically into the JNI library.
+- Retrieved the upstream `arvidn/try_signal` repository's `LICENSE`: BSD 3-Clause, copyright 2016 Arvid Norberg. An independent libtorrent source-package record also classifies `deps/try_signal/*` as BSD-3-Clause.
+- Updated `docs/THIRD_PARTY_NOTICES.md` to record the BSD 3-Clause attribution and the static-link relationship.
+- Limitation: the exact gitlink SHA for `deps/try_signal` in the pinned libtorrent revision has not yet been independently surfaced, so the license file at that exact submodule revision is not confirmed. The actual Maven Central ABI binaries remain uninspected, and libtorrent's additional file-specific notices still need mapping to compiled files.
+- No build, compilation or test was run.
