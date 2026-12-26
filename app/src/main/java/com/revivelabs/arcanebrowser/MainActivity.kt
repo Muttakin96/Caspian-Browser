@@ -239,11 +239,10 @@ class MainActivity : AppCompatActivity() {
             if (isChangingConfigurations) {
                 sessions.detachFromHost()
             } else if (isFinishing) {
-                sessions.closeAll()
-                workspace.clearPrivateTabs()
-                if (::downloadCoordinator.isInitialized) {
+                val privateDrained = !::downloadCoordinator.isInitialized ||
                     downloadCoordinator.setPrivateContextActive(false)
-                }
+                if (privateDrained) sessions.closeAll() else sessions.detachFromHost()
+                workspace.clearPrivateTabs()
             }
         }
         permissionDialogs.values.forEach(AlertDialog::dismiss)
@@ -256,14 +255,18 @@ class MainActivity : AppCompatActivity() {
 
     private fun synchronizePrivateContext() {
         val hasPrivateTabs = workspace.allTabs().any(BrowserTab::isPrivate)
+        if (!hasPrivateTabs && ::downloadCoordinator.isInitialized &&
+            !downloadCoordinator.setPrivateContextActive(false)
+        ) return
+
         sessions.synchronizePrivateContext(
             hasPrivateTabs = hasPrivateTabs,
             activity = this
         )
-        if (!hasPrivateTabs) (application as ArcaneApplication).privateContentProtection.clear()
-        if (::downloadCoordinator.isInitialized) {
-            downloadCoordinator.setPrivateContextActive(hasPrivateTabs)
+        if (hasPrivateTabs && ::downloadCoordinator.isInitialized) {
+            downloadCoordinator.setPrivateContextActive(true)
         }
+        if (!hasPrivateTabs) (application as ArcaneApplication).privateContentProtection.clear()
     }
 
     private fun activateSelectedTab() {
