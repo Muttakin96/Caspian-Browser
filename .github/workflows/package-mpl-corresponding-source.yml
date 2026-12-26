@@ -1,0 +1,59 @@
+name: Package MPL corresponding source
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out Arcane Browser source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Retrieve exact libdatachannel and libjuice source
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/mpl-source"
+          mkdir -p "$root"
+          git clone --no-checkout https://github.com/paullouisageneau/libdatachannel.git "$root/libdatachannel"
+          git -C "$root/libdatachannel" checkout --detach a4d3211da33bc1114ae50d2dd12f4186b67aaba4
+          git -C "$root/libdatachannel" submodule update --init --recursive
+          test "$(git -C "$root/libdatachannel" rev-parse HEAD)" = "a4d3211da33bc1114ae50d2dd12f4186b67aaba4"
+          test "$(git -C "$root/libdatachannel/libjuice" rev-parse HEAD)" = "5948a4162d37bc213d6051b67ee2876ccc5a99a6"
+
+          mkdir -p "$root/metadata"
+          {
+            echo "# MPL corresponding-source package"
+            echo
+            echo "- Arcane Browser repository commit: $(git rev-parse HEAD)"
+            echo "- libdatachannel: $(git -C "$root/libdatachannel" rev-parse HEAD)"
+            echo "- libjuice: $(git -C "$root/libdatachannel/libjuice" rev-parse HEAD)"
+            echo "- libdatachannel recursive submodule status:"
+            git -C "$root/libdatachannel" submodule status --recursive
+            echo
+            echo "This package contains the pinned upstream source trees and their nested submodules."
+            echo "It is a release candidate, not proof that a particular APK was built from these exact sources."
+            echo "Before distribution, reconcile local patches, build inputs, and the exact native binary provenance."
+          } > "$root/metadata/SOURCE-MANIFEST.md"
+
+          mkdir -p dist
+          tar --exclude='.git' -czf dist/mpl-corresponding-source-libdatachannel-a4d3211-libjuice-5948a41.tar.gz -C "$root" libdatachannel metadata
+          sha256sum dist/*.tar.gz > dist/SHA256SUMS.txt
+
+      - name: Retain source package candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: mpl-corresponding-source-candidate
+          path: |
+            dist/*.tar.gz
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 90
