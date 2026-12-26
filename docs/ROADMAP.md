@@ -25,8 +25,10 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Generate and commit the root Cargo.lock with the pinned Rust 1.85.1 GitHub Actions workflow; declare it as an input to the Gradle native build task.
 - [ ] Establish and verify reproducible build/CI execution during Stage 8.
 - [ ] Resolve the Gradle runtime dependency graph, complete dependency locking and verification metadata during Stage 8.
-- [x] Complete bounded Cargo license-family triage for Unicode-3.0, ISC, Zlib, BSL-1.0, Unlicense, CDLA-Permissive-2.0, BSD-3-Clause and embedded notices (see `docs/reports/cargo-license-uncommon-family-triage.md`); exact text-by-text review, final license election, linked-component reconciliation and recipient-facing notice packaging remain open.
-- [ ] Complete manual review of all retained Cargo/native license texts, selected license alternatives, attribution and source-delivery obligations before distribution.
+- [x] Complete bounded Cargo license-family triage for Unicode-3.0, ISC, Zlib, BSL-1.0, Unlicense, CDLA-Permissive-2.0, BSD-3-Clause and embedded notices (see `docs/reports/cargo-license-uncommon-family-triage.md`).
+- [x] Review canonical texts for the uncommon license families and public exact-version/source mirrors for selected package notices; record the precise evidence boundary in `docs/reports/cargo-license-text-review.md`.
+- [ ] Extract the retained Cargo archive and verify its selected file contents against the manifest SHA-256 values; review remaining package-specific notices and all retained native/Cargo license texts.
+- [ ] Complete license election, linked-component reconciliation, attribution and source-delivery review, and recipient-facing notice packaging before distribution.
 
 ### Revised architecture and Rust foundation
 - [x] Establish Kotlin/native Views/XML + Rust core + Cefrium adapter technology split.
