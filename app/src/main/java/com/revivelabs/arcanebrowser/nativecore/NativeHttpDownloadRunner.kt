@@ -66,7 +66,7 @@ internal class NativeHttpDownloadRunner(
                 ranged.finalUrl
             )
         }
-        return singleStream.download(control, url, cookieProvider, destination, isPrivate, onProgress)
+        return singleStream.download(control, url, cookieProvider, destination, expectedMimeType, isPrivate, onProgress)
             .toNativeResult()
     }
 
