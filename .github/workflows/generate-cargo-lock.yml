@@ -49,6 +49,8 @@ jobs:
             echo "Cargo.lock is already up to date."
             exit 0
           fi
+          git fetch origin "$TARGET_BRANCH"
+          git rebase "origin/$TARGET_BRANCH"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Cargo.lock
