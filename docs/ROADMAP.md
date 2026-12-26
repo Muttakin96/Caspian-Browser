@@ -266,8 +266,8 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 ### Media and playlist processing
 - [x] Keep browser audio/video playback and Android media-session integration inside Chromium/Cefrium.
-- [ ] Use Rust for media/stream manifest and playlist processing where required; do not silently add a second player or stream-extraction behavior.
-- [ ] Preserve existing browser playback behavior and system media controls.
+- [x] Keep current HTML5 media playback and media-session integration inside Chromium/Cefrium. No custom playlist/manifest parser is currently required; add Rust processing only when a separate approved Arcane feature needs it.
+- [x] Preserve existing browser playback behavior and enable Cefrium media-session integration; runtime/system-control verification remains Stage 8.
 - [ ] Verify media-session and any approved playlist/manifest processing in Stage 8.
 
 **Exit criteria:** Regular downloads, torrent transfers, media integration, destination publishing, acceleration behavior, and Android background execution are implemented behind clear ownership boundaries and ready for consolidated verification.
