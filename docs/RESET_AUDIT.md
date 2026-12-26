@@ -585,7 +585,7 @@ This is an approved policy, not an implemented feature. Current native workers s
 
 ## Stage 6 — Durable native download history (2026-12-26, source-only)
 
-- Added a SharedPreferences-backed metadata store for normal-profile native download records. It stores operation/profile identity, source URL, staging path, MIME type, byte counts, state, timestamps and display name; cookie headers and other authentication material are excluded.
+- Added an AtomicFile-backed per-record metadata store for normal-profile native download records. It stores operation/profile identity, source URL, staging path, MIME type, byte counts, state, timestamps and display name; cookie headers and other authentication material are excluded.
 - The coordinator persists only record creation and durable state changes (including pause/resume and terminal transitions). Progress callbacks update the in-memory record but do not trigger repeated disk writes.
 - History is restored into the existing Downloads list. Non-terminal entries are normalized to Interrupted after process death; a matching valid checkpoint restores resumability. Completed entries whose staged file remains are retried through the existing publisher recovery path.
 - Removing a native record or deleting its profile removes the corresponding history metadata. Private records are rejected by the store and remain process-memory-only.
