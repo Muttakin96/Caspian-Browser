@@ -72,7 +72,7 @@ class ArcaneApplication : Application() {
         BrowserDownloadCoordinator(this, browserSessions, profileStore, downloadExecutor)
     }
 
-    val nativeHttpDownloads: NativeHttpDownloadManager by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+    internal val nativeHttpDownloads: NativeHttpDownloadManager by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         NativeHttpDownloadManager(this, browserPreferences)
     }
 
