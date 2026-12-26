@@ -1,3 +1,10 @@
+## 2026-12-27 — Bound Cast/MediaRouter source-use review
+
+- Scanned all 43 app Kotlin source files for MediaRouter, Cast, and Google Play Services API references; none were found.
+- Confirmed the app still declares AndroidX MediaRouter directly, while Cefrium's GMS/Cast dependency path also supplies it and Gradle selects 1.8.0-beta01.
+- Made no dependency changes: absence of direct app API calls does not establish that Cefrium's browser-level Cast integration is unnecessary.
+- Recorded the source-use boundary in the dependency inventory and roadmap.
+
 ## 2026-12-27 — Record Cefrium GMS module trade-off
 
 - Cross-checked the resolved graph against Cefrium's official module inventory and adopting guide.
