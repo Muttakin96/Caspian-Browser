@@ -80,7 +80,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Keep Cefrium SDK types isolated in the adapter package.
 - [x] Connect adapter sessions to Activity content and lifecycle.
 - [ ] Reconcile the existing adapter audit with Cefrium 0.24.0 public API changes; isolate experimental Cefrium lifecycle APIs.
-- [ ] Verify adapter compilation against the resolved 0.23.0 artifact during Stage 8.
+- [ ] Verify adapter compilation against the resolved Cefrium 0.24.0 SDK/plugin pair during Stage 8.
 - [ ] Verify private keeper behavior and Activity recreation during Stage 8.
 - [x] Enable Cefrium native Android media-session integration for browser audio/video playback and system media controls; media playback remains inside Chromium.
 
