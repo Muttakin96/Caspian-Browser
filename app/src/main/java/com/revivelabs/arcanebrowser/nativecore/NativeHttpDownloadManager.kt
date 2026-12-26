@@ -7,7 +7,7 @@ import java.io.File
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 
@@ -48,7 +48,13 @@ internal class NativeHttpDownloadManager(
         segmentExecutor,
         checkpointStore
     )
-    private data class ActiveTransfer(\n        val control: NativeHttpDownloadControl,\n        val finished: CountDownLatch = CountDownLatch(1)\n    )\n\n    private val controls = ConcurrentHashMap<String, ActiveTransfer>()
+
+    private data class ActiveTransfer(
+        val control: NativeHttpDownloadControl,
+        val finished: CountDownLatch = CountDownLatch(1)
+    )
+
+    private val controls = ConcurrentHashMap<String, ActiveTransfer>()
 
     fun start(
         profileId: String,
@@ -60,13 +66,13 @@ internal class NativeHttpDownloadManager(
         onProgress: (Long, Long) -> Unit,
         onFinished: (Result<NativeHttpDownloadRunResult>) -> Unit
     ): Boolean {
-        val control = NativeHttpDownloadControl(profileId, operationId)
-        if (controls.putIfAbsent(operationId, control) != null) return false
+        val active = ActiveTransfer(NativeHttpDownloadControl(profileId, operationId))
+        if (controls.putIfAbsent(operationId, active) != null) return false
         return try {
-            transferExecutor.submit {
+            transferExecutor.execute {
                 val result = runCatching {
                     runner.download(
-                        control,
+                        active.control,
                         url,
                         cookieProvider,
                         destination,
@@ -74,27 +80,34 @@ internal class NativeHttpDownloadManager(
                         onProgress
                     )
                 }
-                controls.remove(operationId, control)
-                onFinished(result)
+                try {
+                    onFinished(result)
+                } finally {
+                    controls.remove(operationId, active)
+                    active.finished.countDown()
+                }
             }
             true
-        } catch (_: java.util.concurrent.RejectedExecutionException) {
-            controls.remove(operationId, control)
+        } catch (_: RejectedExecutionException) {
+            controls.remove(operationId, active)
+            active.finished.countDown()
             false
         }
     }
 
     fun control(operationId: String, pause: Boolean): Boolean {
-        val active = controls[operationId] ?: return false
-        if (pause) active.requestPause() else active.cancel()
+        val control = controls[operationId]?.control ?: return false
+        if (pause) control.requestPause() else control.cancel()
         return true
     }
 
+    /** Cancels selected operations and confirms their native response handles have closed. */
     fun cancelAndAwait(
         profileId: String? = null,
         privateOnly: Boolean = false,
         timeoutMs: Long = DRAIN_TIMEOUT_MS
     ): Boolean {
+        require(timeoutMs > 0L)
         val selected = controls.values.filter { transfer ->
             when {
                 privateOnly -> transfer.control.profileId.startsWith(PRIVATE_PROFILE_PREFIX)
@@ -112,9 +125,10 @@ internal class NativeHttpDownloadManager(
         }
     }
 
-    fun clearPrivateContext() {
-        cancelAndAwait(privateOnly = true)
+    fun clearPrivateContext(): Boolean {
+        val drained = cancelAndAwait(privateOnly = true)
         checkpointStore.clearPrivateContext()
+        return drained
     }
 
     companion object {
@@ -122,6 +136,7 @@ internal class NativeHttpDownloadManager(
         private const val TRANSFER_THREADS = 2
         private const val TRANSFER_QUEUE_CAPACITY = 8
         private const val SEGMENT_THREADS = 6
-        private const val SEGMENT_QUEUE_CAPACITY = 24\n        private const val DRAIN_TIMEOUT_MS = 10_000L
+        private const val SEGMENT_QUEUE_CAPACITY = 24
+        private const val DRAIN_TIMEOUT_MS = 10_000L
     }
 }
