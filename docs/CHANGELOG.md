@@ -1,3 +1,9 @@
+## 2026-12-27 — MPL corresponding-source package candidate
+
+- Added push-on-workflow-change execution and archive checksum/content-path checks to the pinned libdatachannel/libjuice source-packaging workflow.
+- Run 51994864291 checked out libdatachannel a4d3211da33bc1114ae50d2dd12f4186b67aaba4 and libjuice 5948a4162d37bc213d6051b67ee2876ccc5a99a6, created the source archive, verified its SHA-256 and confirmed expected source/manifest paths.
+- GitHub Actions rejected artifact retention because the repository storage quota is exhausted. The archive was not retained for download; rerun after quota recovery. Exact shipped-binary reconciliation and durable recipient-facing publication remain open. No build or test was run.
+
 ## 2026-12-27 — Complete bounded Cargo package-specific notice pass
 
 - Extended the metadata-only archive verifier to extract and SHA-256-check the exact COPYRIGHT files for rand 0.10.5, rand_core 0.10.1, rand_pcg 0.10.3, utf8_iter 1.1.0 and utf_types 1.0.0.
