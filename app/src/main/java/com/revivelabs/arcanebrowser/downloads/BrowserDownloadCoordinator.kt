@@ -148,7 +148,10 @@ class BrowserDownloadCoordinator internal constructor(
                 loadedDownloadProfiles += profileId
                 loadingDownloadProfiles -= profileId
                 remaining--
-                if (remaining == 0) onComplete?.invoke()
+                if (remaining == 0) {
+                    recoverStagedFilesWithoutEngineRecords()
+                    onComplete?.invoke()
+                }
             }
         }
     }
@@ -530,6 +533,37 @@ class BrowserDownloadCoordinator internal constructor(
             putNativeRecord(
                 transfer, "INTERRUPTED", received, checkpoint.totalBytes, true, true
             )
+        }
+    }
+
+    /**
+     * A native transfer can finish its atomic staging rename just before process death,
+     * before its coordinator callback publishes the file. Cefrium has no record for
+     * that native operation, so recover only staged files with saved destinations
+     * that are absent from both engine and native record sets.
+     */
+    private fun recoverStagedFilesWithoutEngineRecords() {
+        fileStore.stagedFilesAwaitingPublish().forEach { file ->
+            val path = file.absolutePath
+            if (records.values.any { it.filePath == path } ||
+                nativeRecords.values.any { it.filePath == path }
+            ) return@forEach
+            val target = PrivateDestination(
+                fileStore.rememberedDestination(path),
+                fileStore.rememberedFileName(path) ?: file.name
+            )
+            val shouldPublish = synchronized(publishingPaths) { publishingPaths.add(path) }
+            if (!shouldPublish) return@forEach
+            publisher.execute {
+                runCatching {
+                    if (target.destination == null) {
+                        fileStore.publishToDownloads(path, target.fileName, "application/octet-stream")
+                    } else {
+                        fileStore.publishToUri(path, target.destination)
+                    }
+                }
+                synchronized(publishingPaths) { publishingPaths.remove(path) }
+            }
         }
     }
 
