@@ -268,5 +268,5 @@
 ## 2026-12-26 — metadata-only Cargo license inventory workflow
 
 - Added `.github/workflows/cargo-license-inventory.yml`.
-- The workflow runs `cargo metadata --locked --format-version 1` using the pinned Rust 1.85.1 toolchain and generates a Markdown license-expression inventory plus raw metadata as a 30-day Actions artifact.
+- The workflow runs `cargo metadata --locked --format-version 1` using the pinned Rust 1.85.1 toolchain and commits the generated Markdown license-expression inventory to `docs/reports/cargo-dependency-licenses.md`. The first metadata pass resolved 157 registry packages with zero packages missing both `license` and `license_file` metadata. The initial artifact upload failed because the repository's Actions storage quota was exhausted, so the workflow was changed to commit the report instead; its corrected run is pending.
 - The workflow does not run Cargo build, check, test, Gradle, NDK or Android compilation tasks. It reports declared Cargo license metadata only; license-text review and SPDX validation remain manual follow-up.
