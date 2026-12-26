@@ -179,7 +179,7 @@ The POM extraction's five "No declaration found" entries were checked against ex
 
 The POM table contains 145 license declarations. Normalizing equivalent Apache-2.0 spellings yields the following broad classification:
 
-- 109 Apache-2.0 declarations (including equivalent vendor spellings).
+- 105 Apache-2.0 declarations (including equivalent vendor spellings).
 - 21 entries name the Android Software Development Kit License.
 - 4 entries name the Play Core Software Development Kit Terms of Service.
 - 3 entries name ML Kit Terms of Service.
