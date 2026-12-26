@@ -64,6 +64,18 @@ jobs:
             --write-verification-metadata sha256 \
             | tee docs/reports/gradle-debug-runtime-dependencies.txt
 
+          ./gradlew --no-daemon --stacktrace \
+            :app:dependencyInsight \
+            --dependency androidx.mediarouter:mediarouter \
+            --configuration releaseRuntimeClasspath \
+            | tee docs/reports/gradle-mediarouter-dependency-insight.txt
+
+          ./gradlew --no-daemon --stacktrace \
+            :app:dependencyInsight \
+            --dependency com.google.android.gms:play-services-cast \
+            --configuration releaseRuntimeClasspath \
+            | tee docs/reports/gradle-play-services-cast-dependency-insight.txt
+
       - name: Extract declared licenses for resolved runtime dependencies
         run: |
           python3 scripts/gradle-runtime-license-inventory.py \
@@ -77,6 +89,8 @@ jobs:
           git add app/gradle.lockfile gradle/verification-metadata.xml \
             docs/reports/gradle-release-runtime-dependencies.txt \
             docs/reports/gradle-debug-runtime-dependencies.txt \
+            docs/reports/gradle-mediarouter-dependency-insight.txt \
+            docs/reports/gradle-play-services-cast-dependency-insight.txt \
             docs/reports/gradle-runtime-license-inventory.md
           if git diff --cached --quiet; then
             echo "Dependency inventory is already current."
