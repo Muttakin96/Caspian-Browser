@@ -256,9 +256,9 @@ class MainActivity : AppCompatActivity() {
     private fun synchronizePrivateContext() {
         val hasPrivateTabs = workspace.allTabs().any(BrowserTab::isPrivate)
         val app = application as ArcaneApplication
-        val coordinator = app.downloadCoordinator.takeIf {
-            app.isDownloadCoordinatorInitialized()
-        }
+        val coordinator = if (app.isDownloadCoordinatorInitialized()) {
+            app.downloadCoordinator
+        } else null
         if (!hasPrivateTabs && coordinator != null &&
             !coordinator.setPrivateContextActive(false)
         ) return
