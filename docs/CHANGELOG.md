@@ -1,3 +1,9 @@
+## 2026-12-26 — Direct dependency license inventory checkpoint
+
+- Expanded `docs/THIRD_PARTY_NOTICES.md` to identify current direct AndroidX runtime dependencies (Apache-2.0), Android Gradle Plugin build tooling (Apache-2.0), libtorrent4j Android artifacts (MIT), and direct Rust crates (Reqwest MIT OR Apache-2.0, Tokio MIT, bytes MIT, JNI MIT OR Apache-2.0).
+- Recorded an important remaining gap: libtorrent4j 2.1.0-39 release notes identify native components including libtorrent, OpenSSL 3.5.5, Boost 1.90.0 and libdatachannel; their exact bundled license/notice obligations still need artifact-level inventory.
+- Kept the complete Gradle runtime graph, Cargo.lock transitive license report, Cefrium 0.24.0 signed release artifacts, codec review and reproducible CI open. No Gradle task, build, Rust compilation or test was run.
+
 # Changelog
 
 ## 2026-12-26 — Stage 0 reproducibility preparation
