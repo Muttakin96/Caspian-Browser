@@ -608,7 +608,7 @@ class BrowserDownloadCoordinator internal constructor(
                 }
                 return@forEach
             }
-            val received = checkpoint.completedRanges.lastOrNull()?.let { it.endInclusive + 1L } ?: 0L
+            val received = checkpoint.completedRanges.sumOf { it.endInclusive - it.start + 1L }
             val transfer = NativeTransfer(
                 operationId = checkpoint.operationId,
                 operationProfileId = checkpoint.profileId,
