@@ -201,3 +201,11 @@
 
 
 - Removed the unused synthetic staging-file identity field from native checkpoints. Resume validation relies on the operation/profile key, exact staging path, file length, source URL, validator and completed range boundaries rather than implying an OS-level file identity check.
+
+
+## 2026-12-26 — Preserve verified checkpoints on transfer errors
+
+- When a resumed single-stream request fails for a non-cancel/non-pause reason, the worker truncates the partial file back to the last saved offset, syncs it, and retains the checkpoint for a later user-triggered Resume.
+- When a segmented batch fails, the worker retains the last atomically saved completed ranges and staging file. Segments from the failed/uncheckpointed batch remain unmarked and are requested again on resume.
+- Progress is reset to durable bytes before the failure is surfaced. Unsafe Range responses, invalid checkpoints and explicit cancellation still discard the affected partial state. No automatic retry/backoff was added; retry remains user-controlled.
+- No build or test was run.
