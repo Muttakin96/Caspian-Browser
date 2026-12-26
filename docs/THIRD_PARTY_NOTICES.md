@@ -15,7 +15,7 @@ AndroidX libraries are distributed under the Apache License 2.0.
 - License text: https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt
 - AndroidX overview: https://developer.android.com/jetpack/androidx
 
-The complete resolved AndroidX transitive dependency list has not yet been captured. This direct-dependency notice is not a substitute for the eventual resolved runtime inventory.
+The complete resolved AndroidX transitive dependency list is recorded in `docs/reports/gradle-dependency-inventory.md`; embedded JAR/AAR notice extraction is in progress. This direct-dependency notice is not a substitute for exact artifact notice review.
 
 ## Rust Cargo dependencies
 
@@ -229,3 +229,15 @@ This resolves the meaning of the five slash-form metadata labels at the package-
 ## Cargo license archive integrity verification
 
 The committed `docs/third-party/cargo-android-license-files.tar.gz` archive has been extracted and checked by the metadata-only workflow. All **210/210** file entries in `docs/reports/cargo-license-files-manifest.md` match their recorded SHA-256 hashes; zero files were missing and zero hashes mismatched. The workflow also extracted the exact `tracing-core 0.1.37/src/spin/LICENSE` text, an additional MIT notice (copyright Mathijs van de Nes, 2014), recorded in `docs/reports/cargo-license-archive-verification.md`. This establishes archive/manifest integrity, not the final native link graph, license election, legal clearance or recipient-facing notice bundle.
+
+## Resolved Android runtime dependency inventory (2026-12-27)
+
+The release and debug Gradle runtime graphs resolve the same 150 selected external coordinates. The full graph, dependency locks, and SHA-256 verification metadata are recorded in `docs/reports/gradle-dependency-inventory.md`. POM metadata was extracted for all 150 coordinates: 145 POMs declare license metadata; the other five were manually verified against exact-version upstream source or artifact evidence. The verified identifications are Apache-2.0 for Auto Service annotations 1.1.1, Guava 33.7.2-jre, FailureAccess 1.0.3 and the empty ListenableFuture 9999 artifact, and BSD-3-Clause for protobuf-javalite 4.37.0-RC1. Evidence is recorded in `docs/reports/gradle-runtime-license-inventory.md`.
+
+Google ML Kit GenAI artifacts declare ML Kit Terms of Service, while two Firebase/ML Kit metadata entries refer to the Android SDK License. These are service/platform terms and must not be presented as ordinary open-source licenses. Review whether the corresponding functionality is included/used and what terms apply before relying on it.
+
+The MediaRouter dependency investigation is complete. Cefrium GMS brings Play Services Cast Framework 22.2.0, which requests MediaRouter 1.8.0-beta01; Cefrium core requests 1.7.0. Gradle selects the beta through version conflict resolution and the generated dependency lock enforces it. The exact dependencyInsight reports are in `docs/reports/gradle-mediarouter-dependency-insight.txt` and `docs/reports/gradle-play-services-cast-dependency-insight.txt`. No version force or exclusion has been applied.
+
+A metadata-only artifact inspection is now being added to download the resolved non-Cefrium JAR/AAR artifacts, extract embedded text license/notice files, and record each artifact's SHA-256. Cefrium is handled separately because its exact signed NOTICE/SBOM are already retained. This extraction is a notice-discovery aid only: artifacts may not carry every required notice internally, and it does not inspect code or establish a complete legal inventory. See `docs/reports/gradle-runtime-artifact-notices.md` and `docs/third-party/android-runtime-notice-files.tar.gz` once the workflow completes.
+
+**Current boundary:** the resolved coordinates and declared/upstream license identifications are inventoried, but the actual JAR/AAR notice extraction, review of Google service/platform terms, native object-level correlation, and final linked-component/notice reconciliation remain open. Do not treat this section as a legal clearance or final distribution notice.
