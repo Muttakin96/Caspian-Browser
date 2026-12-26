@@ -274,7 +274,9 @@ internal class NativeHttpDownloadWorker(
                     }
                     checkpointStore.load(control.profileId, control.operationId, isPrivate) != null
                 }.getOrDefault(false)
-            if (!retainedCheckpoint) {
+            if (retainedCheckpoint) {
+                runCatching { onProgress(offset, checkNotNull(checkpoint).totalBytes) }
+            } else {
                 checkpointStore?.remove(control.profileId, control.operationId, isPrivate)
                 temporary.delete()
             }
