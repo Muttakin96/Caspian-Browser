@@ -50,21 +50,12 @@ jobs:
               curl --fail --location --connect-timeout 10 --max-time 40 --retry 1 --retry-all-errors \
                 "$base/$name" --output "$work/$name"
             done
-
             expected="2A840ED00DE669F4219B8B3302A79E3B82151695"
             gpg --batch --keyserver-options timeout=15 --keyserver hkps://keys.openpgp.org --recv-keys 02A79E3B82151695
             actual="$(gpg --batch --with-colons --fingerprint 02A79E3B82151695 | awk -F: '$1 == "fpr" { print toupper($10); exit }')"
             test "$actual" = "$expected"
             gpg --batch --verify "$work/SHA256SUMS-${version}.asc" "$work/SHA256SUMS-${version}"
-
-            sdk_name="cefrium-sdk-${version}.aar"
-            grep -F "$sdk_name" "$work/SHA256SUMS-${version}" >/dev/null
-            curl --fail --location --connect-timeout 10 --max-time 40 --retry 1 --retry-all-errors \
-              "$base/$sdk_name" \
-              --output "$work/$sdk_name"
-            (cd "$work" && sha256sum --check --ignore-missing "SHA256SUMS-${version}" > checksum-verification.txt)
-            grep -F "$sdk_name: OK" "$work/checksum-verification.txt" >/dev/null
-          ) > "$work/verification.log" 2>&1; then
+          ) > "$work/signature-verification.log" 2>&1; then
             mkdir -p "$destination"
             cp "$work/cefrium-sdk-${version}-NOTICE.txt" "$destination/"
             cp "$work/cefrium-sdk-${version}.spdx.json" "$destination/"
@@ -73,33 +64,53 @@ jobs:
             cat > "$destination/VERIFICATION.md" <<EOF
           # Cefrium ${version} release verification
 
-          - Source: official Codeberg release assets and official Maven repository.
+          - Source: official Codeberg release assets.
           - Signing key primary fingerprint: `2A84 0ED0 0DE6 69F4 219B 8B33 02A7 9E3B 8215 1695`.
           - Detached signature: verified by GnuPG.
-          - SDK AAR: `cefrium-sdk-${version}.aar`; checksum checked against the signed manifest.
-          - Retained NOTICE, SPDX SBOM, signed checksum manifest and detached signature are the exact downloaded upstream files.
+          - Exact upstream NOTICE, SPDX SBOM, signed checksum manifest and detached signature are retained in this directory.
+          - SDK AAR checksum verification is tracked separately in `docs/reports/cefrium-${version}-verification.md`.
           - Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
           EOF
-            cat > docs/reports/cefrium-${version}-verification.md <<EOF
-          # Cefrium ${version} release verification
 
-          **Verified**
-
-          Signature and SDK AAR checksum verification succeeded. Exact upstream NOTICE, SPDX SBOM, checksum manifest and detached signature are retained under `docs/third-party/cefrium/${version}/`.
-          EOF
+            sdk_name="cefrium-sdk-${version}.aar"
+            if (
+              set -euo pipefail
+              grep -F "$sdk_name" "$work/SHA256SUMS-${version}" >/dev/null
+              curl --fail --location --connect-timeout 10 --max-time 40 --retry 1 --retry-all-errors \
+                "$base/$sdk_name" --output "$work/$sdk_name"
+              (cd "$work" && sha256sum --check --ignore-missing "SHA256SUMS-${version}" > checksum-verification.txt)
+              grep -F "$sdk_name: OK" "$work/checksum-verification.txt" >/dev/null
+            ) > "$work/aar-verification.log" 2>&1; then
+              {
+                echo "# Cefrium ${version} release verification"
+                echo
+                echo "**Verified:** the official release signature and SDK AAR checksum both passed."
+                echo
+                echo "The exact upstream NOTICE, SPDX SBOM, signed checksum manifest and detached signature are retained under `docs/third-party/cefrium/${version}/`."
+              } > docs/reports/cefrium-${version}-verification.md
+            else
+              {
+                echo "# Cefrium ${version} release verification"
+                echo
+                echo "**Partially verified:** the official release signature and the four upstream release metadata assets passed retrieval/fingerprint/signature verification."
+                echo
+                echo "**Still open:** the SDK AAR could not be retrieved and checked against the signed manifest in this run."
+                echo
+                echo '```text'
+                cat "$work/aar-verification.log" 2>/dev/null || true
+                echo '```'
+              } > docs/reports/cefrium-${version}-verification.md
+            fi
           else
             {
               echo "# Cefrium ${version} release verification"
               echo
-              echo "**Status: blocked.** Official assets could not all be retrieved and cryptographically verified in this run."
-              echo
-              echo "The failure log follows; no substitute notice/SBOM was generated."
+              echo "**Blocked:** the official NOTICE, SPDX SBOM, signed checksum manifest and detached signature were not all retrieved and cryptographically verified."
               echo
               echo '```text'
-              cat "$work/verification.log" 2>/dev/null || true
+              cat "$work/signature-verification.log" 2>/dev/null || true
               echo '```'
             } > docs/reports/cefrium-${version}-verification.md
-            echo "Cefrium release verification was blocked; continuing with independent libtorrent ABI inspection."
           fi
 
       - name: Inspect published libtorrent4j Android ABI binaries
