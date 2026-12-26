@@ -20,7 +20,9 @@ internal data class NativeHttpCheckpoint(
     val sourceUrl: String,
     val finalUrl: String,
     val stagingPath: String,
+    val stagingFileId: String,
     val totalBytes: Long,
+    val contentEncoding: String,
     val validatorHeader: String,
     val validatorValue: String,
     val transferMode: String,
@@ -123,6 +125,8 @@ internal class NativeHttpCheckpointStore(directory: File) {
         require(checkpoint.operationId.isNotBlank() && checkpoint.operationId.length <= 128)
         require(checkpoint.totalBytes > 0L)
         require(checkpoint.stagingPath.isNotBlank())
+        require(checkpoint.stagingFileId.isNotBlank() && checkpoint.stagingFileId.length <= 128)
+        require(checkpoint.contentEncoding.equals("identity", true))
         require(checkpoint.transferMode == MODE_SINGLE || checkpoint.transferMode == MODE_SEGMENTED)
         require(checkpoint.segmentSizeBytes >= 0L)
         require(checkpoint.validatorHeader.equals("etag", true) ||
@@ -166,7 +170,9 @@ internal class NativeHttpCheckpointStore(directory: File) {
             put("sourceUrl", checkpoint.sourceUrl)
             put("finalUrl", checkpoint.finalUrl)
             put("stagingPath", checkpoint.stagingPath)
+            put("stagingFileId", checkpoint.stagingFileId)
             put("totalBytes", checkpoint.totalBytes)
+            put("contentEncoding", checkpoint.contentEncoding.lowercase())
             put("validatorHeader", checkpoint.validatorHeader.lowercase())
             put("validatorValue", checkpoint.validatorValue)
             put("transferMode", checkpoint.transferMode)
@@ -190,7 +196,9 @@ internal class NativeHttpCheckpointStore(directory: File) {
             sourceUrl = json.getString("sourceUrl"),
             finalUrl = json.getString("finalUrl"),
             stagingPath = json.getString("stagingPath"),
+            stagingFileId = json.getString("stagingFileId"),
             totalBytes = json.getLong("totalBytes"),
+            contentEncoding = json.getString("contentEncoding"),
             validatorHeader = json.getString("validatorHeader"),
             validatorValue = json.getString("validatorValue"),
             transferMode = json.getString("transferMode"),
