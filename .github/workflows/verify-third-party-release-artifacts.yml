@@ -65,10 +65,10 @@ jobs:
           # Cefrium ${version} release verification
 
           - Source: official Codeberg release assets.
-          - Signing key primary fingerprint: `2A84 0ED0 0DE6 69F4 219B 8B33 02A7 9E3B 8215 1695`.
+          - Signing key primary fingerprint: 2A84 0ED0 0DE6 69F4 219B 8B33 02A7 9E3B 8215 1695.
           - Detached signature: verified by GnuPG.
           - Exact upstream NOTICE, SPDX SBOM, signed checksum manifest and detached signature are retained in this directory.
-          - SDK AAR checksum verification is tracked separately in `docs/reports/cefrium-${version}-verification.md`.
+          - SDK AAR checksum verification is tracked separately in docs/reports/cefrium-${version}-verification.md.
           - Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
           EOF
 
@@ -86,7 +86,7 @@ jobs:
                 echo
                 echo "**Verified:** the official release signature and SDK AAR checksum both passed."
                 echo
-                echo "The exact upstream NOTICE, SPDX SBOM, signed checksum manifest and detached signature are retained under `docs/third-party/cefrium/${version}/`."
+                echo "The exact upstream NOTICE, SPDX SBOM, signed checksum manifest and detached signature are retained under docs/third-party/cefrium/${version}/."
               } > docs/reports/cefrium-${version}-verification.md
             else
               {
