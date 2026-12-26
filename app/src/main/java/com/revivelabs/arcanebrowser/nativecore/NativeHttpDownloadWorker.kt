@@ -175,6 +175,7 @@ internal class NativeHttpDownloadWorker(
                     ?.takeIf { it > 0L } ?: UNKNOWN_LENGTH
                 finalUrl = response.finalUrl
                 mimeType = response.header("content-type")?.substringBefore(';')?.trim()
+                    ?.takeIf(String::isNotBlank) ?: expectedMimeType
                 rangeSupported = response.header("accept-ranges").equals("bytes", true)
                 val etag = response.header("etag")
                     ?.takeIf { it.isNotBlank() && !it.trimStart().startsWith("W/", true) }
@@ -185,6 +186,7 @@ internal class NativeHttpDownloadWorker(
                 totalBytes = checkpoint!!.totalBytes
                 finalUrl = response.finalUrl
                 mimeType = response.header("content-type")?.substringBefore(';')?.trim()
+                    ?.takeIf(String::isNotBlank) ?: checkpoint.mimeType ?: expectedMimeType
             }
 
             val activeResponse = checkNotNull(response)
