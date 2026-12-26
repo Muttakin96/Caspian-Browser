@@ -402,3 +402,11 @@
 - Inspected failed Stage 8 dependency-inventory run [52020919344](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52020919344). Gradle reached project configuration but failed because `libs.findLibrary(...)` is not a generated version-catalog accessor; the x86_64 alias is exposed as `libs.libtorrent4j.android.x86_64`.
 - Replaced the invalid lookup with the generated typed accessor in `app/build.gradle.kts` (commit `ac7241e9e90c264c2d951d22a16b59cbebe0b4f2`). The workflow is configured to rerun on this path; dependency graph and metadata generation remain unverified pending that run.
 - This is dependency-resolution/configuration work only. No Rust compilation, Android build, APK packaging or device test was performed.
+
+
+## 2026-12-27 — Gradle runtime license metadata extraction
+
+- Completed POM license-metadata extraction for all 150 selected external release/debug runtime coordinates in workflow run [52024632645](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52024632645).
+- 145 coordinates contain a POM license declaration; five have no declaration and are explicitly listed for package-specific license-text verification. Google ML Kit Terms of Service and Android SDK License metadata are tracked separately from open-source license grants.
+- Recorded the results and remaining reconciliation work in `docs/reports/gradle-runtime-license-inventory.md` and `docs/reports/gradle-dependency-inventory.md`.
+- This was metadata-only. No dependency changes, Android/Rust compilation, APK packaging or tests were performed.
