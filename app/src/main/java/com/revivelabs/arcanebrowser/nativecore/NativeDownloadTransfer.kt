@@ -114,7 +114,7 @@ internal class NativeDownloadTransfer(
                     val contentEncoding = http.header("content-encoding")
                     val totalBytes = if (
                         contentEncoding.isNullOrBlank() || contentEncoding.equals("identity", true)
-                    ) http.header("content-length")?.toLongOrNull()?.takeIf { it >= 0L } ?: -1L else -1L
+                    ) http.header("content-length")?.toLongOrNull( )?.takeIf { it >= 0L } ?: 0L else 0L
                     val responseMime = http.header("content-type")
                         ?.substringBefore(';')
                         ?.trim()
