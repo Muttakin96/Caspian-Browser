@@ -1,6 +1,6 @@
 # Architecture reset source audit
 
-**Status:** Initial inventory only; full file-by-file audit pending  
+**Status:** Historical initial inventory followed by bounded source audits for Stages 1–7. Those scoped audits are complete at source level; this is not a claim that every repository file has received an exhaustive line-by-line audit. Stage 0 reproducibility and dependency/license closure remain open.  
 **Baseline:** main at commit bfdf0a1bb1393c078b41cb7a7bd5154b0059280b, before the reset documentation commits.
 
 This audit records observed source ownership, not runtime correctness. No builds or tests have been run.
@@ -646,3 +646,49 @@ This is an approved policy, not an implemented feature. Current native workers s
 - Found one redundant operation: `AlertDialog.Builder.showWithMotion()` called `show()` and then passed the already-shown dialog to `BrowserMotion.showDialog()`, which called `show()` again. Changed the extension to call `create()` and let the shared helper show the dialog exactly once.
 - No new animation framework, per-frame work, timers, or Chromium-surface transformations were added. Broader visual motion direction remains a UI-review item; actual timing/appearance and reduced-animation behavior remain Stage 8 runtime verification.
 - No build or test was run.
+
+
+## Stage 0 closure checkpoint — 2026-12-26
+
+**Current source reference:** `main` at the time of this checkpoint, after the Stage 7 motion helper cleanup and README/roadmap alignment. The initial inventory and migration observations above are historical snapshots; where they conflict with later dated checkpoints, the later checkpoint describes the newer source state.
+
+### Bounded source-audit disposition
+
+The scoped source audits for Stages 1–7 are complete. Their findings and targeted corrections are recorded in the stage sections of this file and in `docs/ROADMAP.md`. Coverage includes:
+
+- Application shell, Activity/session ownership, tab workspace, private-context keeper, renderer recovery, and Activity recreation paths.
+- Cefrium 0.23.0 adapter boundaries, navigation, permission callbacks/cancellation, download handoff, and media-session ownership.
+- Address/search resolution, navigation state, tab persistence, profile-scoped bookmarks/history, and private browsing data separation.
+- Kotlin/Rust profile and operation identity, cookie/authentication boundaries, profile deletion coordination, and native-operation draining.
+- Privacy controls, content filtering, site data/cookie metadata handling, private-session cleanup, and Android backup/network declarations.
+- Native HTTP download integration, bounded queues, redirect/cookie scope, pause/resume/checkpoint recovery, durable normal-download history, torrent ownership, and SAF publishing.
+- Split-window/tab operations, profile customization, and native-View motion helper behavior.
+
+These are source-level findings, not runtime or security certification. No build or test has been run. Stage 8 remains the sole consolidated build, device, compatibility, performance, and runtime/security verification stage.
+
+### Stage 0 setup and supply-chain status
+
+| Item | Current evidence | Status |
+|---|---|---|
+| Android project configuration | One `:app` module; AGP 9.4.0 in the version catalog; Android compile/target SDK 37 and min SDK 29; Java/Kotlin bytecode target 17. README records JDK 25 and Gradle 9.7.1 as the inherited baseline. | Source recorded; compatibility/reproducibility still requires Stage 8. |
+| Gradle wrapper | No `gradlew`, `gradlew.bat`, wrapper JAR, or `gradle-wrapper.properties` is committed. | Open. Do not claim reproducible Gradle invocation. |
+| Rust toolchain | Root `rust-toolchain.toml` pins Rust 1.85.1, minimal profile, rustfmt, and the three Android targets. | Source pin present; native compilation remains unverified. |
+| cargo-ndk | README documents cargo-ndk 3.5.4 installation. The Gradle task invokes `cargo ndk` from PATH; the executable/version is not enforced by the task itself. | Documented but not fully reproducible. |
+| Cargo workspace | Root workspace contains `arcane-core`, `arcane-net`, and `arcane-jni`; crate direct dependencies are exact-version pinned. | Source inspected. |
+| Cargo resolution | No `Cargo.lock` is committed. Transitive Rust dependency resolution is therefore not locked to a recorded graph. | Open. |
+| Gradle resolution | Direct versions are in `gradle/libs.versions.toml`; no Gradle dependency lockfiles or dependency-verification metadata were found in the inspected project configuration. Transitive Android/plugin graph and artifact checksums are not established. | Open. |
+| Native Gradle task inputs | `:app:preBuild` invokes cargo-ndk for arm64-v8a, armeabi-v7a, and x86_64. Its declared inputs include root `Cargo.toml`, `rust/**`, and `rust-toolchain.toml`; there is currently no Cargo.lock input to declare. | Source inspected; task caching/packaging not verified. |
+| Cefrium release evidence | The app pins Cefrium SDK/plugin 0.23.0. The exact release NOTICE, SPDX SBOM, checksum manifest, and detached signature have not been retrieved and verified. | Distribution blocker. |
+| Third-party inventory | Notices cover the known direct dependencies and EasyList/EasyPrivacy attribution. The full resolved transitive Android/Rust/native license inventory is incomplete. Codec patent/distribution review is also open. | Open. |
+| CI/build instructions | README records prerequisites and native build integration, but no committed Gradle wrapper or fully locked dependency graph exists. A reproducible CI procedure has not been verified. | Open. |
+
+### Remaining Stage 0 work and stop criteria
+
+1. Retrieve the exact Cefrium 0.23.0 release NOTICE, SPDX SBOM, checksum manifest, and detached signature from the official release source. Verify the signature against Cefrium's published signing fingerprint and verify artifact checksums before recording the result. If the upstream artifacts remain inaccessible, keep this explicitly blocked; do not synthesize or substitute a notice/SBOM.
+2. Decide and document the paired Cefrium plugin/SDK security-maintenance policy before changing the pinned 0.23.0 dependency. The availability of 0.24.0 alone is not approval to upgrade.
+3. Establish the supported Gradle distribution/wrapper and JDK combination from authoritative compatibility requirements, then add the wrapper and CI invocation only when the version decision is grounded. Do not invent a wrapper distribution or claim reproducibility before it is committed and verified.
+4. Generate and commit Cargo.lock from the pinned Rust toolchain, ensure the Gradle native task declares it as an input, and establish how cargo-ndk 3.5.4 is installed/enforced in CI.
+5. Resolve the Gradle and Cargo dependency graphs, inventory transitive/native licenses and notices, and record the verification evidence. Keep codec patent/distribution review distinct from open-source license attribution.
+6. After Stages 0–7 implementation is complete, perform the consolidated Stage 8 build, ABI, runtime, security, compatibility, and performance verification. Do not run builds or tests before then.
+
+**Stop condition for this source-only pass:** The architecture and bounded source-audit records are reconciled. The remaining items require upstream release artifacts, a deliberate toolchain/maintenance decision, dependency resolution, or Stage 8 verification; no additional source change is justified without that evidence. No build or test was run for this checkpoint.
