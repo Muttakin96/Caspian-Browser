@@ -1,0 +1,37 @@
+{
+ "spdxVersion": "SPDX-2.2",
+ "SPDXID": "SPDXRef-DOCUMENT",
+ "name": "cefrium-sdk-0.24.0",
+ "documentNamespace": "https://chromium.googlesource.com/chromium/src/tools/",
+ "creationInfo": {
+  "creators": [
+   "Tool: spdx_writer.py"
+  ]
+ },
+ "dataLicense": "CC0-1.0",
+ "documentDescribes": [
+  "SPDXRef-Package-Chromium"
+ ],
+ "packages": [
+  {
+   "SPDXID": "SPDXRef-Package-chromium-engine",
+   "name": "Chromium",
+   "versionInfo": "158.0.8127.108",
+   "downloadLocation": "https://chromium.googlesource.com/chromium/src.git",
+   "homepage": "https://www.chromium.org/",
+   "licenseConcluded": "BSD-3-Clause",
+   "licenseDeclared": "BSD-3-Clause",
+   "copyrightText": "NOASSERTION",
+   "filesAnalyzed": false,
+   "comment": "The browser engine embedded in libcef.so. Declared with a version and intentionally without a CPE: the Chrome CPE matches at milestone level, so every 154.x reports the same CVE set regardless of patch level, which would misrepresent a fully patched build. The bundled third-party components are disclosed in the accompanying NOTICE file; they are kept out of this document because their versions are unknown to the build metadata, and versionless entries make scanners invent findings."
+  }
+ ],
+ "hasExtractedLicensingInfos": [],
+ "relationships": [
+  {
+   "spdxElementId": "SPDXRef-Package-Chromium",
+   "relationshipType": "CONTAINS",
+   "relatedSpdxElement": "SPDXRef-Package-chromium-engine"
+  }
+ ]
+}
