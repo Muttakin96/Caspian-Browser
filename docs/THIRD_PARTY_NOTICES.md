@@ -49,9 +49,31 @@ Arcane Browser directly declares libtorrent4j 2.1.0-39 and its Android ABI artif
 - License: https://github.com/aldenml/libtorrent4j/blob/master/LICENSE.md
 - Published artifact metadata: https://central.sonatype.com/artifact/org.libtorrent4j/libtorrent4j/2.1.0-39
 
-**Native-binary inventory remains open:** the 2.1.0-39 release notes identify bundled/upstream components including libtorrent, OpenSSL 3.5.5, Boost 1.90.0 and libdatachannel. The MIT license declared by the Java/SWIG wrapper does not establish the licenses or notice obligations for every component statically or dynamically included in the Android native artifacts. Their exact versions, build configuration, license texts and redistribution obligations must be inventoried from the release source/artifacts before distribution.
+**Native component source and license findings (release 2.1.0-39):**
 
-- Release notes: https://github.com/aldenml/libtorrent4j/blob/master/changelog.txt
+The upstream release source is pinned to libtorrent4j commit `da7d2403f06a0939bc2c51a88e67a6c4a85512ef`. Its changelog identifies OpenSSL 3.5.5, Boost 1.90.0 and libdatachannel revision `a4d3211da33bc1114ae50d2dd12f4186b67aaba4`. The wrapper's `LibTorrent.revision()` identifies libtorrent revision `24a3adf35d3e689bde700371337aad61b160bafa`.
+
+| Component | Exact source/version evidence | Upstream license evidence | Distribution note |
+|---|---|---|---|
+| libtorrent | `24a3adf35d3e689bde700371337aad61b160bafa` | Upstream `LICENSE` is a BSD-style 3-clause license; its license file also contains notices for additional embedded source files. | Preserve the libtorrent copyright, conditions and disclaimer; audit the additional file-specific notices against the actual Android build. |
+| OpenSSL | 3.5.5 (libtorrent4j 2.1.0-39 changelog) | OpenSSL 3.x is Apache-2.0. | Include the applicable OpenSSL license/notice in the shipped notices. |
+| Boost | 1.90.0 (libtorrent4j 2.1.0-39 changelog) | Boost Software License 1.0. | Include the Boost license notice if Boost code is linked into the native library. |
+| libdatachannel | `a4d3211da33bc1114ae50d2dd12f4186b67aaba4` | MPL-2.0. | Important: executable-form distribution requires making the corresponding source form available and informing recipients how to obtain it under MPL-2.0 section 3.2. Verify source delivery for the exact shipped build. |
+| libjuice | `5948a4162d37bc213d6051b67ee2876ccc5a99a6` (libdatachannel submodule) | MPL-2.0. | Same MPL source-availability review if included in the shipped binary. |
+| usrsctp | `fec583d54493f879d2ae44a743423bf8a04371ab` (libdatachannel submodule) | BSD-style 3-clause license. | Retain copyright, conditions and disclaimer if included. |
+| plog | `94899e0b926ac1b0f4750bfbd495167b4a6ae9ef` (libdatachannel submodule) | MIT. | Retain MIT notice if included. |
+| libsrtp | `ee1a77c9f9dc02c42bda9901038c500c5efe4cfa` (libdatachannel submodule) | BSD-style 3-clause license. | Its presence as a submodule does not by itself prove it is enabled in this Android build; confirm build flags and binary linkage. |
+| nlohmann/json | `55f93686c01528224f448c19128836e7df245f72` (libdatachannel submodule) | MIT. | Upstream README describes it as required for examples; do not attribute it as bundled in the app without build evidence. |
+
+The exact libtorrent4j release source also shows its Android build scripts configure Boost and OpenSSL and build the SWIG native library. The libtorrent source tree pins libdatachannel as a submodule. The libdatachannel tree pins the listed nested submodules. These source references establish dependency relationships and declared licenses, but they do not yet prove which optional components are linked into each published Android ABI binary.
+
+**Remaining native verification:** inspect the exact published `libtorrent4j-android-{arm,arm64,x86_64}` artifacts (or reproducibly rebuild from the pinned source) to establish linked components, enabled libdatachannel features and actual native linkage. Compare each binary's component set with the notices above. Also review all file-specific notices in libtorrent's license bundle against the compiled source set. Do not mark the native binary inventory complete until this is done.
+
+- libtorrent4j release source: https://github.com/aldenml/libtorrent4j/tree/da7d2403f06a0939bc2c51a88e67a6c4a85512ef
+- libtorrent source/license: https://github.com/arvidn/libtorrent/tree/24a3adf35d3e689bde700371337aad61b160bafa
+- libdatachannel source/license: https://github.com/paullouisageneau/libdatachannel/tree/a4d3211da33bc1114ae50d2dd12f4186b67aaba4
+- libdatachannel license: https://github.com/paullouisageneau/libdatachannel/blob/a4d3211da33bc1114ae50d2dd12f4186b67aaba4/LICENSE
+- Release notes: https://github.com/aldenml/libtorrent4j/blob/da7d2403f06a0939bc2c51a88e67a6c4a85512ef/changelog.txt
 - Release: https://github.com/aldenml/libtorrent4j/releases/tag/2.1.0-39
 
 ## Rust direct dependencies
