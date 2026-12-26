@@ -609,3 +609,12 @@ This is an approved policy, not an implemented feature. Current native workers s
 - If copying staged bytes fails, the publisher attempts to reopen the same URI with `wt` and close it to clear partial bytes. It deliberately does not delete the URI. The complete app-owned staging file and remembered destination remain intact for retry.
 - `forgetDestination()` continues to remove only the destination URI key. The separate display-name key is intentionally retained because completed Cefrium records still use it after the staging file is moved.
 - No build or test was run. Stage 8 must verify truncation against supported DocumentsProviders, write failures, process death and retry behavior.
+
+
+## Stage 6 — Retry/checkpoint retention (2026-12-26, source-only)
+
+- Retry remains user-triggered; no automatic retry/backoff loop was introduced. Initial native failure falls back to Cefrium while the original before-download callback is pending. Once that callback is no longer available, the native record becomes Interrupted and can be resumed by the user.
+- On ordinary failure during a resumed single-stream transfer, the worker truncates and syncs the partial file back to the previously checkpointed offset, retaining the old validator-backed checkpoint. Bytes received during the failed attempt are not treated as durable progress.
+- On ordinary segmented batch failure, the worker retains the last AtomicFile checkpoint and preallocated staging file. Only previously forced and checkpointed ranges count as complete; partially written or uncheckpointed ranges are requested again in full.
+- Explicit cancellation, unsafe range responses, invalid checkpoint metadata and failed staging validation still remove the partial state. The coordinator receives durable progress rather than transient bytes after a failed attempt.
+- No build or test was run. Stage 8 must exercise failures before/during/after checkpoint writes, process death, disk-full conditions, repeated Resume and cancellation races.
