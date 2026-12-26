@@ -801,3 +801,13 @@ Still open: inspect exact published ABI JARs/ELF dependencies or reproduce the b
 - Updated `docs/THIRD_PARTY_NOTICES.md` to record the BSD 3-Clause attribution and the static-link relationship.
 - Limitation: the exact gitlink SHA for `deps/try_signal` in the pinned libtorrent revision has not yet been independently surfaced, so the license file at that exact submodule revision is not confirmed. The actual Maven Central ABI binaries remain uninspected, and libtorrent's additional file-specific notices still need mapping to compiled files.
 - No build, compilation or test was run.
+
+
+## Stage 0 — try_signal exact submodule pin confirmed (2026-12-27)
+
+- Queried the Git tree/contents entry for `deps/try_signal` at libtorrent revision `24a3adf35d3e689bde700371337aad61b160bafa`.
+- GitHub identifies it as a submodule pinned to `105cce59972f925a33aa6b1c3109e4cd3caf583d`.
+- Retrieved `LICENSE` from that exact try_signal revision; it is BSD 3-Clause, copyright 2016 Arvid Norberg.
+- Updated `docs/THIRD_PARTY_NOTICES.md`; the earlier uncertainty in the 2026-12-26 checkpoint is now closed.
+- Maven Central ABI JARs remain uninspected. Direct binary URLs were inaccessible through the available retrieval paths; no claim of ELF/binary verification is made.
+- No build, compilation or test was run.
