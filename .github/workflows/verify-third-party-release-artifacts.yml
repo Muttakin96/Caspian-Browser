@@ -133,7 +133,7 @@ jobs:
             curl --fail --location --connect-timeout 10 --max-time 90 --retry 2 --retry-all-errors \
               "$base/$artifact/$version/$artifact-$version.jar" --output "$jar"
             unzip -q "$jar" -d "$extract"
-            so="$(find "$extract" -type f -name '*.so' | sort | head -n 1)"
+            so="$(find "$extract" -type f -name '*.so' -print -quit)"
             test -n "$so"
             file "$so" > "$work/$abi-file.txt"
             sha256sum "$jar" "$so" > "$work/$abi-hashes.txt"
@@ -166,10 +166,15 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/third-party/cefrium/0.24.0 docs/reports/cefrium-0.24.0-verification.md docs/reports/libtorrent4j-2.1.0-39-abi-inspection.md
+          git add -A docs/reports
+          if [[ -d docs/third-party/cefrium/0.24.0 ]]; then
+            git add -A docs/third-party/cefrium/0.24.0
+          fi
           if git diff --cached --quiet; then
             echo "No generated evidence changed."
             exit 0
           fi
           git commit -m "Record verified third-party release artifacts"
+          git fetch origin main
+          git rebase origin/main
           git push origin HEAD:main
