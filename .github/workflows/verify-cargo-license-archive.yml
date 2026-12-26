@@ -47,7 +47,8 @@ jobs:
               item = re.match(r"^- (.+?) — SHA-256: ([0-9a-f]{64})$", line)
               if item and current_package:
                   relative, digest = item.groups()
-                  expected[f"cargo-android-license-files/{current_package}/{relative}"] = digest
+                  package_name, package_version = current_package.rsplit(" ", 1)
+        expected[f"cargo-android-license-files/{package_name}-{package_version}/{relative}"] = digest
 
           checked = []
           missing = []
