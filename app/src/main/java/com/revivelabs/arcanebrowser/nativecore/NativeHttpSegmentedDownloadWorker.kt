@@ -211,8 +211,8 @@ internal class NativeHttpSegmentedDownloadWorker(
         try {
             checkActive(control, attemptCancelled)
             val start = index.toLong() * segmentSizeBytes
-            val end = minOf(probe.totalBytes - 1L, start + segmentSizeBytes - 1L)
-            val expectedBytes = end - start + 1L
+            val expectedBytes = minOf(segmentSizeBytes, probe.totalBytes - start)
+            val end = start + expectedBytes - 1L
             response = requestExecutor.open(
                 profileId = control.profileId,
                 operationId = operationId,
