@@ -246,11 +246,11 @@ jobs:
               grep -Ei 'libtorrent|torrent|juice_|usrsctp_|sctp_|OPENSSL_|CRYPTO_|SSL_|ossl_|boost|try_signal|srtp' "$work/$abi-symbols.txt" | sed -n '1,160p' || true
               printf '\nSelected embedded strings:\n'
               strings -a "$so" > "$work/$abi-strings.txt"
-              for spec in 'boost/' 'openssl-3\\.5\\.5' 'libjuice/src' 'usrsctp/' 'libdatachannel' 'try_signal' 'srtp'; do
-                count="$(grep -Eic "$spec" "$work/$abi-strings.txt" || true)"
+              for spec in 'boost/' 'openssl-3\.5\.5' 'libjuice/src' 'usrsctp/' 'libdatachannel' 'try_signal' 'srtp'; do
+              grep -Ei 'OpenSSL|libtorrent|WebTorrent|libdatachannel|usrsctp|libjuice|Boost|3\.5\.5|1\.90\.0' "$work/$abi-strings.txt" | sort -u > "$work/$abi-matched-strings.txt" || true
                 printf 'Embedded string matches for %s: %s\n' "$spec" "$count"
               done
-              grep -Ei 'OpenSSL|libtorrent|WebTorrent|libdatachannel|usrsctp|libjuice|Boost|3\\.5\\.5|1\\.90\\.0' "$work/$abi-strings.txt" | sort -u > "$work/$abi-matched-strings.txt" || true
+              grep -Ei 'OpenSSL|libtorrent|WebTorrent|libdatachannel|usrsctp|libjuice|Boost|3\.5\.5|1\.90\.0' "$work/$abi-strings.txt" | sort -u > "$work/$abi-matched-strings.txt" || true
               sed -n '1,160p' "$work/$abi-matched-strings.txt"
               printf '```\n'
             } >> "$report"
