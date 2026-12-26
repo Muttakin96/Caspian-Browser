@@ -527,28 +527,51 @@ class BrowserDownloadCoordinator internal constructor(
                 historyStore.remove(record.id)
                 return@forEach
             }
-            nativeRecords[record.id] = record
+            val stagedFile = File(record.filePath)
+            val restoredRecord = if (
+                record.state != "CANCELED" && stagedFile.isFile
+            ) {
+                val length = stagedFile.length()
+                record.copy(
+                    receivedBytes = length,
+                    totalBytes = length,
+                    state = "COMPLETE",
+                    canResume = false,
+                    isPaused = false,
+                    endTimeMillis = record.endTimeMillis.takeIf { it > 0L }
+                        ?: System.currentTimeMillis()
+                )
+            } else record
+            nativeRecords[record.id] = restoredRecord
             nativeNames[record.id] = entry.displayName
-            if (record.state == "COMPLETE" && File(record.filePath).isFile &&
+            if (restoredRecord.state == "COMPLETE" && stagedFile.isFile &&
                 fileStore.hasRememberedDestination(record.filePath)
             ) {
                 val transfer = NativeTransfer(
-                    operationId = record.id,
-                    operationProfileId = record.profileId,
-                    profileId = record.profileId,
+                    operationId = restoredRecord.id,
+                    operationProfileId = restoredRecord.profileId ?: return@forEach,
+                    profileId = restoredRecord.profileId,
                     isPrivate = false,
-                    url = record.url,
-                    mimeType = record.mimeType,
-                    stagingPath = record.filePath,
-                    cookieProvider = sessions.cookieHeaderProvider(record.profileId, false),
+                    url = restoredRecord.url,
+                    mimeType = restoredRecord.mimeType,
+                    stagingPath = restoredRecord.filePath,
+                    cookieProvider = sessions.cookieHeaderProvider(
+                        restoredRecord.profileId ?: return@forEach, false
+                    ),
                     request = null,
                     callbackPending = false,
-                    startTimeMillis = record.startTimeMillis,
-                    receivedBytes = record.receivedBytes,
-                    totalBytes = record.totalBytes
+                    startTimeMillis = restoredRecord.startTimeMillis,
+                    receivedBytes = restoredRecord.receivedBytes,
+                    totalBytes = restoredRecord.totalBytes
                 )
-                nativeTransfers[record.id] = transfer
+                nativeTransfers[restoredRecord.id] = transfer
+                putNativeRecord(
+                    transfer, "COMPLETE", restoredRecord.receivedBytes,
+                    restoredRecord.totalBytes, false, false
+                )
                 publishNative(transfer)
+            } else if (restoredRecord !== record) {
+                historyStore.save(restoredRecord, entry.displayName)
             }
         }
     }
