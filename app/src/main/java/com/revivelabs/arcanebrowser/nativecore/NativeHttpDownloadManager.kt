@@ -6,6 +6,8 @@ import com.revivelabs.arcanebrowser.settings.BrowserPreferences
 import java.io.File
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 
@@ -46,7 +48,7 @@ internal class NativeHttpDownloadManager(
         segmentExecutor,
         checkpointStore
     )
-    private val controls = ConcurrentHashMap<String, NativeHttpDownloadControl>()
+    private data class ActiveTransfer(\n        val control: NativeHttpDownloadControl,\n        val finished: CountDownLatch = CountDownLatch(1)\n    )\n\n    private val controls = ConcurrentHashMap<String, ActiveTransfer>()
 
     fun start(
         profileId: String,
@@ -88,9 +90,30 @@ internal class NativeHttpDownloadManager(
         return true
     }
 
+    fun cancelAndAwait(
+        profileId: String? = null,
+        privateOnly: Boolean = false,
+        timeoutMs: Long = DRAIN_TIMEOUT_MS
+    ): Boolean {
+        val selected = controls.values.filter { transfer ->
+            when {
+                privateOnly -> transfer.control.profileId.startsWith(PRIVATE_PROFILE_PREFIX)
+                profileId != null -> transfer.control.profileId == profileId
+                else -> true
+            }
+        }
+        selected.forEach { it.control.cancel() }
+        val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs)
+        return selected.all { transfer ->
+            val remaining = deadline - System.nanoTime()
+            remaining > 0L && runCatching {
+                transfer.finished.await(remaining, TimeUnit.NANOSECONDS)
+            }.getOrDefault(false)
+        }
+    }
+
     fun clearPrivateContext() {
-        controls.values.filter { it.profileId.startsWith(PRIVATE_PROFILE_PREFIX) }
-            .forEach(NativeHttpDownloadControl::cancel)
+        cancelAndAwait(privateOnly = true)
         checkpointStore.clearPrivateContext()
     }
 
@@ -99,6 +122,6 @@ internal class NativeHttpDownloadManager(
         private const val TRANSFER_THREADS = 2
         private const val TRANSFER_QUEUE_CAPACITY = 8
         private const val SEGMENT_THREADS = 6
-        private const val SEGMENT_QUEUE_CAPACITY = 24
+        private const val SEGMENT_QUEUE_CAPACITY = 24\n        private const val DRAIN_TIMEOUT_MS = 10_000L
     }
 }
