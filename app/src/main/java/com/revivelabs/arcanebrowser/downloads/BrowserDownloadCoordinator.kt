@@ -165,7 +165,10 @@ class BrowserDownloadCoordinator internal constructor(
             .forEach { fileStore.forgetDisplayName(it.filePath) }
         records.entries.removeAll { it.value.profileId == profileId }
         nativeRecords.values.filter { it.profileId == profileId }
-            .forEach { fileStore.forgetDisplayName(it.filePath) }
+            .forEach {
+                fileStore.forgetDisplayName(it.filePath)
+                nativeNames.remove(it.id)
+            }
         nativeRecords.entries.removeAll { it.value.profileId == profileId }
         nativeTransfers.values.filter { it.profileId == profileId }
             .map { it.operationId }.forEach { nativeTransfers.remove(it) }
