@@ -466,6 +466,46 @@ class BrowserDownloadCoordinator internal constructor(
     private fun restoreNativeCheckpoints() {
         nativeDownloads.loadNormalCheckpoints().forEach { checkpoint ->
             val stagingPath = checkpoint.stagingPath.removeSuffix(PART_SUFFIX)
+            val finalFile = File(stagingPath)
+            if (finalFile.isFile) {
+                if (finalFile.length() == checkpoint.totalBytes) {
+                    val completedTransfer = NativeTransfer(
+                        operationId = checkpoint.operationId,
+                        operationProfileId = checkpoint.profileId,
+                        profileId = checkpoint.profileId,
+                        isPrivate = false,
+                        url = checkpoint.sourceUrl,
+                        mimeType = "application/octet-stream",
+                        stagingPath = stagingPath,
+                        cookieProvider = sessions.cookieHeaderProvider(checkpoint.profileId, false),
+                        request = null,
+                        callbackPending = false,
+                        startTimeMillis = checkpoint.updatedAtMillis,
+                        receivedBytes = checkpoint.totalBytes,
+                        totalBytes = checkpoint.totalBytes
+                    )
+                    nativeTransfers[completedTransfer.operationId] = completedTransfer
+                    nativeNames[completedTransfer.operationId] =
+                        fileStore.rememberedFileName(stagingPath) ?: stagingPath.substringAfterLast('/')
+                    nativeDownloads.removeCheckpoint(
+                        checkpoint.profileId, checkpoint.operationId, false
+                    )
+                    putNativeRecord(
+                        completedTransfer, "COMPLETE", checkpoint.totalBytes,
+                        checkpoint.totalBytes, false, false
+                    )
+                    publishNative(completedTransfer)
+                } else {
+                    nativeDownloads.discardPaused(
+                        checkpoint.profileId,
+                        checkpoint.operationId,
+                        false,
+                        finalFile
+                    )
+                    fileStore.discard(stagingPath)
+                }
+                return@forEach
+            }
             val received = checkpoint.completedRanges.lastOrNull()?.let { it.endInclusive + 1L } ?: 0L
             val transfer = NativeTransfer(
                 operationId = checkpoint.operationId,
