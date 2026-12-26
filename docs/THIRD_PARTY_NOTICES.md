@@ -125,3 +125,18 @@ The sections above identify current direct dependencies and known upstream compo
 5. Separate codec patent/distribution review for the standard H.264/AAC build.
 
 No Gradle dependency-resolution task, build, Rust compilation or test has been run. Per project policy, build and test verification remains deferred to Stage 8.
+## Rust package license-expression review
+
+The generated Cargo metadata preserves several legacy slash-form license strings rather than SPDX's `OR` operator. Upstream package documentation confirms the intended alternatives for these packages:
+
+| Crate | Locked version | Metadata string | Upstream license statement / files |
+|---|---:|---|---|
+| cesu8 | 1.1.0 | `Apache-2.0/MIT` | Crates.io identifies Apache-2.0 OR MIT. Its README additionally identifies adapted Rust standard-library code covered by `LICENSE-RUST.txt`; retain that file and its attribution when redistributing. |
+| jni | 0.21.1 | `MIT/Apache-2.0` | Upstream declares Apache-2.0 or MIT at the recipient's option; the package contains `LICENSE-APACHE` and `LICENSE-MIT`. |
+| serde_urlencoded | 0.7.1 | `MIT/Apache-2.0` | Upstream declares Apache-2.0 or MIT at the recipient's option and publishes both license files. |
+| same-file | 1.0.6 | `Unlicense/MIT` | Upstream describes the crate as dual-licensed under MIT or the Unlicense. |
+| walkdir | 2.5.1 | `Unlicense/MIT` | Upstream describes the crate as dual-licensed under MIT or the Unlicense. |
+
+References: https://crates.io/crates/cesu8/1.1.0, https://github.com/jni-rs/jni-rs, https://docs.rs/crate/serde_urlencoded/0.7.1, https://docs.rs/crate/same-file/1.0.6, and https://crates.io/crates/walkdir/2.5.1.
+
+This resolves the meaning of the five slash-form metadata labels at the package-description level; it does not replace retaining the actual license files from the exact locked crate archives or checking every other package's license text. The generated report remains a raw metadata inventory and must not be treated as an SPDX-validated SBOM.
