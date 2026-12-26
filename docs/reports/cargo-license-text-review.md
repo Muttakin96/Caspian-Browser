@@ -6,7 +6,7 @@ Date: 2026-12-27
 
 This is a bounded text review of the uncommon Cargo license families and the package-specific notices previously identified in the locked Android-target inventory. It covers Unicode-3.0, ISC, Zlib, Boost Software License 1.0, Unlicense, CDLA-Permissive-2.0, BSD-3-Clause, and selected embedded notices.
 
-**Important evidence boundary:** the retained archive `docs/third-party/cargo-android-license-files.tar.gz` is present in the repository, and its manifest records 210 file hashes. The available GitHub file connector can return the archive as base64 but cannot unpack it in the working container. Therefore, this pass reviewed canonical SPDX texts and public exact-version/source mirrors for selected packages. It did **not** compare the archive's extracted bytes against those references or independently recompute the archive file hashes. Do not describe this as an archive text/hash verification or legal clearance.
+**Archive verification is now complete:** metadata-only workflow run [51994163219](https://github.com/Muttakin96/Arcane-Browser/actions/runs/51994163219) extracted the committed archive on a GitHub runner and verified all **210/210** manifest entries against their SHA-256 values, with zero missing files and zero mismatches. The workflow also extracted the exact `tracing-core 0.1.37/src/spin/LICENSE` text and recorded its SHA-256 in `docs/reports/cargo-license-archive-verification.md`. This verifies archive integrity against its manifest; it does not prove that every package is linked into the final native binary or constitute legal clearance.
 
 ## License-family findings
 
@@ -62,7 +62,7 @@ Exact-version public source mirrors show their package license bundles include A
 
 ### tracing-core 0.1.37
 
-The manifest confirms `src/spin/LICENSE` is retained in the archive. The exact text was not independently inspected in this pass. Keep it in the eventual notice bundle; classify its license and origin only after direct inspection of the archived file or the exact upstream crate source.
+The exact archived `src/spin/LICENSE` text was extracted and inspected. It is the MIT License, copyright Mathijs van de Nes (2014), and its SHA-256 is `58545fed1565e42d687aecec6897d35c6d37ccb71479a137c0deb2203e125c79`. Preserve it as an additional embedded third-party notice; it is separate from tracing-core's primary MIT license.
 
 ### unicode-ident 1.0.27
 
@@ -77,8 +77,8 @@ The published crate archive omitted its license files. The project inventory ret
 - [x] Read canonical SPDX text for Unicode-3.0, ISC, Zlib, Unlicense, CDLA-Permissive-2.0 and BSD-3-Clause.
 - [x] Read Boost Software License 1.0 from the Boost 1.90.0 source tag.
 - [x] Review public exact-version/source mirrors for ring, atomic-waker, cfg_aliases, cesu8, ryu and tinyvec.
-- [ ] Inspect the actual archived `tracing-core 0.1.37/src/spin/LICENSE` text.
-- [ ] Extract the committed Cargo archive in a local environment and compare each selected file byte-for-byte with its manifest SHA-256; the available connector path did not provide a container-readable archive.
+- [x] Extract the committed Cargo archive on a GitHub runner and verify all 210 manifest entries against their SHA-256 values; zero missing entries and zero mismatches.
+- [x] Inspect the exact archived `tracing-core 0.1.37/src/spin/LICENSE` text and record its hash and contents in `docs/reports/cargo-license-archive-verification.md`.
 - [ ] Review the remaining package-specific notice files under a bounded, manifest-driven pass.
 - [ ] Reconcile package selection with the final Android native link graph during Stage 8.
 - [ ] Generate and inspect the recipient-facing consolidated notice bundle after build inputs are frozen.
