@@ -8,7 +8,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 ## Stage 0 — Foundation and architecture
 
-**Status: Android/Kotlin/Rust boundaries and bounded source audits for Stages 1–7 are documented; exact Cefrium release artifacts, reproducible build setup, complete dependency/license inventory, and Stage 8 verification remain open**
+**Status: Android/Kotlin/Rust boundaries and bounded source audits for Stages 1–7 are documented; exact Cefrium release artifacts, Gradle wrapper, complete dependency/license inventory, and Stage 8 verification remain open**
 
 ### Original project foundation
 - [x] Establish project identity, private repository, and documentation baseline.
@@ -22,6 +22,8 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [ ] Add/verify the Gradle wrapper for the selected Gradle version.
 - [x] Review Cefrium 0.23.0 public API signatures used by the adapter against official API documentation.
 - [ ] Verify Cefrium artifact resolution and adapter compilation during Stage 8.
+- [x] Generate and commit the root Cargo.lock with the pinned Rust 1.85.1 GitHub Actions workflow; declare it as an input to the Gradle native build task.
+- [ ] Add/verify the Gradle wrapper for the selected Gradle version.
 - [ ] Establish reproducible build and CI instructions; complete dependency/license audit.
 
 ### Revised architecture and Rust foundation
@@ -41,7 +43,8 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Cross-check the selected JDK 25 / Gradle 9.7.1 / AGP 9.4.0 combination against official Gradle, Android Gradle Plugin, and Cefrium compatibility requirements; build verification remains Stage 8.
 - [x] Complete bounded source ownership audits for Stages 1–7 and record retain/adapt decisions for the components reviewed; an exhaustive repository-wide file-by-file classification is not claimed.
 - [x] Map the audited feature behavior, persistence, dependencies, and lifecycle ownership in `docs/RESET_AUDIT.md` and the stage checkpoints.
-- [ ] Complete the reproducible build/CI setup and full resolved dependency/license audit; exact Cefrium release NOTICE/SBOM retrieval remains a distribution blocker.
+- [x] Commit Cargo.lock and wire it into Gradle native-task input tracking; the workflow performs dependency resolution only and is not a build/test.
+- [ ] Complete the remaining reproducible build/CI setup and full resolved dependency/license audit; exact Cefrium release NOTICE/SBOM retrieval remains a distribution blocker.
 
 **Exit criteria:** The original Android project baseline and product requirements remain documented; Kotlin/Rust/engine boundaries and bounded Stages 1–7 source audits are explicit. Reproducible setup, resolved dependency/license inventory, and exact Cefrium release artifacts remain open prerequisites; Stage 8 verifies build/runtime behavior.
 
