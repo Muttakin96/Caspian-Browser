@@ -540,3 +540,11 @@ This is an approved policy, not an implemented feature. Current native workers s
 - Added the missing `java.util.concurrent.atomic.AtomicReference` import in commit `b4aac78122e2ff3eac9fc2cc4f6d2b026cb13fb0`.
 - This is a source-level correction only. It does not establish compilation; Stage 8 remains the first build/test stage.
 - Native execution remains disconnected from `BrowserDownloadCoordinator`. The integration must preserve the pending Cefrium callback until a bounded native preflight establishes that native takeover is safe; authentication challenges and unsupported cases must remain on Cefrium. Operation draining, profile deletion, private teardown and UI action routing remain required before native takeover.
+
+
+## Stage 6 — Download request method boundary (2026-12-26)
+
+- The pinned Cefrium 0.23.0 release explicitly adds `CefriumBrowser.DownloadItem.getMethod()`, returning GET or POST (official release notes: https://www.cefrium.com/releases/, 0.23.0 Added section).
+- Added the originating method to the engine-neutral `BrowserDownloadRequest` and populated it from Cefrium's download item.
+- Native HTTP takeover must be restricted to GET. POST/form downloads remain on Cefrium because the current native request contract has no POST body or replayable request payload. Do not infer GET from the URL or MIME type.
+- This is an integration prerequisite only; the coordinator still uses Cefrium for all transfers. No build or test was run.
