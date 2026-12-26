@@ -66,7 +66,7 @@ The inventory is now sufficient to scope the remaining Android dependency review
 
 ## Manual license verification follow-up
 
-All five coordinates whose POMs lacked a license element have now been assigned a supported upstream/artifact license identification: Auto Service annotations, Guava, FailureAccess and ListenableFuture are Apache-2.0; protobuf-javalite is BSD-3-Clause. Exact evidence links and version scope are recorded in `docs/reports/gradle-runtime-license-inventory.md`. This closes the five-item metadata gap, not the complete Android license review. Exact JAR contents and notice payloads still need reconciliation.
+All five coordinates whose POMs lacked a license element have now been assigned a supported upstream/artifact license identification: Auto Service annotations, Guava, FailureAccess and ListenableFuture are Apache-2.0; protobuf-javalite is BSD-3-Clause. Exact evidence links and version scope are recorded in `docs/reports/gradle-license-manual-verification.md`. This closes the five-item metadata gap, not the complete Android license review. Exact JAR contents and notice payloads still need reconciliation.
 
 
 ## MediaRouter and Cast dependencyInsight — 2026-12-27
