@@ -68,9 +68,12 @@ class ArcaneApplication : Application() {
         BrowserPermissionStore(this)
     }
 
-    val downloadCoordinator: BrowserDownloadCoordinator by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+    private val downloadCoordinatorDelegate = lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         BrowserDownloadCoordinator(this, browserSessions, profileStore, downloadExecutor, nativeHttpDownloads)
     }
+    val downloadCoordinator: BrowserDownloadCoordinator by downloadCoordinatorDelegate
+
+    fun isDownloadCoordinatorInitialized(): Boolean = downloadCoordinatorDelegate.isInitialized()
 
     internal val nativeHttpDownloads: NativeHttpDownloadManager by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         NativeHttpDownloadManager(this, browserPreferences)
