@@ -66,7 +66,7 @@ jobs:
             "libtorrent4j/swig/deps/libtorrent/deps/asio-gnutls"
             "libtorrent4j/swig/deps/libtorrent/deps/json"
             "libtorrent4j/swig/deps/libtorrent/deps/try_signal"
-            "libtorrent4j/swig/deps/libtorrent/deps/libsimulator"
+            "libtorrent4j/swig/deps/libtorrent/simulation/libsimulator"
             "libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/json"
             "libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libsrtp"
             "libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/plog"
