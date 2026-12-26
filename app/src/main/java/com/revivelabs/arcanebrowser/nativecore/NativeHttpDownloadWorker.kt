@@ -5,6 +5,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
 import java.util.concurrent.CancellationException
+import java.util.concurrent.atomic.AtomicReference
 
 /** A transfer can be paused without being canceled or losing a valid checkpoint. */
 internal class NativeHttpDownloadControl(
