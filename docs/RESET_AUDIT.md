@@ -499,3 +499,15 @@ Source findings:
 Decision record: `docs/DECISIONS/0025-shared-download-acceleration.md`.
 
 Source changes now implement the profile-bound cookie provider, JNI Cookie argument, manual redirect helper, single-stream worker and standalone segmented worker. The preference, Settings UI, coordinator/UI integration, native transfer lifecycle and torrent connection tuning remain unimplemented. No build or test was run; Stage 8 restriction remains in force.
+
+
+### Stage 6 — Native HTTP pause/resume policy approval — 2026-12-26
+
+The user approved validator-safe pause/resume behavior:
+- Retain partial data only when byte-range support and a strong ETag or Last-Modified validator are available.
+- Resume with Range and If-Range; verify 206, exact Content-Range, total length, stable final URL, identity encoding and unchanged validator.
+- If support or consistency is uncertain, discard partial data and restart from byte zero. Never append unverified bytes.
+- Pause is distinct from cancellation. Explicit cancel and private-context teardown discard partial data.
+- Normal checkpoints must be atomic, profile-scoped and credential-free. Private checkpoints are memory-only and discarded with the private context.
+
+This is an approved policy, not an implemented feature. Current native workers still delete temporary files on cancellation. Coordinator integration, durable checkpointing, cancellation/drain, profile deletion coordination and UI state transitions remain pending. Cefrium remains the active regular-download executor. No builds or tests were run.
