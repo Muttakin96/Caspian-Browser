@@ -11,7 +11,7 @@ dependencyLocking {
 
 val rustJniLibsDir = layout.projectDirectory.dir("src/main/jniLibs")
 
-val verifyCargoNdk by tasks.registering(Exec::class) {
+val verifyCargoNdk = tasks.register<Exec>("verifyCargoNdk") {
     group = "verification"
     description = "Require the project-pinned cargo-ndk 3.5.4 tool."
 
@@ -27,7 +27,7 @@ val verifyCargoNdk by tasks.registering(Exec::class) {
     }
 }
 
-val buildRustAndroid by tasks.registering(Exec::class) {
+val buildRustAndroid = tasks.register<Exec>("buildRustAndroid") {
     group = "build"
     description = "Build Arcane's Rust JNI library for the configured Android ABIs."
 
@@ -79,7 +79,7 @@ dependencies {
     implementation(libs.libtorrent4j)
     implementation(libs.libtorrent4j.android.arm)
     implementation(libs.libtorrent4j.android.arm64)
-    implementation(libs.libtorrent4j.android.x86_64)
+    implementation("org.libtorrent4j:libtorrent4j-android-x86_64:${libs.versions.libtorrent4j.get()}")
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.mediarouter)
     implementation(libs.androidx.core)
