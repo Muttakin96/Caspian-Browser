@@ -8,7 +8,7 @@
 - Added profile-scoped cookie-provider lookup on Cefrium's UI thread, redirect-scoped cookie refresh, and suppression of late cookie callbacks after cancellation.
 - Profile deletion now closes native admission and drains; private teardown drains before closing the incognito keeper. Added safe fallback for unexpected HTML responses and checkpoint protocol continuity across acceleration-setting changes. Added HTTPS-to-HTTP redirect downgrade rejection, orphaned partial cleanup, and recovery of completed staging files renamed immediately before process death. Removed the superseded standalone transfer primitive.
 - Added retry from zero after transient restored-transfer failures, cleanup of checkpoints for deleted profiles, and suppression of late Cefrium cancellation callbacks against native-owned staging paths. Checkpoints now retain the originating MIME type, including when a response omits Content-Type.
-- Added durable normal-profile native download history for state transitions and terminal records. Metadata excludes cookies/authentication and private sessions; progress callbacks do not trigger disk writes. History is restored with the download list and removed with the record/profile. Segmented completed-range checkpoints, broader retry policy, SAF partial-document cleanup, and Stage 8 verification remain open. No build or test was run.
+- Added durable normal-profile native download history for state transitions and terminal records. Metadata excludes cookies/authentication and private sessions; progress callbacks do not trigger disk writes. History is restored with the download list and removed with the record/profile. Broader retry policy, SAF partial-document cleanup, and Stage 8 verification remain open. No build or test was run.
 
 ## 2026-12-26 — Bounded native HTTP transfer manager foundation
 
@@ -31,7 +31,7 @@
 - Added distinct running, pause-requested and canceled control states. Pause aborts the active request without marking the transfer canceled; explicit cancel removes the partial file and checkpoint.
 - Single-stream downloads use a stable `.part` file and persist a checkpoint only when the server confirms byte ranges, known total length, identity encoding and a strong ETag or Last-Modified validator.
 - Resume sends Range plus If-Range and verifies HTTP 206, exact Content-Range/total, stable final URL, identity encoding and unchanged validator before appending. Invalid or mismatched checkpoints are discarded and the transfer restarts from zero.
-- Segmented transfers now recognize pause, stop/join active segment tasks, and discard incomplete temporary data; segmented checkpoint/resume remains pending.
+- Segmented transfers now atomically checkpoint completed batches after forcing their bytes to storage. Resume validates the saved staging file and exact segment boundaries, then requests only missing ranges with the original final URL, segment size and If-Range validator. In-flight segments from a paused batch are safely re-requested; explicit cancellation and invalid resource responses discard the checkpoint and partial file.
 - The runner receives the checkpoint store and returns explicit paused/checkpoint status. It is still not connected to the coordinator or UI; Cefrium remains the active regular-download executor.
 - No builds or tests were run.
 
@@ -182,3 +182,11 @@
 - Private teardown now clears memory-only checkpoints only after all private operations finish; timeout leaves admission closed and checkpoint data intact until a later successful drain.
 - This is not coordinator integration. Cefrium still handles all regular downloads; no build or test was run.
 
+
+
+## 2026-12-26 — Segmented HTTP checkpoint/resume
+
+- Replaced segmented pause-from-zero behavior with durable completed-batch checkpoints. Each batch is forced to the staging file before its ranges are atomically persisted.
+- Resume verifies checkpoint source URL, staging path/length, original segment size and exact segment boundaries. Remaining segments use the saved final URL and If-Range validator; changed validators, mismatched ranges or unsafe responses discard the partial and fall back to a fresh single-stream transfer.
+- A pause during a batch retains only previously checkpointed ranges; unfinished or not-yet-checkpointed segments are safely requested again. Explicit cancellation remains destructive. Private checkpoints stay memory-only.
+- No build or test was run; Stage 8 verification remains pending.
