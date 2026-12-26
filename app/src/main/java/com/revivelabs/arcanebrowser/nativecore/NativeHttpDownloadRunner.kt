@@ -34,6 +34,7 @@ internal class NativeHttpDownloadRunner(
         url: String,
         cookieProvider: BrowserCookieHeaderProvider,
         destination: File,
+        expectedMimeType: String? = null,
         isPrivate: Boolean = false,
         onProgress: (receivedBytes: Long, totalBytes: Long) -> Unit = { _, _ -> }
     ): NativeHttpDownloadRunResult {
@@ -42,7 +43,7 @@ internal class NativeHttpDownloadRunner(
         if (acceleration() == DownloadAcceleration.OFF ||
             checkpoints.load(control.profileId, control.operationId, isPrivate) != null
         ) {
-            return singleStream.download(control, url, cookieProvider, destination, isPrivate, onProgress)
+            return singleStream.download(control, url, cookieProvider, destination, expectedMimeType, isPrivate, onProgress)
                 .toNativeResult()
         }
 
