@@ -209,3 +209,9 @@
 - When a segmented batch fails, the worker retains the last atomically saved completed ranges and staging file. Segments from the failed/uncheckpointed batch remain unmarked and are requested again on resume.
 - Progress is reset to durable bytes before the failure is surfaced. Unsafe Range responses, invalid checkpoints and explicit cancellation still discard the affected partial state. No automatic retry/backoff was added; retry remains user-controlled.
 - No build or test was run.
+
+
+## 2026-12-26 — Motion helper cleanup
+
+- Fixed `AlertDialog.Builder.showWithMotion()` to create the dialog before passing it to the shared motion helper. Each dialog is now shown once instead of receiving a redundant second `show()` call.
+- Kept motion limited to lightweight native-View transitions; Chromium surfaces remain unanimated and Android's disabled-animator setting remains respected. No build or test was run.
