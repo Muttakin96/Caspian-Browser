@@ -5,7 +5,6 @@ import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.CancellationException
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicReference
 
 /** Cancellation state shared by the transfer owner and its worker thread. */
 internal class NativeHttpDownloadControl(
@@ -33,6 +32,26 @@ internal class NativeHttpDownloadControl(
 
     internal fun finishOperation(id: String) {
         activeOperations -= id
+    }
+
+    internal fun cancelOperations(ids: Collection<String>) {
+        ids.forEach { id ->
+            responses[id]?.cancel()
+            if (id in activeOperations) {
+                runCatching { NativeCoreBridge.cancelHttp(profileId, id) }
+            }
+        }
+    }
+
+    internal fun childOperationId(suffix: String): String =
+        "$operationId-$suffix".also {
+            require(it.length <= MAX_OPERATION_ID_LENGTH) {
+                "Native download operation identifier is too long"
+            }
+        }
+
+    private companion object {
+        const val MAX_OPERATION_ID_LENGTH = 128
     }
 
     internal fun attach(id: String, value: NativeHttpResponse) {
