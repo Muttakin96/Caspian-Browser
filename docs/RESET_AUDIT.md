@@ -566,3 +566,16 @@ This is an approved policy, not an implemented feature. Current native workers s
 - Private-context deactivation closes admission before canceling and waiting for existing operations. The private checkpoint store is cleared only after a successful drain; a timeout leaves the context closed and does not clear checkpoint data while an operation may still be using it.
 - Source commit: `5c6a5adb66e35a4db07ed907b8ca92f736e7cc68`.
 - This does not yet connect the manager to `BrowserDownloadCoordinator`, profile deletion UI, or download actions. Cefrium remains the active regular-download executor. No build or test was run.
+
+## Stage 6 — Native HTTP coordinator integration (2026-12-26, source-only)
+
+- Connected the native HTTP manager and acceleration-aware runner to BrowserDownloadCoordinator and the existing Downloads UI. Eligible HTTP(S) GET requests use the native path after destination consent; non-GET requests stay on Cefrium.
+- Kept the original Cefrium BeforeDownloadCallback pending while native work runs. On native success the callback is canceled; on native failure the same staging path is handed to Cefrium. The handoff is guarded in profile deletion checks so a pending Cefrium fallback cannot be mistaken for an idle profile.
+- Added native records to the existing BrowserDownloadRecord list/action flow. Progress is marshaled to the main thread; pause/resume/cancel/remove route through the coordinator. Normal single-stream checkpoints are restored after process restart; private transfer state remains memory-only.
+- Added an engine-neutral profile cookie-provider capability. Cefrium cookie lookup is requested on the UI thread from the exact originating profile; redirect hops retrieve fresh URL-scoped cookies. Cancellation invalidates late cookie callbacks.
+- Native failures, unsupported Range behavior and unexpected HTML responses fall back to Cefrium while the original callback remains available. Native POST/form downloads are not taken over.
+- Profile deletion closes native admission and drains before profile data removal. Private teardown closes native admission, drains, discards private partial state, and closes the incognito keeper only after a successful drain. A timeout leaves the private context closed and the keeper retained for a later retry.
+- The native runner resumes a saved single-stream checkpoint using its original validator/range protocol even if the user changes the acceleration setting while paused. Segmented pause still discards in-flight data and resumes from zero.
+- Remaining source gaps: completed native-download history is not yet durable after process death; segmented completed-range checkpoints are not implemented; a restored native transfer that encounters an auth-only response cannot hand back to a prior Cefrium callback and is marked interrupted; SAF partial-document cleanup remains unresolved. These do not change the Stage 8 no-build/no-test rule.
+- Relevant implementation commits include 256245ba, 9627c5c6, af7cadbd, 303de804, b3383fcf, 5a7d6895, fba43fd5, eeaeda1c, 2fbdba6c, 28d4a798, and subsequent targeted lifecycle/fallback fixes. Current main source must be fetched before further edits.
+- No builds or tests were run.
