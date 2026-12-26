@@ -12,7 +12,6 @@ import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRecord
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadSubscription
 import com.revivelabs.arcanebrowser.nativecore.NativeHttpDownloadManager
-import com.revivelabs.arcanebrowser.nativecore.NativeHttpCheckpoint
 import com.revivelabs.arcanebrowser.profiles.BrowserProfileStore
 import com.revivelabs.arcanebrowser.storage.DownloadFileStore
 import java.io.File
@@ -251,6 +250,7 @@ class BrowserDownloadCoordinator internal constructor(
                     nativeTransfers.remove(transfer.operationId)
                     nativeRecords.remove(transfer.operationId)
                     nativeNames.remove(transfer.operationId)
+                    fileStore.discard(transfer.stagingPath)
                     true
                 }
             }
