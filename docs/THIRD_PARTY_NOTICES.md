@@ -95,7 +95,7 @@ The root Cargo workspace resolves its Rust dependencies through the committed Ca
 - bytes: https://crates.io/crates/bytes/1.10.1
 - jni: https://crates.io/crates/jni/0.21.1
 
-The workspace's local `arcane-core`, `arcane-net` and `arcane-jni` crates are project code and are not third-party dependencies. A locked metadata inventory of all 157 registry packages is generated at `docs/reports/cargo-dependency-licenses.md`; it found zero packages missing both a `license` expression and `license_file` field. This is a declared-metadata report, not legal verification: license expressions still need review, actual license texts/notices need inspection, and unusual/compound expressions (including Unicode-3.0, CDLA-Permissive-2.0, ISC and the optional LGPL expression) must be evaluated for distribution compatibility.
+The workspace's local `arcane-core`, `arcane-net` and `arcane-jni` crates are project code and are not third-party dependencies. The target-filtered Cargo metadata inventory at `docs/reports/cargo-dependency-licenses.md` reports 118 registry packages for arm64-v8a, 118 for armeabi-v7a, and 119 for x86_64; each target has zero packages missing both a `license` expression and `license_file` field. This is declared metadata only, not legal verification or proof that every listed crate is linked into the final library. License expressions and actual license texts/notices still need review, including unusual/compound expressions (Unicode-3.0, CDLA-Permissive-2.0, ISC and optional LGPL expressions).
 
 ## Cefrium SDK, Gradle plugin and embedded engine
 
@@ -119,7 +119,7 @@ This app uses Cefrium (https://cefrium.com), licensed under the GNU Lesser Gener
 The sections above identify current direct dependencies and known upstream components. They do not constitute a complete resolved dependency inventory. The following evidence is still required:
 
 1. Gradle release runtime dependency graph, including transitive AndroidX, Cefrium and libtorrent dependencies.
-2. Review the generated Cargo.lock package/license report against actual license texts, resolve unusual/compound license expressions and verify notice obligations.
+2. Review the target-filtered Cargo.lock package/license report against actual license texts, resolve unusual/compound license expressions and verify notice obligations; the report has zero missing license metadata fields for all three Android ABIs.
 3. Full native-binary component inventory for libtorrent4j Android artifacts.
 4. Exact Cefrium 0.24.0 NOTICE, SPDX SBOM, signed checksum manifest and verified signature.
 5. Separate codec patent/distribution review for the standard H.264/AAC build.
