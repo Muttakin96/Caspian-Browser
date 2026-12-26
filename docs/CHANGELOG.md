@@ -417,3 +417,10 @@
 - Verified the five runtime coordinates whose POMs lacked license elements against exact-version upstream source or artifact metadata.
 - Identified Apache-2.0 for Auto Service annotations, Guava, FailureAccess and ListenableFuture; BSD-3-Clause for protobuf-javalite.
 - Recorded evidence links and the remaining JAR/notice reconciliation boundary in the Gradle runtime license report.
+
+
+## 2026-12-27 — Trace Cast-driven MediaRouter beta selection
+
+- Completed metadata-only `dependencyInsight` reports for MediaRouter and Play Services Cast in workflow run [52025387432](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52025387432).
+- Confirmed `cefrium-gms` brings Cast Framework 22.2.0, which requests MediaRouter 1.8.0-beta01; the beta wins over Cefrium core's 1.7.0 request and is pinned by dependency locking.
+- Preserved the current dependency composition. No forced version, exclusion, or GMS/no-Google product decision was made.
