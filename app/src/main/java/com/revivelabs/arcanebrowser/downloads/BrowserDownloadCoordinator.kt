@@ -571,7 +571,7 @@ class BrowserDownloadCoordinator internal constructor(
                 )
                 publishNative(transfer)
             } else if (restoredRecord !== record) {
-                historyStore.save(restoredRecord, entry.displayName)
+                runCatching { historyStore.save(restoredRecord, entry.displayName) }
             }
         }
     }
