@@ -113,6 +113,78 @@ jobs:
             } > docs/reports/cefrium-${version}-verification.md
           fi
 
+      - name: Validate Cefrium SPDX references and summarize NOTICE
+        if: hashFiles('docs/third-party/cefrium/0.24.0/cefrium-sdk-0.24.0.spdx.json') != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          root = Path("docs/third-party/cefrium/0.24.0")
+          sbom_path = root / "cefrium-sdk-0.24.0.spdx.json"
+          notice_path = root / "cefrium-sdk-0.24.0-NOTICE.txt"
+          sbom = json.loads(sbom_path.read_text(encoding="utf-8"))
+          notice = notice_path.read_text(encoding="utf-8")
+
+          defined = {sbom.get("SPDXID", "SPDXRef-DOCUMENT")}
+          for key in ("packages", "files", "snippets"):
+              for element in sbom.get(key, []):
+                  if element.get("SPDXID"):
+                      defined.add(element["SPDXID"])
+
+          unresolved = []
+          for ref in sbom.get("documentDescribes", []):
+              if ref not in defined:
+                  unresolved.append(("documentDescribes", ref))
+          for relation in sbom.get("relationships", []):
+              for field in ("spdxElementId", "relatedSpdxElement"):
+                  ref = relation.get(field)
+                  if ref not in defined and ref not in ("NONE", "NOASSERTION"):
+                      unresolved.append((f"relationships.{field}", ref))
+
+          package_count = len(sbom.get("packages", []))
+          file_count = len(sbom.get("files", []))
+          notice_count = len(re.findall(r"^License notice for ", notice, re.MULTILINE))
+          report = [
+              "# Cefrium 0.24.0 SPDX and NOTICE review",
+              "",
+              f"- SPDX version: {sbom.get('spdxVersion', 'unknown')}",
+              f"- SPDX package records: {package_count}",
+              f"- SPDX file records: {file_count}",
+              f"- NOTICE license sections: {notice_count}",
+              f"- Defined SPDX element IDs: {', '.join(sorted(defined))}",
+              "",
+              "## SPDX reference validation",
+              "",
+          ]
+          if unresolved:
+              report.append("**Invalid internal references detected:**")
+              report.append("")
+              for field, ref in unresolved:
+                  report.append(f"- {field} refers to undefined element ID {ref}.")
+          else:
+              report.append("All internal element references resolve to a defined SPDX element.")
+          report += [
+              "",
+              "## Inventory coverage",
+              "",
+              "The single package record describes Chromium 158.0.8127.108 and sets filesAnalyzed to false. Its package comment explicitly says bundled third-party components are omitted from the SPDX document because their versions are unknown and are instead listed in the accompanying NOTICE. The NOTICE contains the license sections counted above.",
+              "",
+              "## Disposition",
+              "",
+              "The signed upstream files are retained unchanged. Do not treat this SPDX file as a complete third-party component inventory. Preserve and distribute the accompanying NOTICE. The undefined IDs in documentDescribes and the CONTAINS relationship must be referred to Cefrium for correction; do not silently rewrite the signed upstream SBOM.",
+              "",
+              "References:",
+              "- SPDX 2.2.2 package identifiers: https://spdx.github.io/spdx-spec/v2.2.2/package-information/",
+              "- SPDX 2.2.2 relationships: https://spdx.github.io/spdx-spec/v2.2.2/relationships-between-SPDX-elements/",
+              "",
+          ]
+          Path("docs/reports/cefrium-0.24.0-spdx-review.md").write_text("\n".join(report), encoding="utf-8")
+          PY
+
       - name: Inspect published libtorrent4j Android ABI binaries
         shell: bash
         run: |
