@@ -2,13 +2,21 @@ package com.revivelabs.arcanebrowser.downloads
 
 import android.content.Context
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import com.revivelabs.arcanebrowser.engine.BrowserSessionManager
+import com.revivelabs.arcanebrowser.engine.api.BrowserCookieHeaderProvider
+import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadAction
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadObserver
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRecord
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadSubscription
+import com.revivelabs.arcanebrowser.nativecore.NativeHttpDownloadManager
+import com.revivelabs.arcanebrowser.nativecore.NativeHttpCheckpoint
 import com.revivelabs.arcanebrowser.profiles.BrowserProfileStore
 import com.revivelabs.arcanebrowser.storage.DownloadFileStore
+import java.io.File
+import java.util.UUID
 import java.util.concurrent.ExecutorService
 
 /** Process-owned download tracking; it does not retain an Activity. */
@@ -16,10 +24,15 @@ class BrowserDownloadCoordinator(
     context: Context,
     private val sessions: BrowserSessionManager,
     private val profiles: BrowserProfileStore,
-    private val publisher: ExecutorService
+    private val publisher: ExecutorService,
+    private val nativeDownloads: NativeHttpDownloadManager
 ) {
     private val fileStore = DownloadFileStore(context)
+    private val mainHandler = Handler(Looper.getMainLooper())
     private val records = LinkedHashMap<String, BrowserDownloadRecord>()
+    private val nativeRecords = LinkedHashMap<String, BrowserDownloadRecord>()
+    private val nativeTransfers = LinkedHashMap<String, NativeTransfer>()
+    private val nativeNames = mutableMapOf<String, String>()
     private val publishingPaths = mutableSetOf<String>()
     private val privatePaths = mutableMapOf<String, String>()
     private val privateDestinations = mutableMapOf<String, PrivateDestination>()
@@ -27,9 +40,11 @@ class BrowserDownloadCoordinator(
     private val loadedDownloadProfiles = mutableSetOf<String>()
     private val loadingDownloadProfiles = mutableSetOf<String>()
     private var privateSubscription: BrowserDownloadSubscription? = null
+    private var privateContextActive = false
 
     init {
         fileStore.cleanupPrivateStaging()
+        restoreNativeCheckpoints()
         syncNormalProfiles()
         refresh()
     }
@@ -48,24 +63,68 @@ class BrowserDownloadCoordinator(
             request.cancel()
             return false
         }
-        request.allow(stagingPath)
+
+        if (!isNativeEligible(request) || (request.isPrivate && !privateContextActive)) {
+            request.allow(stagingPath)
+            return true
+        }
+
+        val operationId = UUID.randomUUID().toString()
+        val operationProfileId = if (request.isPrivate) {
+            NativeHttpDownloadManager.PRIVATE_PROFILE_PREFIX + UUID.randomUUID()
+        } else {
+            request.profileId ?: "default"
+        }
+        val transfer = NativeTransfer(
+            operationId = operationId,
+            operationProfileId = operationProfileId,
+            profileId = request.profileId,
+            isPrivate = request.isPrivate,
+            url = request.url,
+            mimeType = request.mimeType,
+            stagingPath = stagingPath,
+            cookieProvider = request.cookieHeaderProvider,
+            request = request,
+            callbackPending = true,
+            startTimeMillis = System.currentTimeMillis()
+        )
+        nativeTransfers[operationId] = transfer
+        nativeNames[operationId] = request.suggestedName
+        putNativeRecord(transfer, "IN_PROGRESS", 0L, -1L, false, false)
+        if (!startNative(transfer)) fallbackToCefrium(transfer)
         return true
     }
 
-    fun setPrivateContextActive(active: Boolean) {
-        if (active && privateSubscription == null) {
-            privateSubscription = sessions.observeDownloads(
-                null, true, BrowserDownloadObserver(::onDownloadChanged)
-            )
-        } else if (!active) {
-            privateSubscription?.close()
-            privateSubscription = null
-            privateDestinations.keys.toList()
-                .filterNot { path -> synchronized(publishingPaths) { path in publishingPaths } }
-                .forEach(fileStore::discard)
-            privateDestinations.clear()
-            privatePaths.clear()
+    fun setPrivateContextActive(active: Boolean): Boolean {
+        if (active) {
+            if (!nativeDownloads.setPrivateContextActive(true)) return false
+            privateContextActive = true
+            if (privateSubscription == null) {
+                privateSubscription = sessions.observeDownloads(
+                    null, true, BrowserDownloadObserver(::onDownloadChanged)
+                )
+            }
+            return true
         }
+
+        privateContextActive = false
+        if (!nativeDownloads.setPrivateContextActive(false)) return false
+        privateSubscription?.close()
+        privateSubscription = null
+        nativeTransfers.values.filter(NativeTransfer::isPrivate).toList().forEach { transfer ->
+            transfer.request?.takeIf { transfer.callbackPending }?.cancel()
+            fileStore.discard(transfer.stagingPath)
+            nativeRecords.remove(transfer.operationId)
+            nativeTransfers.remove(transfer.operationId)
+            nativeNames.remove(transfer.operationId)
+            privateDestinations.remove(transfer.stagingPath)
+        }
+        privateDestinations.keys.toList()
+            .filterNot { path -> synchronized(publishingPaths) { path in publishingPaths } }
+            .forEach(fileStore::discard)
+        privateDestinations.clear()
+        privatePaths.clear()
+        return true
     }
 
     fun refresh(onComplete: (() -> Unit)? = null) {
@@ -98,6 +157,12 @@ class BrowserDownloadCoordinator(
         records.values.filter { it.profileId == profileId }
             .forEach { fileStore.forgetDisplayName(it.filePath) }
         records.entries.removeAll { it.value.profileId == profileId }
+        nativeRecords.values.filter { it.profileId == profileId }
+            .forEach { fileStore.forgetDisplayName(it.filePath) }
+        nativeRecords.entries.removeAll { it.value.profileId == profileId }
+        nativeTransfers.values.filter { it.profileId == profileId }.map(NativeTransfer::operationId)
+            .forEach(nativeTransfers::remove)
+        nativeDownloads.removeProfileCheckpoints(profileId)
     }
 
     /** Any non-terminal transfer prevents profile deletion, including paused/interrupted items. */
@@ -115,18 +180,287 @@ class BrowserDownloadCoordinator(
         }
         return records.values.any {
             it.profileId == profileId && it.state !in TERMINAL_DOWNLOAD_STATES
+        } || nativeRecords.values.any {
+            it.profileId == profileId && it.state !in TERMINAL_DOWNLOAD_STATES
         }
     }
 
     fun records(): List<BrowserDownloadRecord> =
-        records.values.sortedByDescending(BrowserDownloadRecord::startTimeMillis)
+        (records.values + nativeRecords.values)
+            .sortedByDescending(BrowserDownloadRecord::startTimeMillis)
 
     fun displayName(record: BrowserDownloadRecord): String =
-        fileStore.rememberedFileName(record.filePath)
+        nativeNames[record.id]
+            ?: fileStore.rememberedFileName(record.filePath)
             ?: record.filePath.substringAfterLast('/').ifBlank { record.url }
 
     fun forgetRecord(record: BrowserDownloadRecord) {
+        nativeTransfers.remove(record.id)?.let { transfer ->
+            nativeDownloads.removeCheckpoint(
+                transfer.operationProfileId, transfer.operationId, transfer.isPrivate
+            )
+            nativeNames.remove(record.id)
+            nativeRecords.remove(record.id)
+        }
         fileStore.forgetDisplayName(record.filePath)
+    }
+
+    fun controlDownload(
+        record: BrowserDownloadRecord,
+        action: BrowserDownloadAction,
+        callback: (Boolean) -> Unit
+    ) {
+        val transfer = nativeTransfers[record.id]
+        if (transfer == null) {
+            sessions.controlDownload(
+                record.profileId, record.isPrivate, record.id, action, callback
+            )
+            return
+        }
+        val changed = when (action) {
+            BrowserDownloadAction.PAUSE -> {
+                if (!transfer.running) false
+                else nativeDownloads.control(transfer.operationId, pause = true)
+            }
+            BrowserDownloadAction.RESUME -> {
+                if (transfer.running) false else startNative(transfer)
+            }
+            BrowserDownloadAction.CANCEL -> {
+                transfer.cancelRequested = true
+                if (transfer.running) {
+                    nativeDownloads.control(transfer.operationId, pause = false)
+                } else {
+                    val discarded = nativeDownloads.discardPaused(
+                        transfer.operationProfileId,
+                        transfer.operationId,
+                        transfer.isPrivate,
+                        File(transfer.stagingPath)
+                    )
+                    if (discarded) finishCanceled(transfer)
+                    discarded
+                }
+            }
+            BrowserDownloadAction.REMOVE -> {
+                if (record.state !in TERMINAL_DOWNLOAD_STATES || transfer.running) false
+                else {
+                    nativeDownloads.removeCheckpoint(
+                        transfer.operationProfileId, transfer.operationId, transfer.isPrivate
+                    )
+                    nativeTransfers.remove(transfer.operationId)
+                    nativeRecords.remove(transfer.operationId)
+                    nativeNames.remove(transfer.operationId)
+                    true
+                }
+            }
+        }
+        callback(changed)
+    }
+
+    private fun isNativeEligible(request: BrowserDownloadRequest): Boolean {
+        val uri = Uri.parse(request.url)
+        return request.method.equals("GET", true) &&
+            (uri.scheme.equals("http", true) || uri.scheme.equals("https", true)) &&
+            !uri.host.isNullOrBlank()
+    }
+
+    private fun startNative(transfer: NativeTransfer): Boolean {
+        if (transfer.isPrivate && !privateContextActive) return false
+        transfer.running = true
+        transfer.cancelRequested = false
+        putNativeRecord(
+            transfer, "IN_PROGRESS", transfer.receivedBytes, transfer.totalBytes, false,
+            transfer.receivedBytes > 0L
+        )
+        val started = nativeDownloads.start(
+            profileId = transfer.operationProfileId,
+            operationId = transfer.operationId,
+            url = transfer.url,
+            cookieProvider = transfer.cookieProvider,
+            destination = File(transfer.stagingPath),
+            isPrivate = transfer.isPrivate,
+            onProgress = { received, total ->
+                mainHandler.post {
+                    if (nativeTransfers[transfer.operationId] === transfer && transfer.running) {
+                        transfer.receivedBytes = received
+                        transfer.totalBytes = total
+                        putNativeRecord(transfer, "IN_PROGRESS", received, total, false, false)
+                    }
+                }
+            },
+            onFinished = { result ->
+                mainHandler.post { handleNativeFinished(transfer, result) }
+            }
+        )
+        if (!started) transfer.running = false
+        return started
+    }
+
+    private fun handleNativeFinished(
+        transfer: NativeTransfer,
+        result: Result<com.revivelabs.arcanebrowser.nativecore.NativeHttpDownloadRunResult>
+    ) {
+        if (nativeTransfers[transfer.operationId] !== transfer) {
+            if (result.isSuccess) fileStore.discard(transfer.stagingPath)
+            return
+        }
+        transfer.running = false
+        result.fold(
+            onSuccess = { completed ->
+                if (completed.isPaused) {
+                    transfer.receivedBytes = completed.bytesWritten
+                    transfer.totalBytes = completed.totalBytes
+                    putNativeRecord(
+                        transfer, "IN_PROGRESS", completed.bytesWritten, completed.totalBytes,
+                        true, true
+                    )
+                } else {
+                    if (transfer.callbackPending) {
+                        transfer.request?.cancel()
+                        transfer.callbackPending = false
+                    }
+                    transfer.request = null
+                    transfer.receivedBytes = completed.bytesWritten
+                    transfer.totalBytes = completed.totalBytes
+                    transfer.mimeType = completed.mimeType ?: transfer.mimeType
+                    putNativeRecord(
+                        transfer, "COMPLETE", completed.bytesWritten, completed.totalBytes,
+                        false, false
+                    )
+                    publishNative(transfer)
+                }
+            },
+            onFailure = { error ->
+                if (transfer.cancelRequested || (transfer.isPrivate && !privateContextActive)) {
+                    finishCanceled(transfer)
+                } else if (transfer.callbackPending && transfer.request != null) {
+                    fallbackToCefrium(transfer)
+                } else {
+                    putNativeRecord(
+                        transfer, "INTERRUPTED", transfer.receivedBytes, transfer.totalBytes,
+                        false, false
+                    )
+                }
+            }
+        )
+    }
+
+    private fun fallbackToCefrium(transfer: NativeTransfer) {
+        transfer.running = false
+        val request = transfer.request
+        if (request != null && transfer.callbackPending &&
+            (!transfer.isPrivate || privateContextActive)
+        ) {
+            nativeRecords.remove(transfer.operationId)
+            nativeTransfers.remove(transfer.operationId)
+            nativeNames.remove(transfer.operationId)
+            request.allow(transfer.stagingPath)
+        } else {
+            putNativeRecord(
+                transfer, "INTERRUPTED", transfer.receivedBytes, transfer.totalBytes,
+                false, false
+            )
+        }
+    }
+
+    private fun finishCanceled(transfer: NativeTransfer) {
+        if (transfer.callbackPending) transfer.request?.cancel()
+        transfer.callbackPending = false
+        transfer.request = null
+        transfer.running = false
+        fileStore.discard(transfer.stagingPath)
+        privateDestinations.remove(transfer.stagingPath)
+        nativeDownloads.removeCheckpoint(
+            transfer.operationProfileId, transfer.operationId, transfer.isPrivate
+        )
+        putNativeRecord(
+            transfer, "CANCELED", transfer.receivedBytes, transfer.totalBytes,
+            false, false
+        )
+    }
+
+    private fun publishNative(transfer: NativeTransfer) {
+        val target = if (transfer.isPrivate) {
+            privateDestinations.remove(transfer.stagingPath) ?: return
+        } else {
+            if (!fileStore.hasRememberedDestination(transfer.stagingPath)) return
+            PrivateDestination(
+                fileStore.rememberedDestination(transfer.stagingPath),
+                fileStore.rememberedFileName(transfer.stagingPath)
+                    ?: transfer.stagingPath.substringAfterLast('/')
+            )
+        }
+        val record = nativeRecords[transfer.operationId] ?: return
+        synchronized(publishingPaths) {
+            if (!publishingPaths.add(transfer.stagingPath)) return
+        }
+        publisher.execute {
+            runCatching {
+                if (target.destination == null) {
+                    fileStore.publishToDownloads(
+                        transfer.stagingPath, target.fileName, record.mimeType
+                    )
+                } else {
+                    fileStore.publishToUri(transfer.stagingPath, target.destination)
+                }
+            }.onFailure {
+                if (transfer.isPrivate) fileStore.discard(transfer.stagingPath)
+            }
+            synchronized(publishingPaths) { publishingPaths.remove(transfer.stagingPath) }
+        }
+    }
+
+    private fun putNativeRecord(
+        transfer: NativeTransfer,
+        state: String,
+        received: Long,
+        total: Long,
+        paused: Boolean,
+        canResume: Boolean
+    ) {
+        nativeRecords[transfer.operationId] = BrowserDownloadRecord(
+            id = transfer.operationId,
+            profileId = transfer.profileId,
+            isPrivate = transfer.isPrivate,
+            url = transfer.url,
+            filePath = transfer.stagingPath,
+            mimeType = transfer.mimeType,
+            receivedBytes = received.coerceAtLeast(0L),
+            totalBytes = total,
+            state = state,
+            interruptionReason = 0,
+            canResume = canResume,
+            isPaused = paused,
+            startTimeMillis = transfer.startTimeMillis,
+            endTimeMillis = if (state in TERMINAL_DOWNLOAD_STATES) System.currentTimeMillis() else 0L
+        )
+    }
+
+    private fun restoreNativeCheckpoints() {
+        nativeDownloads.loadNormalCheckpoints().forEach { checkpoint ->
+            val stagingPath = checkpoint.stagingPath.removeSuffix(PART_SUFFIX)
+            val received = checkpoint.completedRanges.lastOrNull()?.let { it.endInclusive + 1L } ?: 0L
+            val transfer = NativeTransfer(
+                operationId = checkpoint.operationId,
+                operationProfileId = checkpoint.profileId,
+                profileId = checkpoint.profileId,
+                isPrivate = false,
+                url = checkpoint.sourceUrl,
+                mimeType = "application/octet-stream",
+                stagingPath = stagingPath,
+                cookieProvider = sessions.cookieHeaderProvider(checkpoint.profileId, false),
+                request = null,
+                callbackPending = false,
+                startTimeMillis = checkpoint.updatedAtMillis,
+                receivedBytes = received,
+                totalBytes = checkpoint.totalBytes
+            )
+            nativeTransfers[transfer.operationId] = transfer
+            nativeNames[transfer.operationId] =
+                fileStore.rememberedFileName(stagingPath) ?: stagingPath.substringAfterLast('/')
+            putNativeRecord(
+                transfer, "INTERRUPTED", received, checkpoint.totalBytes, true, true
+            )
+        }
     }
 
     private fun syncNormalProfiles() {
@@ -192,12 +526,31 @@ class BrowserDownloadCoordinator(
         }
     }
 
+    private data class NativeTransfer(
+        val operationId: String,
+        val operationProfileId: String,
+        val profileId: String?,
+        val isPrivate: Boolean,
+        val url: String,
+        var mimeType: String,
+        val stagingPath: String,
+        val cookieProvider: BrowserCookieHeaderProvider,
+        var request: BrowserDownloadRequest?,
+        var callbackPending: Boolean,
+        val startTimeMillis: Long,
+        var receivedBytes: Long = 0L,
+        var totalBytes: Long = -1L,
+        var running: Boolean = false,
+        var cancelRequested: Boolean = false
+    )
+
     private data class PrivateDestination(
         val destination: Uri?,
         val fileName: String
     )
 
     private companion object {
+        const val PART_SUFFIX = ".part"
         val TERMINAL_DOWNLOAD_STATES = setOf("COMPLETE", "CANCELED")
     }
 }
