@@ -208,7 +208,7 @@ internal class NativeHttpDownloadWorker(
                 it.fd.sync()
             }
 
-            checkActive(control)
+            if (control.isCancelled()) throw CancellationException("Download cancelled")
             check(totalBytes == UNKNOWN_LENGTH || receivedBytes == totalBytes) {
                 "Downloaded byte count does not match the verified resource length"
             }
@@ -250,7 +250,7 @@ internal class NativeHttpDownloadWorker(
                         )
                     }.isSuccess
                 } else false
-                if (!saved && checkpoint == null) {
+                if (!saved) {
                     temporary.delete()
                     checkpointStore?.remove(control.profileId, control.operationId, isPrivate)
                 }
