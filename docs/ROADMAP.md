@@ -272,6 +272,14 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 **Exit criteria:** Regular downloads, torrent transfers, media integration, destination publishing, acceleration behavior, and Android background execution are implemented behind clear ownership boundaries and ready for consolidated verification.
 
+### Stage 6 — Approved native HTTP pause/resume policy (2026-12-26)
+
+- [x] Approve validator-safe resume rules: retain partial bytes only with byte-range support and a strong ETag or Last-Modified validator; resume with Range/If-Range and verify status, exact range, total length, final URL, encoding and validator.
+- [x] Require discard-and-restart from zero whenever the server cannot prove the partial data still belongs to the same resource version.
+- [x] Separate pause from cancellation; explicit cancel and private-context teardown discard partial data. Normal checkpoints must be atomic/profile-scoped and credential-free; private checkpoints are memory-only and discarded with private context.
+- [ ] Implement checkpoint persistence, safe resume for both single-stream and segmented modes, cancellation/drain and coordinator/UI state integration before switching away from Cefrium.
+- [ ] Verify restart, pause/resume, cancellation races and profile deletion during Stage 8.
+
 ## Stage 7 — Advanced capabilities
 
 **Status: Existing customization foundation is present; split-window and advanced tab work require audit/integration; Tor deferred**
