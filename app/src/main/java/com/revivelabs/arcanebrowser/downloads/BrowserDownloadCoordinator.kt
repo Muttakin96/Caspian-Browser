@@ -317,7 +317,7 @@ class BrowserDownloadCoordinator internal constructor(
                     )
                 } else if (
                     transfer.callbackPending &&
-                    completed.mimeType.equals("text/html", true) &&
+                    completed.mimeType?.equals("text/html", true) == true &&
                     !transfer.mimeType.equals("text/html", true)
                 ) {
                     File(transfer.stagingPath).delete()
