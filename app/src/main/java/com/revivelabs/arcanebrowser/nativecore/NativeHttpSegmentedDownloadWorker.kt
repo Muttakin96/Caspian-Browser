@@ -68,6 +68,11 @@ internal class NativeHttpSegmentedDownloadWorker(
                     val completed = CountDownLatch(batchIds.size)
                     val futures = batchIds.mapIndexed { offset, operationId ->
                         val index = first + offset
+                        val started = AtomicBoolean(false)
+                        val counted = AtomicBoolean(false)
+                        fun markCompleted() {
+                            if (counted.compareAndSet(false, true)) completed.countDown()
+                        }
                         object : FutureTask<Unit>(Callable {
                             downloadSegment(
                                 control = control,
@@ -84,8 +89,17 @@ internal class NativeHttpSegmentedDownloadWorker(
                             )
                             Unit
                         }) {
+                            override fun run() {
+                                started.set(true)
+                                try {
+                                    super.run()
+                                } finally {
+                                    markCompleted()
+                                }
+                            }
+
                             override fun done() {
-                                completed.countDown()
+                                if (!started.get()) markCompleted()
                             }
                         }
                     }
