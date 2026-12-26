@@ -153,8 +153,8 @@ These are source-level observations. Android scheduling restrictions, Cefrium pr
 **Download storage**
 - Normal download destination URI and display name are persisted in SharedPreferences, keyed by the absolute staging path. The selected SAF write permission is retained before transfer and released after successful publishing or discard.
 - Downloads staging lives under app-specific external Downloads storage, falling back to internal files storage. Completed files are copied to MediaStore or the selected SAF URI, then staging is deleted.
-- On successful MediaStore publication, the destination metadata cleanup currently removes the destination key but not the separate `#name` key. On SAF publication, the same `forgetDestination()` path leaves the `#name` key as well. This creates stale display-name preference entries; it is a bounded metadata cleanup issue, not a transfer correctness conclusion.
-- If a publisher copy fails, the staging file and remembered destination remain available for retry, while a partially created MediaStore item is deleted. SAF publication failure may leave a partially written user-selected document; the app does not delete that document on failure.
+- Successful publication removes the remembered destination URI but intentionally retains the separate `#name` key: Cefrium download records continue to reference the staging path after the staged bytes have moved, and the Downloads list uses this key to display the original name. Native records also keep a process/history display-name copy.
+- If a publisher copy fails, the staging file and remembered destination remain available for retry, while a partially created MediaStore item is deleted. SAF publication uses CreateDocument; on failure it now attempts to truncate the newly created URI with `wt` mode, without deleting the document, and retains the staged source. A provider may reject truncating mode; this requires Stage 8 provider verification.
 - Private staging files are deleted on coordinator initialization and when private context ends, except paths currently marked as publishing. Private destination metadata remains memory-only.
 
 ### Native build task and reproducibility audit
@@ -449,7 +449,7 @@ Implementation on main:
 - `NativeHttpRequestExecutor` resolves at most ten redirects on a worker thread, validates credential-free HTTP(S) targets, closes intermediate responses, and obtains a fresh cookie header for every destination URL. This helper is now called by the coordinator-connected native runner; cancellation suppresses late cookie callbacks.
 - The native HTTP path now has validated single-range and optional If-Range request plumbing, a source-implemented single-stream worker, and a standalone validator-backed segmented worker with bounded concurrency, exact range/validator checks and positional assembly. Both workers are connected to the coordinator/UI for eligible GET requests. Normal single-stream checkpoints and profile/private operation drains are source-integrated; terminal-record history, segmented completed-range checkpoints and broader retry policy remain pending. Cefrium remains the fallback executor.
 - Normal destination URI and display-name metadata are persisted by staging path. Private destination state is held only in memory; private staging names are prefixed and cleaned on startup. Ending private context closes private observation, discards unpublished private staging, and clears private destination/path maps.
-- MediaStore publishing uses pending entries and removes the entry on copy/publish failure. SAF publishing writes to the user-selected document URI; a provider/write failure can leave a partial document. Keep targeted cleanup hardening separate and never delete a URI unless it is confirmed to be newly created.
+- MediaStore publishing uses pending entries and removes the entry on copy/publish failure. SAF publishing writes to the newly created CreateDocument URI; failure now attempts truncation using `wt` mode and retains the staging source for retry. It does not delete the selected document. Verify provider-specific behavior in Stage 8.
 - Pause/resume remains delegated to Cefrium. No source evidence establishes robust process-death resume guarantees for regular browser downloads; retain Stage 8 verification.
 
 **Torrent pipeline confirmed**
@@ -578,7 +578,7 @@ This is an approved policy, not an implemented feature. Current native workers s
 - The native runner resumes a saved single-stream checkpoint using its original validator/range protocol even if the user changes the acceleration setting while paused. Segmented pause still discards in-flight data and resumes from zero.
 - Startup removes uncheckpointed native partial files and recovers completed staging files that were atomically renamed just before process death but not yet published. The old unused standalone transfer primitive was removed in favor of the bounded manager.
 - Restored checkpoints are discarded if their owning profile no longer exists. Profile cleanup preserves display-name metadata for staged files awaiting publication. Native-owned staging paths suppress any late Cefrium cancellation callback so it cannot delete a completed native file. Checkpoints also retain the originating MIME type so resumed HTML downloads are not misclassified as authentication pages.
-- Remaining source gaps: a restored native transfer that encounters an auth-only response cannot hand back to a prior Cefrium callback and is marked interrupted; SAF partial-document cleanup remains unresolved. These do not change the Stage 8 no-build/no-test rule.
+- Remaining source gaps: a restored native transfer that encounters an auth-only response cannot hand back to a prior Cefrium callback and is marked interrupted. SAF truncation behavior is provider-dependent and remains a Stage 8 verification item. These do not change the Stage 8 no-build/no-test rule.
 - Relevant implementation commits include 256245ba, 9627c5c6, af7cadbd, 303de804, b3383fcf, 5a7d6895, fba43fd5, eeaeda1c, 2fbdba6c, 28d4a798, and subsequent targeted lifecycle/fallback fixes. Current main source must be fetched before further edits.
 - No builds or tests were run.
 
@@ -601,3 +601,11 @@ This is an approved policy, not an implemented feature. Current native workers s
 - The runner preserves the saved transfer mode and segment size even if the global acceleration preference changes while paused. Invalid/unsafe range state deletes the partial and falls back to a fresh single-stream transfer. Explicit cancel deletes both checkpoint and partial file; private checkpoints remain memory-only.
 - Coordinator recovery now counts the sum of completed ranges rather than assuming they are contiguous.
 - Source-only implementation; no build or test was run. Stage 8 must verify concurrent pause/cancel races, process death around file sync and AtomicFile writes, validator changes, disk-full behavior, and performance overhead.
+
+
+## Stage 6 — SAF partial-write handling (2026-12-26, source-only)
+
+- The selected SAF URI originates from ActivityResultContracts.CreateDocument; it represents a newly created document. Publication now opens it with `wt` truncating mode so retries replace rather than append.
+- If copying staged bytes fails, the publisher attempts to reopen the same URI with `wt` and close it to clear partial bytes. It deliberately does not delete the URI. The complete app-owned staging file and remembered destination remain intact for retry.
+- `forgetDestination()` continues to remove only the destination URI key. The separate display-name key is intentionally retained because completed Cefrium records still use it after the staging file is moved.
+- No build or test was run. Stage 8 must verify truncation against supported DocumentsProviders, write failures, process death and retry behavior.
