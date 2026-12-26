@@ -7,6 +7,7 @@
 - Added native download records and pause/resume/cancel/remove actions to the existing download coordinator and list. Normal single-stream checkpoints restore after process restart; private state remains memory-only.
 - Added profile-scoped cookie-provider lookup on Cefrium's UI thread, redirect-scoped cookie refresh, and suppression of late cookie callbacks after cancellation.
 - Profile deletion now closes native admission and drains; private teardown drains before closing the incognito keeper. Added safe fallback for unexpected HTML responses and checkpoint protocol continuity across acceleration-setting changes. Added HTTPS-to-HTTP redirect downgrade rejection, orphaned partial cleanup, and recovery of completed staging files renamed immediately before process death. Removed the superseded standalone transfer primitive.
+- Added retry from zero after transient restored-transfer failures, cleanup of checkpoints for deleted profiles, and suppression of late Cefrium cancellation callbacks against native-owned staging paths.
 - Remaining: durable terminal-record history, segmented completed-range checkpoints, broader retry policy, SAF partial-document cleanup, and Stage 8 verification. No build or test was run.
 
 ## 2026-12-26 — Bounded native HTTP transfer manager foundation
