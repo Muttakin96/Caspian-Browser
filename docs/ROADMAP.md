@@ -8,7 +8,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 ## Stage 0 — Foundation and architecture
 
-**Status: Original Android foundation exists in source; revised Rust foundation implemented in source; full audit and verification pending**
+**Status: Android/Kotlin/Rust architecture and Stages 1–7 source ownership audits are substantially documented; exact release artifacts, reproducible build setup, complete dependency/license inventory, and Stage 8 verification remain open**
 
 ### Original project foundation
 - [x] Establish project identity, private repository, and documentation baseline.
