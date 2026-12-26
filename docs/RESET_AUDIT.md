@@ -760,3 +760,10 @@ Verified upstream license files: libtorrent BSD-style license bundle (including 
 Open items: establish which optional components are linked into each published Android ABI artifact; inspect actual build feature flags; map libtorrent's additional bundled notices to compiled files; verify corresponding-source availability/instructions for any MPL-covered executable components. Do not infer binary inclusion solely from submodule presence.
 
 No build, compile, Gradle dependency resolution or test was run.
+
+
+## Stage 0 — Cargo transitive license metadata workflow (2026-12-26)
+
+Added `.github/workflows/cargo-license-inventory.yml`, triggered by relevant main-branch Cargo/workflow changes and manually via `workflow_dispatch`. It runs `cargo metadata --locked --format-version 1` under Rust 1.85.1, groups locked registry packages by declared license expression, lists packages missing both `license` and `license_file` metadata, and uploads the report plus raw metadata as an Actions artifact.
+
+This workflow intentionally performs no compilation, build, check, test, Gradle or Android task. Its first run is pending at the time of this entry; do not claim a report was generated until the run and artifact are inspected. Declared license metadata is a discovery aid, not legal verification or a replacement for license texts.
