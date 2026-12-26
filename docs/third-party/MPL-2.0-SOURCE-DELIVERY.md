@@ -47,10 +47,3 @@ The earlier candidate at https://github.com/Muttakin96/Arcane-Browser/releases/t
 Arcane Browser is currently intended for personal use and is not being distributed to APK recipients. The expanded source candidate remains published in the private repository and independently verified for archive integrity and expected build-input structure. Because no APK/native binary has been produced, exact binary-to-source correspondence cannot yet be established; because there is no recipient distribution, the private candidate's lack of recipient accessibility is not a current implementation blocker.
 
 If the project later prepares an APK for distribution, the release process must first reconcile the exact shipped native binary against the source archive (including local modifications and all build inputs), then publish the matching corresponding-source package at a recipient-accessible location alongside that exact APK and retain it for the applicable MPL period. Do not change repository visibility or publish a public source archive without an explicit project decision.
-
-
-## Current project disposition — personal-use development (2026-12-27)
-
-Arcane Browser is currently intended for personal use and is not being distributed to APK recipients. The expanded source candidate remains published in the private repository and independently verified for archive integrity and expected build-input structure. Because no APK/native binary has been produced, exact binary-to-source correspondence cannot yet be established; because there is no recipient distribution, the private candidate's lack of recipient accessibility is not a current implementation blocker.
-
-If the project later prepares an APK for distribution, the release process must first reconcile the exact shipped native binary against the source archive (including local modifications and all build inputs), then publish the matching corresponding-source package at a recipient-accessible location alongside that exact APK and retain it for the applicable MPL period. Do not change repository visibility or publish a public source archive without an explicit project decision.
