@@ -51,7 +51,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Inspect published libtorrent4j 2.1.0-39 ABI binaries for all supported Android ABIs and retain hashes, build IDs and symbol/source evidence.
 - [x] Collect and retain exact license/notice files for all 119 Android-target Cargo registry packages (210 files, zero missing); complete manual legal review separately.
 - [ ] Obtain written H.264/AAC patent-rights confirmation for the selected Cefrium SDK and intended distribution territories/model.
-- [ ] Define and verify recipient-facing MPL-2.0 corresponding-source delivery for statically linked libdatachannel/libjuice components.
+- [x] Add a manual GitHub Actions workflow that packages the pinned libdatachannel/libjuice source trees and verifies their revisions; recipient-facing delivery and exact shipped-binary reconciliation remain open.
 
 **Exit criteria:** The original Android project baseline and product requirements remain documented; Kotlin/Rust/engine boundaries and bounded Stages 1–7 source audits are explicit. The wrapper and Cargo lockfile inputs are committed, and Gradle rejects an unpinned cargo-ndk version before native compilation. Cefrium's signed release files, the published libtorrent4j ABI inspection and the exact Cargo license-file archive are retained. Remaining prerequisites are a corrected Cefrium SBOM, resolved Gradle runtime graph/locking, complete legal and MPL source-delivery review, written codec patent clearance, and reproducible CI verification. Stage 8 verifies build/runtime behavior.
 
