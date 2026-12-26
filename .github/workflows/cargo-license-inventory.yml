@@ -244,5 +244,14 @@ jobs:
             echo "Cargo license inventory is already up to date."
             exit 0
           fi
-          git commit -m "docs: scope Rust license inventory to Android targets"
-          git push origin HEAD:main
+          git commit -m "docs: update Rust Android license inventory"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Could not push Cargo license evidence after five fetch/rebase attempts." >&2
+          exit 1
