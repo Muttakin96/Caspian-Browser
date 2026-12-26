@@ -336,7 +336,8 @@ internal class NativeHttpSegmentedDownloadWorker(
             return Probe(
                 totalBytes = contentRange.total,
                 finalUrl = response.finalUrl,
-                mimeType = response.header("content-type")?.substringBefore(';')?.trim(),
+                mimeType = response.header("content-type")?.substringBefore(';')?.trim()
+                    ?.takeIf(String::isNotBlank) ?: expectedMimeType,
                 validator = validator
             )
         } catch (error: Throwable) {
