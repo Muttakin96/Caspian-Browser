@@ -1148,10 +1148,8 @@ class MainActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle(name)
             .setItems(actions.map { it.first }.toTypedArray()) { _, index ->
-                sessions.controlDownload(
-                    record.profileId,
-                    record.isPrivate,
-                    record.id,
+                downloadCoordinator.controlDownload(
+                    record,
                     actions[index].second
                 ) { changed ->
                     if (changed) {
