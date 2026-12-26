@@ -1,9 +1,12 @@
 package com.revivelabs.arcanebrowser.nativecore
 
 import android.content.Context
-import android.content.SharedPreferences
+import android.util.AtomicFile
 import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRecord
 import org.json.JSONObject
+import java.io.File
+import java.io.FileOutputStream
+import java.security.MessageDigest
 
 internal data class NativeDownloadHistoryEntry(
     val record: BrowserDownloadRecord,
@@ -11,16 +14,23 @@ internal data class NativeDownloadHistoryEntry(
 )
 
 /**
- * Durable metadata for normal-profile native downloads.
+ * Atomic per-record metadata for normal-profile native downloads.
  * Authentication material and private-session records are never accepted.
  */
 internal class NativeDownloadHistoryStore(context: Context) {
-    private val preferences: SharedPreferences = context.applicationContext
-        .getSharedPreferences("native_download_history", Context.MODE_PRIVATE)
+    private val directory = File(
+        context.applicationContext.filesDir,
+        "downloads/native-download-history"
+    )
 
     fun save(record: BrowserDownloadRecord, displayName: String) {
         val profileId = record.profileId ?: return
         if (record.isPrivate || profileId.startsWith(PRIVATE_PROFILE_PREFIX)) return
+        require(record.id.isNotBlank() && record.id.length <= 128)
+        require(profileId.isNotBlank() && profileId.length <= 64)
+        if (!directory.isDirectory && !directory.mkdirs()) {
+            throw IllegalStateException("Native download history directory is unavailable")
+        }
         val value = JSONObject().apply {
             put("id", record.id)
             put("profileId", profileId)
@@ -36,63 +46,82 @@ internal class NativeDownloadHistoryStore(context: Context) {
             put("startTimeMillis", record.startTimeMillis)
             put("endTimeMillis", record.endTimeMillis)
             put("displayName", displayName)
+        }.toString()
+        val atomicFile = AtomicFile(fileFor(record.id))
+        var stream: FileOutputStream? = null
+        try {
+            stream = atomicFile.startWrite()
+            stream.write(value.toByteArray(Charsets.UTF_8))
+            atomicFile.finishWrite(stream)
+        } catch (error: Throwable) {
+            if (stream != null) atomicFile.failWrite(stream)
+            throw error
         }
-        preferences.edit().putString(RECORD_PREFIX + record.id, value.toString()).apply()
     }
 
     fun loadAll(): List<NativeDownloadHistoryEntry> =
-        preferences.all.entries.mapNotNull { (key, raw) ->
-            if (!key.startsWith(RECORD_PREFIX) || raw !is String) return@mapNotNull null
-            runCatching {
-                val value = JSONObject(raw)
-                val profileId = value.getString("profileId")
-                require(profileId.isNotBlank() && !profileId.startsWith(PRIVATE_PROFILE_PREFIX))
-                val storedState = value.optString("state", "INTERRUPTED")
-                val restoredState = storedState
-                    .takeIf { it == "COMPLETE" || it == "CANCELED" } ?: "INTERRUPTED"
-                val record = BrowserDownloadRecord(
-                    id = value.getString("id"),
-                    profileId = profileId,
-                    isPrivate = false,
-                    url = value.getString("url"),
-                    filePath = value.getString("filePath"),
-                    mimeType = value.optString("mimeType", "application/octet-stream"),
-                    receivedBytes = value.optLong("receivedBytes", 0L),
-                    totalBytes = value.optLong("totalBytes", -1L),
-                    state = restoredState,
-                    interruptionReason = value.optInt("interruptionReason", 0),
-                    canResume = restoredState == "INTERRUPTED",
-                    isPaused = false,
-                    startTimeMillis = value.optLong("startTimeMillis", 0L),
-                    endTimeMillis = value.optLong("endTimeMillis", 0L)
-                )
-                NativeDownloadHistoryEntry(
-                    record,
-                    value.optString("displayName").ifBlank { record.filePath.substringAfterLast('/') }
-                )
-            }.getOrNull()
-        }
+        directory.listFiles { file -> file.isFile && file.extension == "json" }
+            .orEmpty()
+            .mapNotNull { file ->
+                runCatching {
+                    val value = JSONObject(
+                        AtomicFile(file).openRead().bufferedReader(Charsets.UTF_8).use { it.readText() }
+                    )
+                    val id = value.getString("id")
+                    val profileId = value.getString("profileId")
+                    require(id.isNotBlank() && id.length <= 128)
+                    require(profileId.isNotBlank() && profileId.length <= 64)
+                    require(!profileId.startsWith(PRIVATE_PROFILE_PREFIX))
+                    require(file.name == fileFor(id).name)
+                    val storedState = value.optString("state", "INTERRUPTED")
+                    val restoredState = storedState
+                        .takeIf { it == "COMPLETE" || it == "CANCELED" } ?: "INTERRUPTED"
+                    val record = BrowserDownloadRecord(
+                        id = id,
+                        profileId = profileId,
+                        isPrivate = false,
+                        url = value.getString("url"),
+                        filePath = value.getString("filePath"),
+                        mimeType = value.optString("mimeType", "application/octet-stream"),
+                        receivedBytes = value.optLong("receivedBytes", 0L),
+                        totalBytes = value.optLong("totalBytes", -1L),
+                        state = restoredState,
+                        interruptionReason = value.optInt("interruptionReason", 0),
+                        canResume = restoredState == "INTERRUPTED",
+                        isPaused = false,
+                        startTimeMillis = value.optLong("startTimeMillis", 0L),
+                        endTimeMillis = value.optLong("endTimeMillis", 0L)
+                    )
+                    NativeDownloadHistoryEntry(
+                        record,
+                        value.optString("displayName")
+                            .ifBlank { record.filePath.substringAfterLast('/') }
+                    )
+                }.getOrElse {
+                    AtomicFile(file).delete()
+                    null
+                }
+            }
 
     fun remove(operationId: String) {
-        preferences.edit().remove(RECORD_PREFIX + operationId).apply()
+        AtomicFile(fileFor(operationId)).delete()
     }
 
     fun removeProfile(profileId: String) {
-        val editor = preferences.edit()
-        preferences.all.keys
-            .filter { key ->
-                key.startsWith(RECORD_PREFIX) &&
-                    runCatching {
-                        JSONObject(preferences.getString(key, null).orEmpty())
-                            .optString("profileId") == profileId
-                    }.getOrDefault(false)
-            }
-            .forEach(editor::remove)
-        editor.apply()
+        loadAll().filter { it.record.profileId == profileId }
+            .forEach { remove(it.record.id) }
+    }
+
+    private fun fileFor(operationId: String) = File(directory, "${key(operationId)}.json")
+
+    private fun key(operationId: String): String {
+        require(operationId.isNotBlank())
+        return MessageDigest.getInstance("SHA-256")
+            .digest(operationId.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
     }
 
     private companion object {
-        const val RECORD_PREFIX = "native_record_"
         const val PRIVATE_PROFILE_PREFIX = "private_"
     }
 }
