@@ -164,3 +164,11 @@
 - Added a root Cargo workspace and minimal rust/arcane-core crate with validated profile/operation IDs, typed errors, and cooperative cancellation. This is a pure-Rust foundation only; Android binding and native build integration are pending.
 - Existing Kotlin/Cefrium/libtorrent4j source is now an audit/reuse candidate, not automatically accepted as compliant with the revised architecture.
 - No builds or tests were run.
+
+## 2026-12-26 — Native transfer admission and teardown gate
+
+- Added synchronized admission gates for normal profiles and the private context. New native work is rejected once teardown begins, while work admitted immediately before closure is tracked and included in the drain.
+- Added profile block-and-drain and explicit unblock for an aborted deletion. A failed drain leaves the profile blocked.
+- Private teardown now clears memory-only checkpoints only after all private operations finish; timeout leaves admission closed and checkpoint data intact until a later successful drain.
+- This is not coordinator integration. Cefrium still handles all regular downloads; no build or test was run.
+
