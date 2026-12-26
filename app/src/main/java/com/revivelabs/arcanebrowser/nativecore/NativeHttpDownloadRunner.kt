@@ -25,6 +25,7 @@ internal class NativeHttpDownloadRunner(
     private val acceleration = preferences::downloadAcceleration
     private val segmentSize = preferences::httpSegmentSizeBytes
     private val concurrency = preferences::httpSegmentConcurrency
+    private val checkpoints = checkpointStore
     private val singleStream = NativeHttpDownloadWorker(requestExecutor, checkpointStore)
     private val segmented = NativeHttpSegmentedDownloadWorker(requestExecutor, segmentExecutor)
 
@@ -36,7 +37,11 @@ internal class NativeHttpDownloadRunner(
         isPrivate: Boolean = false,
         onProgress: (receivedBytes: Long, totalBytes: Long) -> Unit = { _, _ -> }
     ): NativeHttpDownloadRunResult {
-        if (acceleration() == DownloadAcceleration.OFF) {
+        // A durable single-stream checkpoint must resume with its matching
+        // validator/range protocol even if the user changed acceleration since pausing.
+        if (acceleration() == DownloadAcceleration.OFF ||
+            checkpoints.load(control.profileId, control.operationId, isPrivate) != null
+        ) {
             return singleStream.download(control, url, cookieProvider, destination, isPrivate, onProgress)
                 .toNativeResult()
         }
