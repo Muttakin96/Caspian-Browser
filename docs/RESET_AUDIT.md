@@ -578,7 +578,7 @@ This is an approved policy, not an implemented feature. Current native workers s
 - The native runner resumes a saved single-stream checkpoint using its original validator/range protocol even if the user changes the acceleration setting while paused. Segmented pause still discards in-flight data and resumes from zero.
 - Startup removes uncheckpointed native partial files and recovers completed staging files that were atomically renamed just before process death but not yet published. The old unused standalone transfer primitive was removed in favor of the bounded manager.
 - Restored checkpoints are discarded if their owning profile no longer exists. Profile cleanup preserves display-name metadata for staged files awaiting publication. Native-owned staging paths suppress any late Cefrium cancellation callback so it cannot delete a completed native file. Checkpoints also retain the originating MIME type so resumed HTML downloads are not misclassified as authentication pages.
-- Remaining source gaps: segmented completed-range checkpoints are not implemented; a restored native transfer that encounters an auth-only response cannot hand back to a prior Cefrium callback and is marked interrupted; SAF partial-document cleanup remains unresolved. These do not change the Stage 8 no-build/no-test rule.
+- Remaining source gaps: a restored native transfer that encounters an auth-only response cannot hand back to a prior Cefrium callback and is marked interrupted; SAF partial-document cleanup remains unresolved. These do not change the Stage 8 no-build/no-test rule.
 - Relevant implementation commits include 256245ba, 9627c5c6, af7cadbd, 303de804, b3383fcf, 5a7d6895, fba43fd5, eeaeda1c, 2fbdba6c, 28d4a798, and subsequent targeted lifecycle/fallback fixes. Current main source must be fetched before further edits.
 - No builds or tests were run.
 
@@ -590,3 +590,14 @@ This is an approved policy, not an implemented feature. Current native workers s
 - History is restored into the existing Downloads list. Non-terminal entries are normalized to Interrupted after process death; a matching valid checkpoint restores resumability. Completed entries whose staged file remains are retried through the existing publisher recovery path.
 - Removing a native record or deleting its profile removes the corresponding history metadata. Private records are rejected by the store and remain process-memory-only.
 - Source-only implementation; no build or test was run. Stage 8 must verify process-death recovery, storage behavior and list actions.
+
+
+## Stage 6 — Durable segmented HTTP checkpoints (2026-12-26, source-only)
+
+- Replaced the random temporary file with the coordinator's stable staging-side `.part` path so startup recovery can identify the exact partial file.
+- A segmented checkpoint stores the source/final URL, profile/operation identity, stable staging identifier, total length, MIME type, identity encoding, strong ETag or Last-Modified validator, original segment size and completed ranges. No cookies or authentication values are stored.
+- The worker persists an empty checkpoint before segment execution, then after each bounded batch forces the file bytes before atomically adding the exact completed ranges. A batch interrupted by pause is not checkpointed; any incomplete or uncheckpointed segment is safely re-requested.
+- Resume validates the source URL, staging path and total file length, original segment size, and every completed range's exact segment boundaries. It uses the saved final URL and If-Range validator for remaining segments and verifies 206, exact Content-Range, total, final URL, identity encoding, validator and actual byte count.
+- The runner preserves the saved transfer mode and segment size even if the global acceleration preference changes while paused. Invalid/unsafe range state deletes the partial and falls back to a fresh single-stream transfer. Explicit cancel deletes both checkpoint and partial file; private checkpoints remain memory-only.
+- Coordinator recovery now counts the sum of completed ranges rather than assuming they are contiguous.
+- Source-only implementation; no build or test was run. Stage 8 must verify concurrent pause/cancel races, process death around file sync and AtomicFile writes, validator changes, disk-full behavior, and performance overhead.
