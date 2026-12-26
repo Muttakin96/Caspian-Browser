@@ -1,3 +1,10 @@
+# Changelog
+
+## 2026-12-26 — Native download control source correction
+
+- Added the missing `AtomicReference` import used by native download pause/cancel control.
+- This corrects an obvious Kotlin source dependency; no build or test was run. Native transfer coordinator/UI integration remains pending.
+
 ## 2026-12-26 — Validator-safe single-stream pause/resume foundation
 
 - Added distinct running, pause-requested and canceled control states. Pause aborts the active request without marking the transfer canceled; explicit cancel removes the partial file and checkpoint.
