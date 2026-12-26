@@ -60,7 +60,6 @@ jobs:
           curl --fail --location --retry 3 --retry-all-errors \
             "https://maven.cefrium.com/com/cefrium/cefrium-sdk/${version}/${sdk_name}" \
             --output "$work/$sdk_name"
-          cp "$work/$sdk_name" "$work/$sdk_name"
           (cd "$work" && sha256sum --check --ignore-missing "SHA256SUMS-${version}" | tee checksum-verification.txt)
           grep -F "$sdk_name: OK" "$work/checksum-verification.txt" >/dev/null
 
