@@ -34,13 +34,15 @@ jobs:
           cd "$RUNNER_TEMP/mpl-candidate"
           archive="mpl-corresponding-source-libtorrent4j-da7d240-libdatachannel-a4d3211.tar.gz"
 
+          mkdir -p dist
+          mv "$archive" "dist/$archive"
           sha256sum --check SHA256SUMS.txt
 
           expected="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/mpl-source-candidate-34a7f1d297e7" \
             --jq '.assets[] | select(.name == "mpl-corresponding-source-libtorrent4j-da7d240-libdatachannel-a4d3211.tar.gz") | .digest')"
-          actual="sha256:$(sha256sum "$archive" | cut -d' ' -f1)"
+          actual="sha256:$(sha256sum "dist/$archive" | cut -d' ' -f1)"
 
           test -n "$expected"
           test "$actual" = "$expected"
           echo "Downloaded archive matches GitHub's independently reported asset digest: $actual"
-          ls -lh "$archive"
+          ls -lh "dist/$archive"
