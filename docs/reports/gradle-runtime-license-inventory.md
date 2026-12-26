@@ -173,3 +173,20 @@ The POM extraction's five "No declaration found" entries were checked against ex
 | `com.google.protobuf:protobuf-javalite:4.37.0-RC1` | BSD-3-Clause | Exact-version Maven Central/Sonatype artifact page identifies BSD-3-Clause: https://central.sonatype.com/artifact/com.google.protobuf/protobuf-javalite |
 
 **Reconciliation result:** all five POM omissions now have a supported license identification. Preserve the corresponding canonical license texts and notices in the final third-party notice bundle. This closes the POM-omission subtask only; it does not replace checking the actual resolved JAR contents, generated/bundled code notices, or the final APK contents.
+
+
+## License-declaration categories across the 150 resolved coordinates
+
+The POM table contains 145 license declarations. Normalizing equivalent Apache-2.0 spellings yields the following broad classification:
+
+- 109 Apache-2.0 declarations (including equivalent vendor spellings).
+- 21 entries name the Android Software Development Kit License.
+- 4 entries name the Play Core Software Development Kit Terms of Service.
+- 3 entries name ML Kit Terms of Service.
+- 6 Cefrium artifacts declare LGPL-3.0-or-later.
+- 4 libtorrent4j artifacts declare MIT.
+- 1 entry declares BSD-3-Clause.
+- 1 entry declares CC0-1.0.
+- 5 POMs had no declaration; all five now have exact-version upstream/artifact license evidence documented above (four Apache-2.0, one BSD-3-Clause).
+
+These are POM metadata categories, not a finding that all 21 SDK-license or 7 service-terms entries impose identical obligations on Arcane. The exact artifact terms, the app's use of the corresponding APIs, and any applicable redistributable-code provisions must be assessed separately. The Google terms review is recorded in the dependency inventory report.
