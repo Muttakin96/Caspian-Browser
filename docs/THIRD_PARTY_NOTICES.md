@@ -66,6 +66,17 @@ The upstream release source is pinned to libtorrent4j commit `da7d2403f06a0939bc
 | libsrtp | `ee1a77c9f9dc02c42bda9901038c500c5efe4cfa` (libdatachannel submodule) | BSD-style 3-clause license. | Its presence as a submodule does not by itself prove it is enabled in this Android build; confirm build flags and binary linkage. |
 | nlohmann/json | `55f93686c01528224f448c19128836e7df245f72` (libdatachannel submodule) | MIT. | Upstream README describes it as required for examples; do not attribute it as bundled in the app without build evidence. |
 
+**Libtorrent file-specific notice mapping (source-list evidence):**
+
+The pinned libtorrent `Jamfile` at `24a3adf35d3e689bde700371337aad61b160bafa` declares `puff`, `sha1` and `sha256` in its main `SOURCES` list. The Android wrapper selects the static `/torrent//torrent` target, so these source files are part of the configured libtorrent source target. The same Jamfile places `ed25519` and its implementation files in `KADEMLIA_SOURCES`; DHT is enabled by default in the feature declaration and is not disabled by the Android wrapper. This makes the related notices relevant to the configured build, subject to final object/binary confirmation:
+
+- `puff.c`: Mark Adler attribution; its associated `puff.h` notice governs use and redistribution. Preserve that notice.
+- `ed25519`: implementation based on Orson Peters' permissive license notice; preserve its origin/alteration terms and notice.
+- `sha1.cpp`: Steve Reid SHA-1 implementation identified as public domain.
+- `sha256.cpp`: LibTomCrypt-derived SHA-256 implementation identified as public domain.
+
+The license bundle also contains a Boost Software License notice specifically for `bindings/python/src/` and an Apple APSL/BSD notice for `include/libtorrent/_aux/route.h`. These paths are not in the Android wrapper's declared source list; do not treat them as linked Android components solely because their notices appear in the repository license bundle. Header inclusion and final object usage remain subject to binary/source verification.
+
 **Pinned Android build-recipe trace (source-level, not binary inspection):**
 
 The exact 2.1.0-39 release source was inspected at commit `da7d2403f06a0939bc2c51a88e67a6c4a85512ef`:
