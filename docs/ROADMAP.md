@@ -326,7 +326,7 @@ Arcane Browser is currently intended for the user's personal use, not public or 
 
 ## Stage 8 — Optimization, consolidated verification, and release
 
-**Status: In progress — Stages 1–7 bounded source audits are complete. The first Stage 8 task is resolving and locking the Gradle runtime dependency graph and generating dependency-verification metadata. The dependency-inventory workflow is queued; no Android build, Rust compilation or runtime test has yet been run.**
+**Status: In progress — Stages 1–7 bounded source audits are complete. Gradle dependency-inventory run 52020919344 failed during Kotlin DSL script compilation because `libs.findLibrary(...)` was called as a nonexistent generated accessor in `app/build.gradle.kts`. Replaced it with the version-catalog-generated `libs.libtorrent4j.android.x86_64` accessor in commit `ac7241e9e90c264c2d951d22a16b59cbebe0b4f2`; the push-triggered retry is pending. No dependency graph, lockfile or verification metadata has yet been generated. No Android build, Rust compilation or runtime test has been run.**
 
 ### Build and integration verification
 - [ ] Build verification for Android and Rust toolchains/ABIs, including all configured Android ABIs.
