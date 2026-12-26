@@ -36,14 +36,6 @@ jobs:
           distribution: temurin
           java-version: '25'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools'
-
-      - name: Install compile SDK
-        run: sdkmanager "platforms;android-37"
-
       - name: Rebase on latest main
         run: |
           git fetch origin main
