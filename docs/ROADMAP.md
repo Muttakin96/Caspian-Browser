@@ -226,7 +226,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Connect segmented/single-stream selection to the coordinator and expose native transfer records/actions.
 - [x] Add throttled progress callbacks marshaled to the main thread; keep transfer and segment queues bounded.
 - [x] Implement native transfer cancellation, pause/resume boundaries, checkpoint validation, private teardown drain, profile admission gates, and staging cleanup. Retry policy beyond Cefrium fallback remains pending.
-- [ ] Keep browser page networking inside Chromium; Rust networking is for explicitly routed native operations such as downloads.
+- [x] Keep browser page networking inside Chromium; Rust networking is for explicitly routed native operations such as downloads.
 
 ### Shared download acceleration
 - [x] Add one shared **Download Acceleration** setting in Settings → Downloads (Balanced default).
@@ -240,7 +240,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Add validated single-byte-range and optional If-Range request parameters through Kotlin/JNI/Rust; reject malformed or multi-range input.
 - [x] Add bounded worker-thread redirect resolution: close each redirect response, validate credential-free HTTP(S) targets, and request a fresh cookie header for every destination URL.
 - [x] Integrate redirect resolution with the coordinator; cancel cookie lookup promptly and suppress late cookie callbacks after cancellation. Cookie values remain request-scoped and are not persisted.
-- [ ] Do not duplicate torrent piece scheduling with the HTTP segment downloader.
+- [x] Do not duplicate torrent piece scheduling with the HTTP segment downloader.
 
 ### Torrent engine and Android background execution
 - [x] Select libtorrent4j as the isolated native torrent engine; support magnet links and .torrent files across configured Android ABIs.
