@@ -1,3 +1,10 @@
+## 2026-12-26 — Native HTTP checkpoint-store foundation
+
+- Added a checkpoint model/store with atomic durable files for normal profiles and memory-only storage for private sessions.
+- Checkpoints are scoped by profile and operation and bind to the source/final URL, staging path and staging identity, total length, identity encoding, validator, transfer mode and completed byte ranges.
+- Cookie values and authentication material are not part of the checkpoint model. The store is not yet wired to workers, pause/resume controls or coordinator recovery; this does not switch regular downloads away from Cefrium.
+- No builds or tests were run.
+
 ## 2026-12-26 — Approved validator-safe native HTTP pause/resume policy
 
 - Approved retaining partial native HTTP data only when byte-range support and a strong ETag or Last-Modified validator make resumption safe.
