@@ -68,6 +68,8 @@ The upstream release source is pinned to libtorrent4j commit `da7d2403f06a0939bc
 
 **MPL-2.0 corresponding-source availability checkpoint:**
 
+A manual source-package workflow and release procedure are now documented in [`docs/third-party/MPL-2.0-SOURCE-DELIVERY.md`](MPL-2.0-SOURCE-DELIVERY.md). The workflow is intended to create a pinned source-package candidate; its temporary Actions artifact is not recipient-facing delivery. The source obligation remains open until the archive is reconciled with the exact shipped native binary (including modifications) and published durably with the APK release.
+
 The pinned libtorrent4j 2.1.0-39 Android recipe statically links libdatachannel, whose pinned source tree includes libjuice. Their exact public source revisions are:
 
 - libdatachannel `a4d3211da33bc1114ae50d2dd12f4186b67aaba4`: https://github.com/paullouisageneau/libdatachannel/tree/a4d3211da33bc1114ae50d2dd12f4186b67aaba4
