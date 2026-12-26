@@ -625,3 +625,16 @@ This is an approved policy, not an implemented feature. Current native workers s
 - The current engine adapter explicitly enables Cefrium media-session support (`browser.setMediaSessionEnabled(true)`). Browser HTML5 audio/video playback remains owned by Chromium/Cefrium; there is no app-owned second player or custom stream-extraction path.
 - The current Rust workspace contains `arcane-core`, `arcane-net` and `arcane-jni`; there is no media/playlist crate. A Rust manifest/playlist parser is not currently required by an implemented Arcane feature, so adding one now would be unused scope. Revisit only if an approved custom playlist/manifest feature requires processing outside Chromium.
 - Source ownership is therefore complete for current media behavior. Android media-session behavior and playback compatibility remain Stage 8 runtime verification.
+
+
+## Stage 7 — Split windows, tab operations and profile continuity (2026-12-26, source-only)
+
+**Scope:** `TabWorkspace.kt`, `BrowserTab.kt`, `BrowserSessionManager.kt`, relevant `MainActivity.kt` split/tab callbacks and `BrowserPreferences.kt`/`SettingsActivity.kt` customization paths. No builds or tests.
+
+- `TabWorkspace` owns one shared tab list. Normal tabs persist ID, profile ID, URL, title and renderer-recovery marker; private tabs remain in memory. The selected normal tab is retained while a private tab is selected. Split membership is persisted separately by two stable tab IDs and revalidated against restored normal tabs.
+- Split creation requires two distinct normal tabs and no private tabs. Creating a private tab clears split state; selecting a tab outside the pair clears split state. Closing either member invalidates the pair. Reordering tabs does not change pair identity. Closing other tabs removes sessions and tab records for all except the requested tab and cancels a pending download/permission flow belonging to a removed tab.
+- Each split pane uses its own tab-ID-keyed browser session and listener. Navigation, title, load state and renderer recovery callbacks update the originating tab; only the selected pane updates the shared address/navigation controls. Profile IDs are retained per tab and passed into the corresponding engine session.
+- `BrowserSessionManager` has a two-live-session budget. Split mode uses both slots and closes cached sessions outside the pair; tab metadata remains, so those tabs are recreated when revisited. A private-context keeper consumes one slot and is incompatible with split mode. No session-budget expansion was introduced.
+- Appearance palette, custom accent, home-button visibility and compact-toolbar settings are keyed by profile ID. Split-pane headers use each pane's profile; focusing a pane applies that profile's toolbar/customization to shared controls.
+- `BrowserMotion` centralizes short native-View entrance/dialog transitions, respects disabled system animations, and does not animate Chromium surfaces. Broader UI polish is not claimed complete.
+- No additional source-level defect was established in this bounded pass. Stage 8 must verify split navigation independence, pane focus, renderer recovery, orientation/activity recreation, split-pair restoration, private-mode transitions, cached-session recreation, and visual/touch behavior.
