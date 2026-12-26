@@ -56,7 +56,10 @@ jobs:
             "metadata/SOURCE-MANIFEST.md"
           )
           for path in "${required_files[@]}"; do
-            grep -Fxq "$path" archive-file-list.txt
+            if ! grep -Fxq "$path" archive-file-list.txt; then
+              echo "Missing required archive file: $path"
+              exit 1
+            fi
           done
 
           required_submodules=(
@@ -71,14 +74,25 @@ jobs:
             "libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice"
           )
           for path in "${required_submodules[@]}"; do
-            grep -Fq "$path/" archive-file-list.txt
+            if ! grep -Fq "$path/" archive-file-list.txt; then
+              echo "Missing recursive submodule path: $path"
+              grep -E 'libtorrent4j/swig/deps/libtorrent/deps/' archive-file-list.txt | head -n 40
+              exit 1
+            fi
           done
 
           tar -xOf "dist/$archive" metadata/SOURCE-MANIFEST.md > source-manifest.md
-          grep -Fq "libtorrent4j commit: da7d2403f06a0939bc2c51a88e67a6c4a85512ef" source-manifest.md
-          grep -Fq "libtorrent submodule: 24a3adf35d3e689bde700371337aad61b160bafa" source-manifest.md
-          grep -Fq "libdatachannel submodule: a4d3211da33bc1114ae50d2dd12f4186b67aaba4" source-manifest.md
-          grep -Fq "libjuice submodule: 5948a4162d37bc213d6051b67ee2876ccc5a99a6" source-manifest.md
+          for revision in \
+            "libtorrent4j commit: da7d2403f06a0939bc2c51a88e67a6c4a85512ef" \
+            "libtorrent submodule: 24a3adf35d3e689bde700371337aad61b160bafa" \
+            "libdatachannel submodule: a4d3211da33bc1114ae50d2dd12f4186b67aaba4" \
+            "libjuice submodule: 5948a4162d37bc213d6051b67ee2876ccc5a99a6"; do
+            if ! grep -Fq "$revision" source-manifest.md; then
+              echo "Missing pinned revision in source manifest: $revision"
+              cat source-manifest.md
+              exit 1
+            fi
+          done
 
           echo "Archive structure, Android build inputs, recursive submodule paths, and pinned source manifest verified."
           ls -lh "dist/$archive"
