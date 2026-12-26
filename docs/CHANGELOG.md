@@ -256,3 +256,10 @@
 - Added a Gradle preflight task that checks the actual `cargo ndk --version` executable output and rejects versions other than 3.5.4.
 - Made the native Rust build task depend on this preflight so the version check cannot be skipped by the normal Android preBuild path.
 - Updated README installation and verification instructions. No build or test was run; execution remains deferred to Stage 8.
+## 2026-12-26 — libtorrent native dependency trace
+
+- Traced libtorrent4j 2.1.0-39 to upstream source commit `da7d2403f06a0939bc2c51a88e67a6c4a85512ef`.
+- Recorded its exact libtorrent revision `24a3adf35d3e689bde700371337aad61b160bafa`, libdatachannel revision `a4d3211da33bc1114ae50d2dd12f4186b67aaba4`, OpenSSL 3.5.5 and Boost 1.90.0.
+- Followed libdatachannel's pinned submodules and documented their declared licenses, including MPL-2.0 obligations for libdatachannel/libjuice.
+- Kept actual per-ABI binary linkage, optional feature selection, file-specific libtorrent notices and corresponding-source distribution verification open. Source dependency presence is not treated as proof of binary inclusion.
+
