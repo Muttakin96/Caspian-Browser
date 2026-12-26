@@ -315,6 +315,13 @@ class BrowserDownloadCoordinator internal constructor(
                         transfer, "IN_PROGRESS", completed.bytesWritten, completed.totalBytes,
                         true, true
                     )
+                } else if (
+                    transfer.callbackPending &&
+                    completed.mimeType.equals("text/html", true) &&
+                    !transfer.mimeType.equals("text/html", true)
+                ) {
+                    File(transfer.stagingPath).delete()
+                    fallbackToCefrium(transfer)
                 } else {
                     if (transfer.callbackPending) {
                         transfer.request?.cancel()
@@ -352,6 +359,8 @@ class BrowserDownloadCoordinator internal constructor(
         if (request != null && transfer.callbackPending &&
             (!transfer.isPrivate || privateContextActive)
         ) {
+            File(transfer.stagingPath).delete()
+            File(transfer.stagingPath + PART_SUFFIX).delete()
             nativeRecords.remove(transfer.operationId)
             nativeTransfers.remove(transfer.operationId)
             nativeNames.remove(transfer.operationId)
