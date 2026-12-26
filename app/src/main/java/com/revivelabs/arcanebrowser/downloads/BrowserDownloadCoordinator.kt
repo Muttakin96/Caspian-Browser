@@ -523,7 +523,8 @@ class BrowserDownloadCoordinator internal constructor(
         val validProfiles = profiles.profiles().mapTo(mutableSetOf()) { it.id }
         historyStore.loadAll().forEach { entry ->
             val record = entry.record
-            if (record.profileId !in validProfiles) {
+            val profileId = record.profileId
+            if (profileId == null || profileId !in validProfiles) {
                 historyStore.remove(record.id)
                 return@forEach
             }
@@ -549,15 +550,13 @@ class BrowserDownloadCoordinator internal constructor(
             ) {
                 val transfer = NativeTransfer(
                     operationId = restoredRecord.id,
-                    operationProfileId = restoredRecord.profileId ?: return@forEach,
-                    profileId = restoredRecord.profileId,
+                    operationProfileId = profileId,
+                    profileId = profileId,
                     isPrivate = false,
                     url = restoredRecord.url,
                     mimeType = restoredRecord.mimeType,
                     stagingPath = restoredRecord.filePath,
-                    cookieProvider = sessions.cookieHeaderProvider(
-                        restoredRecord.profileId ?: return@forEach, false
-                    ),
+                    cookieProvider = sessions.cookieHeaderProvider(profileId, false),
                     request = null,
                     callbackPending = false,
                     startTimeMillis = restoredRecord.startTimeMillis,
