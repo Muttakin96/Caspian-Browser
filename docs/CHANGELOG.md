@@ -3,7 +3,8 @@
 - Replaced the temporary Actions artifact upload with a GitHub pre-release containing the pinned libdatachannel/libjuice source archive and SHA-256 file as durable release assets.
 - Each candidate release is tagged to the exact Arcane Browser workflow commit; reruns for the same commit replace the two assets, while different commits receive separate candidate tags.
 - Release notes explicitly state that the archive is not yet reconciled with the exact shipped native binary and must not be treated as final MPL corresponding-source delivery.
-- Updated the source-delivery procedure, third-party notice checkpoint and Stage 0 roadmap. The new workflow has not yet been run; exact binary/source reconciliation remains open. No Gradle/Rust/Android build or tests were run.
+- Successfully executed run [51997904341](https://github.com/Muttakin96/Arcane-Browser/actions/runs/51997904341), publishing [candidate release](https://github.com/Muttakin96/Arcane-Browser/releases/tag/mpl-source-candidate-51ed8bde37b7) with both assets. GitHub reports archive digest `sha256:9858c4d35a67da30ff93f56ad5f71e9d02492bbe37fdd1cee8bb02bac7732465`; independent download/checksum verification remains pending.
+- Updated the source-delivery procedure, third-party notice checkpoint and Stage 0 roadmap. Exact binary/source reconciliation remains open. No Gradle/Rust/Android build or tests were run.
 
 ## 2026-12-27 — MPL corresponding-source package candidate
 
