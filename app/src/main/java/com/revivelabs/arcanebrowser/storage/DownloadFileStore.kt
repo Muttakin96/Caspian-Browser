@@ -45,6 +45,11 @@ class DownloadFileStore(context: Context) {
             ?.forEach(File::delete)
     }
 
+    fun stagedFilesAwaitingPublish(): List<File> =
+        stagingDirectory.listFiles()
+            ?.filter { it.isFile && !it.name.endsWith(".part") && preferences.contains(it.absolutePath) }
+            .orEmpty()
+
     fun rememberDestination(stagingPath: String, destination: Uri?, fileName: String): Boolean =
         preferences.edit()
             .putString(stagingPath, destination?.toString() ?: "")
