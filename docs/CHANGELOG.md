@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-26 — Native HTTP coordinator integration
+
+- Connected eligible HTTP(S) GET requests to the bounded native manager after destination consent; POST/non-GET requests remain on Cefrium.
+- Kept the Cefrium callback pending during native execution: success cancels it, while failure falls back to Cefrium using the same staging path.
+- Added native download records and pause/resume/cancel/remove actions to the existing download coordinator and list. Normal single-stream checkpoints restore after process restart; private state remains memory-only.
+- Added profile-scoped cookie-provider lookup on Cefrium's UI thread, redirect-scoped cookie refresh, and suppression of late cookie callbacks after cancellation.
+- Profile deletion now closes native admission and drains; private teardown drains before closing the incognito keeper. Added safe fallback for unexpected HTML responses and checkpoint protocol continuity across acceleration-setting changes.
+- Remaining: durable terminal-record history, segmented completed-range checkpoints, broader retry policy, SAF partial-document cleanup, and Stage 8 verification. No build or test was run.
+
 ## 2026-12-26 — Bounded native HTTP transfer manager foundation
 
 - Added a process-owned native HTTP manager, lazily owned by the Application. It separates transfer workers from segmented-request workers and bounds both queues; overload is rejected rather than queued without limit.
