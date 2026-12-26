@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 — Preserve originating download method
+
+- Added the originating HTTP method to the engine-neutral download request using Cefrium 0.23.0's `DownloadItem.getMethod()` API. Native transfer takeover can now be limited to GET; POST/form downloads remain on Cefrium because the native transport has no request-body replay support.
+- Coordinator integration remains pending. No build or test was run.
+
 ## 2026-12-26 — Native download control source correction
 
 - Added the missing `AtomicReference` import used by native download pause/cancel control.
