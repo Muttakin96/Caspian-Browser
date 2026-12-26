@@ -144,13 +144,13 @@ internal class CefriumBrowserSession(
                         isPrivate = isPrivate,
                         cookieHeaderProvider = BrowserCookieHeaderProvider { url, callback ->
                             val uri = android.net.Uri.parse(url)
-                            if (closed || uri.host.isNullOrBlank() ||
-                                (uri.scheme != "http" && uri.scheme != "https")
+                            if (uri.host.isNullOrBlank() ||
+                                !(uri.scheme.equals("http", true) || uri.scheme.equals("https", true))
                             ) {
                                 callback(null)
                             } else {
                                 profile.cookieManager.getCookie(url) { cookieHeader ->
-                                    callback(cookieHeader?.takeIf { !closed && it.isNotBlank() })
+                                    callback(cookieHeader?.takeIf(String::isNotBlank))
                                 }
                             }
                         },
