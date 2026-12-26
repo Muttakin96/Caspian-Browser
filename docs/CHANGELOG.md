@@ -237,3 +237,9 @@
 - Added the official Gradle 9.7.1 POSIX and Windows wrapper scripts and the wrapper JAR from the `gradle/gradle` `v9.7.1` source tag.
 - Configured `gradle-9.7.1-bin.zip` and pinned its published SHA-256 checksum: `acd53f1edaf02f1a8ff99879f8a34b302661a057d9b063ae9e35b552f804d20a`.
 - The POSIX `gradlew` file is committed executable. The wrapper configuration is present, but no Gradle invocation, build, or test was run; Stage 8 remains the verification stage.
+
+
+## Stage 0 — Cefrium release-artifact verification status (2026-12-26)
+
+- Rechecked the official Cefrium 0.24.0 release and verification documentation. It confirms the versioned NOTICE, SPDX SBOM, signed SHA-256 manifest, and maintainer fingerprint.
+- Retried direct retrieval of the four exact Codeberg release assets. The retrieval channel still reports them inaccessible; no artifact contents, signature, or checksum verification are claimed. The distribution blocker remains open.
