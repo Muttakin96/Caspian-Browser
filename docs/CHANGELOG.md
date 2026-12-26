@@ -1,3 +1,12 @@
+## 2026-12-26 — Validator-backed segmented HTTP worker
+
+- Added a standalone segmented downloader using a one-byte Range probe. Segmentation is attempted only when the server confirms `206`, `Accept-Ranges: bytes`, a known total length, identity encoding and a strong ETag or Last-Modified validator.
+- Each segment uses a bounded `Range` plus `If-Range` request and revalidates status, final URL, validator, exact `Content-Range`, optional Content-Length and actual bytes received before its bytes are written at the expected file offset.
+- Segment count is capped at 4096, segment size is bounded to 1–16 MiB, concurrency is bounded to 1–6, and work is submitted in bounded batches. The staging file is preallocated, synced and promoted only after all segments complete.
+- If range support or consistency cannot be proven, the worker returns an unsupported result so the caller can use the single-stream worker. Transport errors and cancellation remain errors rather than being silently retried. Worker components are not yet connected to the download coordinator/UI.
+- Cancellation now waits for active segment tasks to terminate before temporary staging cleanup, avoiding writers racing with deletion.
+- No builds or tests were run.
+
 ## 2026-12-26 — Native single-stream download worker
 
 - Added `NativeHttpDownloadWorker` as the safe single-stream baseline. It writes to a unique temporary file in the destination directory, requires HTTP 200 and identity content encoding, validates Content-Length when supplied, syncs the file, then promotes it to the staging path only after a complete transfer.
