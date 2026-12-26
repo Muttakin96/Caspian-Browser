@@ -3,6 +3,7 @@
 - Source review found the first candidate contained libdatachannel and recursive submodules but omitted the parent libtorrent4j 2.1.0-39 build repository, including its Android Dockerfile/scripts, Boost.Build Jamfiles and ABI build configuration.
 - Expanded `.github/workflows/package-mpl-corresponding-source.yml` to pin libtorrent4j `da7d2403f06a0939bc2c51a88e67a6c4a85512ef`, libtorrent `24a3adf35d3e689bde700371337aad61b160bafa`, libdatachannel `a4d3211da33bc1114ae50d2dd12f4186b67aaba4`, and libjuice `5948a4162d37bc213d6051b67ee2876ccc5a99a6`; package the full recursive source/build tree; and assert the key Android build inputs are present.
 - The expanded workflow is committed but awaits manual dispatch because the available GitHub connection cannot dispatch Actions workflows. The earlier libdatachannel-only candidate is superseded and must not be used as final corresponding source.
+- Added `docs/reports/mpl-source-build-input-audit.md` recording exact upstream commits, recursive submodule pins, Android build scripts and configuration evidence.
 - Updated the MPL delivery procedure, third-party notice checkpoint and Stage 0 roadmap. No Gradle/Rust/Android build or tests were run.
 
 ## 2026-12-27 — Publish MPL source candidates as GitHub pre-releases
