@@ -44,6 +44,19 @@ The user approved a request-scoped, in-memory cookie bridge on 2026-12-26.
 
 The Cefrium adapter holds the exact `CefriumProfile` used by each browser session and now exposes that profile through an engine-neutral, transfer-only URL cookie provider. Its existing cookie-management UI intentionally exposes cookie metadata only; the transfer capability remains separate and does not widen the UI model.
 
+## Approved native HTTP pause/resume policy
+
+The user approved the following policy on 2026-12-26:
+
+- A paused native download may retain partial bytes only when the server supports byte ranges and the partial data is bound to a usable entity validator: a strong ETag, or Last-Modified when no strong ETag is available.
+- Resume must send Range from the exact verified offset (or re-request only fully completed segments) with If-Range, and must verify the response is 206 with the exact Content-Range, expected total length, unchanged final resource URL, identity content encoding, and matching validator before accepting bytes.
+- If any required capability or consistency check is absent or changes, discard the partial data and restart from byte zero. Never append to an unverified partial file or silently mix bytes from different resource versions.
+- Explicit user cancellation and private-session teardown discard partial data. Pause is a distinct state and must not be implemented as cancellation that destroys a valid checkpoint.
+- Checkpoint metadata must be durable and atomic for normal downloads, scoped to the originating profile and operation, and must not contain cookie values or other authentication material. Private download checkpoints are memory-only and are discarded when the private context ends; they are never recovered after process death.
+- Until durable checkpointing, cancellation/drain, profile deletion coordination and UI state transitions are integrated, Cefrium remains the active regular-download executor. Do not expose native pause/resume controls prematurely.
+
+The current standalone native workers still delete their temporary files on cancellation and do not yet implement this checkpoint lifecycle. This policy is approved; implementation and Stage 8 verification remain pending.
+
 ## Tradeoffs
 
 Higher concurrency can increase throughput when the server/network is the bottleneck, but can also increase CPU, memory, battery, thermal and network load. It cannot guarantee faster downloads. All levels must remain bounded, and the Fast level must not create unbounded workers or requests.
