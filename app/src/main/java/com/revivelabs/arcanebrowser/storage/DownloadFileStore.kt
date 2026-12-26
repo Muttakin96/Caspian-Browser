@@ -114,6 +114,7 @@ class DownloadFileStore(context: Context) {
     fun discard(stagingPath: String) {
         rememberedDestination(stagingPath)?.let(::releaseWritePermission)
         File(stagingPath).delete()
+        File(stagingPath + ".part").delete()
         forgetDownload(stagingPath)
     }
 
