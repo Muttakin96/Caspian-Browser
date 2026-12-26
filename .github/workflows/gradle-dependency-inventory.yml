@@ -19,11 +19,12 @@ permissions:
 
 concurrency:
   group: gradle-dependency-inventory-main
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   resolve:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
