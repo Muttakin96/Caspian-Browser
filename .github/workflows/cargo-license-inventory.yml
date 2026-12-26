@@ -32,55 +32,70 @@ jobs:
           rustup toolchain install 1.85.1 --profile minimal
           rustup default 1.85.1
 
-      - name: Read resolved dependency metadata (no compilation)
-        run: cargo metadata --locked --format-version 1 > cargo-metadata.json
+      - name: Read resolved dependency metadata for Android targets (no compilation)
+        run: |
+          cargo metadata --locked --format-version 1 --filter-platform aarch64-linux-android > cargo-metadata-arm64.json
+          cargo metadata --locked --format-version 1 --filter-platform armv7-linux-androideabi > cargo-metadata-armv7.json
+          cargo metadata --locked --format-version 1 --filter-platform x86_64-linux-android > cargo-metadata-x86_64.json
 
-      - name: Generate license inventory
+      - name: Generate target-specific license inventory
         run: |
           python3 - <<'PY'
           import json
           from collections import defaultdict
 
-          with open("cargo-metadata.json", encoding="utf-8") as f:
-              metadata = json.load(f)
-
-          packages = [
-              p for p in metadata["packages"]
-              if (p.get("source") or "").startswith("registry+")
-          ]
-          packages.sort(key=lambda p: (p["name"].lower(), p["version"]))
-
-          groups = defaultdict(list)
-          missing = []
-          for package in packages:
-              license_expr = package.get("license") or ""
-              license_file = package.get("license_file") or ""
-              label = license_expr or (f"License file: {license_file}" if license_file else "MISSING LICENSE METADATA")
-              groups[label].append(f'{package["name"]} {package["version"]}')
-              if not license_expr and not license_file:
-                  missing.append(f'{package["name"]} {package["version"]}')
+          targets = {
+              "arm64-v8a (aarch64-linux-android)": "cargo-metadata-arm64.json",
+              "armeabi-v7a (armv7-linux-androideabi)": "cargo-metadata-armv7.json",
+              "x86_64 (x86_64-linux-android)": "cargo-metadata-x86_64.json",
+          }
 
           with open("cargo-dependency-licenses.md", "w", encoding="utf-8") as out:
-              out.write("# Resolved Rust dependency license inventory\n\n")
-              out.write("Generated from `cargo metadata --locked --format-version 1`. ")
-              out.write("This is metadata extraction only; it does not compile or test the project.\n\n")
-              out.write(f"- Registry packages: **{len(packages)}**\n")
-              out.write(f"- Packages missing both license expression and license_file metadata: **{len(missing)}**\n\n")
-              for license_expr in sorted(groups, key=str.lower):
-                  out.write(f"## {license_expr}\n\n")
-                  for item in groups[license_expr]:
-                      out.write(f"- {item}\n")
-                  out.write("\n")
-              if missing:
-                  out.write("## Review required: missing license metadata\n\n")
-                  for item in missing:
-                      out.write(f"- {item}\n")
-                  out.write("\n")
-              out.write("## Scope limitations\n\n")
-              out.write("- Cargo package metadata reports declared license expressions; it does not validate SPDX syntax or reproduce full license texts.\n")
-              out.write("- Review license files and notices for all packages before distribution.\n")
-              out.write("- This inventory covers the locked Cargo registry packages only, not Android/Gradle or native binary dependencies.\n")
-          print(f"Packages: {len(packages)}; missing license metadata: {len(missing)}")
+              out.write("# Resolved Rust Android dependency license inventory\\n\\n")
+              out.write("Generated from cargo metadata --locked --format-version 1 --filter-platform. ")
+              out.write("Metadata extraction only; no compilation or tests are performed.\\n\\n")
+
+              for target, filename in targets.items():
+                  with open(filename, encoding="utf-8") as f:
+                      metadata = json.load(f)
+
+                  packages = [
+                      p for p in metadata["packages"]
+                      if (p.get("source") or "").startswith("registry+")
+                  ]
+                  packages.sort(key=lambda p: (p["name"].lower(), p["version"]))
+
+                  groups = defaultdict(list)
+                  missing = []
+                  for package in packages:
+                      license_expr = package.get("license") or ""
+                      license_file = package.get("license_file") or ""
+                      label = license_expr or (f"License file: {license_file}" if license_file else "MISSING LICENSE METADATA")
+                      groups[label].append(f'{package["name"]} {package["version"]}')
+                      if not license_expr and not license_file:
+                          missing.append(f'{package["name"]} {package["version"]}')
+
+                  out.write(f"## {target}\\n\\n")
+                  out.write(f"- Registry packages: **{len(packages)}**\\n")
+                  out.write(f"- Packages missing both license expression and license_file metadata: **{len(missing)}**\\n\\n")
+
+                  for license_expr in sorted(groups, key=str.lower):
+                      out.write(f"### {license_expr}\\n\\n")
+                      for item in groups[license_expr]:
+                          out.write(f"- {item}\\n")
+                      out.write("\\n")
+
+                  if missing:
+                      out.write("### Review required: missing license metadata\\n\\n")
+                      for item in missing:
+                          out.write(f"- {item}\\n")
+                      out.write("\\n")
+
+              out.write("## Scope limitations\\n\\n")
+              out.write("- Target filtering narrows the resolved package graph for each Android ABI; it does not prove that every listed crate is linked into the final shared library.\\n")
+              out.write("- Cargo package metadata reports declared license expressions; it does not validate SPDX syntax or reproduce full license texts.\\n")
+              out.write("- Review license files and notices for all packages before distribution.\\n")
+              out.write("- This inventory covers Cargo registry packages only, not Android/Gradle or third-party native binaries such as libtorrent4j.\\n")
           PY
 
       - name: Commit generated inventory
@@ -96,5 +111,5 @@ jobs:
             echo "Cargo license inventory is already up to date."
             exit 0
           fi
-          git commit -m "docs: update generated Rust dependency license inventory"
+          git commit -m "docs: scope Rust license inventory to Android targets"
           git push origin HEAD:main
