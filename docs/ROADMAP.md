@@ -289,15 +289,17 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 ## Stage 7 — Advanced capabilities
 
-**Status: Existing customization foundation is present; split-window and advanced tab work require audit/integration; Tor deferred**
+**Status: Split-window, tab-operation and profile-customization source audit complete; runtime verification remains for Stage 8; Tor deferred**
 
-- [ ] Implement split-window browsing using the single shared tab collection.
-- [ ] Preserve per-tab profile identity and independent navigation in both panes.
-- [ ] Audit tab reordering, close-other-tabs, and split-pair persistence.
-- [ ] Preserve normal/private tab behavior and existing session-manager resource limits.
-- [ ] Preserve per-profile appearance and toolbar customization.
-- [ ] Add further advanced browser controls only where they fit the established architecture and user-approved scope.
-- [ ] Complete premium motion polish without transforming Chromium surfaces or adding continuous effects.
+**Source checkpoint (2026-12-26):** Split view uses the existing `TabWorkspace` collection and persists its two member IDs. Private-tab creation clears split state; split activation rejects private tabs and requires two distinct normal tabs. Each pane is backed by its own tab-keyed Cefrium session and listener, navigation/title/loading callbacks update only that tab, and the selected pane controls the shared address/navigation toolbar. Tab order and pair identity are persisted independently. Closing a split member clears split mode; closing other tabs cancels pending work for removed tabs and retains the requested tab. `BrowserSessionManager` enforces a two-live-session budget; entering split mode evicts cached sessions outside the pair but preserves their tab metadata for later recreation. Appearance, accent and toolbar settings are profile-keyed and applied from each pane's profile. `BrowserMotion` uses short, shared native-View transitions and does not animate Chromium surfaces. Source audit found no additional functional defect; orientation, renderer, independent navigation and restoration behavior remain Stage 8 verification.
+
+- [x] Implement split-window browsing using the single shared tab collection and persist the selected pair by stable tab IDs.
+- [x] Preserve per-tab profile identity and independent navigation in both panes.
+- [x] Audit tab reordering, close-other-tabs, split-pair persistence, and private-tab incompatibility.
+- [x] Preserve normal/private tab behavior and the two-live-session budget; split mode uses both slots and closes cached non-pair sessions without deleting their tab metadata.
+- [x] Preserve per-profile appearance, accent and toolbar customization across normal and split tabs.
+- [x] Defer unapproved advanced controls; no speculative controls or engine-specific coupling added.
+- [ ] Complete broader premium motion polish after UI review; retain shared lightweight native-View transitions and do not animate Chromium surfaces or add continuous effects.
 - [ ] Verify split-window navigation, Activity/process lifecycle, renderer failure, profile isolation, and memory use in Stage 8.
 - [ ] Tor routing remains deferred and excluded from this implementation pass; no Tor implementation tasks are authorized by this roadmap.
 
