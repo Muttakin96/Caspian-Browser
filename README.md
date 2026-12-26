@@ -17,7 +17,7 @@ An Android-first browser focused on performance, flexibility, profile isolation,
 
 ## Android baseline
 
-The existing Android project baseline is JDK 25, Gradle 9.7.1, AGP 9.4.0, compile/target SDK 37, min SDK 29, Cefrium 0.23.0, and ABIs arm64-v8a, armeabi-v7a, and x86_64. These values are inherited from the initial scaffold and must be revalidated as part of the architecture reset. See [ADR 0004](docs/DECISIONS/0004-android-project-baseline.md).
+The Android baseline is JDK 25, Gradle 9.7.1, AGP 9.4.0, compile/target SDK 37, min SDK 29, Cefrium 0.23.0, and ABIs arm64-v8a, armeabi-v7a, and x86_64. The JDK/Gradle/AGP version requirements have been cross-checked against the official compatibility documentation; this is not a substitute for the still-pending build verification. The Gradle wrapper is not yet committed. See [ADR 0004](docs/DECISIONS/0004-android-project-baseline.md).
 
 ## Reset and native integration status
 
