@@ -15,7 +15,7 @@ val verifyCargoNdk by tasks.registering(Exec::class) {
 
     doLast {
         val actualVersion = versionOutput.toString(Charsets.UTF_8.name()).trim()
-        check(actualVersion.contains("cargo-ndk") && actualVersion.contains("3.5.4")) {
+        check(Regex("""\\bcargo-ndk\\s+v?3\\.5\\.4(?:\\s|$)""").containsMatchIn(actualVersion)) {
             "Arcane requires cargo-ndk 3.5.4, but found: ${actualVersion.ifBlank { "no version output" }}"
         }
     }
