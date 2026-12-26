@@ -13,7 +13,7 @@ permissions:
 jobs:
   package-and-release:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Check out Arcane Browser source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -21,39 +21,49 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 1
 
-      - name: Retrieve exact libdatachannel and libjuice source
+      - name: Retrieve the exact libtorrent4j build tree and recursive sources
         shell: bash
         run: |
           set -euo pipefail
           root="$RUNNER_TEMP/mpl-source"
           mkdir -p "$root"
-          git clone --no-checkout https://github.com/paullouisageneau/libdatachannel.git "$root/libdatachannel"
-          git -C "$root/libdatachannel" checkout --detach a4d3211da33bc1114ae50d2dd12f4186b67aaba4
-          git -C "$root/libdatachannel" submodule update --init --recursive
-          test "$(git -C "$root/libdatachannel" rev-parse HEAD)" = "a4d3211da33bc1114ae50d2dd12f4186b67aaba4"
-          test "$(git -C "$root/libdatachannel/deps/libjuice" rev-parse HEAD)" = "5948a4162d37bc213d6051b67ee2876ccc5a99a6"
+          git clone --no-checkout https://github.com/aldenml/libtorrent4j.git "$root/libtorrent4j"
+          git -C "$root/libtorrent4j" checkout --detach da7d2403f06a0939bc2c51a88e67a6c4a85512ef
+          git -C "$root/libtorrent4j" submodule update --init --recursive
+
+          test "$(git -C "$root/libtorrent4j" rev-parse HEAD)" = "da7d2403f06a0939bc2c51a88e67a6c4a85512ef"
+          test "$(git -C "$root/libtorrent4j/swig/deps/libtorrent" rev-parse HEAD)" = "24a3adf35d3e689bde700371337aad61b160bafa"
+          test "$(git -C "$root/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel" rev-parse HEAD)" = "a4d3211da33bc1114ae50d2dd12f4186b67aaba4"
+          test "$(git -C "$root/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice" rev-parse HEAD)" = "5948a4162d37bc213d6051b67ee2876ccc5a99a6"
 
           mkdir -p "$root/metadata"
           {
             echo "# MPL corresponding-source package candidate"
             echo
             echo "- Arcane Browser repository commit: $(git rev-parse HEAD)"
-            echo "- libdatachannel: $(git -C "$root/libdatachannel" rev-parse HEAD)"
-            echo "- libjuice: $(git -C "$root/libdatachannel/deps/libjuice" rev-parse HEAD)"
-            echo "- libdatachannel recursive submodule status:"
-            git -C "$root/libdatachannel" submodule status --recursive
+            echo "- libtorrent4j build repository: https://github.com/aldenml/libtorrent4j"
+            echo "- libtorrent4j commit: $(git -C "$root/libtorrent4j" rev-parse HEAD)"
+            echo "- libtorrent submodule: $(git -C "$root/libtorrent4j/swig/deps/libtorrent" rev-parse HEAD)"
+            echo "- libdatachannel submodule: $(git -C "$root/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel" rev-parse HEAD)"
+            echo "- libjuice submodule: $(git -C "$root/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice" rev-parse HEAD)"
             echo
-            echo "This is a pinned upstream source candidate, not a claim that it is the complete corresponding source for a shipped APK."
-            echo "Before distribution, reconcile exact binary provenance, local patches, generated inputs, build scripts and configuration."
+            echo "Recursive submodule status:"
+            git -C "$root/libtorrent4j" submodule status --recursive
+            echo
+            echo "The archive retains the pinned upstream build repository, Android build scripts/configuration, and recursively pinned source dependencies."
+            echo "This remains a candidate until the exact shipped native binary, local modifications, generated inputs, and build configuration are reconciled."
           } > "$root/metadata/SOURCE-MANIFEST.md"
 
           mkdir -p dist
-          archive="dist/mpl-corresponding-source-libdatachannel-a4d3211-libjuice-5948a41.tar.gz"
-          tar --exclude='.git' -czf "$archive" -C "$root" libdatachannel metadata
+          archive="dist/mpl-corresponding-source-libtorrent4j-da7d240-libdatachannel-a4d3211.tar.gz"
+          tar --exclude='.git' -czf "$archive" -C "$root" libtorrent4j metadata
           sha256sum "$archive" > dist/SHA256SUMS.txt
           tar -tzf "$archive" > "$root/metadata/archive-file-list.txt"
           sha256sum -c dist/SHA256SUMS.txt
-          grep -q '^libdatachannel/deps/libjuice/' "$root/metadata/archive-file-list.txt"
+          grep -qx 'libtorrent4j/swig/android-build/Dockerfile' "$root/metadata/archive-file-list.txt"
+          grep -qx 'libtorrent4j/swig/config/android-arm64-config.jam' "$root/metadata/archive-file-list.txt"
+          grep -qx 'libtorrent4j/swig/Jamfile' "$root/metadata/archive-file-list.txt"
+          grep -q '^libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/' "$root/metadata/archive-file-list.txt"
           grep -qx 'metadata/SOURCE-MANIFEST.md' "$root/metadata/archive-file-list.txt"
 
       - name: Create or update GitHub pre-release and upload source assets
@@ -65,24 +75,24 @@ jobs:
           tag="mpl-source-candidate-${GITHUB_SHA::12}"
           notes="$RUNNER_TEMP/release-notes.md"
           cat > "$notes" <<'EOF'
-          ## Source package candidate — not final corresponding-source delivery
+          ## Expanded source package candidate — not final corresponding-source delivery
 
-          This pre-release contains the pinned upstream libdatachannel and libjuice source trees plus a SHA-256 checksum.
+          This pre-release contains the pinned libtorrent4j build repository, its Android build scripts/configuration, and recursively pinned source dependencies including libdatachannel and libjuice.
 
-          **Important:** This candidate has not yet been reconciled against the exact native binary shipped in an Arcane Browser APK, including local patches, generated inputs, build scripts and configuration. It must not be treated as proof of MPL-2.0 compliance or as the final corresponding-source package.
+          **Important:** This candidate has not yet been reconciled against the exact native binary shipped in an Arcane Browser APK, including local patches, generated inputs and all build configuration. It must not be treated as proof of MPL-2.0 compliance or as the final corresponding-source package.
 
           Before distributing an APK, verify the complete corresponding source for that exact binary, update this package if necessary, and provide recipients a durable source link alongside the APK and in the applicable notices.
           EOF
 
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" dist/mpl-corresponding-source-libdatachannel-a4d3211-libjuice-5948a41.tar.gz dist/SHA256SUMS.txt --clobber
+            gh release upload "$tag" dist/mpl-corresponding-source-libtorrent4j-da7d240-libdatachannel-a4d3211.tar.gz dist/SHA256SUMS.txt --clobber
           else
             gh release create "$tag" \
               --target "$GITHUB_SHA" \
               --title "MPL source candidate (${GITHUB_SHA::12})" \
               --prerelease \
               --notes-file "$notes" \
-              dist/mpl-corresponding-source-libdatachannel-a4d3211-libjuice-5948a41.tar.gz \
+              dist/mpl-corresponding-source-libtorrent4j-da7d240-libdatachannel-a4d3211.tar.gz \
               dist/SHA256SUMS.txt
           fi
 
