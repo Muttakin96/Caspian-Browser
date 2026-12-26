@@ -1,6 +1,7 @@
 package com.revivelabs.arcanebrowser.engine.api
 
 import android.app.Activity
+import com.revivelabs.arcanebrowser.engine.api.BrowserCookieHeaderProvider
 
 /**
  * Application-owned boundary around an embedded browser engine.
@@ -12,6 +13,8 @@ interface BrowserEngine {
         configuration: BrowserSessionConfiguration,
         listener: BrowserSessionListener
     ): BrowserSession
+
+    fun cookieHeaderProvider(profileId: String?, isPrivate: Boolean): BrowserCookieHeaderProvider
 
     fun observeDownloads(
         profileId: String?,
