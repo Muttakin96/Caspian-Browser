@@ -13,24 +13,35 @@ internal class NativeHttpDownloadControl(
     val operationId: String
 ) {
     private val cancelled = AtomicBoolean(false)
-    private val response = AtomicReference<NativeHttpResponse?>()
+    private val responses = java.util.concurrent.ConcurrentHashMap<String, NativeHttpResponse>()
+    private val activeOperations = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
     fun isCancelled(): Boolean = cancelled.get()
 
     fun cancel() {
         if (!cancelled.compareAndSet(false, true)) return
-        response.get()?.cancel()
-        // Also covers the interval while JNI is opening the response.
-        runCatching { NativeCoreBridge.cancelHttp(profileId, operationId) }
+        responses.values.forEach { it.cancel() }
+        activeOperations.forEach { id ->
+            runCatching { NativeCoreBridge.cancelHttp(profileId, id) }
+        }
     }
 
-    internal fun attach(value: NativeHttpResponse) {
-        response.set(value)
+    internal fun registerOperation(id: String) {
+        activeOperations += id
+        if (cancelled.get()) runCatching { NativeCoreBridge.cancelHttp(profileId, id) }
+    }
+
+    internal fun finishOperation(id: String) {
+        activeOperations -= id
+    }
+
+    internal fun attach(id: String, value: NativeHttpResponse) {
+        responses[id] = value
         if (cancelled.get()) value.cancel()
     }
 
-    internal fun detach(value: NativeHttpResponse) {
-        response.compareAndSet(value, null)
+    internal fun detach(id: String, value: NativeHttpResponse) {
+        responses.remove(id, value)
     }
 }
 
@@ -63,6 +74,7 @@ internal class NativeHttpDownloadWorker(
         var response: NativeHttpResponse? = null
         try {
             checkActive(control)
+            control.registerOperation(control.operationId)
             response = requestExecutor.open(
                 profileId = control.profileId,
                 operationId = control.operationId,
@@ -70,7 +82,7 @@ internal class NativeHttpDownloadWorker(
                 cookieProvider = cookieProvider,
                 isCancelled = control::isCancelled
             )
-            control.attach(response)
+            control.attach(control.operationId, response)
 
             checkActive(control)
             check(response.statusCode == HTTP_OK) {
@@ -118,9 +130,10 @@ internal class NativeHttpDownloadWorker(
             throw error
         } finally {
             response?.let {
-                control.detach(it)
+                control.detach(control.operationId, it)
                 it.close()
             }
+            control.finishOperation(control.operationId)
             if (temporary.exists()) temporary.delete()
         }
     }
