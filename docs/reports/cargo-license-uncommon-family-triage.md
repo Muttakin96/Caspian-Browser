@@ -39,11 +39,13 @@ These expressions are crate metadata. Where an expression offers alternatives, t
 3. The existing archive/manifest collection is adequate as a retained evidence set, but it is not yet a recipient-facing consolidated notice bundle.
 4. The final linked-component inventory and exact license selection remain dependent on the Stage 8 resolved/build outputs and must not be guessed from Cargo metadata alone.
 
-## Remaining work
+## Review status and remaining work
 
-- [ ] Inspect the exact archived text for each less-common license and embedded notice, then record text hashes and the final obligation checklist.
-- [ ] Complete review of all remaining package-specific notices and unusual license expressions.
+The bounded text and notice review is now recorded in `docs/reports/cargo-license-text-review.md`. That review covers the canonical texts for the identified less-common license families, targeted exact-version mirrors for selected package bundles, and every package-specific notice surfaced by the manifest-driven pass. The 210 retained files are individually hash-recorded in the manifest and archive-verified; selected embedded COPYRIGHT/LICENSE texts and their exact hashes are reproduced in `docs/reports/cargo-license-archive-verification.md`.
+
+- [x] Complete the bounded uncommon-license-family and manifest-identified package-notice review; preserve per-file hashes and the documented retention requirements.
+- [ ] Do not describe this as a line-by-line legal review of all 210 retained files; any broader legal review remains separate.
 - [ ] Reconcile the Cargo package set with the actual final Android native link/build graph during Stage 8.
-- [ ] Generate and inspect a recipient-facing consolidated notice bundle after dependency/build inputs are frozen.
+- [ ] Generate and inspect a recipient-facing consolidated notice bundle after dependency/build inputs are frozen and before any public distribution.
 
 No legal clearance is claimed. No Gradle/Rust/Android build or tests were run for this checkpoint.
