@@ -65,7 +65,10 @@ The upstream release source is pinned to libtorrent4j commit `da7d2403f06a0939bc
 | libsrtp | `ee1a77c9f9dc02c42bda9901038c500c5efe4cfa` (libdatachannel submodule) | BSD-style 3-clause license. | Its presence as a submodule does not by itself prove it is enabled in this Android build; confirm build flags and binary linkage. |
 | nlohmann/json | `55f93686c01528224f448c19128836e7df245f72` (libdatachannel submodule) | MIT. | Upstream README describes it as required for examples; do not attribute it as bundled in the app without build evidence. |
 
-The exact libtorrent4j release source also shows its Android build scripts configure Boost and OpenSSL and build the SWIG native library. The libtorrent source tree pins libdatachannel as a submodule. The libdatachannel tree pins the listed nested submodules. These source references establish dependency relationships and declared licenses, but they do not yet prove which optional components are linked into each published Android ABI binary.
+The exact libtorrent4j release source also shows its Android build scripts configure Boost and OpenSSL and build the SWIG native library. OpenSSL 3.5.5's exact upstream tag contains the Apache-2.0 license text; Boost 1.90.0's exact upstream tag contains the Boost Software License 1.0 text. The libtorrent source tree pins libdatachannel as a submodule. The libdatachannel tree pins the listed nested submodules.
+
+- OpenSSL 3.5.5 license: https://github.com/openssl/openssl/blob/openssl-3.5.5/LICENSE.txt
+- Boost 1.90.0 license: https://github.com/boostorg/boost/blob/boost-1.90.0/LICENSE_1_0.txt These source references establish dependency relationships and declared licenses, but they do not yet prove which optional components are linked into each published Android ABI binary.
 
 **Remaining native verification:** inspect the exact published `libtorrent4j-android-{arm,arm64,x86_64}` artifacts (or reproducibly rebuild from the pinned source) to establish linked components, enabled libdatachannel features and actual native linkage. Compare each binary's component set with the notices above. Also review all file-specific notices in libtorrent's license bundle against the compiled source set. Do not mark the native binary inventory complete until this is done.
 
