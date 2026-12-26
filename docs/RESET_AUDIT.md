@@ -650,6 +650,8 @@ This is an approved policy, not an implemented feature. Current native workers s
 
 ## Stage 0 closure checkpoint — 2026-12-26
 
+**Toolchain compatibility evidence update:** The previously selected JDK 25 / Gradle 9.7.1 / AGP 9.4.0 combination is supported by the published version requirements. AGP 9.4 requires Gradle 9.6.0 minimum and JDK 17 minimum; Gradle 9.7.1 supports JDK 25; Cefrium's adoption guidance calls for JDK 25; and AGP 9.4 uses built-in Kotlin with KGP 2.2.10. The app's JVM 17 bytecode target is separate from the JDK used to run Gradle. This closes the version-selection research question, not build verification or wrapper reproducibility. Sources: https://developer.android.com/build/releases/agp-9-4-0-release-notes, https://developer.android.com/build/releases/about-agp, https://docs.gradle.org/9.7.1/release-notes.html, https://docs.gradle.org/9.7.1/userguide/compatibility.html, https://cefrium.com/guides/adopting-cefrium/.
+
 **Current source reference:** `main` at the time of this checkpoint, after the Stage 7 motion helper cleanup and README/roadmap alignment. The initial inventory and migration observations above are historical snapshots; where they conflict with later dated checkpoints, the later checkpoint describes the newer source state.
 
 ### Bounded source-audit disposition
@@ -670,7 +672,7 @@ These are source-level findings, not runtime or security certification. No build
 
 | Item | Current evidence | Status |
 |---|---|---|
-| Android project configuration | One `:app` module; AGP 9.4.0 in the version catalog; Android compile/target SDK 37 and min SDK 29; Java/Kotlin bytecode target 17. README records JDK 25 and Gradle 9.7.1 as the inherited baseline. | Source recorded; compatibility/reproducibility still requires Stage 8. |
+| Android project configuration | One `:app` module; AGP 9.4.0 in the version catalog; Android compile/target SDK 37 and min SDK 29; Java/Kotlin bytecode target 17. ADR 0004 selects JDK 25 and Gradle 9.7.1. Official compatibility docs confirm AGP 9.4 requires Gradle 9.6.0+, Gradle 9.7.1 supports JDK 25, AGP 9.4 has a JDK 17 minimum, and Cefrium's adoption guidance specifies JDK 25. AGP 9.4 supplies built-in Kotlin/KGP 2.2.10. | Version compatibility documentation cross-checked; actual build and wrapper reproducibility remain unverified. |
 | Gradle wrapper | No `gradlew`, `gradlew.bat`, wrapper JAR, or `gradle-wrapper.properties` is committed. | Open. Do not claim reproducible Gradle invocation. |
 | Rust toolchain | Root `rust-toolchain.toml` pins Rust 1.85.1, minimal profile, rustfmt, and the three Android targets. | Source pin present; native compilation remains unverified. |
 | cargo-ndk | README documents cargo-ndk 3.5.4 installation. The Gradle task invokes `cargo ndk` from PATH; the executable/version is not enforced by the task itself. | Documented but not fully reproducible. |
