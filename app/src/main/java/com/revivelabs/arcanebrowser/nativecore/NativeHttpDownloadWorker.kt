@@ -126,7 +126,7 @@ internal class NativeHttpDownloadWorker(
         var response: NativeHttpResponse? = null
         var receivedBytes = offset
         var totalBytes = checkpoint?.totalBytes ?: UNKNOWN_LENGTH
-        var mimeType: String? = null
+        var mimeType: String? = checkpoint?.mimeType
         var finalUrl = checkpoint?.finalUrl ?: url
         var validatorHeader: String? = checkpoint?.validatorHeader
         var validatorValue: String? = checkpoint?.validatorValue
@@ -247,7 +247,8 @@ internal class NativeHttpDownloadWorker(
                                 validatorValue = validatorValue!!,
                                 transferMode = "single",
                                 segmentSizeBytes = 0L,
-                                completedRanges = listOf(NativeHttpCompletedRange(0L, receivedBytes - 1L))
+                                completedRanges = listOf(NativeHttpCompletedRange(0L, receivedBytes - 1L)),
+                                mimeType = mimeType
                             )
                         )
                     }.isSuccess
