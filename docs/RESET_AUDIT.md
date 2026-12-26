@@ -767,3 +767,16 @@ No build, compile, Gradle dependency resolution or test was run.
 Added `.github/workflows/cargo-license-inventory.yml`, triggered by relevant main-branch Cargo/workflow changes and manually via `workflow_dispatch`. It runs `cargo metadata --locked --format-version 1` under Rust 1.85.1, groups locked registry packages by declared license expression, lists packages missing both `license` and `license_file` metadata, and commits the generated Markdown report to `docs/reports/cargo-dependency-licenses.md` on `main`.
 
 This workflow intentionally performs no compilation, build, check, test, Gradle or Android task. The first run generated the report successfully (157 registry packages; zero missing license expression and license_file metadata) but its artifact upload failed because the repository Actions storage quota was exhausted. The workflow was changed to commit the Markdown report directly; the corrected run succeeded and the report is committed at `docs/reports/cargo-dependency-licenses.md`. Declared license metadata is a discovery aid, not legal verification or a replacement for license texts.
+
+
+## Stage 0 — target-filtered Cargo license metadata result (2026-12-26)
+
+The corrected `.github/workflows/cargo-license-inventory.yml` completed successfully in run `51981859364`. It ran `cargo metadata --locked --format-version 1 --filter-platform` separately for the three configured Android targets and committed `docs/reports/cargo-dependency-licenses.md`.
+
+| Android ABI | Registry packages | Missing both license metadata fields |
+|---|---:|---:|
+| arm64-v8a | 118 | 0 |
+| armeabi-v7a | 118 | 0 |
+| x86_64 | 119 | 0 |
+
+This replaces the earlier unfiltered 157-package snapshot as the current Android-targeted metadata result. The workflow performs metadata extraction only: it does not compile, run tests, validate SPDX expressions, inspect full license texts, prove final binary linkage, or cover Gradle/native binary dependencies. Gradle runtime inventory, libtorrent4j native linkage/source obligations, exact Cefrium release artifacts, and codec review remain open. No build or test was run; Stage 8 remains deferred.
