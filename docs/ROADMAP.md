@@ -412,3 +412,8 @@ This is metadata extraction only; it does not compile or test Rust or Android co
 - Successful workflow run `51981859364` generated and committed `docs/reports/cargo-dependency-licenses.md`: arm64-v8a 118 packages, armeabi-v7a 118, x86_64 119; zero packages missing both license expression and license-file metadata for each target.
 - This closes the target-specific Cargo metadata-generation step only. It does not validate SPDX expressions or license texts, prove final binary linkage, cover Gradle/native third-party binaries, or establish legal compliance. Gradle runtime inventory, libtorrent4j binary/source obligations, Cefrium release artifacts and codec review remain open.
 - Metadata-only workflow; no Gradle task, build, Rust compilation or test was run. Stage 8 restrictions remain unchanged.
+
+
+## Stage 0 Rust license-expression follow-up — 2026-12-26
+
+Reviewed the five slash-form labels in the target-filtered Cargo report. Upstream package documentation confirms the dual-license intent for `cesu8 1.1.0`, `jni 0.21.1`, `serde_urlencoded 0.7.1`, `same-file 1.0.6`, and `walkdir 2.5.1`; the package-specific interpretation and source references are recorded in `docs/THIRD_PARTY_NOTICES.md`. `cesu8` also identifies adapted Rust standard-library code and a `LICENSE-RUST.txt` notice that must be retained. This is a targeted expression-meaning review, not a complete audit of all crate license texts or an SPDX validation of the report. Exact license files from the locked archives and all remaining expressions still require review.
