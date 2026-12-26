@@ -7,7 +7,7 @@ An Android-first browser focused on performance, flexibility, profile isolation,
 - **Android application:** Kotlin with native Android Views/XML. Jetpack Compose is excluded.
 - **Native core:** Rust owns performance-sensitive networking, regular HTTP/HTTPS download processing, and reusable network utilities. Add Rust media/stream/playlist processing only when a distinct Arcane-owned feature requires it; ordinary HTML5 playback and media sessions remain inside Chromium/Cefrium.
 - **Kotlin–Rust bridge:** Direct JNI, standardized with StreamPortal; UniFFI is not used.
-- **Browser engine:** Cefrium 0.23.0 remains the pinned Chromium integration behind an engine-neutral adapter. Upstream 0.24.0 (Chromium 158.0.8127.108, released 2026-12-24) supersedes 0.23.0 (Chromium 158.0.8127.18). Cefrium states that Chromium security fixes arrive in the next release and are not backported. Version 0.24.0 adds private-CA trust, isolated-world JavaScript and unpacked extensions; it also adds about 4.7 MB per ABI for extension support and enforces Guava 31+. Review the paired plugin/SDK update, resolved Guava graph, adapter compatibility and package-size impact before approval; no automatic upgrade is authorized.
+- **Browser engine:** Cefrium 0.24.0 is pinned behind an engine-neutral adapter. It embeds Chromium 158.0.8127.108 and is the current upstream release (2026-12-24). This paired SDK/plugin update retains the existing adapter and browser ownership boundaries. Cefrium 0.24.0 adds private-CA trust, isolated-world JavaScript and unpacked Manifest V3 extensions; extension support adds about 4.7 MB per ABI. Its plugin rejects dependency graphs resolving Guava below 31; Cefrium's published 0.24.0 dependency inventory lists Guava 33.7.2-jre. The project's direct dependency catalog does not declare Guava separately. Actual resolved Gradle graph, artifact resolution, adapter compilation and package-size impact remain unverified because builds are deferred to Stage 8.
 - **Torrent engine:** Existing libtorrent4j 2.1.0-39 implementation remains the initial candidate behind an Arcane-owned contract; replacement requires measured evidence.
 - **Profiles:** Strict isolation across browser storage, preferences, network requests, transfers, and Rust-owned temporary state.
 - **Tabs:** One shared tab collection for normal and split-window browsing.
@@ -17,7 +17,7 @@ An Android-first browser focused on performance, flexibility, profile isolation,
 
 ## Android baseline
 
-The Android baseline is JDK 25, Gradle 9.7.1, AGP 9.4.0, compile/target SDK 37, min SDK 29, Cefrium 0.23.0, and ABIs arm64-v8a, armeabi-v7a, and x86_64. The JDK/Gradle/AGP version requirements have been cross-checked against the official compatibility documentation; this is not a substitute for the still-pending build verification. The Gradle wrapper is not yet committed. See [ADR 0004](docs/DECISIONS/0004-android-project-baseline.md).
+The Android baseline is JDK 25, Gradle 9.7.1, AGP 9.4.0, compile/target SDK 37, min SDK 29, Cefrium SDK/plugin 0.24.0, and ABIs arm64-v8a, armeabi-v7a, and x86_64. The JDK/Gradle/AGP version requirements have been cross-checked against the official compatibility documentation; this is not a substitute for the still-pending build verification. The Gradle wrapper is not yet committed. See [ADR 0004](docs/DECISIONS/0004-android-project-baseline.md).
 
 ## Reset and native integration status
 
