@@ -3,6 +3,10 @@ plugins {
     id("com.cefrium") version "0.24.0"
 }
 
+dependencyLocking {
+    lockAllConfigurations()
+}
+
 val rustJniLibsDir = layout.projectDirectory.dir("src/main/jniLibs")
 
 val verifyCargoNdk by tasks.registering(Exec::class) {
