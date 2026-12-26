@@ -1,3 +1,10 @@
+## 2026-12-26 — Cefrium 0.24.0 security-maintenance update
+
+- Updated the `cefrium-sdk` dependency and `com.cefrium` Gradle plugin together from 0.23.0 to 0.24.0.
+- Kept the existing engine-neutral adapter and did not adopt the new extension or isolated-world APIs.
+- Reviewed the official 0.24.0 release notes: no breaking changes were listed for the existing public APIs used by the audited adapter. The published dependency inventory lists Guava 33.7.2-jre; the plugin enforces a minimum of 31, and the app has no direct Guava declaration.
+- The resolved Gradle graph, artifact resolution/integrity, adapter compilation and package-size impact remain Stage 8 verification items. No build or test was run.
+
 # Changelog
 
 ## 2026-12-26 — Native HTTP coordinator integration
