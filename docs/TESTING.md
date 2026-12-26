@@ -1,10 +1,10 @@
 # Testing and verification
 
-**Status:** Initial policy; no build or runtime verification has been performed.
+**Status:** Verification plan for Stage 8. The Gradle 9.7.1 wrapper, Rust toolchain pin, Cargo.lock and cargo-ndk 3.5.4 enforcement are committed. No project build, Rust compilation, Android build, or runtime test has yet been performed.
 
 ## Current scaffold
 
-Gradle Kotlin DSL configuration, version catalog, one Android app module, XML activity layout, manifest, and launcher resources are present. They have not been compiled. The Gradle wrapper is not yet committed.
+Gradle Kotlin DSL configuration, version catalog, one Android app module, XML layouts, manifest, launcher resources, and the pinned Gradle wrapper are present. They have not been compiled.
 
 ## Verification principles
 
@@ -26,4 +26,4 @@ Gradle Kotlin DSL configuration, version catalog, one Android app module, XML ac
 
 ## Build policy
 
-A build must be explicitly authorized. A successful build is not proof of runtime correctness. The first authorized build should verify Gradle dependency resolution, Cefrium plugin/resource generation, Kotlin compilation, Android resource processing, and packaging for supported ABIs.
+Stage 8 is the authorized verification phase once implementation/source audits are complete. A successful build is not proof of runtime correctness. The first Stage 8 build must verify Gradle dependency resolution, Cefrium plugin/resource generation, Kotlin compilation, Android resource processing, Rust/JNI compilation, and packaging for supported ABIs. Use GitHub Actions for reproducible CI; do not claim device/runtime verification until the resulting APK is installed and exercised on the agreed Android device(s).
