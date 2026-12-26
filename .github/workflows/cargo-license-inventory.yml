@@ -46,7 +46,7 @@ jobs:
 
           packages = [
               p for p in metadata["packages"]
-              if p.get("source", "").startswith("registry+")
+              if (p.get("source") or "").startswith("registry+")
           ]
           packages.sort(key=lambda p: (p["name"].lower(), p["version"]))
 
