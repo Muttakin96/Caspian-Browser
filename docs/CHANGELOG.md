@@ -1,3 +1,9 @@
+## 2026-12-27 — Cargo uncommon license-family triage
+
+- Reviewed the locked Cargo inventory's less-common declared license families: Unicode-3.0, ISC, Zlib, BSL-1.0, Unlicense, CDLA-Permissive-2.0 and BSD-3-Clause.
+- Flagged additional retained notices for ring (BoringSSL, Fiat, vendored once_cell), atomic-waker, cfg_aliases, tracing-core, unicode-ident, cesu8 and jni-sys-macros.
+- Added a bounded triage report. This is inventory-based obligation mapping, not a text-by-text legal review or proof every crate is linked into the final binary. Exact text inspection, linked-component reconciliation and recipient-facing notice packaging remain open. No builds or tests were run.
+
 ## 2026-12-27 — MPL corresponding-source packaging preparation
 
 - Added a manual GitHub Actions workflow that checks out the pinned libdatachannel revision, initializes recursive submodules, verifies the exact libjuice revision, and packages a source archive with a manifest and checksum.
