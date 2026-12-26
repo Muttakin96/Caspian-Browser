@@ -17,7 +17,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Establish the single `:app` module.
 - [x] Pin application ID `com.revivelabs.arcanebrowser` and initial version `0.1.0`.
 - [x] Add Gradle settings, version catalog, app configuration, manifest, Activity, and layout.
-- [x] Add Cefrium 0.23.0 and documented AndroidX runtime dependencies.
+- [x] Add Cefrium 0.24.0 and documented AndroidX runtime dependencies.
 - [x] Generate adaptive launcher resources from project artwork.
 - [ ] Add/verify the Gradle wrapper for the selected Gradle version.
 - [x] Review Cefrium 0.23.0 public API signatures used by the adapter against official API documentation.
@@ -28,7 +28,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Establish Kotlin/native Views/XML + Rust core + Cefrium adapter technology split.
 - [x] Keep Kotlin responsible for Android UI, platform APIs/lifecycle, tabs, profile registry, and browser-engine adapter.
 - [x] Assign performance-sensitive networking, regular HTTP transfer processing, reusable network utilities, and selected media/playlist processing to Rust where appropriate.
-- [x] Keep Cefrium 0.23.0 behind an engine-neutral adapter; keep browser page networking and playback inside Chromium unless a separately approved integration changes that boundary.
+- [x] Keep Cefrium 0.24.0 behind an engine-neutral adapter; keep browser page networking and playback inside Chromium unless a separately approved integration changes that boundary.
 - [x] Record strict profile isolation across Kotlin and Rust; Rust must never rely on a mutable global active-profile value.
 - [x] Record one shared tab collection for normal and split-window browsing.
 - [x] Record one shared Download Acceleration setting with separate HTTP and torrent concurrency behavior.
@@ -69,7 +69,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 ## Stage 2 — Cefrium integration
 
-**Status: Cefrium 0.23.0 adapter source audit complete; artifact/build/runtime verification remains pending for Stage 8**
+**Status: Cefrium 0.24.0 paired SDK/plugin update recorded; existing adapter source audit retained; artifact/build/runtime verification remains pending for Stage 8**
 
 ### Engine and navigation integration
 - [x] Create surface-mode browsers for normal and private tabs.
@@ -77,7 +77,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Map browser navigation and host lifecycle methods.
 - [x] Keep Cefrium SDK types isolated in the adapter package.
 - [x] Connect adapter sessions to Activity content and lifecycle.
-- [ ] Audit Cefrium 0.23.0 adapter against the resolved artifact/API and isolate experimental Cefrium lifecycle APIs.
+- [ ] Reconcile the existing adapter audit with Cefrium 0.24.0 public API changes; isolate experimental Cefrium lifecycle APIs.
 - [ ] Verify adapter compilation against the resolved 0.23.0 artifact during Stage 8.
 - [ ] Verify private keeper behavior and Activity recreation during Stage 8.
 - [x] Enable Cefrium native Android media-session integration for browser audio/video playback and system media controls; media playback remains inside Chromium.
@@ -96,7 +96,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 ### Download and browser-engine contracts
 - [x] Add engine-neutral download request, progress, and profile-record contracts.
-- [x] Connect Cefrium 0.23.0 per-browser download decisions and profile-level observation.
+- [x] Connect Cefrium per-browser download decisions and profile-level observation.
 - [x] Add default public Downloads publishing and per-download Android document-picker destination through app-specific staging.
 - [x] Add process-owned download coordination and persistent-profile restore after process restart.
 - [x] Add download list with pause, resume, cancel, and remove-from-list actions.
@@ -363,3 +363,10 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - Keep source, ADRs, architecture, roadmap, changelog, and third-party notices synchronized.
 - Do not run builds or tests until Stage 8.
 - Do not mark a feature complete based only on source implementation.
+
+
+## Cefrium maintenance update — 2026-12-26
+
+- Updated the SDK and `com.cefrium` Gradle plugin together from 0.23.0 to 0.24.0, keeping the existing engine-neutral adapter and not adopting new extension or isolated-world features.
+- Official release notes list no breaking changes to the existing public APIs used by the audited adapter. The published 0.24.0 dependency inventory lists Guava 33.7.2-jre; the plugin enforces Guava 31 or newer. The app's direct catalog has no Guava override.
+- Actual Gradle resolution, adapter compilation, artifact integrity, and package-size impact remain unverified. No build or test was run; these remain Stage 8 checks.
