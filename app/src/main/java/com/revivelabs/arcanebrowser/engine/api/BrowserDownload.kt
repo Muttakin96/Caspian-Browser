@@ -14,6 +14,7 @@ data class BrowserDownloadRequest(
     val url: String,
     val suggestedName: String,
     val mimeType: String,
+    val method: String = "GET",
     private val allowAction: (String?) -> Unit,
     private val cancelAction: () -> Unit
 ) {
