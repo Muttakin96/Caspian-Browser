@@ -66,6 +66,15 @@ The upstream release source is pinned to libtorrent4j commit `da7d2403f06a0939bc
 | libsrtp | `ee1a77c9f9dc02c42bda9901038c500c5efe4cfa` (libdatachannel submodule) | BSD-style 3-clause license. | Its presence as a submodule does not by itself prove it is enabled in this Android build; confirm build flags and binary linkage. |
 | nlohmann/json | `55f93686c01528224f448c19128836e7df245f72` (libdatachannel submodule) | MIT. | Upstream README describes it as required for examples; do not attribute it as bundled in the app without build evidence. |
 
+**MPL-2.0 corresponding-source availability checkpoint:**
+
+The pinned libtorrent4j 2.1.0-39 Android recipe statically links libdatachannel, whose pinned source tree includes libjuice. Their exact public source revisions are:
+
+- libdatachannel `a4d3211da33bc1114ae50d2dd12f4186b67aaba4`: https://github.com/paullouisageneau/libdatachannel/tree/a4d3211da33bc1114ae50d2dd12f4186b67aaba4
+- libjuice `5948a4162d37bc213d6051b67ee2876ccc5a99a6`: https://github.com/paullouisageneau/libjuice/tree/5948a4162d37bc213d6051b67ee2876ccc5a99a6
+
+These links identify the upstream source versions used by the inspected build recipe. They are not, by themselves, proof that Arcane's eventual distribution mechanism satisfies MPL-2.0 section 3.2. Before distributing an APK containing these statically linked components, preserve the exact corresponding source for the shipped build (including any local modifications) and provide recipients a durable, clear way to obtain it as required by the license. The project has not yet selected or verified that recipient-facing source-delivery mechanism. Do not mark the MPL source obligation closed solely because the upstream repositories are public.
+
 **Libtorrent file-specific notice mapping (source-list evidence):**
 
 The pinned libtorrent `Jamfile` at `24a3adf35d3e689bde700371337aad61b160bafa` declares `puff`, `sha1` and `sha256` in its main `SOURCES` list. The Android wrapper selects the static `/torrent//torrent` target, so these source files are part of the configured libtorrent source target. The same Jamfile places `ed25519` and its implementation files in `KADEMLIA_SOURCES`; DHT is enabled by default in the feature declaration and is not disabled by the Android wrapper. This makes the related notices relevant to the configured build, subject to final object/binary confirmation:
