@@ -417,3 +417,10 @@ This is metadata extraction only; it does not compile or test Rust or Android co
 ## Stage 0 Rust license-expression follow-up — 2026-12-26
 
 Reviewed the five slash-form labels in the target-filtered Cargo report. Upstream package documentation confirms the dual-license intent for `cesu8 1.1.0`, `jni 0.21.1`, `serde_urlencoded 0.7.1`, `same-file 1.0.6`, and `walkdir 2.5.1`; the package-specific interpretation and source references are recorded in `docs/THIRD_PARTY_NOTICES.md`. `cesu8` also identifies adapted Rust standard-library code and a `LICENSE-RUST.txt` notice that must be retained. This is a targeted expression-meaning review, not a complete audit of all crate license texts or an SPDX validation of the report. Exact license files from the locked archives and all remaining expressions still require review.
+
+
+## Stage 0 libtorrent4j Android build-recipe trace — 2026-12-26
+
+Inspected the exact libtorrent4j 2.1.0-39 release source and pinned libtorrent/libdatachannel build files. The Android Dockerfile pins NDK r29, Boost 1.90.0 and OpenSSL 3.5.5; per-ABI scripts build `libtorrent4j.so` for armv7, arm64 and x86_64 (the source Dockerfile also prepares x86 OpenSSL). The wrapper Jamfile requests static libtorrent, OpenSSL crypto and WebTorrent; libtorrent's Jamfile requests static try_signal and libdatachannel; libdatachannel's Boost.Build Jamfile disables media/WebSocket/libnice, uses OpenSSL, and links static usrsctp and libjuice. The detailed evidence is in `docs/THIRD_PARTY_NOTICES.md`.
+
+This narrows the native dependency set substantially and distinguishes the actual Boost.Build recipe from generic CMake defaults (in particular, the recipe disables media, so do not assume libsrtp is included). It still does not establish the exact contents of the published Maven ABI binaries or map all file-specific notices to compiled objects. Extract/inspect those binaries or perform a reproducible rebuild before closing native compliance. The try_signal license/source and libtorrent file-specific notices remain open. No build or test was run.
