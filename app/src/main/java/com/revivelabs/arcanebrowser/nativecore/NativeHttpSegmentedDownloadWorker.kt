@@ -111,6 +111,7 @@ internal class NativeHttpSegmentedDownloadWorker(
                         control.cancelOperations(batchIds)
                         futures.forEach { it.cancel(true) }
                         awaitCompletion(completed)
+                        if (control.isPauseRequested()) throw NativeHttpPauseException()
                         val cause = if (error is ExecutionException) error.cause ?: error else error
                         if (cause is RangeNotSafeException) return null
                         if (cause is InterruptedException) {
@@ -157,7 +158,7 @@ internal class NativeHttpSegmentedDownloadWorker(
                 initialUrl = url,
                 cookieProvider = cookieProvider,
                 rangeHeader = "bytes=0-0",
-                isCancelled = control::isCancelled
+                isCancelled = control::isStopped
             )
             control.attach(operationId, response)
             if (response.statusCode != HTTP_PARTIAL_CONTENT) return null
@@ -183,6 +184,9 @@ internal class NativeHttpSegmentedDownloadWorker(
                 mimeType = response.header("content-type")?.substringBefore(';')?.trim(),
                 validator = validator
             )
+        } catch (error: Throwable) {
+            if (control.isPauseRequested()) throw NativeHttpPauseException()
+            throw error
         } finally {
             response?.let {
                 control.detach(operationId, it)
@@ -220,7 +224,7 @@ internal class NativeHttpSegmentedDownloadWorker(
                 cookieProvider = cookieProvider,
                 rangeHeader = "bytes=$start-$end",
                 ifRange = probe.validator.value,
-                isCancelled = { control.isCancelled() || attemptCancelled.get() }
+                isCancelled = { control.isStopped() || attemptCancelled.get() }
             )
             control.attach(operationId, response)
 
@@ -305,6 +309,7 @@ internal class NativeHttpSegmentedDownloadWorker(
         if (control.isCancelled() || attemptCancelled.get() || Thread.currentThread().isInterrupted) {
             throw CancellationException("Download cancelled")
         }
+        if (control.isPauseRequested()) throw NativeHttpPauseException()
     }
 
     private data class Probe(
