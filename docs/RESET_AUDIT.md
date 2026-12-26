@@ -811,3 +811,12 @@ Still open: inspect exact published ABI JARs/ELF dependencies or reproduce the b
 - Updated `docs/THIRD_PARTY_NOTICES.md`; the earlier uncertainty in the 2026-12-26 checkpoint is now closed.
 - Maven Central ABI JARs remain uninspected. Direct binary URLs were inaccessible through the available retrieval paths; no claim of ELF/binary verification is made.
 - No build, compilation or test was run.
+
+
+## Stage 0 — libtorrent file-specific source-list review (2026-12-27)
+
+- Inspected the pinned libtorrent `Jamfile` source lists at revision `24a3adf35d3e689bde700371337aad61b160bafa` and the libtorrent4j Android wrapper target configuration.
+- The main libtorrent `SOURCES` list includes `puff`, `sha1` and `sha256`; the DHT source list includes `ed25519`, and DHT is enabled by default in the pinned Jamfile. Their file-specific notices are now mapped in `docs/THIRD_PARTY_NOTICES.md`: Mark Adler/puff, Orson Peters/ed25519, Steve Reid/SHA-1 (public domain), and LibTomCrypt-derived SHA-256 (public domain).
+- The same license bundle's Boost notice for Python bindings and Apple APSL/BSD notice for `route.h` are not in the Android wrapper's declared source list; their mere presence in LICENSE is not evidence they are linked in the Android build.
+- This is source-list/configuration evidence, not proof of exact object inclusion in published ABI binaries. Maven Central JAR/ELF inspection remains open.
+- No build, compilation or test was run.
