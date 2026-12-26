@@ -68,10 +68,8 @@ class DownloadFileStore(context: Context) {
         preferences.contains(stagingPath)
 
     fun forgetDestination(stagingPath: String) {
-        preferences.edit()
-            .remove(stagingPath)
-            .remove("$stagingPath#name")
-            .apply()
+        // Keep the display name for the completed download record after staging moves.
+        preferences.edit().remove(stagingPath).apply()
     }
 
     fun forgetDisplayName(stagingPath: String) {
