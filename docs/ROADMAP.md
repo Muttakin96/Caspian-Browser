@@ -12,7 +12,7 @@ Arcane Browser is currently intended for the user's personal use, not public or 
 
 ## Stage 0 — Foundation and architecture
 
-**Status: Architecture and bounded Stages 1–7 source audits are documented; the Gradle 9.7.1 wrapper and Cargo.lock are committed; Cefrium release assets/signature/AAR checksum, libtorrent4j ABI binaries, and Cargo license archive integrity are verified. The bounded Cargo uncommon-family and package-specific notice review is complete. Remaining gates: corrected Cefrium SPDX SBOM (the current website now publishes a separate 310-component inventory, but the retained signed SPDX file remains structurally defective and incomplete), Gradle resolved runtime graph/verification metadata, final linked-component/license-election reconciliation and recipient-facing notice packaging, MPL corresponding-source delivery, codec patent clearance (deferred until public distribution is considered), reproducible build/CI closure, and Stage 8 verification.**
+**Status: Architecture and bounded Stages 1–7 source audits are documented; the Gradle 9.7.1 wrapper and Cargo.lock are committed; Cefrium release assets/signature/AAR checksum, libtorrent4j ABI binaries, and Cargo license archive integrity are verified. The bounded Cargo uncommon-family and package-specific notice review is complete. Remaining gates: Gradle resolved runtime graph/verification metadata, final linked-component/license-election reconciliation and recipient-facing notice packaging, MPL corresponding-source delivery, reproducible build/CI closure, and Stage 8 verification. The defective/incomplete signed Cefrium 0.24.0 SPDX SBOM is a tracked upstream supply-chain risk, not a development-entry blocker; vendor clarification was requested by email on 2026-12-27. Independently generate and validate Arcane's own SBOM during Stage 8. Codec patent clearance remains deferred until public distribution is considered.**
 
 ### Original project foundation
 - [x] Establish project identity, private repository, and documentation baseline.
@@ -97,8 +97,7 @@ Arcane Browser is currently intended for the user's personal use, not public or 
 - [x] Connect adapter sessions to Activity content and lifecycle.
 - [ ] Reconcile the existing adapter audit with Cefrium 0.24.0 public API changes; isolate experimental Cefrium lifecycle APIs.
 - [ ] Verify adapter compilation against the resolved Cefrium 0.24.0 SDK/plugin pair during Stage 8.
-- [ ] Verify private keeper behavior and Activity recreation during Stage 8.
-- [x] Enable Cefrium native Android media-session integration for browser audio/video playback and system media controls; media playback remains inside Chromium.
+- [ ] Verify private keeper behavior and Activity recreation during Stage 8.- [x] Enable Cefrium native Android media-session integration for browser audio/video playback and system media controls; media playback remains inside Chromium.
 
 ### Permissions and renderer recovery
 - [x] Add engine-neutral website permission request and cancellation events.
@@ -197,8 +196,7 @@ Arcane Browser is currently intended for the user's personal use, not public or 
 - [x] Add private-session-only site exceptions; clear them when the final private tab closes, the task finishes, or the process dies.
 - [x] Add a confirmed Clear private session action in More; close every private page session before the incognito keeper and clear temporary private permissions, content-protection exceptions, pending download consent, and unfinished private staging data.
 - [x] Keep private cookies and site data inaccessible to the persistent Settings manager; use whole-session clearing rather than selective private-data controls (ADR 0021).
-- [x] Add profile-scoped site-data inventory and per-site clear actions using Cefrium's profile API.
-- [x] Add per-site cookie inspection/deletion through Cefrium's experimental profile cookie manager; display metadata only, never cookie values.
+- [x] Add profile-scoped site-data inventory and per-site clear actions using Cefrium's profile API.- [x] Add per-site cookie inspection/deletion through Cefrium's experimental profile cookie manager; display metadata only, never cookie values.
 - [x] Keep website permission decisions profile-scoped; private decisions are ephemeral.
 - [x] Audit per-profile website permissions and Android runtime prerequisites.
 - [x] Audit EasyList/EasyPrivacy loading and profile-specific protection exceptions.
@@ -297,8 +295,7 @@ Arcane Browser is currently intended for the user's personal use, not public or 
 - [x] Require discard-and-restart from zero whenever the server cannot prove the partial data still belongs to the same resource version.
 - [x] Separate pause from cancellation; explicit cancel and private-context teardown discard partial data. Normal checkpoints must be atomic/profile-scoped and credential-free; private checkpoints are memory-only and discarded with private context.
 - [x] Add the checkpoint metadata/store foundation: AtomicFile persistence for normal profiles, memory-only private checkpoints, profile/operation scoping, exact staging path/length validation, identity encoding, validator and completed-range metadata; no authentication material is stored.
-- [x] Implement validator-verified single-stream pause/resume. A checkpoint is retained only with known length, byte-range support, identity encoding and a strong ETag or Last-Modified validator; resume verifies 206, exact Content-Range, total, final URL, encoding and validator.
-- [x] Make segmented transfers stop on pause without treating it as user cancellation; atomically checkpoint completed segment batches and resume only missing ranges with the original validator and segment size.
+- [x] Implement validator-verified single-stream pause/resume. A checkpoint is retained only with known length, byte-range support, identity encoding and a strong ETag or Last-Modified validator; resume verifies 206, exact Content-Range, total, final URL, encoding and validator.- [x] Make segmented transfers stop on pause without treating it as user cancellation; atomically checkpoint completed segment batches and resume only missing ranges with the original validator and segment size.
 - [x] Preserve the originating HTTP method in the engine-neutral download request; native takeover is GET-only, while POST/form downloads remain on Cefrium.
 - [x] Connect the process-owned native HTTP manager to the coordinator with bounded transfer/segment executors, operation-scoped pause/cancel controls, and bounded cancel-and-await draining.
 - [x] Persist completed segmented ranges and resume only missing segments; integrate native GET transfer records/actions with BrowserDownloadCoordinator and UI, cancellation/drain and profile deletion.
@@ -397,9 +394,8 @@ The direct dependency manifests and existing notices were reconciled. `docs/THIR
 The inventory must not be marked complete yet. Open evidence includes:
 
 - Resolved Gradle release runtime graph and its transitive license/notice data.
-- Exact license-file retention and full expression review for the target-filtered Cargo.lock package set; the metadata report is generated and uncommon expressions have targeted upstream review.
-- Correlate the inspected libtorrent4j 2.1.0-39 ABI ELF symbols/source paths with all configured static components and notices; binary hashes, architectures, build IDs and dynamic dependencies are recorded.
-- Correct the Cefrium 0.24.0 SPDX SBOM's unresolved IDs and component-coverage limitation; the exact NOTICE, SBOM, signed checksum manifest, signature and SDK AAR checksum are verified and retained.
+- Exact license-file retention and full expression review for the target-filtered Cargo.lock package set; the metadata report is generated and uncommon expressions have targeted upstream review.- Correlate the inspected libtorrent4j 2.1.0-39 ABI ELF symbols/source paths with all configured static components and notices; binary hashes, architectures, build IDs and dynamic dependencies are recorded.
+- The Cefrium 0.24.0 SPDX SBOM has unresolved IDs and incomplete component coverage. The authentic upstream files are preserved unchanged, and a vendor clarification/correction request was sent on 2026-12-27. This is a tracked, non-blocking upstream risk; Arcane's own SBOM will be independently generated and validated during Stage 8.
 - Arcane is currently intended for personal use only. Written H.264/AAC patent clearance for the standard SDK is deferred until public distribution is being considered; at that point reassess the actual territories and distribution model. Public-source research does not establish Arcane's legal coverage.
 
 No Gradle dependency-resolution task, wrapper invocation, build, Rust compilation or test was run. Stage 8 build/test restrictions remain unchanged.
