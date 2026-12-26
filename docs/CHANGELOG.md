@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26 — Bounded native HTTP transfer manager foundation
+
+- Added a process-owned native HTTP manager, lazily owned by the Application. It separates transfer workers from segmented-request workers and bounds both queues; overload is rejected rather than queued without limit.
+- Added operation-scoped pause/cancel controls and bounded cancel-and-await draining by profile or private-session identity. The manager owns native execution only; the existing coordinator still uses Cefrium for every regular download.
+- No build or test was run; coordinator/UI integration remains pending.
+
 ## 2026-12-26 — Preserve originating download method
 
 - Added the originating HTTP method to the engine-neutral download request using Cefrium 0.23.0's `DownloadItem.getMethod()` API. Native transfer takeover can now be limited to GET; POST/form downloads remain on Cefrium because the native transport has no request-body replay support.
