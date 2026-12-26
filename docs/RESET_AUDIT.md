@@ -73,7 +73,7 @@ This audit records observed source ownership, not runtime correctness. No builds
 
 ### Confirmed migration boundary
 
-The current regular-download path remains Cefrium -> Kotlin staging/coordination -> Android destination publishing. The Rust HTTP transport is still independent of this path. The user approved a request-scoped, in-memory, profile-bound cookie bridge; the engine-neutral provider, JNI Cookie argument, redirect-disable behavior, response metadata allowlist and Kotlin redirect resolver now exist in source. Moving transfer execution still requires profile/private operation identity, destination/staging integration, pause/resume/cancel semantics, profile-scoped stop/reject-new-work and drain behavior, and safe segmented assembly. Do not replace the current path until these are implemented.
+The current regular-download path remains Cefrium -> Kotlin staging/coordination -> Android destination publishing. The Rust HTTP transport is still independent of this path. The user approved a request-scoped, in-memory, profile-bound cookie bridge; the engine-neutral provider, JNI Cookie argument, redirect-disable behavior, response metadata allowlist and Kotlin redirect resolver now exist in source. Moving transfer execution still requires profile/private operation identity, destination/staging integration, pause/resume/cancel semantics, profile-scoped stop/reject-new-work and drain behavior, and coordinator integration of the standalone safe segmented assembler. Do not replace the current path until these are implemented.
 
 ### Remaining Stage 0 audit work
 
