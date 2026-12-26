@@ -1,3 +1,12 @@
+## 2026-12-26 — Validator-safe single-stream pause/resume foundation
+
+- Added distinct running, pause-requested and canceled control states. Pause aborts the active request without marking the transfer canceled; explicit cancel removes the partial file and checkpoint.
+- Single-stream downloads use a stable `.part` file and persist a checkpoint only when the server confirms byte ranges, known total length, identity encoding and a strong ETag or Last-Modified validator.
+- Resume sends Range plus If-Range and verifies HTTP 206, exact Content-Range/total, stable final URL, identity encoding and unchanged validator before appending. Invalid or mismatched checkpoints are discarded and the transfer restarts from zero.
+- Segmented transfers now recognize pause, stop/join active segment tasks, and discard incomplete temporary data; segmented checkpoint/resume remains pending.
+- The runner receives the checkpoint store and returns explicit paused/checkpoint status. It is still not connected to the coordinator or UI; Cefrium remains the active regular-download executor.
+- No builds or tests were run.
+
 ## 2026-12-26 — Native HTTP checkpoint-store foundation
 
 - Added a checkpoint model/store with atomic durable files for normal profiles and memory-only storage for private sessions.
