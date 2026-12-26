@@ -424,3 +424,11 @@
 - Completed metadata-only `dependencyInsight` reports for MediaRouter and Play Services Cast in workflow run [52025387432](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52025387432).
 - Confirmed `cefrium-gms` brings Cast Framework 22.2.0, which requests MediaRouter 1.8.0-beta01; the beta wins over Cefrium core's 1.7.0 request and is pinned by dependency locking.
 - Preserved the current dependency composition. No forced version, exclusion, or GMS/no-Google product decision was made.
+
+
+## 2026-12-27 — Review Cefrium GMS component roles and Google terms
+
+- Reconciled the GMS dependency purposes against Cefrium's current component inventory: WebOTP, Cast, FCM Web Push, Barcode Detection, fused location and Digital Credentials.
+- Confirmed Cefrium documents ML Kit GenAI as disabled and Play Core app-update/review as unused by its engine; feature-delivery is only relevant to apps using dynamic feature modules.
+- Reviewed official Play Core, Android SDK and ML Kit terms at a high level. A narrow Play Core exclusion is a candidate cleanup, but no dependency was changed pending runtime-path confirmation and project approval.
+- Recorded the conditional terms and remaining boundaries in the dependency report and third-party notices.
