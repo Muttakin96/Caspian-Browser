@@ -111,8 +111,9 @@ internal class NativeHttpDownloadWorker(
         var checkpoint = checkpointStore?.load(control.profileId, control.operationId, isPrivate)
         var stagingFileId = checkpoint?.stagingFileId ?: UUID.randomUUID().toString()
         var offset = checkpoint?.completedRanges?.singleOrNull()?.let { it.endInclusive + 1L } ?: 0L
-        if (checkpoint == null || checkpoint.stagingPath != temporary.absolutePath ||
-            !temporary.isFile || temporary.length() != offset || offset <= 0L
+        if (checkpoint == null || checkpoint.sourceUrl != url ||
+            checkpoint.stagingPath != temporary.absolutePath || !temporary.isFile ||
+            temporary.length() != offset || offset <= 0L || offset >= checkpoint.totalBytes
         ) {
             checkpointStore?.remove(control.profileId, control.operationId, isPrivate)
             checkpoint = null
