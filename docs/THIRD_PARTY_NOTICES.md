@@ -138,6 +138,20 @@ This app uses Cefrium (https://cefrium.com), licensed under the GNU Lesser Gener
 - Source tag: https://codeberg.org/cefrium/cef-android/src/tag/v0.24.0
 - Release verification: https://cefrium.com/verify/
 
+## H.264/AAC patent and distribution review
+
+The selected `cefrium-sdk` standard variant includes H.264 and AAC in its native codec engine. Cefrium explicitly distinguishes this from `cefrium-sdk-libre`, which contains royalty-free codecs only, and states that patent responsibility for codecs it distributes rests with the distributor. Cefrium's LGPL permission to redistribute the SDK therefore does not itself grant H.264/AAC patent rights. See https://www.cefrium.com/policy/ and https://cefrium.com/components/.
+
+Public patent-pool materials establish a material licensing risk that must be resolved before public distribution:
+
+- Via Licensing Alliance's AVC/H.264 program expressly covers AVC decoders and software/media-player products, including mobile devices. Its published page also separates codec manufacture/sales from streaming-service licensing and says the executed license agreement is the definitive statement of terms: https://www.via-la.com/licensing-programs/avc-h-264/.
+- Via's AAC program states that a patent license is needed by manufacturers or developers of end-user encoder/decoder products, and that the license covers end-user products sold directly or through distribution. It separately says there are no patent fees for distribution of AAC bitstreams. Those are different activities; the latter does not establish that distributing an AAC decoder is royalty-free: https://www.via-la.com/licensing-programs/aac/.
+- The Android Compatibility Definition Document warns that Android codec implementations are not represented as free of third-party patents and may require patent licenses. Android platform support therefore must not be treated as proof that Arcane's separately distributed SDK/app is covered: https://source.android.com/docs/compatibility/15/android-15-cdd.
+
+**Project disposition:** patent clearance is unresolved. Do not state that Arcane is licensed, exempt, or royalty-free merely because Cefrium ships the codecs, because Android devices support them, or because the app is free. Before distribution, obtain written confirmation of the applicable rights for Arcane's intended distribution territories, distribution model, decoder use, and the exact Cefrium SDK variant. Confirm whether Cefrium has a sublicense or whether Arcane/the relevant distributor must obtain its own license. The public pool pages are informative, not a legal determination of Arcane's obligations.
+
+**Implementation choice remains open:** retain `cefrium-sdk` only if the applicable H.264/AAC patent rights are confirmed for the intended release. Otherwise evaluate switching the paired SDK dependency to `cefrium-sdk-libre` and verify the resulting media compatibility impact. Do not change the dependency variant without an explicit project decision. The libre variant reduces exposure to these two codec families but should not be described as a blanket patent-clearance guarantee.
+
 ## Inventory status
 
 The sections above identify current direct dependencies and known upstream components. They do not constitute a complete resolved dependency inventory. The following evidence is still required:
