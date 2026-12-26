@@ -224,8 +224,13 @@ internal class NativeHttpSegmentedDownloadWorker(
                 temporary.delete()
                 throw CancellationException("Download cancelled").also { it.initCause(error) }
             }
-            checkpointStore.remove(control.profileId, control.operationId, isPrivate)
-            temporary.delete()
+            val retainedCheckpoint = temporary.isFile &&
+                temporary.length() == probe.totalBytes &&
+                checkpointStore.load(control.profileId, control.operationId, isPrivate) != null
+            if (!retainedCheckpoint) {
+                checkpointStore.remove(control.profileId, control.operationId, isPrivate)
+                temporary.delete()
+            }
             throw error
         }
     }
