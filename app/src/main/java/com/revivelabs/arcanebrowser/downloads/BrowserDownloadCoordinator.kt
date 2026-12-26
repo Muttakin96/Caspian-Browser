@@ -300,7 +300,7 @@ class BrowserDownloadCoordinator internal constructor(
         val uri = Uri.parse(request.url)
         return request.method.equals("GET", true) &&
             (uri.scheme.equals("http", true) || uri.scheme.equals("https", true)) &&
-            !uri.host.isNullOrBlank()
+            !uri.host.isNullOrBlank() && uri.userInfo == null
     }
 
     private fun startNative(transfer: NativeTransfer): Boolean {
@@ -515,7 +515,7 @@ class BrowserDownloadCoordinator internal constructor(
             val name = nativeNames[record.id]
                 ?: fileStore.rememberedFileName(record.filePath)
                 ?: record.filePath.substringAfterLast('/')
-            historyStore.save(record, name)
+            runCatching { historyStore.save(record, name) }
         }
     }
 
