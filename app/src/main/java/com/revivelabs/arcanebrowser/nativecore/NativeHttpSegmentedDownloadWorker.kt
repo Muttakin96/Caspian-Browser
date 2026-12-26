@@ -7,7 +7,9 @@ import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
 import java.util.concurrent.Callable
 import java.util.concurrent.CancellationException
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutionException
+import java.util.concurrent.FutureTask
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
@@ -63,9 +65,10 @@ internal class NativeHttpSegmentedDownloadWorker(
                     checkActive(control, attemptCancelled)
                     val endExclusive = minOf(first + maxConcurrency, segmentCountInt)
                     val batchIds = operationIds.subList(first, endExclusive)
+                    val completed = CountDownLatch(batchIds.size)
                     val futures = batchIds.mapIndexed { offset, operationId ->
                         val index = first + offset
-                        segmentExecutor.submit(Callable {
+                        object : FutureTask<Unit>(Callable {
                             downloadSegment(
                                 control = control,
                                 operationId = operationId,
@@ -79,14 +82,21 @@ internal class NativeHttpSegmentedDownloadWorker(
                                 attemptCancelled = attemptCancelled,
                                 onProgress = onProgress
                             )
-                        })
+                            Unit
+                        }) {
+                            override fun done() {
+                                completed.countDown()
+                            }
+                        }
                     }
                     try {
+                        futures.forEach(segmentExecutor::execute)
                         futures.forEach { it.get() }
                     } catch (error: Throwable) {
                         attemptCancelled.set(true)
                         control.cancelOperations(batchIds)
                         futures.forEach { it.cancel(true) }
+                        awaitCompletion(completed)
                         val cause = if (error is ExecutionException) error.cause ?: error else error
                         if (cause is RangeNotSafeException) return null
                         if (cause is InterruptedException) {
@@ -262,6 +272,19 @@ internal class NativeHttpSegmentedDownloadWorker(
         val total = match.groupValues[3].toLongOrNull() ?: return null
         if (start < 0L || end < start || total <= end) return null
         return ContentRange(start, end, total)
+    }
+
+    private fun awaitCompletion(latch: CountDownLatch) {
+        var interrupted = false
+        while (true) {
+            try {
+                latch.await()
+                break
+            } catch (_: InterruptedException) {
+                interrupted = true
+            }
+        }
+        if (interrupted) Thread.currentThread().interrupt()
     }
 
     private fun checkActive(control: NativeHttpDownloadControl, attemptCancelled: AtomicBoolean) {
