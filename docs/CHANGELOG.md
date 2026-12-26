@@ -10,7 +10,7 @@
 
 - Fixed the dependency-inventory workflow's Kotlin DSL issue and completed workflow run [52021646407](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52021646407).
 - Generated release/debug runtime dependency reports, `app/gradle.lockfile`, and SHA-256 `gradle/verification-metadata.xml`.
-- Recorded the 152 selected runtime coordinates, 273 lock entries, 415 verification components, and 718 artifact hashes in `docs/reports/gradle-dependency-inventory.md`.
+- Recorded the 150 selected external runtime coordinates (excluding constraint-only rows), 273 lock entries, 415 verification components, and 718 artifact hashes in `docs/reports/gradle-dependency-inventory.md`.
 - Flagged Cefrium GMS transitive dependencies, the MediaRouter beta selection, signature-verification policy, and transitive license reconciliation for bounded follow-up.
 - Dependency resolution only. No Android/Rust build, APK packaging, or tests were run.
 
