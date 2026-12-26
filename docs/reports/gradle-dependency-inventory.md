@@ -49,3 +49,16 @@ The MediaRouter beta selection is associated with the GMS/Cast dependency branch
 ## Cast/MediaRouter source-use check
 
 A bounded source scan of all 43 Kotlin files under `app/src/main/java` found no imports or references to AndroidX MediaRouter, Google Cast APIs, or Google Play Services APIs. The app nevertheless declares `androidx.mediarouter:mediarouter:1.7.0` directly, while the resolved graph also brings it transitively through Cefrium's Cast/GMS branch and selects `1.8.0-beta01`. No dependency was removed: Cefrium may expose browser-level Cast integration without Arcane directly invoking those APIs, and the full-GMS versus no-Google decision remains open. This source scan does not prove that browser engine features are unused.
+
+
+## Runtime POM license-metadata extraction — 2026-12-27
+
+The metadata-only extraction completed in workflow run [52024632645](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52024632645). It processed all 150 selected release/debug runtime coordinates:
+
+- 145 coordinates contain a POM license declaration.
+- 5 coordinates have no license declaration in the retrieved POM: `com.google.auto.service:auto-service-annotations:1.1.1`, `com.google.guava:failureaccess:1.0.3`, `com.google.guava:guava:33.7.2-jre`, `com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava`, and `com.google.protobuf:protobuf-javalite:4.37.0-RC1`.
+- The full per-coordinate declaration and retrieval evidence is in `docs/reports/gradle-runtime-license-inventory.md`.
+
+Do not infer that the five undeclared components are unlicensed. Their exact artifact/source license texts still need package-specific verification. The report also contains Google ML Kit Terms of Service and Android SDK License entries; these are not interchangeable with an open-source license grant and need separate terms review before relying on the corresponding functionality. POM metadata is only a discovery aid, not a legal determination.
+
+The inventory is now sufficient to scope the remaining Android dependency review, but it does not close it. Reconcile exact artifact notices and source license files, Cefrium's signed NOTICE/SBOM limitations, and the actual native libraries shipped by the selected ABI artifacts. No dependency was removed or changed.
