@@ -128,9 +128,23 @@ internal class NativeHttpDownloadManager(
 
     /** Closes admission first; a failed drain leaves the private context closed. */
     fun setPrivateContextActive(active: Boolean): Boolean {
-        synchronized(admissionLock) { privateContextActive = active }
-        if (active) return true
+        if (active) {
+            val canActivate = synchronized(admissionLock) {
+                if (!privateContextActive && controls.values.any {
+                        it.control.profileId.startsWith(PRIVATE_PROFILE_PREFIX)
+                    }
+                ) {
+                    false
+                } else {
+                    privateContextActive = true
+                    true
+                }
+            }
+            if (canActivate) checkpointStore.clearPrivateContext()
+            return canActivate
+        }
 
+        synchronized(admissionLock) { privateContextActive = false }
         val drained = cancelAndAwait(privateOnly = true)
         if (drained) checkpointStore.clearPrivateContext()
         return drained
