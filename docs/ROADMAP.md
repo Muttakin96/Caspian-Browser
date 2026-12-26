@@ -277,8 +277,10 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Approve validator-safe resume rules: retain partial bytes only with byte-range support and a strong ETag or Last-Modified validator; resume with Range/If-Range and verify status, exact range, total length, final URL, encoding and validator.
 - [x] Require discard-and-restart from zero whenever the server cannot prove the partial data still belongs to the same resource version.
 - [x] Separate pause from cancellation; explicit cancel and private-context teardown discard partial data. Normal checkpoints must be atomic/profile-scoped and credential-free; private checkpoints are memory-only and discarded with private context.
-- [x] Add the initial checkpoint metadata/store foundation: AtomicFile persistence for normal profiles, memory-only private checkpoints, profile/operation scoping, staging identity, identity encoding, validator and completed-range metadata; no authentication material is stored.
-- [ ] Connect checkpoint persistence to worker pause boundaries; implement safe resume for both single-stream and segmented modes, cancellation/drain and coordinator/UI state integration before switching away from Cefrium.
+- [x] Add the checkpoint metadata/store foundation: AtomicFile persistence for normal profiles, memory-only private checkpoints, profile/operation scoping, staging identity, identity encoding, validator and completed-range metadata; no authentication material is stored.
+- [x] Implement validator-verified single-stream pause/resume. A checkpoint is retained only with known length, byte-range support, identity encoding and a strong ETag or Last-Modified validator; resume verifies 206, exact Content-Range, total, final URL, encoding and validator.
+- [x] Make segmented transfers stop on pause without treating it as user cancellation; incomplete segmented temporary data is discarded and a later resume starts from zero.
+- [ ] Persist fully completed segmented ranges and resume only missing segments; integrate native transfer records/actions with BrowserDownloadCoordinator and UI, cancellation/drain and profile deletion before switching away from Cefrium.
 - [ ] Verify restart, pause/resume, cancellation races and profile deletion during Stage 8.
 
 ## Stage 7 — Advanced capabilities
