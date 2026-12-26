@@ -6,7 +6,7 @@ import com.revivelabs.arcanebrowser.settings.DownloadAcceleration
 import java.io.File
 import java.util.concurrent.ExecutorService
 
-internal data class NativeDownloadResult(
+internal data class NativeHttpDownloadRunResult(
     val bytesWritten: Long,
     val totalBytes: Long,
     val mimeType: String?,
@@ -31,7 +31,7 @@ internal class NativeHttpDownloadRunner(
         cookieProvider: BrowserCookieHeaderProvider,
         destination: File,
         onProgress: (receivedBytes: Long, totalBytes: Long) -> Unit = { _, _ -> }
-    ): NativeDownloadResult {
+    ): NativeHttpDownloadRunResult {
         if (acceleration() == DownloadAcceleration.OFF) {
             return singleStream.download(control, url, cookieProvider, destination, onProgress)
                 .toNativeResult()
@@ -47,7 +47,7 @@ internal class NativeHttpDownloadRunner(
             onProgress = onProgress
         )
         if (ranged != null) {
-            return NativeDownloadResult(
+            return NativeHttpDownloadRunResult(
                 ranged.bytesWritten,
                 ranged.totalBytes,
                 ranged.mimeType,
@@ -59,5 +59,5 @@ internal class NativeHttpDownloadRunner(
     }
 
     private fun NativeHttpDownloadResult.toNativeResult() =
-        NativeDownloadResult(bytesWritten, totalBytes, mimeType, finalUrl)
+        NativeHttpDownloadRunResult(bytesWritten, totalBytes, mimeType, finalUrl)
 }
