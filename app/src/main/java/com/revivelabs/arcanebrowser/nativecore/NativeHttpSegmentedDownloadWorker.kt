@@ -5,7 +5,6 @@ import java.io.File
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
-import java.util.UUID
 import java.util.concurrent.Callable
 import java.util.concurrent.CancellationException
 import java.util.concurrent.CountDownLatch
@@ -76,7 +75,6 @@ internal class NativeHttpSegmentedDownloadWorker(
             }
             val initialCheckpoint = createCheckpoint(
                 control, url, temporary, probe, segmentSizeBytes, emptyList(), isPrivate,
-                UUID.randomUUID().toString()
             )
             checkpoint = initialCheckpoint
             checkpointStore.save(initialCheckpoint)
@@ -181,7 +179,6 @@ internal class NativeHttpSegmentedDownloadWorker(
                     completedRanges.sortBy(NativeHttpCompletedRange::start)
                     val updatedCheckpoint = createCheckpoint(
                         control, url, temporary, probe, segmentSizeBytes, completedRanges, isPrivate,
-                        stagingFileId
                     )
                     checkpointStore.save(updatedCheckpoint)
                     first = endExclusive
@@ -276,7 +273,6 @@ internal class NativeHttpSegmentedDownloadWorker(
         segmentSizeBytes: Long,
         completedRanges: List<NativeHttpCompletedRange>,
         isPrivate: Boolean,
-        stagingFileId: String
     ) = NativeHttpCheckpoint(
         profileId = control.profileId,
         operationId = control.operationId,
@@ -284,7 +280,6 @@ internal class NativeHttpSegmentedDownloadWorker(
         sourceUrl = sourceUrl,
         finalUrl = probe.finalUrl,
         stagingPath = temporary.absolutePath,
-        stagingFileId = stagingFileId,
         totalBytes = probe.totalBytes,
         contentEncoding = "identity",
         validatorHeader = probe.validator.headerName,
