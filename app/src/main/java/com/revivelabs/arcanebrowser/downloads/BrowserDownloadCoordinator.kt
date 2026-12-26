@@ -371,7 +371,7 @@ class BrowserDownloadCoordinator internal constructor(
                 } else {
                     putNativeRecord(
                         transfer, "INTERRUPTED", transfer.receivedBytes, transfer.totalBytes,
-                        false, false
+                        false, true
                     )
                 }
             }
