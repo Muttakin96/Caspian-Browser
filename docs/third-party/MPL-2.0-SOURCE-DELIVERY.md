@@ -2,17 +2,18 @@
 
 ## Scope
 
-The inspected libtorrent4j 2.1.0-39 Android recipe statically links libdatachannel at commit `a4d3211da33bc1114ae50d2dd12f4186b67aaba4`; that source tree contains libjuice at commit `5948a4162d37bc213d6051b67ee2876ccc5a99a6`. Both are identified as MPL-2.0 components in [the third-party notices](../../THIRD_PARTY_NOTICES.md).
+The inspected libtorrent4j 2.1.0-39 Android recipe is pinned to libtorrent4j commit `da7d2403f06a0939bc2c51a88e67a6c4a85512ef`, libtorrent commit `24a3adf35d3e689bde700371337aad61b160bafa`, libdatachannel commit `a4d3211da33bc1114ae50d2dd12f4186b67aaba4`, and nested libjuice commit `5948a4162d37bc213d6051b67ee2876ccc5a99a6`. The native Android build is controlled by the libtorrent4j repository's `swig/android-build` Dockerfile/scripts, `swig/config` Jamfiles and `swig/Jamfile`. The previous candidate archived only the libdatachannel tree; that omitted the parent build scripts and is superseded by the expanded package workflow. MPL-covered components and related findings are identified in [the third-party notices](../../THIRD_PARTY_NOTICES.md).
 
 ## Reproducible package candidate
 
 Run **Actions → Publish MPL corresponding-source candidate → Run workflow** on main. The workflow:
 
-1. Checks out libdatachannel at the recorded commit.
-2. Initializes its recursive submodules and verifies the exact libjuice commit.
-3. Records the Arcane workflow's source commit, component commits and recursive submodule status.
-4. Produces a compressed source archive and SHA-256 file, reopens the archive to list its contents, verifies the checksum, and checks for the pinned libjuice source and source manifest.
-5. Creates a GitHub **pre-release** tagged to the exact Arcane Browser workflow commit and attaches the source archive and SHA-256 file as release assets. Re-running the workflow for the same commit replaces those assets; a different commit receives a distinct candidate tag.
+1. Checks out libtorrent4j at the exact 2.1.0-39 source commit and initializes all recursive submodules.
+2. Verifies the exact libtorrent, libdatachannel and libjuice commits.
+3. Retains the complete pinned upstream build repository, Android Docker/build scripts, Boost.Build configuration and recursive source dependencies.
+4. Records all key commits and recursive submodule status in the source manifest.
+5. Produces a compressed source archive and SHA-256 file, reopens the archive, verifies the checksum and checks for the Android build scripts/configuration and nested libjuice source.
+6. Creates a GitHub **pre-release** tagged to the exact Arcane Browser workflow commit and attaches the expanded source archive and checksum. Re-running the workflow for the same commit replaces those assets; a different commit receives a distinct candidate tag.
 
 The GitHub pre-release avoids the repository's Actions artifact-storage quota and provides durable, directly downloadable assets. It is explicitly labelled a candidate, not a release-compliance assertion or final corresponding-source delivery.
 
@@ -31,10 +32,10 @@ Before shipping an APK that contains these components:
 - [x] Exact upstream component revisions recorded.
 - [x] Manual workflow added to package the pinned source trees and verify the nested libjuice revision.
 - [x] Initial package generation and checksum/path verification succeeded (run [51994864291](https://github.com/Muttakin96/Arcane-Browser/actions/runs/51994864291)); its Actions artifact upload failed because the repository storage quota was exhausted.
-- [x] Replaced temporary Actions artifact retention with a GitHub pre-release containing the archive and checksum as durable release assets.
-- [x] Run the updated workflow successfully (run [51997904341](https://github.com/Muttakin96/Arcane-Browser/actions/runs/51997904341)); GitHub confirms the pre-release and both uploaded assets exist. The source archive asset digest reported by GitHub is `sha256:9858c4d35a67da30ff93f56ad5f71e9d02492bbe37fdd1cee8bb02bac7732465`. The archive bytes and embedded SHA256SUMS file have not yet been independently downloaded and verified.
+- [x] Published the initial libdatachannel-only candidate at [release `mpl-source-candidate-51ed8bde37b7](https://github.com/Muttakin96/Arcane-Browser/releases/tag/mpl-source-candidate-51ed8bde37b7) (run [51997904341](https://github.com/Muttakin96/Arcane-Browser/actions/runs/51997904341)); GitHub reported archive digest `sha256:9858c4d35a67da30ff93f56ad5f71e9d02492bbe37fdd1cee8bb02bac7732465`. This candidate is now known to omit the parent libtorrent4j Android build scripts/configuration and is superseded; do not use it as final corresponding source.
+- [x] Expanded the workflow to package the pinned libtorrent4j build repository and all recursive submodules, including the Android build scripts/configuration. The expanded workflow is committed but awaits one manual run; GitHub connector cannot dispatch it.
 - [ ] Reconcile package contents against the exact native build inputs and any local modifications.
 - [ ] Publish the verified corresponding-source package alongside the exact APK release and add the recipient-facing link to notices.
 - [ ] Verify the source package accompanies the actual APK release.
 
-The candidate is published at https://github.com/Muttakin96/Arcane-Browser/releases/tag/mpl-source-candidate-51ed8bde37b7. Its archive and checksum assets are present, and the packaging workflow succeeded. The MPL-2.0 source-delivery obligation remains **open**: independent archive/checksum verification, exact shipped-binary reconciliation (including modifications and build inputs), and final recipient-facing publication with the matching APK remain outstanding. This document is an engineering procedure, not legal advice or a legal-compliance determination.
+The earlier candidate is published at https://github.com/Muttakin96/Arcane-Browser/releases/tag/mpl-source-candidate-51ed8bde37b7, but is superseded because it does not include the parent native build scripts/configuration. The expanded workflow now packages those inputs with pinned source dependencies; its new candidate release still needs a manual workflow run. The MPL-2.0 source-delivery obligation remains **open** pending expanded archive publication, independent archive/checksum verification, exact shipped-binary reconciliation (including local modifications and build inputs), and final recipient-facing publication with the matching APK. This document is an engineering procedure, not legal advice or a legal-compliance determination.
