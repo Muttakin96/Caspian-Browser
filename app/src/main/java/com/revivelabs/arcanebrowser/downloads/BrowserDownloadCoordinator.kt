@@ -20,7 +20,7 @@ import java.util.UUID
 import java.util.concurrent.ExecutorService
 
 /** Process-owned download tracking; it does not retain an Activity. */
-class BrowserDownloadCoordinator(
+class BrowserDownloadCoordinator internal constructor(
     context: Context,
     private val sessions: BrowserSessionManager,
     private val profiles: BrowserProfileStore,
