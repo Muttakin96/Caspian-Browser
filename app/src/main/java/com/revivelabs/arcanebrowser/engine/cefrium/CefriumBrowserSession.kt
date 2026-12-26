@@ -3,6 +3,8 @@ package com.revivelabs.arcanebrowser.engine.cefrium
 import android.app.Activity
 import android.view.View
 import android.view.ViewGroup
+import android.os.Handler
+import android.os.Looper
 import com.cefrium.CefriumBrowser
 import com.cefrium.CefriumChromeClient
 import com.cefrium.CefriumDownloadClient
@@ -33,6 +35,7 @@ internal class CefriumBrowserSession(
     private var hostActivity = WeakReference(activity)
     private var surface = browser.surfaceContainer
     private var closed = false
+    private val mainHandler = Handler(Looper.getMainLooper())
     private var nextPermissionRequestId = 0L
     private val pendingPermissionRequests = IdentityHashMap<CefriumPermissionRequest, String>()
 
@@ -149,8 +152,10 @@ internal class CefriumBrowserSession(
                             ) {
                                 callback(null)
                             } else {
-                                profile.cookieManager.getCookie(url) { cookieHeader ->
-                                    callback(cookieHeader?.takeIf(String::isNotBlank))
+                                mainHandler.post {
+                                    profile.cookieManager.getCookie(url) { cookieHeader ->
+                                        callback(cookieHeader?.takeIf(String::isNotBlank))
+                                    }
                                 }
                             }
                         },
