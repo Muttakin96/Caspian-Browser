@@ -1,3 +1,16 @@
+## 2026-12-27 — Independently verify the published MPL source candidate
+
+- Added a separate GitHub Actions verification workflow that downloads the expanded pre-release assets, checks the packaged SHA256SUMS file, and compares the downloaded archive bytes with GitHub's server-reported asset digest.
+- The first run exposed only a checksum path-prefix mismatch; the verifier was corrected to preserve the archive's packaged `dist/` path.
+- Verification passed in run [52004420007](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52004420007). The downloaded archive passed SHA-256 verification and matched GitHub's digest `sha256:2d236f7fe7dba9fe4c0455736d3586e9557385b447046900886eafaacb0f1dd9`.
+- This verifies the published release bytes, not the archive's completeness against the exact shipped native binary. Exact source/binary reconciliation and final recipient-facing publication remain open.
+
+## 2026-12-27 — Recheck Cefrium 0.24.0 SBOM status
+
+- Re-read the retained signed SPDX file: it still has one package record, zero file records, and an undefined Chromium reference; the third-party component records remain omitted.
+- Cefrium's current website now publishes a separate 310-component engine inventory and describes the per-release SBOM as covering third-party components. This is useful supplementary evidence, but no corrected signed 0.24.0 SPDX artifact was obtained or verified. The original signed SBOM remains unchanged and the corrected-upstream-SPDX gate remains open.
+- Updated the SPDX review report and Stage 0 roadmap with this distinction. No SBOM was synthesized or edited.
+
 ## 2026-12-27 — Refresh Cefrium codec patent responsibility evidence
 
 - Rechecked Cefrium's current codec policy: the standard SDK includes H.264/AAC, the `-libre` variant contains royalty-free codecs only, and Cefrium states the redistributor carries its own patent responsibility for added codecs.
