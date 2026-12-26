@@ -35,7 +35,7 @@ jobs:
             echo
             echo "- Arcane Browser repository commit: $(git rev-parse HEAD)"
             echo "- libdatachannel: $(git -C "$root/libdatachannel" rev-parse HEAD)"
-            echo "- libjuice: $(git -C "$root/libdatachannel/libjuice" rev-parse HEAD)"
+            echo "- libjuice: $(git -C "$root/libdatachannel/deps/libjuice" rev-parse HEAD)"
             echo "- libdatachannel recursive submodule status:"
             git -C "$root/libdatachannel" submodule status --recursive
             echo
