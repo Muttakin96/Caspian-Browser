@@ -318,7 +318,7 @@ Arcane Browser is currently intended for the user's personal use, not public or 
 - [x] Preserve per-profile appearance, accent and toolbar customization across normal and split tabs.
 - [x] Defer unapproved advanced controls; no speculative controls or engine-specific coupling added.
 - [x] Keep motion centralized in lightweight native-View transitions, honor disabled system animations, avoid Chromium-surface animation, and show each motion dialog once.
-- [ ] Complete broader premium motion polish after UI review; do not add continuous effects or speculative animation.
+- [ ] Review broader premium motion polish during the Stage 8 device/UI pass; implement only concrete, observed usability improvements. Do not add continuous effects or speculative animation.
 - [ ] Verify split-window navigation, Activity/process lifecycle, renderer failure, profile isolation, and memory use in Stage 8.
 - [ ] Tor routing remains deferred and excluded from this implementation pass; no Tor implementation tasks are authorized by this roadmap.
 
@@ -326,7 +326,7 @@ Arcane Browser is currently intended for the user's personal use, not public or 
 
 ## Stage 8 — Optimization, consolidated verification, and release
 
-**Status: Not started; intentionally blocked until Stages 0–7 implementation and audits are complete**
+**Status: In progress — Stages 1–7 bounded source audits are complete. The first Stage 8 task is resolving and locking the Gradle runtime dependency graph and generating dependency-verification metadata. The dependency-inventory workflow is queued; no Android build, Rust compilation or runtime test has yet been run.**
 
 ### Build and integration verification
 - [ ] Build verification for Android and Rust toolchains/ABIs, including all configured Android ABIs.
