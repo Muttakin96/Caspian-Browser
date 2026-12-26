@@ -1,0 +1,153 @@
+name: Verify third-party release artifacts
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/verify-third-party-release-artifacts.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: verify-third-party-release-artifacts-main
+  cancel-in-progress: false
+
+jobs:
+  verify-and-inventory:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install inspection tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gnupg curl unzip binutils file
+
+      - name: Verify Cefrium 0.24.0 release and retain official notices
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="0.24.0"
+          base="https://codeberg.org/cefrium/cef-android/releases/download/v${version}"
+          work="$RUNNER_TEMP/cefrium-${version}"
+          destination="docs/third-party/cefrium/${version}"
+          mkdir -p "$work" "$destination"
+
+          for name in \
+            "cefrium-sdk-${version}-NOTICE.txt" \
+            "cefrium-sdk-${version}.spdx.json" \
+            "SHA256SUMS-${version}" \
+            "SHA256SUMS-${version}.asc"; do
+            curl --fail --location --retry 3 --retry-all-errors \
+              "$base/$name" --output "$work/$name"
+          done
+
+          expected="2A840ED00DE669F4219B8B3302A79E3B82151695"
+          gpg --batch --keyserver hkps://keys.openpgp.org --recv-keys 02A79E3B82151695
+          actual="$(gpg --batch --with-colons --fingerprint 02A79E3B82151695 | awk -F: '$1 == "fpr" { print toupper($10); exit }')"
+          test "$actual" = "$expected"
+          gpg --batch --verify "$work/SHA256SUMS-${version}.asc" "$work/SHA256SUMS-${version}"
+
+          sdk_name="cefrium-sdk-${version}.aar"
+          grep -F "$sdk_name" "$work/SHA256SUMS-${version}" >/dev/null
+          curl --fail --location --retry 3 --retry-all-errors \
+            "https://maven.cefrium.com/com/cefrium/cefrium-sdk/${version}/${sdk_name}" \
+            --output "$work/$sdk_name"
+          cp "$work/$sdk_name" "$work/$sdk_name"
+          (cd "$work" && sha256sum --check --ignore-missing "SHA256SUMS-${version}" | tee checksum-verification.txt)
+          grep -F "$sdk_name: OK" "$work/checksum-verification.txt" >/dev/null
+
+          cp "$work/cefrium-sdk-${version}-NOTICE.txt" "$destination/"
+          cp "$work/cefrium-sdk-${version}.spdx.json" "$destination/"
+          cp "$work/SHA256SUMS-${version}" "$destination/"
+          cp "$work/SHA256SUMS-${version}.asc" "$destination/"
+          cat > "$destination/VERIFICATION.md" <<EOF
+          # Cefrium ${version} release verification
+
+          - Source: official Codeberg release asset endpoint and official Maven repository.
+          - Signing key primary fingerprint: `2A84 0ED0 0DE6 69F4 219B 8B33 02A7 9E3B 8215 1695`.
+          - Detached signature: verified by GnuPG in the workflow.
+          - SDK AAR: `$sdk_name`; checksum checked against the signed manifest.
+          - The retained NOTICE, SPDX SBOM, signed checksum manifest and detached signature are the exact downloaded upstream files.
+          - Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+          EOF
+
+      - name: Inspect published libtorrent4j Android ABI binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="2.1.0-39"
+          group_path="org/libtorrent4j"
+          base="https://repo.maven.apache.org/maven2/$group_path"
+          work="$RUNNER_TEMP/libtorrent4j-${version}"
+          mkdir -p "$work"
+          report="docs/reports/libtorrent4j-${version}-abi-inspection.md"
+          mkdir -p docs/reports
+
+          cat > "$report" <<EOF
+          # libtorrent4j ${version} published Android ABI inspection
+
+          Generated: $(date -u +'%Y-%m-%dT%H:%M:%SZ')
+          Source: Maven Central exact version artifacts.
+          Workflow run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID
+
+          This report inspects the published JARs and ELF shared objects. Dynamic dependencies, build IDs, exported symbols and embedded strings are evidence, not a complete reconstruction of statically linked object files. A stripped binary may not retain enough information to prove every source file's inclusion.
+          EOF
+
+          inspect_abi() {
+            local artifact="$1"
+            local abi="$2"
+            local jar="$work/$artifact-$version.jar"
+            local extract="$work/$abi"
+            local so
+
+            curl --fail --location --retry 3 --retry-all-errors \
+              "$base/$artifact/$version/$artifact-$version.jar" --output "$jar"
+            unzip -q "$jar" -d "$extract"
+            so="$(find "$extract" -type f -name '*.so' | sort | head -n 1)"
+            test -n "$so"
+            file "$so" > "$work/$abi-file.txt"
+            sha256sum "$jar" "$so" > "$work/$abi-hashes.txt"
+
+            {
+              printf '\n## %s (%s)\n\n' "$abi" "$artifact"
+              printf 'JAR SHA-256 and ELF SHA-256:\n\n```text\n'
+              cat "$work/$abi-hashes.txt"
+              printf '\nELF file:\n'
+              cat "$work/$abi-file.txt"
+              printf '\nDynamic section:\n'
+              readelf -d "$so" 2>&1 || true
+              printf '\nELF build ID / notes:\n'
+              readelf -n "$so" 2>&1 | head -n 80 || true
+              printf '\nSelected dynamic symbols:\n'
+              nm -D --defined-only "$so" 2>&1 | grep -Ei 'torrent|webtorrent|channel|juice|sctp|ssl|crypto|boost|ed25519|inflate|sha' | head -n 160 || true
+              printf '\nSelected embedded strings:\n'
+              strings -a "$so" | grep -Ei 'OpenSSL|libtorrent|WebTorrent|libdatachannel|usrsctp|libjuice|Boost|3\.5\.5|1\.90\.0' | sort -u | head -n 160 || true
+              printf '```\n'
+            } >> "$report"
+          }
+
+          inspect_abi "libtorrent4j-android-arm" "armeabi-v7a"
+          inspect_abi "libtorrent4j-android-arm64" "arm64-v8a"
+          inspect_abi "libtorrent4j-android-x86_64" "x86_64"
+
+      - name: Update repository with verified evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/third-party/cefrium/0.24.0 docs/reports/libtorrent4j-2.1.0-39-abi-inspection.md
+          if git diff --cached --quiet; then
+            echo "No generated evidence changed."
+            exit 0
+          fi
+          git commit -m "Record verified third-party release artifacts"
+          git push origin HEAD:main
