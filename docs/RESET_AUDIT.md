@@ -675,7 +675,7 @@ These are source-level findings, not runtime or security certification. No build
 | Android project configuration | One `:app` module; AGP 9.4.0 in the version catalog; Android compile/target SDK 37 and min SDK 29; Java/Kotlin bytecode target 17. ADR 0004 selects JDK 25 and Gradle 9.7.1. Official compatibility docs confirm AGP 9.4 requires Gradle 9.6.0+, Gradle 9.7.1 supports JDK 25, AGP 9.4 has a JDK 17 minimum, and Cefrium's adoption guidance specifies JDK 25. AGP 9.4 supplies built-in Kotlin/KGP 2.2.10. | Version compatibility documentation cross-checked; wrapper configuration is committed, but invocation and project build remain unverified until Stage 8. |
 | Gradle wrapper | Official Gradle 9.7.1 POSIX/Windows scripts and wrapper JAR from the `gradle/gradle` `v9.7.1` source tag are committed. `gradle-wrapper.properties` pins `gradle-9.7.1-bin.zip` and its published SHA-256 checksum. | Wrapper configuration committed; no invocation/build was run. Runtime wrapper and project build verification remain Stage 8. |
 | Rust toolchain | Root `rust-toolchain.toml` pins Rust 1.85.1, minimal profile, rustfmt, and the three Android targets. | Source pin present; native compilation remains unverified. |
-| cargo-ndk | README documents cargo-ndk 3.5.4 installation. The Gradle task invokes `cargo ndk` from PATH; the executable/version is not enforced by the task itself. | Documented but not fully reproducible. |
+| cargo-ndk | README pins installation to 3.5.4. A Gradle `verifyCargoNdk` Exec task captures `cargo ndk --version`, rejects output that does not identify both `cargo-ndk` and `3.5.4`, and is a dependency of `buildRustAndroid`. | Source-level version enforcement is committed; execution remains unverified until Stage 8. |
 | Cargo workspace | Root workspace contains `arcane-core`, `arcane-net`, and `arcane-jni`; crate direct dependencies are exact-version pinned. | Source inspected. |
 | Cargo resolution | Root `Cargo.lock` is committed (lockfile v4, 160 package entries). The pinned Rust 1.85.1 GitHub Actions workflow completed successfully. | Dependency resolution and lockfile commit confirmed; no Rust compilation or tests were run. |
 | Gradle resolution | Direct versions are in `gradle/libs.versions.toml`; no Gradle dependency lockfiles or dependency-verification metadata were found in the inspected project configuration. Transitive Android/plugin graph and artifact checksums are not established. | Open. |
@@ -689,7 +689,7 @@ These are source-level findings, not runtime or security certification. No build
 1. Retrieve the exact Cefrium 0.24.0 release NOTICE, SPDX SBOM, checksum manifest, and detached signature from the official release source. Verify the signature against Cefrium's published signing fingerprint and verify artifact checksums before recording the result. If the upstream artifacts remain inaccessible, keep this explicitly blocked; do not synthesize or substitute a notice/SBOM.
 2. The paired Cefrium SDK/plugin maintenance decision is now implemented at 0.24.0. Official release notes list no breaking changes to the existing public APIs used by the audited adapter. The published dependency inventory lists Guava 33.7.2-jre, above the plugin's minimum of 31; the app's direct dependency catalog has no Guava declaration. The actual resolved Gradle graph, plugin enforcement, artifact resolution, adapter compilation and package-size impact remain Stage 8 verification items. No build or test was run.
 3. The Gradle 9.7.1 wrapper is now committed with the official scripts/JAR and a pinned published distribution checksum. Its first invocation and project build remain unverified until Stage 8.
-4. The pinned Rust 1.85.1 `Generate Cargo.lock` workflow completed successfully; root Cargo.lock is committed and declared as an input to `buildRustAndroid`. Separately establish how cargo-ndk 3.5.4 is installed/enforced in CI.
+4. The pinned Rust 1.85.1 `Generate Cargo.lock` workflow completed successfully; root Cargo.lock is committed and declared as an input to `buildRustAndroid`. Gradle now enforces cargo-ndk 3.5.4 before the native build; actual command execution remains Stage 8.
 5. Resolve the Gradle dependency graph, inventory transitive/native licenses and notices, and record the verification evidence. Keep codec patent/distribution review distinct from open-source license attribution.
 6. After Stages 0–7 implementation is complete, perform the consolidated Stage 8 build, ABI, runtime, security, compatibility, and performance verification. Do not run builds or tests before then.
 
@@ -718,3 +718,11 @@ These are source-level findings, not runtime or security certification. No build
 - The exact required files are `cefrium-sdk-0.24.0-NOTICE.txt`, `cefrium-sdk-0.24.0.spdx.json`, `SHA256SUMS-0.24.0`, and `SHA256SUMS-0.24.0.asc`.
 - Direct retrieval of each Codeberg release asset was attempted again, but the retrieval channel returned inaccessible/internal errors. No file contents, signature, or artifact checksum are claimed as verified. Keep this as a distribution blocker; do not synthesize substitutes.
 - Official references: https://cefrium.com/releases/ and https://cefrium.com/verify/.
+
+
+## Stage 0 cargo-ndk version enforcement — 2026-12-26
+
+- Added the Gradle `verifyCargoNdk` task. It captures `cargo ndk --version` and fails unless the output identifies cargo-ndk 3.5.4.
+- `buildRustAndroid` depends on this check, so every Gradle path that builds the native JNI library checks the executable actually resolved from PATH before invoking it.
+- README installation remains pinned with `cargo install cargo-ndk --version 3.5.4 --locked` and now documents the expected version output.
+- This is source-level enforcement only. No Gradle task, wrapper invocation, Android build, Rust compilation, or test was run. Actual enforcement execution remains Stage 8.
