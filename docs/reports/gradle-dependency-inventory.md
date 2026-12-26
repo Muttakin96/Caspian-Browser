@@ -67,3 +67,21 @@ The inventory is now sufficient to scope the remaining Android dependency review
 ## Manual license verification follow-up
 
 All five coordinates whose POMs lacked a license element have now been assigned a supported upstream/artifact license identification: Auto Service annotations, Guava, FailureAccess and ListenableFuture are Apache-2.0; protobuf-javalite is BSD-3-Clause. Exact evidence links and version scope are recorded in `docs/reports/gradle-runtime-license-inventory.md`. This closes the five-item metadata gap, not the complete Android license review. Exact JAR contents and notice payloads still need reconciliation.
+
+
+## MediaRouter and Cast dependencyInsight — 2026-12-27
+
+Workflow run [52025387432](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52025387432) completed successfully and committed:
+
+- `docs/reports/gradle-mediarouter-dependency-insight.txt`
+- `docs/reports/gradle-play-services-cast-dependency-insight.txt`
+
+The exact selected MediaRouter version is `1.8.0-beta01`. Gradle reports the current selection is enforced by dependency locking, originally selected by conflict resolution between `1.8.0-beta01` and Arcane's direct `1.7.0` request. The request paths identify:
+
+- `cefrium-sdk:0.24.0` -> `cefrium-sdk-core:0.24.0` -> MediaRouter `1.7.0`.
+- `cefrium-sdk:0.24.0` -> `cefrium-gms:0.24.0` -> `play-services-cast-framework:22.2.0` -> MediaRouter `1.8.0-beta01`.
+- The same GMS/Cast branch also includes `play-services-cast:22.2.0`, which requests MediaRouter `1.2.2`.
+
+Therefore, the beta is not coming from Arcane's direct version declaration; it enters through Cefrium's GMS Cast Framework branch and wins the version conflict. The dependency lock then pins that selected result. The Cast report confirms both Play Services Cast artifacts originate from `cefrium-gms:0.24.0`.
+
+**Decision unchanged:** do not force MediaRouter 1.7.0 or exclude Cast/GMS dependencies yet. The full-GMS versus no-Google Cefrium choice remains a product decision because the no-Google variant removes Cast and other browser capabilities. If full GMS remains selected, the beta dependency is a known release risk that needs compatibility review before Stage 8 build/runtime acceptance.
