@@ -98,6 +98,116 @@ jobs:
               out.write("- This inventory covers Cargo registry packages only, not Android/Gradle or third-party native binaries such as libtorrent4j.\n")
           PY
 
+      - name: Collect exact locked crate license files (no compilation)
+        run: |
+          cargo fetch --locked
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import shutil
+          import tarfile
+          from pathlib import Path
+
+          metadata_files = [
+              "cargo-metadata-arm64.json",
+              "cargo-metadata-armv7.json",
+              "cargo-metadata-x86_64.json",
+          ]
+          packages = {}
+          for filename in metadata_files:
+              metadata = json.loads(Path(filename).read_text(encoding="utf-8"))
+              for package in metadata["packages"]:
+                  if (package.get("source") or "").startswith("registry+"):
+                      packages[(package["name"], package["version"])] = package
+
+          stage = Path("cargo-license-stage")
+          if stage.exists():
+              shutil.rmtree(stage)
+          stage.mkdir(parents=True)
+          manifest = [
+              "# Exact locked Cargo crate license-file inventory",
+              "",
+              "Generated from the three Android-target-filtered Cargo metadata graphs after cargo fetch --locked.",
+              "No compilation, build or test was run. Files are copied unchanged from the exact locked registry crate source archives.",
+              "",
+              f"- Unique Android-target registry packages: {len(packages)}",
+          ]
+          missing = []
+          copied_count = 0
+
+          def is_license_file(path):
+              name = path.name.lower()
+              return name.startswith(("license", "licence", "copying", "notice", "copyright", "patent", "authors"))
+
+          for (name, version), package in sorted(packages.items()):
+              source_root = Path(package["manifest_path"]).parent
+              if not source_root.exists():
+                  candidates = list(Path.home().glob(f".cargo/registry/src/*/{name}-{version}"))
+                  source_root = candidates[0] if candidates else source_root
+
+              candidates = []
+              if source_root.exists():
+                  candidates.extend(p for p in source_root.rglob("*") if p.is_file() and is_license_file(p))
+                  license_file = package.get("license_file")
+                  if license_file:
+                      exact = source_root / license_file
+                      if exact.is_file():
+                          candidates.append(exact)
+              candidates = sorted(set(candidates))
+
+              package_dir = stage / f"{name}-{version}"
+              package_dir.mkdir(parents=True, exist_ok=True)
+              cargo_toml = source_root / "Cargo.toml"
+              if cargo_toml.is_file():
+                  shutil.copy2(cargo_toml, package_dir / "Cargo.toml")
+
+              files_for_package = []
+              for source in candidates:
+                  relative = source.relative_to(source_root)
+                  destination = package_dir / relative
+                  destination.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(source, destination)
+                  digest = hashlib.sha256(destination.read_bytes()).hexdigest()
+                  files_for_package.append((relative.as_posix(), digest))
+                  copied_count += 1
+
+              license_expr = package.get("license") or package.get("license_file") or "NO LICENSE METADATA"
+              manifest.append("")
+              manifest.append(f"## {name} {version}")
+              manifest.append("")
+              manifest.append(f"- Declared license: {license_expr}")
+              if files_for_package:
+                  for filename, digest in files_for_package:
+                      manifest.append(f"- {filename} — SHA-256: {digest}")
+              else:
+                  manifest.append("- No matching license/notice file found in the published crate archive; manual follow-up required.")
+                  missing.append(f"{name} {version} ({license_expr})")
+
+          manifest += [
+              "",
+              "## Summary",
+              "",
+              f"- License/notice files copied: {copied_count}",
+              f"- Packages without a matching license/notice file: {len(missing)}",
+              "",
+              "The archive preserves exact files found in the locked crate archives. It does not decide which alternative license Arcane elects, prove every crate is linked into the final JNI library, or replace manual review of license obligations.",
+              "",
+          ]
+          if missing:
+              manifest.append("### Manual follow-up")
+              manifest.append("")
+              manifest.extend(f"- {item}" for item in missing)
+              manifest.append("")
+
+          manifest_text = "\n".join(manifest)
+          Path("cargo-license-files-manifest.md").write_text(manifest_text, encoding="utf-8")
+          (stage / "MANIFEST.md").write_text(manifest_text, encoding="utf-8")
+
+          archive = Path("cargo-android-license-files.tar.gz")
+          with tarfile.open(archive, "w:gz") as tar:
+              tar.add(stage, arcname="cargo-android-license-files")
+          PY
+
       - name: Commit generated inventory
         run: |
           mkdir -p docs/reports
@@ -107,7 +217,7 @@ jobs:
           mv /tmp/cargo-dependency-licenses.md docs/reports/cargo-dependency-licenses.md
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/reports/cargo-dependency-licenses.md
+          mkdir -p docs/third-party\n          mv cargo-android-license-files.tar.gz docs/third-party/cargo-android-license-files.tar.gz\n          mv cargo-license-files-manifest.md docs/reports/cargo-license-files-manifest.md\n          git add docs/reports/cargo-dependency-licenses.md docs/reports/cargo-license-files-manifest.md docs/third-party/cargo-android-license-files.tar.gz
           if git diff --cached --quiet; then
             echo "Cargo license inventory is already up to date."
             exit 0
