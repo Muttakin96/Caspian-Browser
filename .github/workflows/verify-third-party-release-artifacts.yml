@@ -146,12 +146,15 @@ jobs:
               cat "$work/$abi-file.txt"
               printf '\nDynamic section:\n'
               readelf -d "$so" 2>&1 || true
-              printf '\nELF build ID / notes:\n'
-              readelf -n "$so" 2>&1 | head -n 80 || true
-              printf '\nSelected dynamic symbols:\n'
-              nm -D --defined-only "$so" 2>&1 | grep -Ei 'torrent|webtorrent|channel|juice|sctp|ssl|crypto|boost|ed25519|inflate|sha' | head -n 160 || true
-              printf '\nSelected embedded strings:\n'
-              strings -a "$so" | grep -Ei 'OpenSSL|libtorrent|WebTorrent|libdatachannel|usrsctp|libjuice|Boost|3\.5\.5|1\.90\.0' | sort -u | head -n 160 || true
+              readelf -n "$so" > "$work/$abi-notes.txt" 2>&1 || true
+              sed -n '1,80p' "$work/$abi-notes.txt"
+              printf '\\nSelected dynamic symbols:\\n'
+              nm -D --defined-only "$so" > "$work/$abi-symbols.txt" 2>&1 || true
+              grep -Ei 'torrent|webtorrent|channel|juice|sctp|ssl|crypto|boost|ed25519|inflate|sha' "$work/$abi-symbols.txt" | sed -n '1,160p' || true
+              printf '\\nSelected embedded strings:\\n'
+              strings -a "$so" > "$work/$abi-strings.txt"
+              grep -Ei 'OpenSSL|libtorrent|WebTorrent|libdatachannel|usrsctp|libjuice|Boost|3\\.5\\.5|1\\.90\\.0' "$work/$abi-strings.txt" | sort -u > "$work/$abi-matched-strings.txt" || true
+              sed -n '1,160p' "$work/$abi-matched-strings.txt"
               printf '```\n'
             } >> "$report"
           }
