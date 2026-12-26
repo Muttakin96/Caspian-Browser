@@ -11,6 +11,7 @@ on:
       - 'settings.gradle.kts'
       - 'gradle/libs.versions.toml'
       - 'gradle/wrapper/gradle-wrapper.properties'
+      - 'scripts/gradle-runtime-license-inventory.py'
   workflow_dispatch:
 
 permissions:
@@ -61,6 +62,14 @@ jobs:
             --write-locks \
             --write-verification-metadata sha256 \
             | tee docs/reports/gradle-debug-runtime-dependencies.txt
+
+      - name: Extract declared licenses for resolved runtime dependencies
+        run: |
+          python3 scripts/gradle-runtime-license-inventory.py \
+            --cache "$HOME/.gradle/caches/modules-2/files-2.1" \
+            --output docs/reports/gradle-runtime-license-inventory.md \
+            docs/reports/gradle-release-runtime-dependencies.txt \
+            docs/reports/gradle-debug-runtime-dependencies.txt
 
       - name: Commit dependency locks, checksums, and reports
         run: |
