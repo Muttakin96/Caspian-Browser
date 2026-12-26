@@ -764,6 +764,6 @@ No build, compile, Gradle dependency resolution or test was run.
 
 ## Stage 0 — Cargo transitive license metadata workflow (2026-12-26)
 
-Added `.github/workflows/cargo-license-inventory.yml`, triggered by relevant main-branch Cargo/workflow changes and manually via `workflow_dispatch`. It runs `cargo metadata --locked --format-version 1` under Rust 1.85.1, groups locked registry packages by declared license expression, lists packages missing both `license` and `license_file` metadata, and uploads the report plus raw metadata as an Actions artifact.
+Added `.github/workflows/cargo-license-inventory.yml`, triggered by relevant main-branch Cargo/workflow changes and manually via `workflow_dispatch`. It runs `cargo metadata --locked --format-version 1` under Rust 1.85.1, groups locked registry packages by declared license expression, lists packages missing both `license` and `license_file` metadata, and commits the generated Markdown report to `docs/reports/cargo-dependency-licenses.md` on `main`.
 
 This workflow intentionally performs no compilation, build, check, test, Gradle or Android task. Its first run is pending at the time of this entry; do not claim a report was generated until the run and artifact are inspected. Declared license metadata is a discovery aid, not legal verification or a replacement for license texts.
