@@ -1,6 +1,10 @@
 name: Publish MPL corresponding-source candidate
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/package-mpl-corresponding-source.yml'
   workflow_dispatch:
 
 permissions:
