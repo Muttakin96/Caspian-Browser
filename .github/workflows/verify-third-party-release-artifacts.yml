@@ -238,10 +238,19 @@ jobs:
               readelf -Ws "$so" > "$work/$abi-symbols.txt" 2>&1 || true
               printf 'Symbol table entries: '
               wc -l < "$work/$abi-symbols.txt"
-              grep -Ei 'libtorrent|webtorrent|libjuice|juice_|usrsctp|sctp_|SSL_|OPENSSL_|CRYPTO_|boost' "$work/$abi-symbols.txt" | sed -n '1,160p' || true
+              for spec in 'libtorrent|torrent' 'juice_' 'usrsctp_' 'sctp_' 'OPENSSL_|CRYPTO_|SSL_|ossl_' 'boost' 'try_signal' 'srtp'; do
+                count="$(grep -Eic "$spec" "$work/$abi-symbols.txt" || true)"
+                printf 'Symbol matches for %s: %s\n' "$spec" "$count"
+              done
+              printf 'Representative selected symbols:\n'
+              grep -Ei 'libtorrent|torrent|juice_|usrsctp_|sctp_|OPENSSL_|CRYPTO_|SSL_|ossl_|boost|try_signal|srtp' "$work/$abi-symbols.txt" | sed -n '1,160p' || true
               printf '\nSelected embedded strings:\n'
               strings -a "$so" > "$work/$abi-strings.txt"
-              grep -Ei 'OpenSSL|libtorrent|WebTorrent|libdatachannel|usrsctp|libjuice|Boost|3\.5\.5|1\.90\.0' "$work/$abi-strings.txt" | sort -u > "$work/$abi-matched-strings.txt" || true
+              for spec in 'boost/' 'openssl-3\\.5\\.5' 'libjuice/src' 'usrsctp/' 'libdatachannel' 'try_signal' 'srtp'; do
+                count="$(grep -Eic "$spec" "$work/$abi-strings.txt" || true)"
+                printf 'Embedded string matches for %s: %s\n' "$spec" "$count"
+              done
+              grep -Ei 'OpenSSL|libtorrent|WebTorrent|libdatachannel|usrsctp|libjuice|Boost|3\\.5\\.5|1\\.90\\.0' "$work/$abi-strings.txt" | sort -u > "$work/$abi-matched-strings.txt" || true
               sed -n '1,160p' "$work/$abi-matched-strings.txt"
               printf '```\n'
             } >> "$report"
