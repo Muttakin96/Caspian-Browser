@@ -300,6 +300,7 @@ class BrowserDownloadCoordinator internal constructor(
             url = transfer.url,
             cookieProvider = transfer.cookieProvider,
             destination = File(transfer.stagingPath),
+            mimeType = transfer.mimeType,
             isPrivate = transfer.isPrivate,
             onProgress = { received, total ->
                 mainHandler.post {
