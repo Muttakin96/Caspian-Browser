@@ -6,7 +6,6 @@ import com.revivelabs.arcanebrowser.settings.BrowserPreferences
 import java.io.File
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.Future
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 
@@ -48,7 +47,6 @@ internal class NativeHttpDownloadManager(
         checkpointStore
     )
     private val controls = ConcurrentHashMap<String, NativeHttpDownloadControl>()
-    private val tasks = ConcurrentHashMap<String, Future<*>>()
 
     fun start(
         profileId: String,
@@ -63,7 +61,7 @@ internal class NativeHttpDownloadManager(
         val control = NativeHttpDownloadControl(profileId, operationId)
         if (controls.putIfAbsent(operationId, control) != null) return false
         return try {
-            val task = transferExecutor.submit {
+            transferExecutor.submit {
                 val result = runCatching {
                     runner.download(
                         control,
@@ -74,11 +72,9 @@ internal class NativeHttpDownloadManager(
                         onProgress
                     )
                 }
-                tasks.remove(operationId)
                 controls.remove(operationId, control)
                 onFinished(result)
             }
-            tasks[operationId] = task
             true
         } catch (_: java.util.concurrent.RejectedExecutionException) {
             controls.remove(operationId, control)
