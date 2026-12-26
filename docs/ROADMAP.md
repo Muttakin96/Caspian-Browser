@@ -285,6 +285,8 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [ ] Persist fully completed segmented ranges and resume only missing segments; integrate native GET transfer records/actions with BrowserDownloadCoordinator and UI, cancellation/drain and profile deletion before switching away from Cefrium.
 - [ ] Verify restart, pause/resume, cancellation races and profile deletion during Stage 8.
 
+**Stage 6 history update (2026-12-26):** Normal-profile native download metadata is now persisted on record/state transitions and terminal changes, restored into the existing Downloads list, and removed with the record or owning profile. Progress callbacks do not cause disk writes. Private records remain memory-only; cookies and authentication material are excluded. Segmented completed-range checkpoints, broader retry policy, SAF partial-document cleanup and Stage 8 verification remain open.
+
 ## Stage 7 — Advanced capabilities
 
 **Status: Existing customization foundation is present; split-window and advanced tab work require audit/integration; Tor deferred**
