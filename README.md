@@ -21,7 +21,7 @@ The Android baseline is JDK 25, Gradle 9.7.1, AGP 9.4.0, compile/target SDK 37, 
 
 ## Reset and native integration status
 
-The original source is being audited for selective reuse. The root Cargo workspace contains a platform-independent `arcane-core` crate, an `arcane-net` HTTP transport crate, and a separate `arcane-jni` Android bridge crate. Kotlin loads the JNI library through one bridge class; the application performs a version/name compatibility handshake on a short-lived background thread.
+Stages 1–7 source implementation and bounded audits are substantially complete; final build/runtime verification is reserved for Stage 8. The root Cargo workspace contains a platform-independent `arcane-core` crate, an `arcane-net` HTTP transport crate, and a separate `arcane-jni` Android bridge crate. Kotlin loads the JNI library through one bridge class; the application performs a version/name compatibility handshake on a short-lived background thread.
 
 Gradle invokes pinned `cargo-ndk` for arm64-v8a, armeabi-v7a, and x86_64 and packages the generated libraries from the app's `jniLibs` directory. The JNI surface exposes HTTP response streaming, status/final-URL metadata, cancellation, and explicit handle close. A single two-worker Tokio runtime and reusable HTTP client are initialized lazily on the first native HTTP request; loading the library or performing the startup handshake does not start Tokio workers. Kotlin owns the response handle through an `AutoCloseable` wrapper. The native HTTP path is now connected to Cefrium download callbacks for eligible HTTP(S) GET requests. Kotlin retains destination consent, profile-scoped records, staging, publishing and lifecycle; POST/non-GET requests and native failures remain on the Cefrium fallback path. Request-scoped URL-matched cookies are obtained from the originating Cefrium profile in memory only, redirects are resolved explicitly, and Rust has no cookie jar or credential store. Single-stream and segmented workers support validator-safe pause/resume with atomic normal-profile checkpoints; completed native-download history is persisted per record, while private records/checkpoints remain memory-only. This is source-level integration only: no build, ABI packaging, or device verification has been run. Android trust-store/proxy integration and Stage 8 runtime/security/performance verification remain open.
 
@@ -38,7 +38,7 @@ cargo ndk --version # must report cargo-ndk 3.5.4
 
 Gradle's `:app:preBuild` task first runs `verifyCargoNdk`, which rejects any `cargo ndk --version` output that does not identify cargo-ndk 3.5.4, then invokes `cargo ndk`. The Android NDK must be discoverable by cargo-ndk from the installed Android SDK/environment. Generated native libraries are ignored by Git and rebuilt as part of Android builds. The root `Cargo.lock` is committed and is an input to the Gradle native-build task. The manually dispatched **Generate Cargo.lock** workflow in GitHub Actions regenerates it with the pinned Rust 1.85.1 toolchain. This workflow performs dependency resolution only and does not build or test the app.
 
-No builds or tests have been run. Per project instruction, verification is deferred until all implementation stages are complete.
+No Gradle build, Rust compilation, Android build, or runtime test has been run. The next phase is Stage 8 consolidated verification after the source-level implementation stages.
 
 ## Documentation
 
