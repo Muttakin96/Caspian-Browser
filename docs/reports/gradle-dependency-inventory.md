@@ -62,3 +62,8 @@ The metadata-only extraction completed in workflow run [52024632645](https://git
 Do not infer that the five undeclared components are unlicensed. Their exact artifact/source license texts still need package-specific verification. The report also contains Google ML Kit Terms of Service and Android SDK License entries; these are not interchangeable with an open-source license grant and need separate terms review before relying on the corresponding functionality. POM metadata is only a discovery aid, not a legal determination.
 
 The inventory is now sufficient to scope the remaining Android dependency review, but it does not close it. Reconcile exact artifact notices and source license files, Cefrium's signed NOTICE/SBOM limitations, and the actual native libraries shipped by the selected ABI artifacts. No dependency was removed or changed.
+
+
+## Manual license verification follow-up
+
+All five coordinates whose POMs lacked a license element have now been assigned a supported upstream/artifact license identification: Auto Service annotations, Guava, FailureAccess and ListenableFuture are Apache-2.0; protobuf-javalite is BSD-3-Clause. Exact evidence links and version scope are recorded in `docs/reports/gradle-runtime-license-inventory.md`. This closes the five-item metadata gap, not the complete Android license review. Exact JAR contents and notice payloads still need reconciliation.
