@@ -1,3 +1,11 @@
+## 2026-12-26 — Approved validator-safe native HTTP pause/resume policy
+
+- Approved retaining partial native HTTP data only when byte-range support and a strong ETag or Last-Modified validator make resumption safe.
+- Resume must use Range plus If-Range and verify 206 status, exact Content-Range, total length, stable final URL, identity encoding and unchanged validator before accepting data.
+- If verification is unavailable or fails, discard partial data and restart from zero; never append unverified bytes.
+- Pause is distinct from cancel. Explicit cancellation and private-context teardown discard partial data. Normal checkpoints must be atomic, profile-scoped and contain no credentials; private checkpoints remain memory-only and are discarded with the private context.
+- This records the approved policy only. Native worker checkpointing and coordinator integration remain pending; Cefrium remains the active regular-download executor. No builds or tests were run.
+
 ## 2026-12-26 — Acceleration-aware native HTTP strategy selector
 
 - Added `NativeHttpDownloadRunner` to consume the global acceleration preference: Off selects single-stream; Balanced/Fast attempt validator-backed segmented transfer using the configured segment size and concurrency.
