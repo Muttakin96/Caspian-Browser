@@ -12,6 +12,7 @@ on:
       - 'gradle/libs.versions.toml'
       - 'gradle/wrapper/gradle-wrapper.properties'
       - 'scripts/gradle-runtime-license-inventory.py'
+      - 'scripts/gradle-runtime-artifact-notices.py'
   workflow_dispatch:
 
 permissions:
@@ -24,7 +25,7 @@ concurrency:
 jobs:
   resolve:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
@@ -84,6 +85,14 @@ jobs:
             docs/reports/gradle-release-runtime-dependencies.txt \
             docs/reports/gradle-debug-runtime-dependencies.txt
 
+      - name: Extract embedded JAR/AAR license and notice files
+        run: |
+          python3 scripts/gradle-runtime-artifact-notices.py \
+            --output-archive docs/third-party/android-runtime-notice-files.tar.gz \
+            --output-report docs/reports/gradle-runtime-artifact-notices.md \
+            docs/reports/gradle-release-runtime-dependencies.txt \
+            docs/reports/gradle-debug-runtime-dependencies.txt
+
       - name: Commit dependency locks, checksums, and reports
         run: |
           git add app/gradle.lockfile gradle/verification-metadata.xml \
@@ -91,7 +100,9 @@ jobs:
             docs/reports/gradle-debug-runtime-dependencies.txt \
             docs/reports/gradle-mediarouter-dependency-insight.txt \
             docs/reports/gradle-play-services-cast-dependency-insight.txt \
-            docs/reports/gradle-runtime-license-inventory.md
+            docs/reports/gradle-runtime-license-inventory.md \
+            docs/reports/gradle-runtime-artifact-notices.md \
+            docs/third-party/android-runtime-notice-files.tar.gz
           if git diff --cached --quiet; then
             echo "Dependency inventory is already current."
             exit 0
