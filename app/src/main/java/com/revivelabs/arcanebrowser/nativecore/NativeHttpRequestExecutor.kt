@@ -22,7 +22,8 @@ internal class NativeHttpRequestExecutor {
         cookieProvider: BrowserCookieHeaderProvider,
         headOnly: Boolean = false,
         rangeHeader: String? = null,
-        ifRange: String? = null
+        ifRange: String? = null,
+        isCancelled: () -> Boolean = { false }
     ): NativeHttpResponse {
         check(Looper.myLooper() != Looper.getMainLooper()) {
             "Native HTTP requests must run off the main thread"
@@ -31,7 +32,8 @@ internal class NativeHttpRequestExecutor {
         var targetUrl = validateUrl(initialUrl)
         var currentIfRange = ifRange
         repeat(MAX_REDIRECTS + 1) { redirectCount ->
-            var cookieHeader = readCookieHeader(cookieProvider, targetUrl)
+            checkActive(isCancelled)
+            var cookieHeader = readCookieHeader(cookieProvider, targetUrl, isCancelled)
             val response = try {
                 NativeCoreBridge.openHttp(
                     profileId = profileId,
@@ -46,6 +48,10 @@ internal class NativeHttpRequestExecutor {
                 cookieHeader = null
             }
 
+            if (isCancelled()) {
+                response.close()
+                throw java.util.concurrent.CancellationException("Download cancelled")
+            }
             if (response.statusCode !in REDIRECT_STATUSES) return response
             val location = try {
                 response.header("location")
@@ -74,7 +80,8 @@ internal class NativeHttpRequestExecutor {
 
     private fun readCookieHeader(
         provider: BrowserCookieHeaderProvider,
-        url: String
+        url: String,
+        isCancelled: () -> Boolean
     ): String? {
         val result = AtomicReference<String?>()
         val completed = AtomicBoolean(false)
@@ -86,11 +93,17 @@ internal class NativeHttpRequestExecutor {
             }
         }
         try {
-            if (!latch.await(COOKIE_CALLBACK_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-                completed.set(true)
-                result.set(null)
-                throw IllegalStateException("Profile cookie lookup timed out")
+            var waitedMs = 0L
+            while (!latch.await(COOKIE_CALLBACK_POLL_MS, TimeUnit.MILLISECONDS)) {
+                checkActive(isCancelled)
+                waitedMs += COOKIE_CALLBACK_POLL_MS
+                if (waitedMs >= COOKIE_CALLBACK_TIMEOUT_MS) {
+                    completed.set(true)
+                    result.set(null)
+                    throw IllegalStateException("Profile cookie lookup timed out")
+                }
             }
+            checkActive(isCancelled)
         } catch (error: InterruptedException) {
             completed.set(true)
             result.set(null)
@@ -98,6 +111,12 @@ internal class NativeHttpRequestExecutor {
             throw IllegalStateException("Profile cookie lookup interrupted", error)
         }
         return result.getAndSet(null)
+    }
+
+    private fun checkActive(isCancelled: () -> Boolean) {
+        if (isCancelled() || Thread.currentThread().isInterrupted) {
+            throw java.util.concurrent.CancellationException("Download cancelled")
+        }
     }
 
     private fun validateUrl(value: String): String {
@@ -116,7 +135,8 @@ internal class NativeHttpRequestExecutor {
 
     private companion object {
         const val MAX_REDIRECTS = 10
-        const val COOKIE_CALLBACK_TIMEOUT_SECONDS = 5L
+        const val COOKIE_CALLBACK_TIMEOUT_MS = 5_000L
+        const val COOKIE_CALLBACK_POLL_MS = 100L
         val HTTP_SCHEMES = setOf("http", "https")
         val REDIRECT_STATUSES = setOf(301, 302, 303, 307, 308)
     }
