@@ -1,0 +1,702 @@
+# Exact locked Cargo crate license-file inventory
+
+Generated from the three Android-target-filtered Cargo metadata graphs after cargo fetch --locked.
+No compilation, build or test was run. Files are copied unchanged from the exact locked registry crate source archives.
+
+- Unique Android-target registry packages: 119
+
+## atomic-waker 1.1.2
+
+- Declared license: Apache-2.0 OR MIT
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-MIT — SHA-256: 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3
+- LICENSE-THIRD-PARTY — SHA-256: 6226d0632e2e1a80c23597e964da9812ae193c535fe058154afb034e94167aa5
+
+## base64 0.22.1
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-MIT — SHA-256: 0dd882e53de11566d50f8e8e2d5a651bcf3fabee4987d70f306233cf39094ba7
+
+## base64 0.23.1
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-MIT — SHA-256: ab499c75a0f0da8e0fe83bf9ba3a27e5c39705310f07107c6c66b69958d2401c
+
+## bitflags 2.13.2
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-MIT — SHA-256: 6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb
+
+## bytes 1.10.1
+
+- Declared license: MIT
+- LICENSE — SHA-256: 45f522cacecb1023856e46df79ca625dfc550c94910078bd8aec6e02880b3d42
+
+## cc 1.16.0
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-MIT — SHA-256: 378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397
+
+## cesu8 1.1.0
+
+- Declared license: Apache-2.0/MIT
+- COPYRIGHT-RUST.txt — SHA-256: 5ca77347e58205d3b543c04a9c5bdd11d20a9f3108a7b246640edffa999b5f35
+
+## cfg-if 1.0.5
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-MIT — SHA-256: 378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397
+
+## cfg_aliases 0.2.2
+
+- Declared license: MIT
+- LICENSE — SHA-256: 31b94860253d8ec7b4529f51901044d3b459d6292d996504a36b1bae3a36a812
+- NOTICES.md — SHA-256: 1e2b7ade3fb228130408b9990cae6a7618eb314c75aa0b164bfe485d9d9756ee
+
+## chacha20 0.10.2
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5
+- LICENSE-MIT — SHA-256: b8c6939380a400f53e11923d50fcc4dd2fa1ba8339fd9d04cda38a0251b6c9b0
+
+## combine 4.6.10
+
+- Declared license: MIT
+- LICENSE — SHA-256: 9bbc1b3dc4674a9ebb12c2a62f54fe3c08672539717f8d05828f684b6cc419a3
+
+## cpufeatures 0.3.2
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5
+- LICENSE-MIT — SHA-256: 73b9dc2e79c7308998dd30296e073aefaefb944a68fb89aa412c23c0edcabcaa
+
+## displaydoc 0.2.7
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-MIT — SHA-256: 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3
+
+## find-msvc-tools 0.1.18
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-MIT — SHA-256: 378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397
+
+## form_urlencoded 1.2.3
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-MIT — SHA-256: 20c7855c364d57ea4c97889a5e8d98470a9952dade37bd9248b9a54431670e5e
+
+## futures-channel 0.3.34
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427
+- LICENSE-MIT — SHA-256: 6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd
+
+## futures-core 0.3.34
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427
+- LICENSE-MIT — SHA-256: 6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd
+
+## futures-io 0.3.34
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427
+- LICENSE-MIT — SHA-256: 6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd
+
+## futures-macro 0.3.34
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427
+- LICENSE-MIT — SHA-256: 6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd
+
+## futures-sink 0.3.34
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427
+- LICENSE-MIT — SHA-256: 6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd
+
+## futures-task 0.3.34
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427
+- LICENSE-MIT — SHA-256: 6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd
+
+## futures-util 0.3.34
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 275c491d6d1160553c32fd6127061d7f9606c3ea25abfad6ca3f6ed088785427
+- LICENSE-MIT — SHA-256: 6652c868f35dfe5e8ef636810a4e576b9d663f3a17fb0f5613ad73583e1b88fd
+
+## getrandom 0.2.17
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: aaff376532ea30a0cd5330b9502ad4a4c8bf769c539c87ffe78819d188a18ebf
+- LICENSE-MIT — SHA-256: 42fa16951ce7f24b5a467a40e5b449a1d41e662f97ca779864f053f39e097737
+
+## getrandom 0.4.4
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: aaff376532ea30a0cd5330b9502ad4a4c8bf769c539c87ffe78819d188a18ebf
+- LICENSE-MIT — SHA-256: 523a42c25d245dde9c015f882cec7f4555aad883382a6cf19b4b7d9b2cd5419b
+
+## http 1.6.0
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 8bb1b50b0e5c9399ae33bd35fab2769010fa6c14e8860c729a52295d84896b7a
+- LICENSE-MIT — SHA-256: dc91f8200e4b2a1f9261035d4c18c33c246911a6c0f7b543d75347e61b249cff
+
+## http-body 1.1.0
+
+- Declared license: MIT
+- LICENSE — SHA-256: 248378d0a3383c173fb925f17141b88e71580b3ba17ddc6ac3d2a344683232ab
+
+## http-body-util 0.1.5
+
+- Declared license: MIT
+- LICENSE — SHA-256: 248378d0a3383c173fb925f17141b88e71580b3ba17ddc6ac3d2a344683232ab
+
+## httparse 1.10.1
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-MIT — SHA-256: 391a5396cec6230bfabd4ef4eb2350eb895bc5efce377a2218f5702ed020d3e3
+
+## hyper 1.13.1
+
+- Declared license: MIT
+- LICENSE — SHA-256: 2d01890414494742ba4a509fcec8efa40f6d8be22cbd72be7cff08d6fda4ec89
+
+## hyper-rustls 0.27.11
+
+- Declared license: Apache-2.0 OR ISC OR MIT
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-ISC — SHA-256: 7cfafc877eccc46c0e346ccbaa5c51bb6b894d2b818e617d970211e232785ad4
+- LICENSE-MIT — SHA-256: 709e3175b4212f7b13aa93971c9f62ff8c69ec45ad8c6532a7e0c41d7a7d6f8c
+
+## hyper-util 0.1.21
+
+- Declared license: MIT
+- LICENSE — SHA-256: 9e0a97848ea543aef745c98e84fde696a9a3e0735538f6daefdd3cb1942effc1
+
+## icu_collections 2.1.1
+
+- Declared license: Unicode-3.0
+- LICENSE — SHA-256: f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2
+
+## icu_locale_core 2.1.1
+
+- Declared license: Unicode-3.0
+- LICENSE — SHA-256: f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2
+
+## icu_normalizer 2.1.1
+
+- Declared license: Unicode-3.0
+- LICENSE — SHA-256: f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2
+
+## icu_normalizer_data 2.1.1
+
+- Declared license: Unicode-3.0
+- LICENSE — SHA-256: f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2
+
+## icu_properties 2.1.2
+
+- Declared license: Unicode-3.0
+- LICENSE — SHA-256: f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2
+
+## icu_properties_data 2.1.2
+
+- Declared license: Unicode-3.0
+- LICENSE — SHA-256: f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2
+
+## icu_provider 2.1.1
+
+- Declared license: Unicode-3.0
+- LICENSE — SHA-256: f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2
+
+## idna 1.1.0
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-MIT — SHA-256: b38f11f6096706e6de553dabe2a7ed142d59b6fa8c97e290c67496154745cdd5
+
+## idna_adapter 1.2.1
+
+- Declared license: Apache-2.0 OR MIT
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-MIT — SHA-256: 8b43ce8accd61e9d370b5ca9e9c4f953279b5c239926c62315b40e24df51b726
+
+## ipnet 2.12.3
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 87d9feb9238c6bd8e0024fc4733b06cff036f89f36d93b7df1c8a0549bbb7a5b
+- LICENSE-MIT — SHA-256: 47dc9ff29128ddfb4d6a0435383c9f89120bc374dbcc1dd00b933a0b28aa7865
+
+## itoa 1.0.19
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
+- LICENSE-MIT — SHA-256: 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3
+
+## jni 0.21.1
+
+- Declared license: MIT/Apache-2.0
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-MIT — SHA-256: fea1d5bf3dd71605ce5d7d2ff695c1837e914c77195e523a86b5391716477960
+
+## jni-sys 0.3.1
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08
+- LICENSE-MIT — SHA-256: 1d85bd754b04ceec93e98e890edd1fa3c6a22e81bcb32135806beeccefa51cd1
+
+## jni-sys 0.4.1
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08
+- LICENSE-MIT — SHA-256: 1d85bd754b04ceec93e98e890edd1fa3c6a22e81bcb32135806beeccefa51cd1
+
+## jni-sys-macros 0.4.1
+
+- Declared license: MIT OR Apache-2.0
+- No matching license/notice file found in the published crate archive; manual follow-up required.
+
+## libc 0.2.192
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
+- LICENSE-MIT — SHA-256: 123a331b5dbf04c30097fa43b8f858bc85df671fe776de498d01f3d6b7c1f69e
+
+## litemap 0.8.3
+
+- Declared license: Unicode-3.0
+- LICENSE — SHA-256: f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2
+
+## log 0.4.35
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-MIT — SHA-256: 6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb
+
+## lru-slab 0.1.3
+
+- Declared license: MIT OR Apache-2.0 OR Zlib
+- LICENSE-APACHE — SHA-256: cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+- LICENSE-MIT — SHA-256: 1466d9b4f3a59bb8997fc8d5fa977ce3f6a24bb2358793c09bfdf007039f6486
+- LICENSE-ZLIB — SHA-256: 09785877275ffada6c371b652a30e95c26b435126fc0fc62f1bc2d72171f80a4
+
+## memchr 2.8.4
+
+- Declared license: Unlicense OR MIT
+- COPYING — SHA-256: 01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f
+- LICENSE-MIT — SHA-256: 0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f
+
+## mio 1.2.6
+
+- Declared license: MIT
+- LICENSE — SHA-256: 07919255c7e04793d8ea760d6c2ce32d19f9ff02bdbdde3ce90b1e1880929a9b
+
+## once_cell 1.21.4
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-MIT — SHA-256: 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3
+
+## percent-encoding 2.3.2
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-MIT — SHA-256: b38f11f6096706e6de553dabe2a7ed142d59b6fa8c97e290c67496154745cdd5
+
+## pin-project-lite 0.2.19
+
+- Declared license: Apache-2.0 OR MIT
+- LICENSE-APACHE — SHA-256: 0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594
+- LICENSE-MIT — SHA-256: 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3
+
+## potential_utf 0.1.6
+
+- Declared license: Unicode-3.0
+- LICENSE — SHA-256: f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2
+
+## proc-macro2 1.0.109
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
+- LICENSE-MIT — SHA-256: 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3
+
+## quinn 0.11.12
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+- LICENSE-MIT — SHA-256: 4b2d0aca6789fa39e03d6738e869ea0988cceba210ca34ebb59c15c463e93a04
+
+## quinn-proto 0.11.19
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+- LICENSE-MIT — SHA-256: 4b2d0aca6789fa39e03d6738e869ea0988cceba210ca34ebb59c15c463e93a04
+
+## quinn-udp 0.5.16
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+- LICENSE-MIT — SHA-256: 4b2d0aca6789fa39e03d6738e869ea0988cceba210ca34ebb59c15c463e93a04
+
+## quote 1.0.47
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
+- LICENSE-MIT — SHA-256: 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3
+
+## rand 0.10.5
+
+- Declared license: MIT OR Apache-2.0
+- COPYRIGHT — SHA-256: b45e2cf53cd85e1c44330bdaf8dea7102f3703a113c849009b058bb43d6e2d86
+- LICENSE-APACHE — SHA-256: 35242e7a83f69875e6edeff02291e688c97caafe2f8902e4e19b49d3e78b4cab
+- LICENSE-MIT — SHA-256: 209fbbe0ad52d9235e37badf9cadfe4dbdc87203179c0899e738b39ade42177b
+
+## rand_core 0.10.1
+
+- Declared license: MIT OR Apache-2.0
+- COPYRIGHT — SHA-256: 92b81db30f7ab6d693e0af5661a40d273ca1947e891123ed823924192c10cbc7
+- LICENSE-APACHE — SHA-256: 6df43f6f4b5d4587f3d8d71e45532c688fd168afa5fe89d571cb32fa09c4ef51
+- LICENSE-MIT — SHA-256: 8b6e9feec03e7c9a5facb26855cecd31662bf989b636bcfe79521bdf8ac863f0
+
+## rand_pcg 0.10.3
+
+- Declared license: MIT OR Apache-2.0
+- COPYRIGHT — SHA-256: 90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5
+- LICENSE-APACHE — SHA-256: 6df43f6f4b5d4587f3d8d71e45532c688fd168afa5fe89d571cb32fa09c4ef51
+- LICENSE-MIT — SHA-256: 2234e3cefee876aeb686ad89e978bdb07bf118a1186ab1cf161bcdf69d4b4f57
+
+## reqwest 0.12.24
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 751963a8b88c0e3a9f27e98933079fbcf09b9998b2c13ac49c2e4d58444520d6
+- LICENSE-MIT — SHA-256: 47d4e1803702728e03d30f8a848ae2249ba274bbd9f8443e803f7924d83cd371
+
+## ring 0.17.14
+
+- Declared license: Apache-2.0 AND ISC
+- LICENSE — SHA-256: b3d734001a94efff3579978d953391aa7115f877657d25eb54037a43875d078a
+- LICENSE-BoringSSL — SHA-256: 005fc765ddc5115da796cca915baa9557abae13ff35e0a47c47affc56f6c414d
+- LICENSE-other-bits — SHA-256: f025ccfb7dfb6bdfedc75ca0f67acc69e6fb4998143d834f7c2f38a29989680f
+- src/polyfill/once_cell/LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- src/polyfill/once_cell/LICENSE-MIT — SHA-256: 6ee2ed6c77710de911761acd5fc1ad1da00f476beb1a7ef27e78c2d1858deafc
+- third_party/fiat/LICENSE — SHA-256: 9eacbcb81be660840c714a560a9d65ba07913db98dd4baf969f78dd499fdd60f
+
+## rustc-hash 2.1.5
+
+- Declared license: Apache-2.0 OR MIT
+- LICENSE-APACHE — SHA-256: 95bd3988beee069fa2848f648dab43cc6e0b2add2ad6bcb17360caf749802bcc
+- LICENSE-MIT — SHA-256: 30fefc3a7d6a0041541858293bcbea2dde4caa4c0a5802f996a7f7e8c0085652
+
+## rustls 0.23.49
+
+- Declared license: Apache-2.0 OR ISC OR MIT
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-ISC — SHA-256: 7cfafc877eccc46c0e346ccbaa5c51bb6b894d2b818e617d970211e232785ad4
+- LICENSE-MIT — SHA-256: 709e3175b4212f7b13aa93971c9f62ff8c69ec45ad8c6532a7e0c41d7a7d6f8c
+
+## rustls-pki-types 1.16.0
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 45fd05c4865e7c350b98ad7ac50e1b15462d49af4a91e9b0c9dd933dc9a69742
+- LICENSE-MIT — SHA-256: 9117d922e667125508dde62b02c1f57ed22f5ad21eb536aa2e2d99e1c796e639
+
+## rustls-webpki 0.103.17
+
+- Declared license: ISC
+- LICENSE — SHA-256: 5b698ca13897be3afdb7174256fa1574f8c6892b8bea1a66dd6469d3fe27885a
+
+## ryu 1.0.23
+
+- Declared license: Apache-2.0 OR BSL-1.0
+- LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
+- LICENSE-BOOST — SHA-256: c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566
+
+## same-file 1.0.6
+
+- Declared license: Unlicense/MIT
+- COPYING — SHA-256: 01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f
+- LICENSE-MIT — SHA-256: cb3c929a05e6cbc9de9ab06a4c57eeb60ca8c724bef6c138c87d3a577e27aa14
+
+## serde 1.0.230
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
+- LICENSE-MIT — SHA-256: 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3
+
+## serde_core 1.0.230
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
+- LICENSE-MIT — SHA-256: 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3
+
+## serde_urlencoded 0.7.1
+
+- Declared license: MIT/Apache-2.0
+- LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
+- LICENSE-MIT — SHA-256: b9eb266294324f672cbe945fe8f2e32f85024f0d61a1a7d14382cdde0ac44769
+
+## shlex 2.0.1
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 553fffcd9b1cb158bc3e9edc35da85ca5c3b3d7d2e61c883ebcfa8a65814b583
+- LICENSE-MIT — SHA-256: 4455bf75a91154108304cb283e0fea9948c14f13e20d60887cf2552449dea3b1
+
+## slab 0.4.12
+
+- Declared license: MIT
+- LICENSE — SHA-256: 8ce0830173fdac609dfb4ea603fdc002c2f4af0dc9b1a005653f5da9cf534b18
+
+## smallvec 1.16.7
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-MIT — SHA-256: 0b28172679e0009b655da42797c03fd163a3379d5cfa67ba1f1655e974a2a1a9
+
+## socket2 0.6.7
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-MIT — SHA-256: 378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397
+
+## stable_deref_trait 1.2.1
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-MIT — SHA-256: 5e05b024f653a5ce199e77cbbbd42fb5553562ec714b819421ed0c3e552a75d7
+
+## subtle 2.6.1
+
+- Declared license: BSD-3-Clause
+- LICENSE — SHA-256: d1fc1bc0d155df60b2e7705b6b2ae02a05c96f948e1cec6e2fb86360b09f346b
+
+## syn 2.0.119
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
+- LICENSE-MIT — SHA-256: 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3
+
+## syn 3.0.10
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
+- LICENSE-MIT — SHA-256: 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3
+
+## sync_wrapper 1.0.3
+
+- Declared license: Apache-2.0
+- LICENSE — SHA-256: 0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594
+
+## synstructure 0.14.0
+
+- Declared license: MIT
+- LICENSE — SHA-256: 219920e865eee70b7dcfc948a86b099e7f4fe2de01bcca2ca9a20c0a033f2b59
+
+## thiserror 1.0.69
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
+- LICENSE-MIT — SHA-256: 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3
+
+## thiserror 2.0.24
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
+- LICENSE-MIT — SHA-256: 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3
+
+## thiserror-impl 1.0.69
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
+- LICENSE-MIT — SHA-256: 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3
+
+## thiserror-impl 2.0.24
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
+- LICENSE-MIT — SHA-256: 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3
+
+## tinystr 0.8.5
+
+- Declared license: Unicode-3.0
+- LICENSE — SHA-256: f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2
+
+## tinyvec 1.13.3
+
+- Declared license: Zlib OR Apache-2.0 OR MIT
+- LICENSE-APACHE.md — SHA-256: cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+- LICENSE-MIT.md — SHA-256: fd80a26fbb3f644af1fa994134446702932968519797227e07a1368dea80f0bc
+- LICENSE-ZLIB.md — SHA-256: 84b34dd7608f7fb9b17bd588a6bf392bf7de504e2716f024a77d89f1b145a151
+
+## tokio 1.48.0
+
+- Declared license: MIT
+- LICENSE — SHA-256: 253cd04c6714889df2d32f3f64d669179a1c95c76ac43c40882c52eb06bc3552
+
+## tokio-macros 2.6.1
+
+- Declared license: MIT
+- LICENSE — SHA-256: 0b83dc40cba89b9922bb84b0a9c7d2768ce37c1d7e138b7424fd4549915778c9
+
+## tokio-rustls 0.26.6
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: cc117d90b498b32b11a886f279b359da16a73c3b01efbb2f5cc004b20262334e
+- LICENSE-MIT — SHA-256: e20fa2b8e0a2565f24a792b94b4bf4b6c2b9d36f781d8a9516e218a036e6677a
+
+## tokio-util 0.7.19
+
+- Declared license: MIT
+- LICENSE — SHA-256: 253cd04c6714889df2d32f3f64d669179a1c95c76ac43c40882c52eb06bc3552
+
+## tower 0.5.3
+
+- Declared license: MIT
+- LICENSE — SHA-256: 4249c8e6c5ebb85f97c77e6457c6fafc1066406eb8f1ef61e796fbdc5ff18482
+
+## tower-http 0.6.11
+
+- Declared license: MIT
+- LICENSE — SHA-256: 5049cf464977eff4b4fcfa7988d84e74116956a3eb9d5f1d451b3f828f945233
+
+## tower-layer 0.3.3
+
+- Declared license: MIT
+- LICENSE — SHA-256: 4249c8e6c5ebb85f97c77e6457c6fafc1066406eb8f1ef61e796fbdc5ff18482
+
+## tower-service 0.3.3
+
+- Declared license: MIT
+- LICENSE — SHA-256: 4249c8e6c5ebb85f97c77e6457c6fafc1066406eb8f1ef61e796fbdc5ff18482
+
+## tracing 0.1.45
+
+- Declared license: MIT
+- LICENSE — SHA-256: 898b1ae9821e98daf8964c8d6c7f61641f5f5aa78ad500020771c0939ee0dea1
+
+## tracing-core 0.1.37
+
+- Declared license: MIT
+- LICENSE — SHA-256: 898b1ae9821e98daf8964c8d6c7f61641f5f5aa78ad500020771c0939ee0dea1
+- src/spin/LICENSE — SHA-256: 58545fed1565e42d687aecec6897d35c6d37ccb71479a137c0deb2203e125c79
+
+## try-lock 0.2.5
+
+- Declared license: MIT
+- LICENSE — SHA-256: c816a0749cdc6bf062a5111c159723de51b2bfac66a1dac2655abd9e6b1583eb
+
+## unicode-ident 1.0.27
+
+- Declared license: (MIT OR Apache-2.0) AND Unicode-3.0
+- LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
+- LICENSE-MIT — SHA-256: 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3
+- LICENSE-UNICODE — SHA-256: f7db81051789b729fea528a63ec4c938fdcb93d9d61d97dc8cc2e9df6d47f2a1
+
+## untrusted 0.9.0
+
+- Declared license: ISC
+- LICENSE.txt — SHA-256: 7abd9b6960dcf7d4d0a48606a5b71bfe37d472db68d70637f3a58a56785f1621
+
+## url 2.5.9
+
+- Declared license: MIT OR Apache-2.0
+- LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
+- LICENSE-MIT — SHA-256: b38f11f6096706e6de553dabe2a7ed142d59b6fa8c97e290c67496154745cdd5
+
+## utf8_iter 1.1.0
+
+- Declared license: Apache-2.0 OR MIT
+- COPYRIGHT — SHA-256: c30152c94a6d75e021adbc52b3a52470366a46edb917e17deae3259251af244c
+- LICENSE-APACHE — SHA-256: cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+- LICENSE-MIT — SHA-256: 3fa4ca83dcc9237839b1bdeb2e6d16bdfb5ec0c5ce42b24694d8bbf0dcbef72c
+
+## utf_types 1.0.0
+
+- Declared license: Apache-2.0 OR MIT
+- COPYRIGHT — SHA-256: 3210be7332b5bdf48eb24a945258b9f38616a2cceb0dfc06e3c3c7e9740475a0
+- LICENSE-APACHE — SHA-256: cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+- LICENSE-MIT — SHA-256: 3fa4ca83dcc9237839b1bdeb2e6d16bdfb5ec0c5ce42b24694d8bbf0dcbef72c
+
+## walkdir 2.5.1
+
+- Declared license: Unlicense/MIT
+- COPYING — SHA-256: 01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f
+- LICENSE-MIT — SHA-256: 0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f
+
+## want 0.3.2
+
+- Declared license: MIT
+- LICENSE — SHA-256: a65f5d0a945d267751344c95665945b90c030ea107faf5c85d518929886187da
+
+## webpki-roots 1.0.12
+
+- Declared license: CDLA-Permissive-2.0
+- LICENSE — SHA-256: e271993808fec50ab29350b39539cdec611a9103f827e0aa26d61da70e2d33f8
+
+## writeable 0.6.4
+
+- Declared license: Unicode-3.0
+- LICENSE — SHA-256: f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2
+
+## yoke 0.8.4
+
+- Declared license: Unicode-3.0
+- LICENSE — SHA-256: f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2
+
+## yoke-derive 0.8.4
+
+- Declared license: Unicode-3.0
+- LICENSE — SHA-256: f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2
+
+## zerofrom 0.1.8
+
+- Declared license: Unicode-3.0
+- LICENSE — SHA-256: f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2
+
+## zerofrom-derive 0.1.8
+
+- Declared license: Unicode-3.0
+- LICENSE — SHA-256: f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2
+
+## zeroize 1.9.2
+
+- Declared license: Apache-2.0 OR MIT
+- LICENSE-APACHE — SHA-256: cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+- LICENSE-MIT — SHA-256: 8c7516d4b27b1e495be5e38b612298b63de48d05f49cdac94f70f3cd70f8864b
+
+## zerotrie 0.2.5
+
+- Declared license: Unicode-3.0
+- LICENSE — SHA-256: f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2
+
+## zerovec 0.11.9
+
+- Declared license: Unicode-3.0
+- LICENSE — SHA-256: f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2
+
+## zerovec-derive 0.11.7
+
+- Declared license: Unicode-3.0
+- LICENSE — SHA-256: f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2
+
+## Summary
+
+- License/notice files copied: 208
+- Packages without a matching license/notice file: 1
+
+The archive preserves exact files found in the locked crate archives. It does not decide which alternative license Arcane elects, prove every crate is linked into the final JNI library, or replace manual review of license obligations.
+
+### Manual follow-up
+
+- jni-sys-macros 0.4.1 (MIT OR Apache-2.0)
