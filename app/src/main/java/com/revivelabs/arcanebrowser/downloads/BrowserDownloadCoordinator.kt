@@ -236,6 +236,17 @@ class BrowserDownloadCoordinator internal constructor(
     ) {
         val transfer = nativeTransfers[record.id]
         if (transfer == null) {
+            if (nativeRecords.containsKey(record.id)) {
+                val removed = action == BrowserDownloadAction.REMOVE
+                if (removed) {
+                    nativeRecords.remove(record.id)
+                    nativeNames.remove(record.id)
+                    historyStore.remove(record.id)
+                    fileStore.discard(record.filePath)
+                }
+                callback(removed)
+                return
+            }
             sessions.controlDownload(
                 record.profileId, record.isPrivate, record.id, action, callback
             )
@@ -518,6 +529,27 @@ class BrowserDownloadCoordinator internal constructor(
             }
             nativeRecords[record.id] = record
             nativeNames[record.id] = entry.displayName
+            if (record.state == "COMPLETE" && File(record.filePath).isFile &&
+                fileStore.hasRememberedDestination(record.filePath)
+            ) {
+                val transfer = NativeTransfer(
+                    operationId = record.id,
+                    operationProfileId = record.profileId,
+                    profileId = record.profileId,
+                    isPrivate = false,
+                    url = record.url,
+                    mimeType = record.mimeType,
+                    stagingPath = record.filePath,
+                    cookieProvider = sessions.cookieHeaderProvider(record.profileId, false),
+                    request = null,
+                    callbackPending = false,
+                    startTimeMillis = record.startTimeMillis,
+                    receivedBytes = record.receivedBytes,
+                    totalBytes = record.totalBytes
+                )
+                nativeTransfers[record.id] = transfer
+                publishNative(transfer)
+            }
         }
     }
 
