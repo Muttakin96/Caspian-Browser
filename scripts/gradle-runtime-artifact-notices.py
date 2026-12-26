@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Collect license/notice files embedded in resolved Android runtime JAR/AAR artifacts.
+
+Metadata-only: downloads published artifacts, extracts text notice files, and never
+executes or builds third-party code. Cefrium artifacts are covered by their separately
+retained, signed release NOTICE/SBOM and are excluded from this generic archive.
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import hashlib
+import io
+import re
+import tarfile
+import urllib.error
+import urllib.request
+import xml.etree.ElementTree as ET
+import zipfile
+from pathlib import Path, PurePosixPath
+
+DEPENDENCY = re.compile(
+    r"^\s*(?:\|\s*)*(?:\+---|\\---)\s+([A-Za-z0-9_.-]+):([A-Za-z0-9_.-]+):(.+?)"
+    r"\s*(?:->\s+([^\s(]+))?(?:\s+\([^)]*\))?$"
+)
+CENTRAL = "https://repo.maven.apache.org/maven2"
+GOOGLE = "https://dl.google.com/dl/android/maven2"
+CEFrium = "https://maven.cefrium.com"
+GOOGLE_GROUP_PREFIXES = (
+    "androidx.", "com.android.", "com.google.android.gms",
+    "com.google.android.firebase", "com.google.firebase",
+    "com.google.mlkit", "com.google.android.datatransport",
+)
+NOTICE_NAME = re.compile(r"(?:^|[/_.-])(license|licence|notice|copying|copyright|third[-_ ]party|patent|eula|terms)(?:[/_.-]|$)", re.I)
+TEXT_SUFFIXES = {".txt", ".md", ".html", ".htm", ".xml", ".properties", ".rst", ".adoc", "."}
+MAX_ARTIFACT_BYTES = 80 * 1024 * 1024
+
+
+def coordinates(reports: list[Path]) -> list[tuple[str, str, str]]:
+    found = set()
+    for report in reports:
+        for line in report.read_text(encoding="utf-8").splitlines():
+            if "(c)" in line:
+                continue
+            match = DEPENDENCY.match(line)
+            if not match:
+                continue
+            group, artifact, requested, selected = match.groups()
+            version = selected or requested
+            if version and not version.startswith("{"):
+                found.add((group, artifact, version))
+    return sorted(found)
+
+
+def repos(group: str) -> list[str]:
+    if group == "com.cefrium":
+        return [CEFrium, CENTRAL, GOOGLE]
+    if group.startswith(GOOGLE_GROUP_PREFIXES):
+        return [GOOGLE, CENTRAL]
+    return [CENTRAL, GOOGLE]
+
+
+def get(url: str, limit: int = MAX_ARTIFACT_BYTES) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": "ArcaneBrowser-NoticeInventory/1.0"})
+    with urllib.request.urlopen(req, timeout=45) as response:
+        data = response.read(limit + 1)
+    if len(data) > limit:
+        raise ValueError(f"artifact exceeds {limit} byte inspection limit")
+    return data
+
+
+def resolve_pom(group: str, artifact: str, version: str):
+    rel = f"{group.replace('.', '/')}/{artifact}/{version}/{artifact}-{version}.pom"
+    errors = []
+    for base in repos(group):
+        url = f"{base}/{rel}"
+        try:
+            return get(url, 4 * 1024 * 1024), base, ""
+        except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+            errors.append(f"{base}: {exc}")
+    raise RuntimeError("; ".join(errors))
+
+
+def artifact_type(pom: bytes) -> str:
+    root = ET.fromstring(pom)
+    return (root.findtext("{*}packaging") or "jar").strip().lower()
+
+
+def inspect_coordinate(coord):
+    group, artifact, version = coord
+    if group == "com.cefrium":
+        return coord, "vendor-notice-retained-separately", [], [], "Official Cefrium NOTICE/SBOM retained separately"
+    try:
+        pom, _, _ = resolve_pom(group, artifact, version)
+        packaging = artifact_type(pom)
+        if packaging not in {"jar", "aar"}:
+            return coord, f"non-binary-packaging:{packaging}", [], [], ""
+        rel = f"{group.replace('.', '/')}/{artifact}/{version}/{artifact}-{version}.{packaging}"
+        errors = []
+        data = None
+        artifact_url = None
+        for repo in repos(group):
+            url = f"{repo}/{rel}"
+            try:
+                data = get(url)
+                artifact_url = url
+                break
+            except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+                errors.append(f"{repo}: {exc}")
+        if data is None:
+            return coord, "artifact-unavailable", [], [], "; ".join(errors)
+        sha = hashlib.sha256(data).hexdigest()
+        matches = []
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            for name in archive.namelist():
+                path = PurePosixPath(name)
+                if path.is_absolute() or ".." in path.parts or not NOTICE_NAME.search(name):
+                    continue
+                if path.suffix.lower() not in TEXT_SUFFIXES:
+                    continue
+                if archive.getinfo(name).file_size > 2 * 1024 * 1024:
+                    continue
+                body = archive.read(name)
+                try:
+                    body.decode("utf-8")
+                except UnicodeDecodeError:
+                    continue
+                matches.append((name, body))
+        return coord, f"inspected:{packaging}", matches, [sha, artifact_url], ""
+    except (RuntimeError, ET.ParseError, zipfile.BadZipFile, urllib.error.URLError,
+            TimeoutError, OSError, ValueError) as exc:
+        return coord, "inspection-error", [], [], str(exc)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output-archive", type=Path, required=True)
+    parser.add_argument("--output-report", type=Path, required=True)
+    parser.add_argument("reports", nargs="+", type=Path)
+    args = parser.parse_args()
+
+    coords = coordinates(args.reports)
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+        results = list(pool.map(inspect_coordinate, coords))
+
+    archive_path = args.output_archive
+    archive_path.parent.mkdir(parents=True, exist_ok=True)
+    report_rows = []
+    notice_count = 0
+    inspected = 0
+    archive_items = []
+    for coord, status, notices, metadata, detail in results:
+        coordinate = ":".join(coord)
+        if status.startswith("inspected:"):
+            inspected += 1
+        for internal_name, body in notices:
+            safe_prefix = "__".join(coord)
+            archive_name = str(PurePosixPath(safe_prefix) / internal_name)
+            archive_items.append((archive_name, body))
+            notice_count += 1
+        sha = metadata[0] if metadata else ""
+        url = metadata[1] if len(metadata) > 1 else ""
+        report_rows.append((coordinate, status, str(len(notices)), sha, url, detail))
+
+    with tarfile.open(archive_path, "w:gz") as tar:
+        for name, body in archive_items:
+            info = tarfile.TarInfo(name)
+            info.size = len(body)
+            info.mode = 0o644
+            tar.addfile(info, io.BytesIO(body))
+
+    out = [
+        "# Android runtime artifact-embedded license and notice inventory",
+        "",
+        "Generated from the resolved release/debug runtime coordinates. This metadata-only pass downloads published JAR/AAR files, extracts only small text files whose paths identify license/notice/copyright/third-party terms, and records artifact hashes. It does not inspect classes/native binaries for embedded code, establish completeness of vendor notices, or make a legal determination. Cefrium artifacts are excluded because their exact signed release NOTICE/SBOM are retained separately.",
+        "",
+        f"- Resolved external coordinates: {len(coords)}",
+        f"- Binary JAR/AAR artifacts inspected: {inspected}",
+        f"- Extracted notice/license text files: {notice_count}",
+        f"- Extracted archive: {archive_path.as_posix()}",
+        "",
+        "| Coordinate | Result | Notice files | Artifact SHA-256 | Source | Detail |",
+        "|---|---|---:|---|---|---|",
+    ]
+    clean = lambda value: str(value).replace("|", "\\|").replace("\n", " ")
+    for row in report_rows:
+        out.append("| " + " | ".join(clean(v) for v in row) + " |")
+    args.output_report.parent.mkdir(parents=True, exist_ok=True)
+    args.output_report.write_text("\n".join(out) + "\n", encoding="utf-8")
+    print(f"Inspected {inspected} binary artifacts; extracted {notice_count} notice/license files from {len(coords)} coordinates.")
+
+
+if __name__ == "__main__":
+    main()
