@@ -85,3 +85,27 @@ The exact selected MediaRouter version is `1.8.0-beta01`. Gradle reports the cur
 Therefore, the beta is not coming from Arcane's direct version declaration; it enters through Cefrium's GMS Cast Framework branch and wins the version conflict. The dependency lock then pins that selected result. The Cast report confirms both Play Services Cast artifacts originate from `cefrium-gms:0.24.0`.
 
 **Decision unchanged:** do not force MediaRouter 1.7.0 or exclude Cast/GMS dependencies yet. The full-GMS versus no-Google Cefrium choice remains a product decision because the no-Google variant removes Cast and other browser capabilities. If full GMS remains selected, the beta dependency is a known release risk that needs compatibility review before Stage 8 build/runtime acceptance.
+
+
+## Cefrium GMS library roles and Google terms review — 2026-12-27
+
+Cefrium's current component inventory identifies the purpose and whether its engine code calls each GMS dependency. The official page is https://cefrium.com/components/ (release component inventory). Relevant findings:
+
+- WebOTP uses `play-services-auth-api-phone`.
+- Cast uses `play-services-cast` and `play-services-cast-framework`; Cefrium core uses AndroidX MediaRouter for Cast device pickers.
+- Web Push over FCM uses Firebase Messaging and its support libraries.
+- Barcode detection uses Play Services Vision.
+- Geolocation uses fused Play Services location.
+- Digital Credentials uses `play-services-identity-credentials`.
+- ML Kit GenAI dependencies are present in the GMS POM, but Cefrium explicitly says its Prompt API is off in Cefrium builds.
+- Play Core `app-update` is compiled into Chromium Java but Cefrium never starts it; `review` is not called by Chromium/Cefrium classes; `feature-delivery` is for an app that delivers the engine as a dynamic feature module, which Arcane does not currently do.
+
+A bounded GitHub source search found no direct imports/references in Arcane's app source to Google Play Core, Firebase, ML Kit, Play Services or Google Cast APIs. This does not prove that Cefrium's browser engine does not invoke its documented web-platform integrations; the official component inventory identifies the GMS uses above.
+
+**Terms implications:**
+
+- Play Core's official terms say Google-provided redistributable object code/header files may be copied and distributed solely as part of an API Client, and must not be modified or made into derivative works: https://developer.android.com/guide/playcore/license. Because Cefrium states that the included Play Core features are unused by the engine and Arcane does not directly call them, these four Play Core coordinates are candidates for a narrow exclusion from Cefrium GMS. Do not exclude them until the dependency edge and absence of runtime references are confirmed and the project approves the change.
+- The Android SDK License Agreement covers the Android SDK and Google APIs add-ons; it separately says components under open-source licenses are governed by those open-source terms: https://developer.android.com/studio/terms. A POM entry naming this agreement does not, by itself, establish the precise redistribution terms of every Play Services binary. Keep the Google artifact terms review open.
+- ML Kit's general terms apply to use of ML Kit APIs and describe on-device processing plus API usage metrics; GenAI has additional restrictions, including age and app-audience requirements: https://developers.google.com/ml-kit/terms and https://developers.google.com/ml-kit/genai-terms. Cefrium states the GenAI Prompt API is disabled in its builds, and Arcane has no direct ML Kit imports, so do not treat these GenAI terms as an active feature requirement unless that API is enabled or invoked later.
+
+**Potential targeted cleanup, not yet approved:** exclude the `com.google.android.play` group from the transitive `cefrium-gms` dependency while retaining the rest of GMS. This would remove Play Core app-update, feature-delivery, review and core-common artifacts without intentionally removing WebOTP, Cast, FCM Web Push, Barcode Detection or fused location. Before applying it, confirm the resolved paths and that no engine startup path loads these classes. This is distinct from choosing the no-Google composition, which removes the full GMS surface and changes the browser features listed above. No exclusion or module change has been made.
