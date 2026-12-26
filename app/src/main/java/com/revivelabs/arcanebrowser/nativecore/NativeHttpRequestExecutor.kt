@@ -109,6 +109,10 @@ internal class NativeHttpRequestExecutor {
             result.set(null)
             Thread.currentThread().interrupt()
             throw IllegalStateException("Profile cookie lookup interrupted", error)
+        } catch (error: Throwable) {
+            completed.set(true)
+            result.set(null)
+            throw error
         }
         return result.getAndSet(null)
     }
