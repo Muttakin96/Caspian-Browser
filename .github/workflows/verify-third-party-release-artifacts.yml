@@ -83,7 +83,7 @@ jobs:
             cat > docs/reports/cefrium-${version}-verification.md <<EOF
           # Cefrium ${version} release verification
 
-          <badge>Verified</badge>
+          **Verified**
 
           Signature and SDK AAR checksum verification succeeded. Exact upstream NOTICE, SPDX SBOM, checksum manifest and detached signature are retained under `docs/third-party/cefrium/${version}/`.
           EOF
