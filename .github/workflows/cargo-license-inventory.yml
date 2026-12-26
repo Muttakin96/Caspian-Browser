@@ -101,13 +101,6 @@ jobs:
       - name: Collect exact locked crate license files (no compilation)
         run: |
           cargo fetch --locked
-          mkdir -p cargo-license-extra/jni-sys-macros-0.4.1
-          curl --fail --location --retry 2 --retry-all-errors \
-            https://raw.githubusercontent.com/jni-rs/jni-sys/809b4c4939a2a581b84aa17018a5033b71c6d435/LICENSE-APACHE \
-            --output cargo-license-extra/jni-sys-macros-0.4.1/LICENSE-APACHE
-          curl --fail --location --retry 2 --retry-all-errors \
-            https://raw.githubusercontent.com/jni-rs/jni-sys/809b4c4939a2a581b84aa17018a5033b71c6d435/LICENSE-MIT \
-            --output cargo-license-extra/jni-sys-macros-0.4.1/LICENSE-MIT
           python3 - <<'PY'
           import hashlib
           import json
@@ -179,7 +172,7 @@ jobs:
                   copied_count += 1
 
               if (name, version) == ("jni-sys-macros", "0.4.1"):
-                  extra_root = Path("cargo-license-extra/jni-sys-macros-0.4.1")
+                  extra_root = Path("docs/third-party/cargo-supplemental/jni-sys-macros-0.4.1")
                   for filename in ("LICENSE-APACHE", "LICENSE-MIT"):
                       source = extra_root / filename
                       destination = package_dir / filename
