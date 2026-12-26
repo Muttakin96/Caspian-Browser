@@ -532,3 +532,11 @@ This is an approved policy, not an implemented feature. Current native workers s
 - Segmented workers now propagate pause separately from cancellation, cancel and join the current batch, and discard the incomplete temporary file. They do not yet checkpoint completed segments, so segmented resume restarts from zero.
 - The strategy runner passes the checkpoint store to the single-stream worker and reports paused/checkpoint state. The runner and workers remain disconnected from BrowserDownloadCoordinator and UI; Cefrium remains the active regular-download path.
 - Source-only review; no build or test was run, consistent with the Stage 8 gate.
+
+
+## Stage 6 — Native download control source correction (2026-12-26)
+
+- Source inspection found that `NativeHttpDownloadControl` used `AtomicReference` without importing it in `NativeHttpDownloadWorker.kt`.
+- Added the missing `java.util.concurrent.atomic.AtomicReference` import in commit `b4aac78122e2ff3eac9fc2cc4f6d2b026cb13fb0`.
+- This is a source-level correction only. It does not establish compilation; Stage 8 remains the first build/test stage.
+- Native execution remains disconnected from `BrowserDownloadCoordinator`. The integration must preserve the pending Cefrium callback until a bounded native preflight establishes that native takeover is safe; authentication challenges and unsupported cases must remain on Cefrium. Operation draining, profile deletion, private teardown and UI action routing remain required before native takeover.
