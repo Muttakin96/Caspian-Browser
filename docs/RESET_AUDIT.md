@@ -587,7 +587,7 @@ This is an approved policy, not an implemented feature. Current native workers s
 
 - Added an AtomicFile-backed per-record metadata store for normal-profile native download records. It stores operation/profile identity, source URL, staging path, MIME type, byte counts, state, timestamps and display name; cookie headers and other authentication material are excluded.
 - The coordinator persists only record creation and durable state changes (including pause/resume and terminal transitions). Progress callbacks update the in-memory record but do not trigger repeated disk writes.
-- History is restored into the existing Downloads list. Non-terminal entries are normalized to Interrupted after process death; a matching valid checkpoint restores resumability. Completed entries whose staged file remains are retried through the existing publisher recovery path.
+- History is restored into the existing Downloads list. Non-terminal entries are normalized to Interrupted after process death; a matching valid checkpoint restores resumability. Completed entries whose staged file remains are retried through the existing publisher recovery path. If a complete native staging file exists after process death while the last saved state was still In Progress, restore promotes the record to Complete and retries publication; interrupted entries without a checkpoint remain resumable from byte zero.
 - Removing a native record or deleting its profile removes the corresponding history metadata. Private records are rejected by the store and remain process-memory-only.
 - Source-only implementation; no build or test was run. Stage 8 must verify process-death recovery, storage behavior and list actions.
 
