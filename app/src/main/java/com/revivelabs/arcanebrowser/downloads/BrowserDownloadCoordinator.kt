@@ -545,6 +545,9 @@ class BrowserDownloadCoordinator internal constructor(
             } else record
             nativeRecords[record.id] = restoredRecord
             nativeNames[record.id] = entry.displayName
+            if (restoredRecord !== record) {
+                runCatching { historyStore.save(restoredRecord, entry.displayName) }
+            }
             val needsPublish = restoredRecord.state == "COMPLETE" && stagedFile.isFile &&
                 fileStore.hasRememberedDestination(record.filePath)
             val needsResume = restoredRecord.state == "INTERRUPTED"
@@ -572,8 +575,6 @@ class BrowserDownloadCoordinator internal constructor(
                     )
                     publishNative(transfer)
                 }
-            } else if (restoredRecord !== record) {
-                runCatching { historyStore.save(restoredRecord, entry.displayName) }
             }
         }
     }
