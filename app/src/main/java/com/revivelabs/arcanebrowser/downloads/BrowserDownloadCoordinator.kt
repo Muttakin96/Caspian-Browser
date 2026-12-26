@@ -137,6 +137,7 @@ class BrowserDownloadCoordinator internal constructor(
         syncNormalProfiles()
         val profileIds = profiles.profiles().map { it.id }
         if (profileIds.isEmpty()) {
+            recoverStagedFilesWithoutEngineRecords()
             onComplete?.invoke()
             return
         }
