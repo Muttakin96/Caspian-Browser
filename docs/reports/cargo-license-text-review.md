@@ -4,9 +4,9 @@ Date: 2026-12-27
 
 ## Scope
 
-This is a bounded text review of the uncommon Cargo license families and the package-specific notices previously identified in the locked Android-target inventory. It covers Unicode-3.0, ISC, Zlib, Boost Software License 1.0, Unlicense, CDLA-Permissive-2.0, BSD-3-Clause, and selected embedded notices.
+This is a bounded text review of the uncommon Cargo license families and every package-specific notice file identified by the locked Android-target inventory's manifest-driven notice pass. It covers Unicode-3.0, ISC, Zlib, Boost Software License 1.0, Unlicense, CDLA-Permissive-2.0, BSD-3-Clause, and embedded notices. It is not a line-by-line legal review of all 210 retained files.
 
-**Archive verification is now complete:** metadata-only workflow run [51994163219](https://github.com/Muttakin96/Arcane-Browser/actions/runs/51994163219) extracted the committed archive on a GitHub runner and verified all **210/210** manifest entries against their SHA-256 values, with zero missing files and zero mismatches. The workflow also extracted the exact `tracing-core 0.1.37/src/spin/LICENSE` text and recorded its SHA-256 in `docs/reports/cargo-license-archive-verification.md`. This verifies archive integrity against its manifest; it does not prove that every package is linked into the final native binary or constitute legal clearance.
+**Archive verification is complete:** metadata-only workflow runs [51994163219](https://github.com/Muttakin96/Arcane-Browser/actions/runs/51994163219) and [51994662570](https://github.com/Muttakin96/Arcane-Browser/actions/runs/51994662570) extracted the committed archive on GitHub runners and verified all **210/210** manifest entries against their SHA-256 values, with zero missing files and zero mismatches. The second run also extracted the exact COPYRIGHT text for rand 0.10.5, rand_core 0.10.1, rand_pcg 0.10.3, utf8_iter 1.1.0 and utf_types 1.0.0, in addition to the nested tracing-core 0.1.37/src/spin/LICENSE. Exact text and hashes are recorded in docs/reports/cargo-license-archive-verification.md. This verifies archive integrity against its manifest and supports targeted notice review; it does not prove every package is linked into the final native binary or constitute legal clearance.
 
 ## License-family findings
 
@@ -64,7 +64,19 @@ Exact-version public source mirrors show their package license bundles include A
 
 The exact archived `src/spin/LICENSE` text was extracted and inspected. It is the MIT License, copyright Mathijs van de Nes (2014), and its SHA-256 is `58545fed1565e42d687aecec6897d35c6d37ccb71479a137c0deb2203e125c79`. Preserve it as an additional embedded third-party notice; it is separate from tracing-core's primary MIT license.
 
-### unicode-ident 1.0.27
+#### rand 0.10.5, rand_core 0.10.1 and rand_pcg 0.10.3
+
+The exact archived COPYRIGHT files were extracted and SHA-256 verified against the manifest. They state that Rand Project copyrights remain with contributors, identify the Apache-2.0 OR MIT licensing option, and, for rand and rand_pcg, identify included Rust Project code under the same licenses. Preserve each package's COPYRIGHT file alongside its Apache/MIT license texts; do not replace the attribution with a generic Rand Project credit. The exact archived text and hashes are in docs/reports/cargo-license-archive-verification.md.
+
+### utf8_iter 1.1.0
+
+The exact archived COPYRIGHT file was extracted and hash-verified. It identifies Mozilla Foundation copyright, states the Apache-2.0 OR MIT choice, and documents that Utf8CharIndices was adapted from Rust standard-library code at revision ab32548539ec38a939c1b58599249f3b54130026. Preserve the full notice and the crate's selected primary license text. The embedded Rust notice does not imply that unrelated Rust distribution components are included.
+
+### utf_types 1.0.0
+
+The exact archived COPYRIGHT file was extracted and hash-verified. It identifies Mozilla Foundation copyright and Apache-2.0 OR MIT terms; it separately says test code is public-domain only where individual files so designate. Preserve the complete notice, and do not infer that production crate code is public-domain from the test-code qualification.
+
+## unicode-ident 1.0.27
 
 The declared expression is conjunctive, not a choice between MIT/Apache and Unicode-3.0. Retain the MIT or Apache text selected for the package **and** the Unicode notice.
 
@@ -79,7 +91,7 @@ The published crate archive omitted its license files. The project inventory ret
 - [x] Review public exact-version/source mirrors for ring, atomic-waker, cfg_aliases, cesu8, ryu and tinyvec.
 - [x] Extract the committed Cargo archive on a GitHub runner and verify all 210 manifest entries against their SHA-256 values; zero missing entries and zero mismatches.
 - [x] Inspect the exact archived `tracing-core 0.1.37/src/spin/LICENSE` text and record its hash and contents in `docs/reports/cargo-license-archive-verification.md`.
-- [ ] Review the remaining package-specific notice files under a bounded, manifest-driven pass.
+- [x] Review every package-specific notice file identified by the manifest-driven pass, including the five additional archived COPYRIGHT texts above.
 - [ ] Reconcile package selection with the final Android native link graph during Stage 8.
 - [ ] Generate and inspect the recipient-facing consolidated notice bundle after build inputs are frozen.
 
