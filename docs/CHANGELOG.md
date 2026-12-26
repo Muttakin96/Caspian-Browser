@@ -410,3 +410,10 @@
 - 145 coordinates contain a POM license declaration; five have no declaration and are explicitly listed for package-specific license-text verification. Google ML Kit Terms of Service and Android SDK License metadata are tracked separately from open-source license grants.
 - Recorded the results and remaining reconciliation work in `docs/reports/gradle-runtime-license-inventory.md` and `docs/reports/gradle-dependency-inventory.md`.
 - This was metadata-only. No dependency changes, Android/Rust compilation, APK packaging or tests were performed.
+
+
+## 2026-12-27 — Verify undeclared Gradle POM licenses
+
+- Verified the five runtime coordinates whose POMs lacked license elements against exact-version upstream source or artifact metadata.
+- Identified Apache-2.0 for Auto Service annotations, Guava, FailureAccess and ListenableFuture; BSD-3-Clause for protobuf-javalite.
+- Recorded evidence links and the remaining JAR/notice reconciliation boundary in the Gradle runtime license report.
