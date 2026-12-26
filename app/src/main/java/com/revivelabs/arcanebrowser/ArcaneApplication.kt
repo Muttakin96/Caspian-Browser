@@ -11,6 +11,7 @@ import com.revivelabs.arcanebrowser.downloads.TorrentEngine
 import com.revivelabs.arcanebrowser.downloads.TorrentStore
 import com.revivelabs.arcanebrowser.downloads.TorrentFilePublisher
 import com.revivelabs.arcanebrowser.nativecore.NativeCoreRuntime
+import com.revivelabs.arcanebrowser.nativecore.NativeHttpDownloadManager
 import com.revivelabs.arcanebrowser.tabs.TabWorkspace
 import com.revivelabs.arcanebrowser.profiles.BrowserProfileStore
 import com.revivelabs.arcanebrowser.storage.BrowserPermissionStore
@@ -69,6 +70,10 @@ class ArcaneApplication : Application() {
 
     val downloadCoordinator: BrowserDownloadCoordinator by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         BrowserDownloadCoordinator(this, browserSessions, profileStore, downloadExecutor)
+    }
+
+    val nativeHttpDownloads: NativeHttpDownloadManager by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+        NativeHttpDownloadManager(this, browserPreferences)
     }
 
     val torrentStore: TorrentStore by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
