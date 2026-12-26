@@ -3,7 +3,7 @@
 - Added a separate GitHub Actions verification workflow that downloads the expanded pre-release assets, checks the packaged SHA256SUMS file, and compares the downloaded archive bytes with GitHub's server-reported asset digest.
 - The first run exposed only a checksum path-prefix mismatch; the verifier was corrected to preserve the archive's packaged `dist/` path.
 - Verification passed in run [52004731847](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52004731847). The downloaded archive passed SHA-256 verification, matched GitHub's digest `sha256:2d236f7fe7dba9fe4c0455736d3586e9557385b447046900886eafaacb0f1dd9`, and passed checks for the Android build scripts/configuration, recursive submodule paths and pinned source manifest.
-- This verifies the published release bytes, not the archive's completeness against the exact shipped native binary. Exact source/binary reconciliation and final recipient-facing publication remain open.
+- This verifies the published release bytes and expected source-tree structure, not correspondence with the exact shipped native binary. Exact source/binary reconciliation remains open. The candidate is hosted in the private Arcane Browser repository and is not recipient-accessible; the final source archive must be published at a recipient-accessible location with the APK.
 
 ## 2026-12-27 — Recheck Cefrium 0.24.0 SBOM status
 
