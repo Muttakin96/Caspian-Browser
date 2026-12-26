@@ -153,7 +153,6 @@ internal class NativeHttpDownloadWorker(
                     validatorHeader = null
                     validatorValue = null
                     rangeSupported = false
-                    stagingFileId = UUID.randomUUID().toString()
                 }
             }
 
