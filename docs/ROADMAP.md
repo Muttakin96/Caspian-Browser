@@ -335,6 +335,13 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 **Exit criteria:** A stable release candidate meets documented functional, performance, compatibility, privacy, security, and lifecycle requirements. No feature is marked complete solely because source code exists.
 
+## Stage 6 — Native transfer admission and teardown gate (2026-12-26)
+
+- Added an admission lock and explicit profile/private-context gates to `NativeHttpDownloadManager`. A start racing with teardown is either registered before the gate closes and included in the drain, or rejected after the gate closes.
+- Profile deletion can now call `blockProfileAndDrain(profileId)` before deleting profile-owned data. The profile remains blocked if the drain times out; `unblockProfile(profileId)` is reserved for an aborted deletion where the profile remains usable.
+- Private-context deactivation closes admission before cancel/drain. Private checkpoints are cleared only after the drain succeeds; on timeout, admission remains closed and checkpoint state is retained rather than being cleared while a worker may still use it.
+- This is a lifecycle primitive only. The coordinator still does not submit native transfers, and no native download is active in the app. No builds or tests were run.
+
 ## Working rules
 
 - Inspect exact current source before every implementation change.
