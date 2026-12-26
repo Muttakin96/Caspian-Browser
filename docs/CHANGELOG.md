@@ -1,3 +1,9 @@
+## 2026-12-27 — Refresh Cefrium codec patent responsibility evidence
+
+- Rechecked Cefrium's current codec policy: the standard SDK includes H.264/AAC, the `-libre` variant contains royalty-free codecs only, and Cefrium states the redistributor carries its own patent responsibility for added codecs.
+- Rechecked Via Licensing's current AVC/H.264 and AAC program pages. H.264 lists media-player software and mobile devices; AAC says developers/manufacturers of end-user encoder/decoder products need a license, while bitstream distribution is a separate activity.
+- Updated `docs/THIRD_PARTY_NOTICES.md` to require a written rights determination for Arcane's exact app/distribution model and territories. No codec dependency was changed; this is research, not legal clearance.
+
 ## 2026-12-27 — Expand MPL source candidate to include native build inputs
 
 - Source review found the first candidate contained libdatachannel and recursive submodules but omitted the parent libtorrent4j 2.1.0-39 build repository, including its Android Dockerfile/scripts, Boost.Build Jamfiles and ABI build configuration.
