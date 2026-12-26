@@ -198,3 +198,6 @@
 - If copying fails, the publisher attempts to truncate the newly created document but does not delete it. The complete app-owned staging file and remembered destination remain available for a later retry.
 - Completed Cefrium download display-name metadata is intentionally retained after destination URI cleanup because the Downloads list still needs it.
 - Provider-specific truncate behavior remains a Stage 8 verification item. No build or test was run.
+
+
+- Removed the unused synthetic staging-file identity field from native checkpoints. Resume validation relies on the operation/profile key, exact staging path, file length, source URL, validator and completed range boundaries rather than implying an OS-level file identity check.
