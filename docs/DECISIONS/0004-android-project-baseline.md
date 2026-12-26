@@ -34,4 +34,4 @@ References:
 - Cefrium 0.24.0 adds unpacked extension support and about 4.7 MB per ABI to the AAR. Arcane does not enable or expose extensions in this update.
 - The plugin enforces Guava 31+. The published Cefrium 0.24.0 inventory reports Guava 33.7.2-jre; confirm the actual selected graph during Stage 8.
 - Version compatibility and dependency inventory are documentation-verified, not build-verified. No build or test was run.
-- Gradle wrapper scripts/JAR are not included yet. The selected wrapper distribution remains Gradle 9.7.1; adding and verifying the wrapper is still open.
+- The official Gradle 9.7.1 wrapper scripts/JAR and checksum-pinned distribution properties are committed. Wrapper execution and project build verification remain deferred to Stage 8.
