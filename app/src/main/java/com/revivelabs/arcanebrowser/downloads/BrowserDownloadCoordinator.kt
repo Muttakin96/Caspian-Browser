@@ -32,6 +32,7 @@ class BrowserDownloadCoordinator internal constructor(
     private val nativeRecords = LinkedHashMap<String, BrowserDownloadRecord>()
     private val nativeTransfers = LinkedHashMap<String, NativeTransfer>()
     private val nativeNames = mutableMapOf<String, String>()
+    private val nativeOwnedPaths = mutableSetOf<String>()
     private val pendingFallbacks = mutableMapOf<String, String>()
     private val publishingPaths = mutableSetOf<String>()
     private val privatePaths = mutableMapOf<String, String>()
@@ -90,6 +91,7 @@ class BrowserDownloadCoordinator internal constructor(
         )
         nativeTransfers[operationId] = transfer
         nativeNames[operationId] = request.suggestedName
+        nativeOwnedPaths += stagingPath
         putNativeRecord(transfer, "IN_PROGRESS", 0L, -1L, false, false)
         if (!startNative(transfer)) fallbackToCefrium(transfer)
         return true
@@ -120,6 +122,7 @@ class BrowserDownloadCoordinator internal constructor(
             nativeRecords.remove(transfer.operationId)
             nativeTransfers.remove(transfer.operationId)
             nativeNames.remove(transfer.operationId)
+            nativeOwnedPaths.remove(transfer.stagingPath)
             privateDestinations.remove(transfer.stagingPath)
         }
         privateDestinations.keys.toList()
@@ -170,6 +173,7 @@ class BrowserDownloadCoordinator internal constructor(
             .forEach {
                 if (!File(it.filePath).isFile) fileStore.forgetDisplayName(it.filePath)
                 nativeNames.remove(it.id)
+                nativeOwnedPaths.remove(it.filePath)
             }
         nativeRecords.entries.removeAll { it.value.profileId == profileId }
         nativeTransfers.values.filter { it.profileId == profileId }
@@ -213,6 +217,7 @@ class BrowserDownloadCoordinator internal constructor(
                 transfer.operationProfileId, transfer.operationId, transfer.isPrivate
             )
             nativeNames.remove(record.id)
+            nativeOwnedPaths.remove(transfer.stagingPath)
             nativeRecords.remove(record.id)
         }
         fileStore.forgetDisplayName(record.filePath)
@@ -265,6 +270,7 @@ class BrowserDownloadCoordinator internal constructor(
                     nativeTransfers.remove(transfer.operationId)
                     nativeRecords.remove(transfer.operationId)
                     nativeNames.remove(transfer.operationId)
+                    nativeOwnedPaths.remove(transfer.stagingPath)
                     fileStore.discard(transfer.stagingPath)
                     true
                 }
@@ -391,6 +397,7 @@ class BrowserDownloadCoordinator internal constructor(
             nativeRecords.remove(transfer.operationId)
             nativeTransfers.remove(transfer.operationId)
             nativeNames.remove(transfer.operationId)
+            nativeOwnedPaths.remove(transfer.stagingPath)
             if (!transfer.isPrivate) {
                 pendingFallbacks[transfer.stagingPath] = transfer.profileId ?: "default"
             }
@@ -621,6 +628,7 @@ class BrowserDownloadCoordinator internal constructor(
         }
 
         if (record.state == "CANCELED") {
+            if (record.filePath in nativeOwnedPaths || previousPath in nativeOwnedPaths) return
             val path = record.filePath.ifBlank { previousPath }
             if (path.isNotBlank()) {
                 fileStore.discard(path)
