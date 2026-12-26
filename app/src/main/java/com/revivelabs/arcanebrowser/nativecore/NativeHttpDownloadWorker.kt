@@ -3,7 +3,6 @@ package com.revivelabs.arcanebrowser.nativecore
 import com.revivelabs.arcanebrowser.engine.api.BrowserCookieHeaderProvider
 import java.io.File
 import java.io.FileOutputStream
-import java.util.UUID
 import java.util.concurrent.CancellationException
 import java.util.concurrent.atomic.AtomicReference
 
@@ -111,7 +110,6 @@ internal class NativeHttpDownloadWorker(
 
         val temporary = File(destination.absolutePath + PART_SUFFIX)
         var checkpoint = checkpointStore?.load(control.profileId, control.operationId, isPrivate)
-        var stagingFileId = checkpoint?.stagingFileId ?: UUID.randomUUID().toString()
         var offset = checkpoint?.completedRanges?.singleOrNull()?.let { it.endInclusive + 1L } ?: 0L
         if (checkpoint == null || checkpoint.sourceUrl != url ||
             checkpoint.stagingPath != temporary.absolutePath || !temporary.isFile ||
@@ -121,7 +119,6 @@ internal class NativeHttpDownloadWorker(
             checkpoint = null
             offset = 0L
             if (temporary.exists()) temporary.delete()
-            stagingFileId = UUID.randomUUID().toString()
         }
 
         var response: NativeHttpResponse? = null
@@ -243,7 +240,6 @@ internal class NativeHttpDownloadWorker(
                                 sourceUrl = url,
                                 finalUrl = finalUrl,
                                 stagingPath = temporary.absolutePath,
-                                stagingFileId = stagingFileId,
                                 totalBytes = totalBytes,
                                 contentEncoding = "identity",
                                 validatorHeader = validatorHeader!!,
