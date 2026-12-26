@@ -76,7 +76,8 @@ internal class NativeHttpSegmentedDownloadWorker(
                 file.channel.force(true)
             }
             checkpoint = createCheckpoint(
-                control, url, temporary, probe, segmentSizeBytes, emptyList(), isPrivate
+                control, url, temporary, probe, segmentSizeBytes, emptyList(), isPrivate,
+                UUID.randomUUID().toString()
             )
             checkpointStore.save(checkpoint)
         }
@@ -87,6 +88,7 @@ internal class NativeHttpSegmentedDownloadWorker(
             temporary.delete()
             return null
         }
+        val stagingFileId = checkpoint!!.stagingFileId
         val completedIndices = completedSegmentIndices(checkpoint!!, totalSegments, segmentSizeBytes)
             ?: run {
                 checkpointStore.remove(control.profileId, control.operationId, isPrivate)
@@ -178,7 +180,8 @@ internal class NativeHttpSegmentedDownloadWorker(
                     }
                     completedRanges.sortBy(NativeHttpCompletedRange::start)
                     checkpoint = createCheckpoint(
-                        control, url, temporary, probe, segmentSizeBytes, completedRanges, isPrivate
+                        control, url, temporary, probe, segmentSizeBytes, completedRanges, isPrivate,
+                        stagingFileId
                     )
                     checkpointStore.save(checkpoint!!)
                     completedBytes.set(completedRanges.sumOf { it.endInclusive - it.start + 1L })
@@ -229,8 +232,6 @@ internal class NativeHttpSegmentedDownloadWorker(
             checkpointStore.remove(control.profileId, control.operationId, isPrivate)
             temporary.delete()
             throw error
-        } finally {
-            if (!temporary.exists()) return@finally
         }
     }
 
@@ -260,7 +261,7 @@ internal class NativeHttpSegmentedDownloadWorker(
         checkpoint.completedRanges.forEach { range ->
             if (range.start % segmentSizeBytes != 0L) return null
             val index = range.start / segmentSizeBytes
-            if (index !in 0 until totalSegments) return null
+            if (index < 0L || index >= totalSegments) return null
             val expectedLength = minOf(segmentSizeBytes, checkpoint.totalBytes - range.start)
             if (range.endInclusive != range.start + expectedLength - 1L) return null
             if (!result.add(index.toInt())) return null
@@ -275,7 +276,8 @@ internal class NativeHttpSegmentedDownloadWorker(
         probe: Probe,
         segmentSizeBytes: Long,
         completedRanges: List<NativeHttpCompletedRange>,
-        isPrivate: Boolean
+        isPrivate: Boolean,
+        stagingFileId: String
     ) = NativeHttpCheckpoint(
         profileId = control.profileId,
         operationId = control.operationId,
@@ -283,7 +285,7 @@ internal class NativeHttpSegmentedDownloadWorker(
         sourceUrl = sourceUrl,
         finalUrl = probe.finalUrl,
         stagingPath = temporary.absolutePath,
-        stagingFileId = UUID.randomUUID().toString(),
+        stagingFileId = stagingFileId,
         totalBytes = probe.totalBytes,
         contentEncoding = "identity",
         validatorHeader = probe.validator.headerName,
