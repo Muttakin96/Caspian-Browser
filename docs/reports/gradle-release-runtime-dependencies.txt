@@ -713,6 +713,6 @@ Persisted dependency lock state for buildscript of root project 'ArcaneBrowser'
 Persisted dependency lock state for buildscript of project ':app'
 Persisted dependency lock state for project ':app'
 
-BUILD SUCCESSFUL in 1m 28s
+BUILD SUCCESSFUL in 1m 45s
 1 actionable task: 1 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
