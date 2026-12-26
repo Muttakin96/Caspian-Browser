@@ -521,3 +521,14 @@ This is an approved policy, not an implemented feature. Current native workers s
 - The persisted model contains no cookie header, Authorization value, or other authentication field. The store exposes normal-checkpoint enumeration and profile-scoped removal for later recovery/deletion integration.
 - This is storage groundwork only. Workers do not yet pause at durable boundaries or restore from these records; the coordinator, UI, native operation drain and profile deletion path are not integrated. Cefrium remains the active regular-download executor.
 - Source-only change; no build or test was run, consistent with the Stage 8 gate.
+
+
+## Stage 6 — Single-stream pause/resume source implementation (2026-12-26)
+
+- Added distinct transfer control states: running, pause requested, and canceled. Pause interrupts active native HTTP operations without setting the canceled state; explicit cancel remains destructive.
+- The single-stream worker uses a stable staging-side `.part` file, syncs written bytes before checkpointing, and retains them only when the original response provides known length, `Accept-Ranges: bytes`, identity encoding, and a strong ETag or Last-Modified validator.
+- Normal checkpoints use the AtomicFile store; private checkpoints remain in memory. Checkpoint metadata is profile/operation scoped and excludes cookie/authentication values.
+- Resume uses Range plus If-Range. The worker verifies HTTP 206, exact Content-Range start/end/total, stable final URL, identity encoding, matching validator and actual final byte count. A missing/mismatched checkpoint or response causes partial data to be discarded and a fresh transfer from byte zero.
+- Segmented workers now propagate pause separately from cancellation, cancel and join the current batch, and discard the incomplete temporary file. They do not yet checkpoint completed segments, so segmented resume restarts from zero.
+- The strategy runner passes the checkpoint store to the single-stream worker and reports paused/checkpoint state. The runner and workers remain disconnected from BrowserDownloadCoordinator and UI; Cefrium remains the active regular-download path.
+- Source-only review; no build or test was run, consistent with the Stage 8 gate.
