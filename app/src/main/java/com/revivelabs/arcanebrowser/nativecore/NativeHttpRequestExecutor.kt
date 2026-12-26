@@ -71,8 +71,14 @@ internal class NativeHttpRequestExecutor {
                 response.close()
                 throw IllegalStateException("Invalid HTTP redirect target", error)
             }
+            val validatedNextUrl = validateUrl(nextUrl)
+            val previousScheme = URI(targetUrl).scheme
+            val nextScheme = URI(validatedNextUrl).scheme
             response.close()
-            targetUrl = validateUrl(nextUrl)
+            check(!(previousScheme.equals("https", true) && nextScheme.equals("http", true))) {
+                "HTTPS-to-HTTP redirect downgrade is not supported by the native path"
+            }
+            targetUrl = validatedNextUrl
             currentIfRange = null
         }
         throw IllegalStateException("HTTP redirect resolution failed")
