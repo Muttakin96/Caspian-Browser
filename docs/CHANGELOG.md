@@ -1,3 +1,9 @@
+## 2026-12-27 — Cargo license archive integrity verification
+
+- Added a metadata-only GitHub Actions verification workflow. It extracted the committed archive and checked all 210 manifest entries against their SHA-256 hashes: 210 verified, zero missing, zero mismatches.
+- Extracted and inspected the exact nested `tracing-core 0.1.37/src/spin/LICENSE`: MIT License, copyright Mathijs van de Nes (2014); SHA-256 recorded in the verification report.
+- Updated the Cargo license text review, third-party notice index and Stage 0 roadmap. This is archive-integrity evidence, not a legal clearance or final linked-component audit. No Gradle/Rust/Android build or tests were run.
+
 ## 2026-12-27 — Cargo license text and notice review checkpoint
 
 - Reviewed canonical SPDX texts for Unicode-3.0, ISC, Zlib, Unlicense, CDLA-Permissive-2.0 and BSD-3-Clause, plus Boost Software License 1.0 from the Boost 1.90.0 source tag.
