@@ -27,7 +27,7 @@ internal class NativeHttpDownloadRunner(
     private val concurrency = preferences::httpSegmentConcurrency
     private val checkpoints = checkpointStore
     private val singleStream = NativeHttpDownloadWorker(requestExecutor, checkpointStore)
-    private val segmented = NativeHttpSegmentedDownloadWorker(requestExecutor, segmentExecutor)
+    private val segmented = NativeHttpSegmentedDownloadWorker(requestExecutor, segmentExecutor, checkpointStore)
 
     fun download(
         control: NativeHttpDownloadControl,
@@ -38,36 +38,46 @@ internal class NativeHttpDownloadRunner(
         isPrivate: Boolean = false,
         onProgress: (receivedBytes: Long, totalBytes: Long) -> Unit = { _, _ -> }
     ): NativeHttpDownloadRunResult {
-        // A durable single-stream checkpoint must resume with its matching
-        // validator/range protocol even if the user changed acceleration since pausing.
-        if (acceleration() == DownloadAcceleration.OFF ||
-            checkpoints.load(control.profileId, control.operationId, isPrivate) != null
+        val checkpoint = checkpoints.load(control.profileId, control.operationId, isPrivate)
+        if (checkpoint?.transferMode == "single" ||
+            (checkpoint == null && acceleration() == DownloadAcceleration.OFF)
         ) {
-            return singleStream.download(control, url, cookieProvider, destination, expectedMimeType, isPrivate, onProgress)
-                .toNativeResult()
+            return singleStream.download(
+                control, url, cookieProvider, destination, expectedMimeType, isPrivate, onProgress
+            ).toNativeResult()
         }
 
-        val ranged = try { segmented.download(
-            control = control,
-            url = url,
-            cookieProvider = cookieProvider,
-            destination = destination,
-            segmentSizeBytes = segmentSize(),
-            maxConcurrency = concurrency(),
-            onProgress = onProgress
-        ) } catch (paused: NativeHttpPauseException) {
-            return NativeHttpDownloadRunResult(0L, -1L, null, url, isPaused = true)
+        val effectiveSegmentSize = checkpoint?.segmentSizeBytes ?: segmentSize()
+        val ranged = try {
+            segmented.download(
+                control = control,
+                url = url,
+                cookieProvider = cookieProvider,
+                destination = destination,
+                segmentSizeBytes = effectiveSegmentSize,
+                maxConcurrency = concurrency(),
+                expectedMimeType = checkpoint?.mimeType ?: expectedMimeType,
+                isPrivate = isPrivate,
+                onProgress = onProgress
+            )
+        } catch (_: NativeHttpPauseException) {
+            return NativeHttpDownloadRunResult(
+                0L, -1L, checkpoint?.mimeType ?: expectedMimeType, url, isPaused = true
+            )
         }
         if (ranged != null) {
             return NativeHttpDownloadRunResult(
                 ranged.bytesWritten,
                 ranged.totalBytes,
                 ranged.mimeType,
-                ranged.finalUrl
+                ranged.finalUrl,
+                ranged.isPaused,
+                ranged.checkpointSaved
             )
         }
-        return singleStream.download(control, url, cookieProvider, destination, expectedMimeType, isPrivate, onProgress)
-            .toNativeResult()
+        return singleStream.download(
+            control, url, cookieProvider, destination, expectedMimeType, isPrivate, onProgress
+        ).toNativeResult()
     }
 
     private fun NativeHttpDownloadResult.toNativeResult() =
