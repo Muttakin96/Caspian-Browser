@@ -281,6 +281,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Implement validator-verified single-stream pause/resume. A checkpoint is retained only with known length, byte-range support, identity encoding and a strong ETag or Last-Modified validator; resume verifies 206, exact Content-Range, total, final URL, encoding and validator.
 - [x] Make segmented transfers stop on pause without treating it as user cancellation; incomplete segmented temporary data is discarded and a later resume starts from zero.
 - [x] Preserve the originating HTTP method in the engine-neutral download request; native takeover is GET-only, while POST/form downloads remain on Cefrium.
+- [x] Add process-owned native HTTP transfer manager with bounded transfer/segment executors and operation-scoped pause/cancel controls (execution foundation only; not connected to downloads).
 - [ ] Persist fully completed segmented ranges and resume only missing segments; integrate native GET transfer records/actions with BrowserDownloadCoordinator and UI, cancellation/drain and profile deletion before switching away from Cefrium.
 - [ ] Verify restart, pause/resume, cancellation races and profile deletion during Stage 8.
 
