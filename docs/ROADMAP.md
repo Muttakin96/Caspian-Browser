@@ -388,3 +388,12 @@ The inventory must not be marked complete yet. Open evidence includes:
 - Separate H.264/AAC codec patent/distribution review.
 
 No Gradle dependency-resolution task, wrapper invocation, build, Rust compilation or test was run. Stage 8 build/test restrictions remain unchanged.
+
+
+## Stage 0 native torrent dependency trace — 2026-12-26
+
+The libtorrent4j 2.1.0-39 source revision and nested source references have been traced and documented in `docs/THIRD_PARTY_NOTICES.md`. Exact references now include libtorrent4j commit `da7d2403f06a0939bc2c51a88e67a6c4a85512ef`, libtorrent `24a3adf35d3e689bde700371337aad61b160bafa`, libdatachannel `a4d3211da33bc1114ae50d2dd12f4186b67aaba4`, plus the pinned libdatachannel submodules.
+
+The source licenses identify MPL-2.0 for libdatachannel and libjuice, BSD-style terms for libtorrent and usrsctp, MIT for plog and nlohmann/json, and BSD-style terms for libsrtp. OpenSSL 3.5.5 and Boost 1.90.0 are recorded from the exact release changelog.
+
+This is a source-level dependency trace, not proof of each component's inclusion in the published Android ABI binaries. Exact binary linkage, optional feature flags, file-specific libtorrent notices and MPL corresponding-source delivery remain open. Do not close the native inventory until those are verified.
