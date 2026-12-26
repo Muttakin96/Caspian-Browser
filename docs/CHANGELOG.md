@@ -1,3 +1,11 @@
+## 2026-12-26 — Native single-stream download worker
+
+- Added `NativeHttpDownloadWorker` as the safe single-stream baseline. It writes to a unique temporary file in the destination directory, requires HTTP 200 and identity content encoding, validates Content-Length when supplied, syncs the file, then promotes it to the staging path only after a complete transfer.
+- Added cancellation state shared with the transfer owner, including active-response cancellation and profile/operation cancellation during JNI open. Progress callbacks are throttled to at most one per 250 ms, plus a final update.
+- Rust now explicitly requests `Accept-Encoding: identity`, avoiding transparent compression changing byte counts or invalidating later Range semantics.
+- The worker is deliberately not wired into the coordinator yet; existing Cefrium downloads remain the active production path until native lifecycle, records, fallback and profile-drain integration are complete.
+- No builds or tests were run.
+
 ## 2026-12-26 — Native HTTP contract version 2
 
 - Bumped the Kotlin-facing native API handshake to version 2 because HTTP-open now carries optional Cookie, Range and If-Range request arguments and exposes allowlisted response headers.

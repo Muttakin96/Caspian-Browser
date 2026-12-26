@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use arcane_core::{CancellationToken, OperationRequest, OperationId, ProfileId};
 use bytes::Bytes;
-use reqwest::header::{COOKIE, IF_RANGE, RANGE, HeaderName, HeaderValue};
+use reqwest::header::{ACCEPT_ENCODING, COOKIE, IF_RANGE, RANGE, HeaderName, HeaderValue};
 use reqwest::redirect::Policy;
 use reqwest::{Client, Response, Url};
 
@@ -162,6 +162,7 @@ impl HttpTransport {
             let (name, value) = validate_header(header)?;
             builder = builder.header(name, value);
         }
+        builder = builder.header(ACCEPT_ENCODING, "identity");
         if let Some(cookie_header) = request.input.cookie_header.as_deref() {
             builder = builder.header(COOKIE, validate_cookie_header(cookie_header)?);
         }
