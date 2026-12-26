@@ -397,3 +397,10 @@ The libtorrent4j 2.1.0-39 source revision and nested source references have been
 The source licenses identify MPL-2.0 for libdatachannel and libjuice, BSD-style terms for libtorrent and usrsctp, MIT for plog and nlohmann/json, and BSD-style terms for libsrtp. OpenSSL 3.5.5 and Boost 1.90.0 are recorded from the exact release changelog.
 
 This is a source-level dependency trace, not proof of each component's inclusion in the published Android ABI binaries. Exact binary linkage, optional feature flags, file-specific libtorrent notices and MPL corresponding-source delivery remain open. Do not close the native inventory until those are verified.
+
+
+## Stage 0 Cargo transitive license metadata workflow — 2026-12-26
+
+Added a GitHub Actions workflow at `.github/workflows/cargo-license-inventory.yml`. It uses the pinned Rust 1.85.1 toolchain and `cargo metadata --locked --format-version 1` to produce a complete locked registry-package metadata snapshot and a Markdown grouping by declared license expression. It uploads both as a 30-day workflow artifact.
+
+This is metadata extraction only; it does not compile or test Rust or Android code and does not run Gradle. The generated report must still be reviewed for missing/ambiguous license declarations and compared with each crate's actual license files before the Cargo portion of the inventory can be closed.
