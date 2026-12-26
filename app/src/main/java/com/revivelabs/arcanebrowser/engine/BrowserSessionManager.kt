@@ -160,6 +160,9 @@ class BrowserSessionManager(
 
     fun deleteProfile(profileId: String): Boolean = engine.deleteProfile(profileId)
 
+    fun cookieHeaderProvider(profileId: String?, isPrivate: Boolean) =
+        engine.cookieHeaderProvider(profileId, isPrivate)
+
     fun observeDownloads(
         profileId: String?,
         isPrivate: Boolean,
