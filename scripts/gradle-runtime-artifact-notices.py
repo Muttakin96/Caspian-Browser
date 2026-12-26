@@ -33,7 +33,7 @@ GOOGLE_GROUP_PREFIXES = (
     "com.google.mlkit", "com.google.android.datatransport",
 )
 NOTICE_NAME = re.compile(r"(?:^|[/_.-])(license|licence|notice|copying|copyright|third[-_ ]party|patent|eula|terms)(?:[/_.-]|$)", re.I)
-TEXT_SUFFIXES = {".txt", ".md", ".html", ".htm", ".xml", ".properties", ".rst", ".adoc", "."}
+TEXT_SUFFIXES = {".txt", ".md", ".html", ".htm", ".xml", ".properties", ".rst", ".adoc", "", "."}
 MAX_ARTIFACT_BYTES = 80 * 1024 * 1024
 
 
