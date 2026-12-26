@@ -241,3 +241,16 @@ The MediaRouter dependency investigation is complete. Cefrium GMS brings Play Se
 A metadata-only artifact inspection is now being added to download the resolved non-Cefrium JAR/AAR artifacts, extract embedded text license/notice files, and record each artifact's SHA-256. Cefrium is handled separately because its exact signed NOTICE/SBOM are already retained. This extraction is a notice-discovery aid only: artifacts may not carry every required notice internally, and it does not inspect code or establish a complete legal inventory. See `docs/reports/gradle-runtime-artifact-notices.md` and `docs/third-party/android-runtime-notice-files.tar.gz` once the workflow completes.
 
 **Current boundary:** the resolved coordinates and declared/upstream license identifications are inventoried, but the actual JAR/AAR notice extraction, review of Google service/platform terms, native object-level correlation, and final linked-component/notice reconciliation remain open. Do not treat this section as a legal clearance or final distribution notice.
+
+
+### Google SDK and service terms — conditional review
+
+The resolved GMS graph includes Play Services, Firebase, ML Kit and Play Core libraries. Cefrium's release component inventory (https://cefrium.com/components/) identifies their browser roles: WebOTP, Cast, FCM Web Push, Barcode Detection, fused Geolocation and Digital Credentials. It also states that the ML Kit GenAI Prompt API is disabled in Cefrium builds; its Play Core app-update/review code is not started/called by Cefrium, and feature-delivery is only needed when an app delivers the engine as a dynamic feature module. Arcane's bounded app-source search found no direct imports/references to Play Core, Firebase, ML Kit, Play Services or Cast APIs. These findings are recorded in docs/reports/gradle-dependency-inventory.md.
+
+The Play Core Terms of Service permit copying/distributing Google's Redistributable Code solely as part of an API Client and prohibit modifying it or creating derivative works: https://developer.android.com/guide/playcore/license. Since Cefrium says the Play Core components are unused in its engine and Arcane has no direct references, a narrow exclusion of the com.google.android.play group is a candidate cleanup, but it has not been applied pending confirmation of runtime loading and project approval.
+
+The Android SDK License Agreement governs use of the Android SDK/Google API add-ons and says open-source components remain governed by their open-source licenses: https://developer.android.com/studio/terms. Google Play Services POMs name this agreement; that metadata alone does not resolve the exact distribution terms for each binary.
+
+ML Kit general terms apply to API use and describe on-device processing with API usage metrics; GenAI adds age/audience and other restrictions: https://developers.google.com/ml-kit/terms and https://developers.google.com/ml-kit/genai-terms. Cefrium explicitly states that GenAI is disabled in its builds, so do not treat those additional GenAI terms as active for Arcane unless that API is enabled or invoked later.
+
+No Google dependency exclusion or Cefrium module change has been made. The full-GMS versus no-Google decision remains open.
