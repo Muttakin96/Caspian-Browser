@@ -139,6 +139,10 @@ internal class NativeHttpDownloadManager(
     fun loadNormalCheckpoints(): List<NativeHttpCheckpoint> =
         checkpointStore.loadAllNormal()
 
+    fun removeCheckpoint(profileId: String, operationId: String, isPrivate: Boolean) {
+        checkpointStore.remove(profileId, operationId, isPrivate)
+    }
+
     fun removeProfileCheckpoints(profileId: String) {
         checkpointStore.removeProfile(profileId)
     }
