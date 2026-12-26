@@ -255,18 +255,16 @@ class MainActivity : AppCompatActivity() {
 
     private fun synchronizePrivateContext() {
         val hasPrivateTabs = workspace.allTabs().any(BrowserTab::isPrivate)
-        if (!hasPrivateTabs && ::downloadCoordinator.isInitialized &&
-            !downloadCoordinator.setPrivateContextActive(false)
-        ) return
+        val app = application as ArcaneApplication
+        val coordinator = app.downloadCoordinator
+        if (!hasPrivateTabs && !coordinator.setPrivateContextActive(false)) return
 
         sessions.synchronizePrivateContext(
             hasPrivateTabs = hasPrivateTabs,
             activity = this
         )
-        if (hasPrivateTabs && ::downloadCoordinator.isInitialized) {
-            downloadCoordinator.setPrivateContextActive(true)
-        }
-        if (!hasPrivateTabs) (application as ArcaneApplication).privateContentProtection.clear()
+        if (hasPrivateTabs) coordinator.setPrivateContextActive(true)
+        if (!hasPrivateTabs) app.privateContentProtection.clear()
     }
 
     private fun activateSelectedTab() {
