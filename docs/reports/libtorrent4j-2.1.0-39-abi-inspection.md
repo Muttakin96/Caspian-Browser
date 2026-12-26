@@ -1,8 +1,8 @@
 # libtorrent4j 2.1.0-39 published Android ABI inspection
 
-Generated: 2026-12-26T18:30:27Z
+Generated: 2026-12-26T18:30:58Z
 Source: Maven Central exact-version ABI JARs.
-Workflow run: https://github.com/Muttakin96/Arcane-Browser/actions/runs/51990063327
+Workflow run: https://github.com/Muttakin96/Arcane-Browser/actions/runs/51990173807
 
 This report inspects the published JARs and ELF shared objects. Dynamic dependencies, build IDs, exported symbols and embedded strings are evidence, not a complete reconstruction of statically linked object files. A stripped binary may not retain enough information to prove every source file's inclusion.
 
