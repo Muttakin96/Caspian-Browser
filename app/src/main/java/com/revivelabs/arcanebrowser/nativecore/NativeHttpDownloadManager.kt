@@ -65,6 +65,7 @@ internal class NativeHttpDownloadManager(
         url: String,
         cookieProvider: BrowserCookieHeaderProvider,
         destination: File,
+        mimeType: String?,
         isPrivate: Boolean,
         onProgress: (Long, Long) -> Unit,
         onFinished: (Result<NativeHttpDownloadRunResult>) -> Unit
@@ -87,6 +88,7 @@ internal class NativeHttpDownloadManager(
                         url,
                         cookieProvider,
                         destination,
+                        mimeType,
                         isPrivate,
                         onProgress
                     )
