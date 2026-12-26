@@ -1,0 +1,80 @@
+name: Gradle dependency inventory
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/gradle-dependency-inventory.yml'
+      - 'app/build.gradle.kts'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle/libs.versions.toml'
+      - 'gradle/wrapper/gradle-wrapper.properties'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gradle-dependency-inventory-main
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install compile SDK
+        run: sdkmanager "platforms;android-37"
+
+      - name: Rebase on latest main
+        run: |
+          git fetch origin main
+          git rebase origin/main
+
+      - name: Resolve release and debug runtime graphs
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon --stacktrace \
+            :app:dependencies \
+            --configuration releaseRuntimeClasspath \
+            --write-locks \
+            --write-verification-metadata sha256 \
+            | tee docs/reports/gradle-release-runtime-dependencies.txt
+
+          ./gradlew --no-daemon --stacktrace \
+            :app:dependencies \
+            --configuration debugRuntimeClasspath \
+            --write-locks \
+            --write-verification-metadata sha256 \
+            | tee docs/reports/gradle-debug-runtime-dependencies.txt
+
+      - name: Commit dependency locks, checksums, and reports
+        run: |
+          git add app/gradle.lockfile gradle/verification-metadata.xml \
+            docs/reports/gradle-release-runtime-dependencies.txt \
+            docs/reports/gradle-debug-runtime-dependencies.txt
+          if git diff --cached --quiet; then
+            echo "Dependency inventory is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "build: record resolved Gradle dependency inventory"
+          git push origin HEAD:main
