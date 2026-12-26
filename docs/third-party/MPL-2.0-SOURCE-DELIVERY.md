@@ -6,15 +6,15 @@ The inspected libtorrent4j 2.1.0-39 Android recipe statically links libdatachann
 
 ## Reproducible package candidate
 
-Run **Actions → Package MPL corresponding source → Run workflow**. It also runs when its workflow file changes on main. The workflow:
+Run **Actions → Publish MPL corresponding-source candidate → Run workflow** on main. The workflow:
 
 1. Checks out libdatachannel at the recorded commit.
 2. Initializes its recursive submodules and verifies the exact libjuice commit.
 3. Records the Arcane workflow's source commit, component commits and recursive submodule status.
 4. Produces a compressed source archive and SHA-256 file, reopens the archive to list its contents, verifies the checksum, and checks for the pinned libjuice source and source manifest.
-5. Uploads the archive and checksum as a temporary 90-day Actions artifact.
+5. Creates a GitHub **pre-release** tagged to the exact Arcane Browser workflow commit and attaches the source archive and SHA-256 file as release assets. Re-running the workflow for the same commit replaces those assets; a different commit receives a distinct candidate tag.
 
-This is deliberately a packaging aid, not a release-compliance assertion. GitHub Actions artifacts expire after 90 days and are not the recipient-facing distribution mechanism.
+The GitHub pre-release avoids the repository's Actions artifact-storage quota and provides durable, directly downloadable assets. It is explicitly labelled a candidate, not a release-compliance assertion or final corresponding-source delivery.
 
 ## Required release procedure
 
@@ -29,11 +29,12 @@ Before shipping an APK that contains these components:
 ## Current status and limits
 
 - [x] Exact upstream component revisions recorded.
-- [x] Manual workflow added to package those pinned source trees and verify the nested libjuice revision.
-- [x] Generate the package candidate in a GitHub runner and verify its SHA-256 and expected source paths (run [51994864291](https://github.com/Muttakin96/Arcane-Browser/actions/runs/51994864291)).
-- [ ] Retain and download the candidate for full archive inspection. The packaging step succeeded, but Actions artifact upload failed because the repository's artifact-storage quota was exhausted; no downloadable artifact was retained.
+- [x] Manual workflow added to package the pinned source trees and verify the nested libjuice revision.
+- [x] Initial package generation and checksum/path verification succeeded (run [51994864291](https://github.com/Muttakin96/Arcane-Browser/actions/runs/51994864291)); its Actions artifact upload failed because the repository storage quota was exhausted.
+- [x] Replaced temporary Actions artifact retention with a GitHub pre-release containing the archive and checksum as durable release assets.
+- [ ] Run the updated workflow and inspect/download the actual GitHub pre-release assets.
 - [ ] Reconcile package contents against the exact native build inputs and any local modifications.
-- [ ] Select and verify a durable recipient-facing release location and notice/link.
+- [ ] Publish the verified corresponding-source package alongside the exact APK release and add the recipient-facing link to notices.
 - [ ] Verify the source package accompanies the actual APK release.
 
-The MPL-2.0 source-delivery obligation remains **open**. The candidate was generated and locally checksum/path-verified, but retention is blocked by the current Actions storage quota; exact shipped-binary reconciliation and durable recipient-facing publication are also outstanding. This document is an engineering procedure, not legal advice or a legal-compliance determination.
+The MPL-2.0 source-delivery obligation remains **open**. The release-based publishing workflow is implemented, but it has not yet been executed; exact shipped-binary reconciliation and final recipient-facing publication remain outstanding. This document is an engineering procedure, not legal advice or a legal-compliance determination.
