@@ -1,3 +1,9 @@
+## 2026-12-27 — MPL corresponding-source packaging preparation
+
+- Added a manual GitHub Actions workflow that checks out the pinned libdatachannel revision, initializes recursive submodules, verifies the exact libjuice revision, and packages a source archive with a manifest and checksum.
+- Added a release procedure distinguishing a temporary Actions artifact from durable recipient-facing source delivery. The package must still be reconciled against the exact shipped native binary and any local modifications, then published alongside the APK with a clear recipient link.
+- Updated third-party notices and the Stage 0 roadmap. The MPL source-delivery obligation remains open; no legal-compliance claim is made. No Gradle/Rust/Android build or tests were run.
+
 ## 2026-12-26 — Direct dependency license inventory checkpoint
 
 - Expanded `docs/THIRD_PARTY_NOTICES.md` to identify current direct AndroidX runtime dependencies (Apache-2.0), Android Gradle Plugin build tooling (Apache-2.0), libtorrent4j Android artifacts (MIT), and direct Rust crates (Reqwest MIT OR Apache-2.0, Tokio MIT, bytes MIT, JNI MIT OR Apache-2.0).
