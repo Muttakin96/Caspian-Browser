@@ -230,3 +230,10 @@
 
 - Fixed `AlertDialog.Builder.showWithMotion()` to create the dialog before passing it to the shared motion helper. Each dialog is now shown once instead of receiving a redundant second `show()` call.
 - Kept motion limited to lightweight native-View transitions; Chromium surfaces remain unanimated and Android's disabled-animator setting remains respected. No build or test was run.
+
+
+## Stage 0 — Gradle wrapper (2026-12-26, source/configuration only)
+
+- Added the official Gradle 9.7.1 POSIX and Windows wrapper scripts and the wrapper JAR from the `gradle/gradle` `v9.7.1` source tag.
+- Configured `gradle-9.7.1-bin.zip` and pinned its published SHA-256 checksum: `acd53f1edaf02f1a8ff99879f8a34b302661a057d9b063ae9e35b552f804d20a`.
+- The POSIX `gradlew` file is committed executable. The wrapper configuration is present, but no Gradle invocation, build, or test was run; Stage 8 remains the verification stage.
