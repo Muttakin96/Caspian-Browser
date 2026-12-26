@@ -3,6 +3,7 @@ package com.revivelabs.arcanebrowser.nativecore
 import com.revivelabs.arcanebrowser.engine.api.BrowserCookieHeaderProvider
 import java.io.File
 import java.io.FileOutputStream
+import java.io.RandomAccessFile
 import java.util.concurrent.CancellationException
 import java.util.concurrent.atomic.AtomicReference
 
@@ -264,8 +265,19 @@ internal class NativeHttpDownloadWorker(
                     checkpointSaved = saved
                 )
             }
-            checkpointStore?.remove(control.profileId, control.operationId, isPrivate)
-            temporary.delete()
+            val retainedCheckpoint = checkpoint != null && checkpointStore != null &&
+                temporary.isFile && temporary.length() >= offset &&
+                runCatching {
+                    RandomAccessFile(temporary, "rw").use { file ->
+                        file.setLength(offset)
+                        file.fd.sync()
+                    }
+                    checkpointStore.load(control.profileId, control.operationId, isPrivate) != null
+                }.getOrDefault(false)
+            if (!retainedCheckpoint) {
+                checkpointStore?.remove(control.profileId, control.operationId, isPrivate)
+                temporary.delete()
+            }
             throw error
         } finally {
             response?.let { closeResponse(control, it) }
