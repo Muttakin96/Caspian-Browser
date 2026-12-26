@@ -330,12 +330,25 @@ class SettingsActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.profile_in_use, Toast.LENGTH_LONG).show()
             return
         }
+        if (!app.nativeHttpDownloads.blockProfileAndDrain(profile.id)) {
+            Toast.makeText(this, R.string.profile_delete_failed, Toast.LENGTH_LONG).show()
+            return
+        }
+        if (app.downloadCoordinator.hasUnfinishedDownloads(profile.id)) {
+            app.nativeHttpDownloads.unblockProfile(profile.id)
+            Toast.makeText(this, R.string.profile_in_use, Toast.LENGTH_LONG).show()
+            return
+        }
         val deletedNow = runCatching { app.browserSessions.deleteProfile(profile.id) }
             .getOrElse {
+                app.nativeHttpDownloads.unblockProfile(profile.id)
                 Toast.makeText(this, R.string.profile_delete_failed, Toast.LENGTH_LONG).show()
                 return
             }
-        if (!profileStore.remove(profile.id)) return
+        if (!profileStore.remove(profile.id)) {
+            app.nativeHttpDownloads.unblockProfile(profile.id)
+            return
+        }
         app.downloadCoordinator.removeProfile(profile.id)
         preferences.removeProfile(profile.id)
         permissionStore.deleteProfile(profile.id)
