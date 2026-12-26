@@ -34,7 +34,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 ### Revised architecture and Rust foundation
 - [x] Establish Kotlin/native Views/XML + Rust core + Cefrium adapter technology split.
 - [x] Keep Kotlin responsible for Android UI, platform APIs/lifecycle, tabs, profile registry, and browser-engine adapter.
-- [x] Assign performance-sensitive networking, regular HTTP transfer processing, reusable network utilities, and selected media/playlist processing to Rust where appropriate.
+- [x] Assign performance-sensitive networking, regular HTTP transfer processing, reusable network utilities, and selected media/playlist processing to Rust where appropriate. Rust is the chosen native-core language for its memory-safety advantages and reduced exposure to common memory-corruption vulnerabilities; unsafe code, dependencies, logic and JNI boundaries still require security review.
 - [x] Keep Cefrium 0.24.0 behind an engine-neutral adapter; keep browser page networking and playback inside Chromium unless a separately approved integration changes that boundary.
 - [x] Record strict profile isolation across Kotlin and Rust; Rust must never rely on a mutable global active-profile value.
 - [x] Record one shared tab collection for normal and split-window browsing.
@@ -55,7 +55,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Inspect published libtorrent4j 2.1.0-39 ABI binaries for all supported Android ABIs and retain hashes, build IDs and symbol/source evidence.
 - [x] Collect and retain exact license/notice files for all 119 Android-target Cargo registry packages (210 files, zero missing); complete manual legal review separately.
 - [ ] Obtain written H.264/AAC patent-rights confirmation for the selected Cefrium SDK and intended distribution territories/model.
-- [x] Add a manual GitHub Actions workflow that packages the pinned libdatachannel/libjuice source trees and verifies their revisions; recipient-facing delivery and exact shipped-binary reconciliation remain open.
+- [x] Add a GitHub Actions workflow that packages the pinned libdatachannel/libjuice source trees and verifies their revisions, archive checksum and expected contents. Run 51994864291 generated and checked the candidate, but artifact upload failed because Actions storage quota was exhausted; recipient-facing delivery and exact shipped-binary reconciliation remain open.
 
 **Exit criteria:** The original Android project baseline and product requirements remain documented; Kotlin/Rust/engine boundaries and bounded Stages 1–7 source audits are explicit. The wrapper and Cargo lockfile inputs are committed, and Gradle rejects an unpinned cargo-ndk version before native compilation. Cefrium's signed release files, the published libtorrent4j ABI inspection and the exact Cargo license-file archive are retained. Remaining prerequisites are a corrected Cefrium SBOM, resolved Gradle runtime graph/locking, complete legal and MPL source-delivery review, written codec patent clearance, and reproducible CI verification. Stage 8 verifies build/runtime behavior.
 
