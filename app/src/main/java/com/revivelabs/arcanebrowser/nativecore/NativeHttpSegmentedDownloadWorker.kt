@@ -184,7 +184,6 @@ internal class NativeHttpSegmentedDownloadWorker(
                         control, url, temporary, probe, segmentSizeBytes, completedRanges, isPrivate,
                         stagingFileId
                     )
-                    checkpoint = updatedCheckpoint
                     checkpointStore.save(updatedCheckpoint)
                     first = endExclusive
                 }
