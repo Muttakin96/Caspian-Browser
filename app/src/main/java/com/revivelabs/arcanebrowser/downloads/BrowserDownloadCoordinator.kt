@@ -252,7 +252,10 @@ class BrowserDownloadCoordinator internal constructor(
                 }
             }
             BrowserDownloadAction.REMOVE -> {
-                if (record.state !in TERMINAL_DOWNLOAD_STATES || transfer.running) false
+                val isPublishing = synchronized(publishingPaths) {
+                    transfer.stagingPath in publishingPaths
+                }
+                if (record.state !in TERMINAL_DOWNLOAD_STATES || transfer.running || isPublishing) false
                 else {
                     nativeDownloads.removeCheckpoint(
                         transfer.operationProfileId, transfer.operationId, transfer.isPrivate
