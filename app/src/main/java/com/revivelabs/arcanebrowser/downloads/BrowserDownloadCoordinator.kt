@@ -306,7 +306,13 @@ class BrowserDownloadCoordinator internal constructor(
                 mainHandler.post { handleNativeFinished(transfer, result) }
             }
         )
-        if (!started) transfer.running = false
+        if (!started) {
+            transfer.running = false
+            putNativeRecord(
+                transfer, "INTERRUPTED", transfer.receivedBytes, transfer.totalBytes,
+                false, true
+            )
+        }
         return started
     }
 
@@ -338,7 +344,7 @@ class BrowserDownloadCoordinator internal constructor(
                     } else {
                         putNativeRecord(
                             transfer, "INTERRUPTED", 0L, completed.totalBytes,
-                            false, false
+                            false, true
                         )
                     }
                 } else {
@@ -395,7 +401,7 @@ class BrowserDownloadCoordinator internal constructor(
         } else {
             putNativeRecord(
                 transfer, "INTERRUPTED", transfer.receivedBytes, transfer.totalBytes,
-                false, false
+                false, true
             )
         }
     }
