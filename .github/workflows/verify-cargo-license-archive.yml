@@ -23,7 +23,7 @@ jobs:
         with:
           ref: main
 
-      - name: Verify archive entries and inspect remaining nested notice
+      - name: Verify archive entries and inspect retained package-specific copyright notices
         shell: bash
         run: |
           python3 - <<'PY'
@@ -55,6 +55,14 @@ jobs:
           mismatched = []
           nested_text = None
           nested_digest = None
+          copyright_targets = {
+              "rand 0.10.5": "b45e2cf53cd85e1c44330bdaf8dea7102f3703a113c849009b058bb43d6e2d86",
+              "rand_core 0.10.1": "92b81db30f7ab6d693e0af5661a40d273ca1947e891123ed823924192c10cbc7",
+              "rand_pcg 0.10.3": "90eb64f0279b0d9432accfa6023ff803bc4965212383697eee27a0f426d5f8d5",
+              "utf8_iter 1.1.0": "c30152c94a6d75e021adbc52b3a52470366a46edb917e17deae3259251af244c",
+              "utf_types 1.0.0": "3210be7332b5bdf48eb24a945258b9f38616a2cceb0dfc06e3c3c7e9740475a0",
+          }
+          copyright_texts = {}
           with tarfile.open(archive, "r:gz") as tar:
               members = {m.name: m for m in tar.getmembers() if m.isfile()}
               for name, digest in expected.items():
@@ -77,6 +85,21 @@ jobs:
               else:
                   nested_path = None
 
+              for package, expected_digest in copyright_targets.items():
+                  package_name, package_version = package.rsplit(" ", 1)
+                  name = f"cargo-android-license-files/{package_name}-{package_version}/COPYRIGHT"
+                  member = members.get(name)
+                  if member is None:
+                      copyright_texts[package] = (None, None, None)
+                      continue
+                  raw = tar.extractfile(member).read()
+                  actual_digest = hashlib.sha256(raw).hexdigest()
+                  copyright_texts[package] = (
+                      name,
+                      actual_digest,
+                      raw.decode("utf-8", errors="replace"),
+                  )
+
           lines = [
               "# Cargo license archive verification",
               "",
@@ -93,6 +116,31 @@ jobs:
               lines += ["## Missing files", ""] + [f"- `{x}`" for x in missing] + [""]
           if mismatched:
               lines += ["## Hash mismatches", ""] + [f"- `{n}`: expected `{e}`, actual `{a}`" for n,e,a in mismatched] + [""]
+          for package, (path, digest, notice_text) in copyright_texts.items():
+              expected_digest = copyright_targets[package]
+              if path is not None and digest == expected_digest:
+                  lines += [
+                      f"## {package} COPYRIGHT notice",
+                      "",
+                      f"- Archive path: `{path}`",
+                      f"- SHA-256: `{digest}`",
+                      "",
+                      "### Exact archived text",
+                      "",
+                      "```text",
+                      notice_text.rstrip(),
+                      "```",
+                      "",
+                  ]
+              else:
+                  lines += [
+                      f"## {package} COPYRIGHT notice",
+                      "",
+                      f"- Expected SHA-256: `{expected_digest}`",
+                      f"- Actual: `{digest if digest is not None else 'missing'}`",
+                      "",
+                  ]
+
           if nested_text is not None:
               lines += [
                   "## tracing-core 0.1.37 nested spin license",
@@ -117,8 +165,15 @@ jobs:
 
           report_path.write_text("\n".join(lines), encoding="utf-8")
           print("\n".join(lines[:15]))
-          if missing or mismatched or len(checked) != len(expected) or nested_text is None:
-              raise SystemExit("Cargo license archive verification failed or was incomplete.")
+          copyright_failures = [
+              package for package, (path, digest, _) in copyright_texts.items()
+              if path is None or digest != copyright_targets[package]
+          ]
+          if missing or mismatched or len(checked) != len(expected) or nested_text is None or copyright_failures:
+              raise SystemExit(
+                  "Cargo license archive verification failed or was incomplete; "
+                  f"COPYRIGHT failures: {copyright_failures}"
+              )
           PY
 
       - name: Commit verification report
