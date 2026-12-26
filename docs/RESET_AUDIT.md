@@ -247,10 +247,10 @@ These are source-level observations. Android scheduling restrictions, Cefrium pr
 
 ### Cefrium 0.24.0 update review — 2026-12-25
 
-- The official Cefrium releases page now lists **0.24.0** (released 2026-12-24) as current, tracking Chromium 158.0.8127.108. Arcane remains intentionally pinned to plugin/SDK 0.23.0, which tracks Chromium 158.0.8127.18 and is now marked superseded upstream.
+- The official Cefrium releases page now lists **0.24.0** (released 2026-12-24) as current, tracking Chromium 158.0.8127.108. Arcane has since moved the plugin and SDK together to 0.24.0, which tracks Chromium 158.0.8127.108. The earlier 0.23.0 pin was superseded by the paired update recorded below.
 - The 0.24.0 release notes describe additive APIs for profile-trusted X.509 certificates and isolated-world JavaScript evaluation, plus an initialization-time Guava version diagnostic and a Gradle-plugin guard against resolving Guava below 31. The published notes do not identify a breaking change to the APIs Arcane currently uses; source/build compatibility has not been verified.
-- Cefrium's release policy states that security fixes are delivered in newer engine releases and are not backported to older releases. Therefore the 0.23.0 pin is now a security-maintenance review item, not a version that should be silently upgraded during this audit. Before implementation/release, compare the exact 0.24.0 dependency graph, plugin/SDK pairing, adapter API compatibility, and Guava resolution; then explicitly decide whether to update both plugin and SDK together.
-- Cefrium's release page says each release includes a version-specific SPDX SBOM, NOTICE, and signed SHA-256 sums. The exact 0.24.0 artifacts have not yet been independently retrieved or inspected here. The 0.23.0 artifacts remain the relevant notices for the currently pinned app until an SDK update is approved.
+- Cefrium's release policy states that security fixes are delivered in newer engine releases and are not backported to older releases. Therefore the paired 0.24.0 update is now implemented. The exact resolved dependency graph, plugin enforcement, artifact resolution, adapter compilation and package-size impact remain unverified and belong to Stage 8.
+- Cefrium's release page says each release includes a version-specific SPDX SBOM, NOTICE, and signed SHA-256 sums. The exact 0.24.0 artifacts have not yet been independently retrieved or inspected here; they remain the distribution blocker for the currently pinned app.
 - Official source: https://cefrium.com/releases/ (checked 2026-12-25). No build or test was run.
 
 
@@ -278,14 +278,14 @@ This checkpoint supersedes earlier open findings where a later implementation en
 **Source-audit disposition**
 - The current source review has covered the Android shell and Settings responsibilities, engine adapter/session lifecycle, profile stores/deletion, website permission callbacks, regular-download coordination and publishing, torrent persistence/background execution, filter-list ownership, split/private session limits, Rust workspace/JNI/HTTP transport, dependency declarations, and native-build task configuration.
 - The profile-deletion guard and adapter-driven website-permission cancellation findings recorded above have targeted source fixes on `main`. Their runtime behavior remains unverified and belongs to Stage 8.
-- Cefrium remains pinned at 0.23.0. Its upstream release page now marks 0.24.0 as current; this is a security-maintenance decision to resolve explicitly before release, not an automatic upgrade.
-- The Cefrium attribution and redistribution summary has now been added to `docs/THIRD_PARTY_NOTICES.md`. The exact 0.23.0 NOTICE and SPDX SBOM are still not independently retrieved or inspected. The official guide identifies their exact filenames and confirms they are covered by the signed release checksum. The exact NOTICE remains mandatory for distribution; this summary does not replace it.
+- Cefrium plugin and SDK are now paired at 0.24.0. The 0.23.0 compatibility audit below is retained as historical evidence for the prior pin; current compilation remains unverified until Stage 8.
+- The Cefrium attribution and redistribution summary has now been added to `docs/THIRD_PARTY_NOTICES.md`. The exact 0.24.0 NOTICE and SPDX SBOM are not independently retrieved or inspected. The official guide identifies the versioned filenames and confirms they are covered by the signed release checksum. The exact NOTICE remains mandatory for distribution; this summary does not replace it.
 - The attempted direct retrieval of the Codeberg release assets was inaccessible through the current retrieval path. No artifact contents or checksum/signature verification are claimed.
 
 **Remaining Stage 0 exit items**
-1. Obtain and inspect the exact Cefrium 0.23.0 NOTICE and SPDX SBOM; retain the signed checksum verification record.
-2. Complete reproducible dependency/license inventory after resolving the actual Gradle and Cargo dependency graphs. The repository currently has no Cargo.lock, Gradle wrapper, dependency lockfiles, or dependency-verification metadata.
-3. Finish the build-environment/CI reproducibility documentation, including a pinned wrapper and cargo-ndk version. Do not generate or validate these by running a build before Stage 8.
+1. Obtain and inspect the exact Cefrium 0.24.0 NOTICE and SPDX SBOM; verify the detached signature and SHA-256 manifest against the published signing fingerprint.
+2. Complete reproducible dependency/license inventory after resolving the actual Gradle and Cargo dependency graphs. Cargo.lock and the Gradle wrapper are now committed; Gradle dependency lockfiles and dependency-verification metadata remain absent.
+3. Finish build-environment/CI reproducibility, including explicit cargo-ndk 3.5.4 installation/enforcement. The wrapper is committed but its invocation remains unverified until Stage 8.
 4. Confirm no additional uncovered source ownership/lifecycle issue remains. Do not repeat already completed audits without new evidence.
 
 **Boundary and stopping rule**
@@ -326,10 +326,10 @@ This checkpoint supersedes earlier open findings where a later implementation en
 **Disposition**
 - Stage 2 adapter source audit: complete for the inspected engine/session/API boundary.
 - Artifact resolution, compilation, callback ordering, renderer lifecycle, private-profile isolation, cookie/site-data behavior, and downloads remain Stage 8 verification.
-- Cefrium 0.24.0 is the current upstream release as of 2026-12-25; 0.23.0 is superseded. The pinned version remains unchanged pending an explicit paired plugin/SDK update decision.
+- Cefrium 0.24.0 is the current upstream release as of 2026-12-26 and the app's paired SDK/plugin pin. The 0.23.0 API review below records the adapter's prior baseline.
 - No builds or tests were run.
 
-**References:** Cefrium 0.23.0 release notes (including `moveToActivity`): https://www.cefrium.com/releases/ ; API reference: https://www.cefrium.com/docs/com/cefrium/Cefrium.html
+**Historical adapter reference:** Cefrium 0.23.0 release notes (including `moveToActivity`): https://www.cefrium.com/releases/ ; API reference: https://www.cefrium.com/docs/com/cefrium/Cefrium.html
 
 ### Stage 3 browsing-data privacy finding — 2026-12-25
 
@@ -659,7 +659,7 @@ This is an approved policy, not an implemented feature. Current native workers s
 The scoped source audits for Stages 1–7 are complete. Their findings and targeted corrections are recorded in the stage sections of this file and in `docs/ROADMAP.md`. Coverage includes:
 
 - Application shell, Activity/session ownership, tab workspace, private-context keeper, renderer recovery, and Activity recreation paths.
-- Cefrium 0.23.0 adapter boundaries, navigation, permission callbacks/cancellation, download handoff, and media-session ownership.
+- Cefrium adapter boundaries, navigation, permission callbacks/cancellation, download handoff, and media-session ownership (initial API review against 0.23.0; paired 0.24.0 update recorded separately).
 - Address/search resolution, navigation state, tab persistence, profile-scoped bookmarks/history, and private browsing data separation.
 - Kotlin/Rust profile and operation identity, cookie/authentication boundaries, profile deletion coordination, and native-operation draining.
 - Privacy controls, content filtering, site data/cookie metadata handling, private-session cleanup, and Android backup/network declarations.
@@ -672,7 +672,7 @@ These are source-level findings, not runtime or security certification. No build
 
 | Item | Current evidence | Status |
 |---|---|---|
-| Android project configuration | One `:app` module; AGP 9.4.0 in the version catalog; Android compile/target SDK 37 and min SDK 29; Java/Kotlin bytecode target 17. ADR 0004 selects JDK 25 and Gradle 9.7.1. Official compatibility docs confirm AGP 9.4 requires Gradle 9.6.0+, Gradle 9.7.1 supports JDK 25, AGP 9.4 has a JDK 17 minimum, and Cefrium's adoption guidance specifies JDK 25. AGP 9.4 supplies built-in Kotlin/KGP 2.2.10. | Version compatibility documentation cross-checked; actual build and wrapper reproducibility remain unverified. |
+| Android project configuration | One `:app` module; AGP 9.4.0 in the version catalog; Android compile/target SDK 37 and min SDK 29; Java/Kotlin bytecode target 17. ADR 0004 selects JDK 25 and Gradle 9.7.1. Official compatibility docs confirm AGP 9.4 requires Gradle 9.6.0+, Gradle 9.7.1 supports JDK 25, AGP 9.4 has a JDK 17 minimum, and Cefrium's adoption guidance specifies JDK 25. AGP 9.4 supplies built-in Kotlin/KGP 2.2.10. | Version compatibility documentation cross-checked; wrapper configuration is committed, but invocation and project build remain unverified until Stage 8. |
 | Gradle wrapper | Official Gradle 9.7.1 POSIX/Windows scripts and wrapper JAR from the `gradle/gradle` `v9.7.1` source tag are committed. `gradle-wrapper.properties` pins `gradle-9.7.1-bin.zip` and its published SHA-256 checksum. | Wrapper configuration committed; no invocation/build was run. Runtime wrapper and project build verification remain Stage 8. |
 | Rust toolchain | Root `rust-toolchain.toml` pins Rust 1.85.1, minimal profile, rustfmt, and the three Android targets. | Source pin present; native compilation remains unverified. |
 | cargo-ndk | README documents cargo-ndk 3.5.4 installation. The Gradle task invokes `cargo ndk` from PATH; the executable/version is not enforced by the task itself. | Documented but not fully reproducible. |
@@ -682,7 +682,7 @@ These are source-level findings, not runtime or security certification. No build
 | Native Gradle task inputs | `:app:preBuild` invokes cargo-ndk for arm64-v8a, armeabi-v7a, and x86_64. `buildRustAndroid` declares root `Cargo.toml`, `Cargo.lock`, `rust/**`, and `rust-toolchain.toml` as inputs. | Source inspected; task caching/packaging not verified. |
 | Cefrium release evidence | The app now pins Cefrium SDK/plugin 0.24.0 as a paired update. The exact 0.24.0 release NOTICE, SPDX SBOM, checksum manifest, and detached signature have not been retrieved and verified. | Distribution blocker. |
 | Third-party inventory | Notices cover the known direct dependencies and EasyList/EasyPrivacy attribution. The full resolved transitive Android/Rust/native license inventory is incomplete. Codec patent/distribution review is also open. | Open. |
-| CI/build instructions | README records prerequisites and the manual Cargo.lock generation workflow. No committed Gradle wrapper or fully locked dependency graph exists; the lock-generation workflow has not been run. | Partially prepared; reproducible Android build CI remains open. |
+| CI/build instructions | README records prerequisites, the committed wrapper, and the manual Cargo.lock generation workflow. Cargo.lock is committed; Gradle dependency locking/verification and CI execution remain open. | Partially prepared; reproducible Android build CI remains open. |
 
 ### Remaining Stage 0 work and stop criteria
 
@@ -701,7 +701,7 @@ These are source-level findings, not runtime or security certification. No build
 - The pinned Rust 1.85.1 GitHub Actions workflow completed successfully after adding a fetch/rebase step before the lockfile commit. Both dependency resolution and the commit step succeeded.
 - The generated root `Cargo.lock` is present on `main`; it records the workspace crates and resolved registry dependencies with checksums.
 - `app/build.gradle.kts` now declares the root `Cargo.lock` as an input to `buildRustAndroid`, alongside `Cargo.toml`, `rust/**`, and `rust-toolchain.toml`.
-- The workflow is dependency-resolution-only. No Android build, Rust compilation, or tests were run. Gradle wrapper, exact Cefrium release artifacts, complete resolved dependency/license inventory, and Stage 8 verification remain open.
+- The workflow is dependency-resolution-only. No Android build, Rust compilation, or tests were run. Exact Cefrium release artifacts, complete resolved dependency/license inventory, reproducible CI closure, and Stage 8 verification remain open.
 
 
 ## Stage 0 Gradle wrapper closure — 2026-12-26
@@ -710,3 +710,11 @@ These are source-level findings, not runtime or security certification. No build
 - The scripts and wrapper JAR were fetched from the official `gradle/gradle` `v9.7.1` source tag. The properties file pins the official `gradle-9.7.1-bin.zip` distribution and published SHA-256 `acd53f1edaf02f1a8ff99879f8a34b302661a057d9b063ae9e35b552f804d20a`.
 - `gradlew` has executable Git mode (`100755`). No wrapper invocation, Gradle build, Rust compilation, or test was run. Wrapper execution and project build verification remain Stage 8.
 - Cargo.lock closure is also reflected above: the pinned workflow succeeded, and the lockfile is a declared input to the native Gradle task.
+
+
+## Stage 0 Cefrium 0.24.0 release evidence refresh — 2026-12-26
+
+- The official Cefrium releases page confirms 0.24.0 is the current release, identifies Chromium 158.0.8127.108, and states that each release publishes a version-specific SPDX SBOM, NOTICE and signed SHA-256 manifest. The official verification guide identifies the signature fingerprint as `2A84 0ED0 0DE6 69F4 219B 8B33 02A7 9E3B 8215 1695`.
+- The exact required files are `cefrium-sdk-0.24.0-NOTICE.txt`, `cefrium-sdk-0.24.0.spdx.json`, `SHA256SUMS-0.24.0`, and `SHA256SUMS-0.24.0.asc`.
+- Direct retrieval of each Codeberg release asset was attempted again, but the retrieval channel returned inaccessible/internal errors. No file contents, signature, or artifact checksum are claimed as verified. Keep this as a distribution blocker; do not synthesize substitutes.
+- Official references: https://cefrium.com/releases/ and https://cefrium.com/verify/.
