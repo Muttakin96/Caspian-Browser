@@ -23,6 +23,7 @@ val buildRustAndroid by tasks.registering(Exec::class) {
         include("Cargo.toml", "rust/**")
     })
     inputs.file(rootProject.file("rust-toolchain.toml"))
+    inputs.file(rootProject.file("Cargo.lock"))
     outputs.dir(rustJniLibsDir)
 }
 
