@@ -1,0 +1,46 @@
+name: Verify published MPL source candidate
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/verify-mpl-source-release.yml
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the published candidate assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/mpl-candidate"
+          gh release download mpl-source-candidate-34a7f1d297e7 \
+            --repo "$GITHUB_REPOSITORY" \
+            --pattern "mpl-corresponding-source-libtorrent4j-da7d240-libdatachannel-a4d3211.tar.gz" \
+            --pattern "SHA256SUMS.txt" \
+            --dir "$RUNNER_TEMP/mpl-candidate"
+
+      - name: Verify archive checksum and GitHub asset digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/mpl-candidate"
+          archive="mpl-corresponding-source-libtorrent4j-da7d240-libdatachannel-a4d3211.tar.gz"
+
+          sha256sum --check SHA256SUMS.txt
+
+          expected="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/mpl-source-candidate-34a7f1d297e7" \
+            --jq '.assets[] | select(.name == "mpl-corresponding-source-libtorrent4j-da7d240-libdatachannel-a4d3211.tar.gz") | .digest')"
+          actual="sha256:$(sha256sum "$archive" | cut -d' ' -f1)"
+
+          test -n "$expected"
+          test "$actual" = "$expected"
+          echo "Downloaded archive matches GitHub's independently reported asset digest: $actual"
+          ls -lh "$archive"
