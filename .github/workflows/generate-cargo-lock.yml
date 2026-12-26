@@ -1,6 +1,13 @@
 name: Generate Cargo.lock
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/generate-cargo-lock.yml'
+      - 'Cargo.toml'
+      - 'rust/**'
   workflow_dispatch:
     inputs:
       branch:
@@ -23,7 +30,7 @@ jobs:
       - name: Check out selected branch
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ inputs.branch }}
+          ref: ${{ github.event.inputs.branch || github.ref_name }}
           fetch-depth: 0
 
       - name: Install pinned Rust toolchain
@@ -36,7 +43,7 @@ jobs:
 
       - name: Commit lockfile if changed
         env:
-          TARGET_BRANCH: ${{ inputs.branch }}
+          TARGET_BRANCH: ${{ github.event.inputs.branch || github.ref_name }}
         run: |
           if git diff --quiet -- Cargo.lock && git ls-files --error-unmatch Cargo.lock >/dev/null 2>&1; then
             echo "Cargo.lock is already up to date."
