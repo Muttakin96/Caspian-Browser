@@ -15,7 +15,7 @@ Run **Actions → Publish MPL corresponding-source candidate → Run workflow** 
 5. Produces a compressed source archive and SHA-256 file, reopens the archive, verifies the checksum and checks for the Android build scripts/configuration and nested libjuice source.
 6. Creates a GitHub **pre-release** tagged to the exact Arcane Browser workflow commit and attaches the expanded source archive and checksum. Re-running the workflow for the same commit replaces those assets; a different commit receives a distinct candidate tag.
 
-The GitHub pre-release avoids the repository's Actions artifact-storage quota and provides durable, directly downloadable assets. It is explicitly labelled a candidate, not a release-compliance assertion or final corresponding-source delivery.
+The GitHub pre-release avoids the repository's Actions artifact-storage quota and provides durable, directly downloadable assets. It is explicitly labelled a candidate, not a release-compliance assertion or final corresponding-source delivery. The Arcane Browser repository is private, so this candidate release is not accessible to ordinary APK recipients; it cannot serve as the recipient-facing source link unless the archive is separately published at a recipient-accessible location.
 
 ## Required release procedure
 
