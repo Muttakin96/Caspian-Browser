@@ -1,3 +1,10 @@
+## 2026-12-27 — Cargo license text and notice review checkpoint
+
+- Reviewed canonical SPDX texts for Unicode-3.0, ISC, Zlib, Unlicense, CDLA-Permissive-2.0 and BSD-3-Clause, plus Boost Software License 1.0 from the Boost 1.90.0 source tag.
+- Reviewed public exact-version/source mirrors for ring 0.17.14, atomic-waker 1.1.2, cfg_aliases 0.2.2, cesu8 1.1.0, ryu 1.0.23 and tinyvec 1.13.3; documented retention conditions and attribution details.
+- The committed archive was retrievable only as base64 through the available connector, not as a container-readable archive. Its extracted texts were not compared byte-for-byte with the manifest hashes; tracing-core's nested spin license also remains uninspected.
+- Updated the third-party notice index and Stage 0 roadmap. This is a bounded source-text review, not legal clearance or proof of final linked components. No Gradle/Rust/Android build or tests were run.
+
 ## 2026-12-27 — Cargo uncommon license-family triage
 
 - Reviewed the locked Cargo inventory's less-common declared license families: Unicode-3.0, ISC, Zlib, BSL-1.0, Unlicense, CDLA-Permissive-2.0 and BSD-3-Clause.
