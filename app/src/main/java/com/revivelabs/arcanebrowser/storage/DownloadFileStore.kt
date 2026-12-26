@@ -39,6 +39,12 @@ class DownloadFileStore(context: Context) {
             ?.forEach(File::delete)
     }
 
+    fun cleanupOrphanedPartialFiles(retainedPaths: Set<String>) {
+        stagingDirectory.listFiles()
+            ?.filter { it.name.endsWith(".part") && it.absolutePath !in retainedPaths }
+            ?.forEach(File::delete)
+    }
+
     fun rememberDestination(stagingPath: String, destination: Uri?, fileName: String): Boolean =
         preferences.edit()
             .putString(stagingPath, destination?.toString() ?: "")
