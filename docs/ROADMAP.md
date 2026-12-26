@@ -404,3 +404,11 @@ This is a source-level dependency trace, not proof of each component's inclusion
 Added a GitHub Actions workflow at `.github/workflows/cargo-license-inventory.yml`. It uses the pinned Rust 1.85.1 toolchain and `cargo metadata --locked --format-version 1` to produce a complete locked registry-package metadata snapshot and a Markdown grouping by declared license expression. It commits the generated Markdown report to `docs/reports/cargo-dependency-licenses.md` on `main`. The first metadata pass resolved 157 registry packages with zero packages missing both `license` and `license_file` metadata. Artifact upload failed because the repository's Actions storage quota was exhausted; the workflow now commits the report instead. The corrected run succeeded and the report is committed at `docs/reports/cargo-dependency-licenses.md`. License-text and expression review remains open.
 
 This is metadata extraction only; it does not compile or test Rust or Android code and does not run Gradle. The generated report must still be reviewed for missing/ambiguous license declarations and compared with each crate's actual license files before the Cargo portion of the inventory can be closed.
+
+
+## Stage 0 target-specific Cargo license metadata — 2026-12-26
+
+- Updated `.github/workflows/cargo-license-inventory.yml` to run locked Cargo metadata separately for `aarch64-linux-android`, `armv7-linux-androideabi`, and `x86_64-linux-android`.
+- Successful workflow run `51981859364` generated and committed `docs/reports/cargo-dependency-licenses.md`: arm64-v8a 118 packages, armeabi-v7a 118, x86_64 119; zero packages missing both license expression and license-file metadata for each target.
+- This closes the target-specific Cargo metadata-generation step only. It does not validate SPDX expressions or license texts, prove final binary linkage, cover Gradle/native third-party binaries, or establish legal compliance. Gradle runtime inventory, libtorrent4j binary/source obligations, Cefrium release artifacts and codec review remain open.
+- Metadata-only workflow; no Gradle task, build, Rust compilation or test was run. Stage 8 restrictions remain unchanged.
