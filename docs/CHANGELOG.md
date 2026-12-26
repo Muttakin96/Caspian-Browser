@@ -243,3 +243,10 @@
 
 - Rechecked the official Cefrium 0.24.0 release and verification documentation. It confirms the versioned NOTICE, SPDX SBOM, signed SHA-256 manifest, and maintainer fingerprint.
 - Retried direct retrieval of the four exact Codeberg release assets. The retrieval channel still reports them inaccessible; no artifact contents, signature, or checksum verification are claimed. The distribution blocker remains open.
+
+
+## Stage 0 — cargo-ndk version enforcement (2026-12-26)
+
+- Added a Gradle preflight task that checks the actual `cargo ndk --version` executable output and rejects versions other than 3.5.4.
+- Made the native Rust build task depend on this preflight so the version check cannot be skipped by the normal Android preBuild path.
+- Updated README installation and verification instructions. No build or test was run; execution remains deferred to Stage 8.
