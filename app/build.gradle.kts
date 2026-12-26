@@ -1,6 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
-    id("com.cefrium") version "0.23.0"
+    id("com.cefrium") version "0.24.0"
 }
 
 val rustJniLibsDir = layout.projectDirectory.dir("src/main/jniLibs")
