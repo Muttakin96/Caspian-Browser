@@ -1,3 +1,11 @@
+## 2026-12-27 — Record Cefrium GMS module trade-off
+
+- Cross-checked the resolved graph against Cefrium's official module inventory and adopting guide.
+- Confirmed the full `cefrium-sdk` aggregate brings `cefrium-gms`; Cefrium documents a supported core + native-engine composition without Google libraries.
+- Recorded the browser API trade-offs (WebOTP, Cast, FCM Web Push, Barcode Detection), manifest/startup/permission reduction, and the need for an explicit product decision before changing dependencies.
+- Kept the current full SDK unchanged pending that decision; no speculative exclusions or version forcing.
+- Updated the dependency inventory report and Stage 8 roadmap. No build or test was run.
+
 ## 2026-12-27 — Resolve and lock Gradle runtime dependencies
 
 - Fixed the dependency-inventory workflow's Kotlin DSL issue and completed workflow run [52021646407](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52021646407).
