@@ -28,6 +28,7 @@ internal data class NativeHttpCheckpoint(
     val transferMode: String,
     val segmentSizeBytes: Long,
     val completedRanges: List<NativeHttpCompletedRange>,
+    val mimeType: String? = null,
     val updatedAtMillis: Long = System.currentTimeMillis()
 )
 
@@ -178,6 +179,7 @@ internal class NativeHttpCheckpointStore(directory: File) {
             put("transferMode", checkpoint.transferMode)
             put("segmentSizeBytes", checkpoint.segmentSizeBytes)
             put("updatedAtMillis", checkpoint.updatedAtMillis)
+            put("mimeType", checkpoint.mimeType ?: JSONObject.NULL)
             put("completedRanges", JSONArray().apply {
                 checkpoint.completedRanges.forEach { range ->
                     put(JSONObject().put("start", range.start).put("end", range.endInclusive))
@@ -207,6 +209,9 @@ internal class NativeHttpCheckpointStore(directory: File) {
                 val range = ranges.getJSONObject(index)
                 NativeHttpCompletedRange(range.getLong("start"), range.getLong("end"))
             },
+            mimeType = if (json.has("mimeType") && !json.isNull("mimeType")) {
+                json.getString("mimeType")
+            } else null,
             updatedAtMillis = json.optLong("updatedAtMillis", 0L)
         )
     }
