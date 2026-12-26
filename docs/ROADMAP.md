@@ -401,6 +401,6 @@ This is a source-level dependency trace, not proof of each component's inclusion
 
 ## Stage 0 Cargo transitive license metadata workflow — 2026-12-26
 
-Added a GitHub Actions workflow at `.github/workflows/cargo-license-inventory.yml`. It uses the pinned Rust 1.85.1 toolchain and `cargo metadata --locked --format-version 1` to produce a complete locked registry-package metadata snapshot and a Markdown grouping by declared license expression. It uploads both as a 30-day workflow artifact.
+Added a GitHub Actions workflow at `.github/workflows/cargo-license-inventory.yml`. It uses the pinned Rust 1.85.1 toolchain and `cargo metadata --locked --format-version 1` to produce a complete locked registry-package metadata snapshot and a Markdown grouping by declared license expression. It commits the generated Markdown report to `docs/reports/cargo-dependency-licenses.md` on `main`. The first metadata pass resolved 157 registry packages with zero packages missing both `license` and `license_file` metadata. Artifact upload failed because the repository's Actions storage quota was exhausted; the workflow now commits the report instead. The corrected run must succeed before treating the report as available.
 
 This is metadata extraction only; it does not compile or test Rust or Android code and does not run Gradle. The generated report must still be reviewed for missing/ambiguous license declarations and compared with each crate's actual license files before the Cargo portion of the inventory can be closed.
