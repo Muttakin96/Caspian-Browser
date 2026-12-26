@@ -55,16 +55,7 @@ jobs:
           sha256sum -c dist/SHA256SUMS.txt
           test -s "$root/metadata/archive-file-list.txt"
           grep -q '^libdatachannel/deps/libjuice/' "$root/metadata/archive-file-list.txt"
-          grep -q '^metadata/SOURCE-MANIFEST.md
-        uses: actions/upload-artifact@v4
-        with:
-          name: mpl-corresponding-source-candidate
-          path: |
-            dist/*.tar.gz
-            dist/SHA256SUMS.txt
-          if-no-files-found: error
-          retention-days: 90
- "$root/metadata/archive-file-list.txt"
+          grep -qx 'metadata/SOURCE-MANIFEST.md' "$root/metadata/archive-file-list.txt"
 
       - name: Retain source package candidate
         uses: actions/upload-artifact@v4
