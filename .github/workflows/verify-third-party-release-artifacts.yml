@@ -159,8 +159,11 @@ jobs:
               readelf -d "$so" 2>&1 || true
               readelf -n "$so" > "$work/$abi-notes.txt" 2>&1 || true
               sed -n '1,80p' "$work/$abi-notes.txt"
+              readelf -S "$so" > "$work/$abi-sections.txt" 2>&1 || true
+              printf '\\nDebug/symbol sections:\\n'
+              grep -E '\\.debug_info|\\.debug_line|\\.symtab' "$work/$abi-sections.txt" || true
               printf '\\nSelected dynamic symbols:\\n'
-              nm -D --defined-only "$so" > "$work/$abi-symbols.txt" 2>&1 || true
+              nm --defined-only "$so" > "$work/$abi-symbols.txt" 2>&1 || true
               grep -Ei 'torrent|webtorrent|channel|juice|sctp|ssl|crypto|boost|ed25519|inflate|sha' "$work/$abi-symbols.txt" | sed -n '1,160p' || true
               printf '\\nSelected embedded strings:\\n'
               strings -a "$so" > "$work/$abi-strings.txt"
