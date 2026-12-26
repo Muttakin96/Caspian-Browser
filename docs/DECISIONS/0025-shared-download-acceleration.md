@@ -87,3 +87,12 @@ The existing download list now displays native records and routes pause/resume/c
 - On copy failure, Arcane attempts to truncate the same newly created URI; it does not delete the selected document. The app-owned staging file and remembered destination remain available for retry.
 - The display-name preference is intentionally retained after successful destination publication because existing Cefrium download records still use it in the Downloads list.
 - This is source-only. Provider-specific truncate semantics remain a Stage 8 verification item.
+
+
+## Retry policy refinement (2026-12-26)
+
+- Native transfers do not automatically retry or back off. A failure while the original Cefrium callback is pending falls back to Cefrium; after callback ownership has ended, the record becomes Interrupted and the user can choose Resume.
+- A resumed single-stream failure preserves only the prior verified offset: appended bytes from the failed attempt are truncated and synced back to that offset before retaining the checkpoint.
+- A segmented failure preserves the last atomically saved completed ranges. Bytes written by the failed/uncheckpointed batch are not marked complete and are safely overwritten by full-range requests on the next Resume.
+- Explicit cancellation, invalid checkpoints and unsafe Range/validator responses remain destructive or trigger a fresh single-stream fallback as appropriate. This avoids background retry loops and duplicate traffic while retaining already verified work.
+- Source-only. Stage 8 must verify failure timing, process death, storage errors and repeat-resume behavior.
