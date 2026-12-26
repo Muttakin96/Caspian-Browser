@@ -399,7 +399,7 @@ The inventory must not be marked complete yet. Open evidence includes:
 - Correct the Cefrium 0.24.0 SPDX SBOM's unresolved IDs and component-coverage limitation; the exact NOTICE, SBOM, signed checksum manifest, signature and SDK AAR checksum are verified and retained.
 - Arcane is currently intended for personal use only. Written H.264/AAC patent clearance for the standard SDK is deferred until public distribution is being considered; at that point reassess the actual territories and distribution model. Public-source research does not establish Arcane's legal coverage.
 
-No Gradle dependency-resolution task, wrapper invocation, build, Rust compilation or test was run. Stage 8 build/test restrictions remain unchanged.
+Stage 8 has since completed metadata-only Gradle dependency resolution and generated the release/debug graphs, lockfile, and SHA-256 verification metadata; see `docs/reports/gradle-dependency-inventory.md`. POM license metadata extraction is being automated and is not yet verified complete. No Android/Rust compilation, APK packaging, or tests have been run. Stage 8 build/test restrictions remain unchanged.
 
 
 ## Stage 0 native torrent dependency trace — 2026-12-26
