@@ -8,7 +8,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 ## Stage 0 — Foundation and architecture
 
-**Status: Android/Kotlin/Rust boundaries and bounded source audits for Stages 1–7 are documented; exact Cefrium release artifacts, Gradle wrapper, complete dependency/license inventory, and Stage 8 verification remain open**
+**Status: Android/Kotlin/Rust boundaries and bounded source audits for Stages 1–7 are documented; the Gradle 9.7.1 wrapper and Cargo.lock are committed; exact Cefrium release artifacts, complete dependency/license inventory, reproducible CI closure, and Stage 8 verification remain open**
 
 ### Original project foundation
 - [x] Establish project identity, private repository, and documentation baseline.
@@ -19,7 +19,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Add Gradle settings, version catalog, app configuration, manifest, Activity, and layout.
 - [x] Add Cefrium 0.24.0 and documented AndroidX runtime dependencies.
 - [x] Generate adaptive launcher resources from project artwork.
-- [ ] Add/verify the Gradle wrapper for the selected Gradle version.
+- [x] Add the official Gradle 9.7.1 wrapper scripts/JAR and pin the distribution URL with its published SHA-256 checksum; execution/build verification remains Stage 8.
 - [x] Review Cefrium 0.23.0 public API signatures used by the adapter against official API documentation.
 - [ ] Verify Cefrium artifact resolution and adapter compilation during Stage 8.
 - [x] Generate and commit the root Cargo.lock with the pinned Rust 1.85.1 GitHub Actions workflow; declare it as an input to the Gradle native build task.
@@ -45,7 +45,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Commit Cargo.lock and wire it into Gradle native-task input tracking; the workflow performs dependency resolution only and is not a build/test.
 - [ ] Complete the remaining reproducible build/CI setup and full resolved dependency/license audit; exact Cefrium release NOTICE/SBOM retrieval remains a distribution blocker.
 
-**Exit criteria:** The original Android project baseline and product requirements remain documented; Kotlin/Rust/engine boundaries and bounded Stages 1–7 source audits are explicit. Reproducible setup, resolved dependency/license inventory, and exact Cefrium release artifacts remain open prerequisites; Stage 8 verifies build/runtime behavior.
+**Exit criteria:** The original Android project baseline and product requirements remain documented; Kotlin/Rust/engine boundaries and bounded Stages 1–7 source audits are explicit. The wrapper and Cargo lockfile inputs are committed. Reproducible CI execution, resolved dependency/license inventory, and exact Cefrium release artifacts remain open prerequisites; Stage 8 verifies build/runtime behavior.
 
 ## Stage 1 — Browser architecture and application shell
 
