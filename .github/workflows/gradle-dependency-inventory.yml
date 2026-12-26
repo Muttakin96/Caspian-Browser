@@ -70,6 +70,7 @@ jobs:
             --output docs/reports/gradle-runtime-license-inventory.md \
             docs/reports/gradle-release-runtime-dependencies.txt \
             docs/reports/gradle-debug-runtime-dependencies.txt
+            docs/reports/gradle-runtime-license-inventory.md
 
       - name: Commit dependency locks, checksums, and reports
         run: |
