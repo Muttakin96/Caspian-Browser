@@ -1,6 +1,10 @@
 name: Package MPL corresponding source
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/package-mpl-corresponding-source.yml'
   workflow_dispatch:
 
 permissions:
@@ -47,6 +51,20 @@ jobs:
           mkdir -p dist
           tar --exclude='.git' -czf dist/mpl-corresponding-source-libdatachannel-a4d3211-libjuice-5948a41.tar.gz -C "$root" libdatachannel metadata
           sha256sum dist/*.tar.gz > dist/SHA256SUMS.txt
+          tar -tzf dist/mpl-corresponding-source-libdatachannel-a4d3211-libjuice-5948a41.tar.gz > "$root/metadata/archive-file-list.txt"
+          sha256sum -c dist/SHA256SUMS.txt
+          test -s "$root/metadata/archive-file-list.txt"
+          grep -q '^libdatachannel/deps/libjuice/' "$root/metadata/archive-file-list.txt"
+          grep -q '^metadata/SOURCE-MANIFEST.md
+        uses: actions/upload-artifact@v4
+        with:
+          name: mpl-corresponding-source-candidate
+          path: |
+            dist/*.tar.gz
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 90
+ "$root/metadata/archive-file-list.txt"
 
       - name: Retain source package candidate
         uses: actions/upload-artifact@v4
