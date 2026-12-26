@@ -8,7 +8,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 
 ## Stage 0 — Foundation and architecture
 
-**Status: Architecture and bounded Stages 1–7 source audits are documented; the Gradle 9.7.1 wrapper and Cargo.lock are committed; Cefrium release assets/signature/AAR checksum, libtorrent4j ABI binaries, and Cargo license-file collection are verified. Remaining gates: corrected Cefrium SBOM, Gradle resolved runtime graph/verification metadata, full legal review and MPL source-delivery plan, written codec patent clearance, reproducible build/CI closure, and Stage 8 verification.**
+**Status: Architecture and bounded Stages 1–7 source audits are documented; the Gradle 9.7.1 wrapper and Cargo.lock are committed; Cefrium release assets/signature/AAR checksum, libtorrent4j ABI binaries, and Cargo license archive integrity are verified. The bounded Cargo uncommon-family and package-specific notice review is complete. Remaining gates: corrected Cefrium SBOM, Gradle resolved runtime graph/verification metadata, final linked-component/license-election reconciliation and recipient-facing notice packaging, MPL corresponding-source delivery, written codec patent clearance, reproducible build/CI closure, and Stage 8 verification.**
 
 ### Original project foundation
 - [x] Establish project identity, private repository, and documentation baseline.
@@ -27,8 +27,9 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [ ] Resolve the Gradle runtime dependency graph, complete dependency locking and verification metadata during Stage 8.
 - [x] Complete bounded Cargo license-family triage for Unicode-3.0, ISC, Zlib, BSL-1.0, Unlicense, CDLA-Permissive-2.0, BSD-3-Clause and embedded notices (see `docs/reports/cargo-license-uncommon-family-triage.md`).
 - [x] Review canonical texts for the uncommon license families and public exact-version/source mirrors for selected package notices; record the precise evidence boundary in `docs/reports/cargo-license-text-review.md`.
-- [ ] Extract the retained Cargo archive and verify its selected file contents against the manifest SHA-256 values; review remaining package-specific notices and all retained native/Cargo license texts.
-- [ ] Complete license election, linked-component reconciliation, attribution and source-delivery review, and recipient-facing notice packaging before distribution.
+- [x] Extract the retained Cargo archive and verify all 210 manifest entries against SHA-256 values; complete the bounded manifest-driven review of package-specific notices, including retained COPYRIGHT, NOTICES.md, LICENSE-THIRD-PARTY and nested notice files (see docs/reports/cargo-license-archive-verification.md and docs/reports/cargo-license-text-review.md).
+- [ ] Complete the remaining manual legal review of retained native/Cargo license texts, select permitted license alternatives where needed, and reconcile the final Android linked-component graph during Stage 8.
+- [ ] Complete license election, final linked-component reconciliation, attribution and source-delivery review, and recipient-facing consolidated notice packaging before distribution.
 
 ### Revised architecture and Rust foundation
 - [x] Establish Kotlin/native Views/XML + Rust core + Cefrium adapter technology split.
