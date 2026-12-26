@@ -1,8 +1,8 @@
 # libtorrent4j 2.1.0-39 published Android ABI inspection
 
-Generated: 2026-12-26T18:30:58Z
+Generated: 2026-12-26T18:37:47Z
 Source: Maven Central exact-version ABI JARs.
-Workflow run: https://github.com/Muttakin96/Arcane-Browser/actions/runs/51990173807
+Workflow run: https://github.com/Muttakin96/Arcane-Browser/actions/runs/51990985389
 
 This report inspects the published JARs and ELF shared objects. Dynamic dependencies, build IDs, exported symbols and embedded strings are evidence, not a complete reconstruction of statically linked object files. A stripped binary may not retain enough information to prove every source file's inclusion.
 
@@ -237,13 +237,166 @@ Representative selected symbols:
    523: 002d496c    16 FUNC    GLOBAL DEFAULT   15 Java_org_libtorrent4j_swig_libtorrent_1jni_session_1error_1alert_1alert_1type_1get
 
 Selected embedded strings:
-Embedded string matches for boost/: 1
-Embedded string matches for openssl-3\.5\.5: 1
-Embedded string matches for libjuice/src: 1
-Embedded string matches for usrsctp/: 1
-Embedded string matches for libdatachannel: 1
-Embedded string matches for try_signal: 1
-Embedded string matches for srtp: 1
+Embedded string matches for boost/: 58\nEmbedded string matches for openssl-3\\.5\\.5: 0\nEmbedded string matches for libjuice/src: 13\nEmbedded string matches for usrsctp/: 4\nEmbedded string matches for libdatachannel: 23\nEmbedded string matches for try_signal: 0\nEmbedded string matches for srtp: 29\n KMACOpenSSL NIST SP 800-90A DRBG
+!"08N10libtorrent3dht11dht_trackerE
+(Lorg/libtorrent4j/swig/alert_notify_callback;)V
+(Lorg/libtorrent4j/swig/list_files_listener;Ljava/lang/String;)Z
+(Lorg/libtorrent4j/swig/set_piece_hashes_listener;I)V
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/basic_socket_acceptor.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/impl/epoll_reactor.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/impl/eventfd_select_interrupter.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/impl/posix_event.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/impl/posix_mutex.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/impl/posix_thread.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/reactive_socket_accept_op.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/reactive_socket_connect_op.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/reactive_socket_recv_op.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/reactive_socket_recvfrom_op.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/reactive_socket_send_op.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/reactive_socket_service.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/impl/io_context.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/ip/detail/impl/endpoint.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/ip/impl/address_v4.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/ip/impl/address_v6.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/ssl/detail/impl/engine.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/ssl/impl/context.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/ssl/impl/host_name_verification.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/core/detail/buffer.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/core/impl/flat_buffer.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/core/impl/flat_static_buffer.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/core/impl/static_buffer.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/detail/basic_parser.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/impl/basic_parser.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/impl/fields.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/impl/message.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/impl/read.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/impl/verb.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/impl/write.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/parser.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/string_body.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/websocket/detail/frame.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/websocket/impl/close.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/websocket/impl/handshake.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/websocket/impl/ping.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/websocket/impl/read.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/websocket/impl/stream_impl.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/websocket/impl/write.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/zlib/detail/deflate_stream.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/zlib/detail/inflate_stream.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/basic_parser_impl.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/detail/impl/string_impl.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/detail/sbo_buffer.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/array.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/null_resource.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/object.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/parse.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/parser.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/pointer.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/static_resource.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/stream_parser.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/string.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/value.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/value.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/multiprecision/cpp_int.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/multiprecision/cpp_int/divide.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/static_string/static_string.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/lib/engines-3
+/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/lib/ossl-modules
+/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/ssl
+/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/ssl/cert.pem
+/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/ssl/certs
+/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/ssl/ct_log_list.cnf
+/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/ssl/private
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/addr.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/agent.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/conn.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/conn_mux.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/conn_poll.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/conn_thread.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/ice.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/random.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/server.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/stun.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/tcp.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/turn.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/udp.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/netinet/sctp_input.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/netinet/sctp_output.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/netinet/sctputil.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/user_socket.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/src/websocket_tracker_connection.cpp
+;N10libtorrent13crypto_pluginE
+AES for ARMv4, CRYPTOGAMS by <appro@openssl.org>
+Attempt to dereference null libtorrent::add_piece_flags_t
+Attempt to dereference null libtorrent::address
+Attempt to dereference null libtorrent::bdecode_node
+Attempt to dereference null libtorrent::client_data_t
+Attempt to dereference null libtorrent::create_flags_t
+Attempt to dereference null libtorrent::deadline_flags_t
+Attempt to dereference null libtorrent::digest32< 160 >
+Attempt to dereference null libtorrent::entry
+Attempt to dereference null libtorrent::entry::dictionary_type
+Attempt to dereference null libtorrent::entry::list_type
+Attempt to dereference null libtorrent::error_code
+Attempt to dereference null libtorrent::file_flags_t
+Attempt to dereference null libtorrent::file_flags_t const
+Attempt to dereference null libtorrent::file_progress_flags_t
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint32_t,libtorrent::alert_category_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint32_t,libtorrent::create_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint32_t,libtorrent::peer_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint32_t,libtorrent::picker_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint32_t,libtorrent::save_state_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint32_t,libtorrent::status_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint32_t,libtorrent::write_torrent_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint64_t,libtorrent::torrent_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::add_piece_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::bandwidth_state_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::connection_type_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::deadline_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::file_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::file_progress_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::pause_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::peer_source_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::pex_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::reannounce_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::remove_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::reopen_network_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::resume_data_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::session_flags_tag > const
+Attempt to dereference null libtorrent::ip_filter
+Attempt to dereference null libtorrent::pause_flags_t
+Attempt to dereference null libtorrent::peer_source_flags_t
+Attempt to dereference null libtorrent::pex_flags_t
+Attempt to dereference null libtorrent::reannounce_flags_t
+Attempt to dereference null libtorrent::remove_flags_t
+Attempt to dereference null libtorrent::reopen_network_flags_t
+Attempt to dereference null libtorrent::resume_data_flags_t
+Attempt to dereference null libtorrent::save_state_flags_t
+Attempt to dereference null libtorrent::sha1_hash
+Attempt to dereference null libtorrent::sha256_hash
+Attempt to dereference null libtorrent::status_flags_t
+Attempt to dereference null libtorrent::torrent_flags_t
+Attempt to dereference null libtorrent::udp::endpoint
+Attempt to dereference null libtorrent::web_seed_entry::headers_t
+Attempt to dereference null libtorrent::write_torrent_flags_t
+Attempt to dereference null std::map< int,libtorrent::bitfield >::iterator
+Attempt to dereference null std::map< int,libtorrent::bitfield,std::less< int > >::iterator const
+Attempt to dereference null std::map< std::string,libtorrent::entry >::iterator
+Attempt to dereference null std::map< std::string,libtorrent::entry,std::less< std::string > >::iterator const
+Attempt to dereference null std::vector< libtorrent::create_file_entry >
+Attempt to dereference null std::vector< libtorrent::sha1_hash >
+Bit-sliced AES for NEON, CRYPTOGAMS by <appro@openssl.org>
+CPUINFO: OPENSSL_armcap=0x%x
+Calling OPENSSL_DIR_read("%s")
+Could not bind usrsctp socket, errno=
+ECP_NISTZ256 for ARMv4, CRYPTOGAMS by <appro@openssl.org>
+ENGINESDIR: "/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/lib/engines-3"
+FNSt6__ndk110shared_ptrIN10libtorrent14torrent_pluginEEERKNS1_14torrent_handleENS1_13client_data_tEE
+FNSt6__ndk110unique_ptrIN10libtorrent14disk_interfaceENS_14default_deleteIS2_EEEERN5boost4asio10io_contextERKNS1_18settings_interfaceERNS1_8countersEE
+FNSt6__ndk110unique_ptrIN10libtorrent3dht21dht_storage_interfaceENS_14default_deleteIS3_EEEERKNS1_18settings_interfaceEE
+FvRKNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES7_RN10libtorrent13storage_errorEE
+GF(2^m) Multiplication for ARMv4/NEON, CRYPTOGAMS by <appro@openssl.org>
+GHASH for ARMv4/NEON, CRYPTOGAMS by <appro@openssl.org>
  KMACOpenSSL NIST SP 800-90A DRBG
 !"08N10libtorrent3dht11dht_trackerE
 (Lorg/libtorrent4j/swig/alert_notify_callback;)V
@@ -332,7 +485,6 @@ Embedded string matches for srtp: 1
 /home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/netinet/sctputil.c
 /home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/user_socket.c
 /home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/src/websocket_tracker_connection.cpp
-3.5.5
 ;N10libtorrent13crypto_pluginE
 AES for ARMv4, CRYPTOGAMS by <appro@openssl.org>
 Attempt to dereference null libtorrent::add_piece_flags_t
@@ -404,6 +556,7 @@ FNSt6__ndk110unique_ptrIN10libtorrent14disk_interfaceENS_14default_deleteIS2_EEE
 FNSt6__ndk110unique_ptrIN10libtorrent3dht21dht_storage_interfaceENS_14default_deleteIS3_EEEERKNS1_18settings_interfaceEE
 FvRKNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES7_RN10libtorrent13storage_errorEE
 GF(2^m) Multiplication for ARMv4/NEON, CRYPTOGAMS by <appro@openssl.org>
+GHASH for ARMv4/NEON, CRYPTOGAMS by <appro@openssl.org>
 ```
 
 ## arm64-v8a (libtorrent4j-android-arm64)
@@ -637,13 +790,166 @@ Representative selected symbols:
    521: 000000000052ed14     8 FUNC    GLOBAL DEFAULT   15 Java_org_libtorrent4j_swig_libtorrent_1jni_peer_1flags_1t_1to_1int
 
 Selected embedded strings:
-Embedded string matches for boost/: 1
-Embedded string matches for openssl-3\.5\.5: 1
-Embedded string matches for libjuice/src: 1
-Embedded string matches for usrsctp/: 1
-Embedded string matches for libdatachannel: 1
-Embedded string matches for try_signal: 1
-Embedded string matches for srtp: 1
+Embedded string matches for boost/: 58\nEmbedded string matches for openssl-3\\.5\\.5: 0\nEmbedded string matches for libjuice/src: 13\nEmbedded string matches for usrsctp/: 4\nEmbedded string matches for libdatachannel: 23\nEmbedded string matches for try_signal: 1\nEmbedded string matches for srtp: 29\n KMACOpenSSL NIST SP 800-90A DRBG
+!"08N10libtorrent3dht11dht_trackerE
+(Lorg/libtorrent4j/swig/alert_notify_callback;)V
+(Lorg/libtorrent4j/swig/list_files_listener;Ljava/lang/String;)Z
+(Lorg/libtorrent4j/swig/set_piece_hashes_listener;I)V
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/basic_socket_acceptor.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/impl/epoll_reactor.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/impl/eventfd_select_interrupter.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/impl/posix_event.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/impl/posix_mutex.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/impl/posix_thread.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/reactive_socket_accept_op.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/reactive_socket_connect_op.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/reactive_socket_recv_op.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/reactive_socket_recvfrom_op.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/reactive_socket_send_op.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/reactive_socket_service.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/impl/io_context.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/ip/detail/impl/endpoint.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/ip/impl/address_v4.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/ip/impl/address_v6.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/ssl/detail/impl/engine.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/ssl/impl/context.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/ssl/impl/host_name_verification.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/core/detail/buffer.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/core/impl/flat_buffer.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/core/impl/flat_static_buffer.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/core/impl/static_buffer.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/detail/basic_parser.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/impl/basic_parser.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/impl/fields.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/impl/message.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/impl/read.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/impl/verb.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/impl/write.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/parser.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/string_body.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/websocket/detail/frame.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/websocket/impl/close.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/websocket/impl/handshake.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/websocket/impl/ping.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/websocket/impl/read.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/websocket/impl/stream_impl.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/websocket/impl/write.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/zlib/detail/deflate_stream.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/zlib/detail/inflate_stream.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/basic_parser_impl.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/detail/impl/string_impl.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/detail/sbo_buffer.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/array.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/null_resource.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/object.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/parse.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/parser.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/pointer.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/static_resource.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/stream_parser.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/string.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/value.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/value.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/multiprecision/cpp_int.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/multiprecision/cpp_int/divide.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/static_string/static_string.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/lib/engines-3
+/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/lib/ossl-modules
+/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/ssl
+/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/ssl/cert.pem
+/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/ssl/certs
+/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/ssl/ct_log_list.cnf
+/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/ssl/private
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/addr.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/agent.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/conn.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/conn_mux.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/conn_poll.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/conn_thread.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/ice.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/random.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/server.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/stun.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/tcp.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/turn.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/udp.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/netinet/sctp_input.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/netinet/sctp_output.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/netinet/sctputil.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/user_socket.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/src/websocket_tracker_connection.cpp
+Attempt to dereference null libtorrent::add_piece_flags_t
+Attempt to dereference null libtorrent::address
+Attempt to dereference null libtorrent::bdecode_node
+Attempt to dereference null libtorrent::client_data_t
+Attempt to dereference null libtorrent::create_flags_t
+Attempt to dereference null libtorrent::deadline_flags_t
+Attempt to dereference null libtorrent::digest32< 160 >
+Attempt to dereference null libtorrent::entry
+Attempt to dereference null libtorrent::entry::dictionary_type
+Attempt to dereference null libtorrent::entry::list_type
+Attempt to dereference null libtorrent::error_code
+Attempt to dereference null libtorrent::file_flags_t
+Attempt to dereference null libtorrent::file_flags_t const
+Attempt to dereference null libtorrent::file_progress_flags_t
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint32_t,libtorrent::alert_category_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint32_t,libtorrent::create_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint32_t,libtorrent::peer_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint32_t,libtorrent::picker_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint32_t,libtorrent::save_state_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint32_t,libtorrent::status_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint32_t,libtorrent::write_torrent_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint64_t,libtorrent::torrent_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::add_piece_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::bandwidth_state_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::connection_type_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::deadline_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::file_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::file_progress_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::pause_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::peer_source_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::pex_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::reannounce_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::remove_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::reopen_network_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::resume_data_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::session_flags_tag > const
+Attempt to dereference null libtorrent::ip_filter
+Attempt to dereference null libtorrent::pause_flags_t
+Attempt to dereference null libtorrent::peer_source_flags_t
+Attempt to dereference null libtorrent::pex_flags_t
+Attempt to dereference null libtorrent::reannounce_flags_t
+Attempt to dereference null libtorrent::remove_flags_t
+Attempt to dereference null libtorrent::reopen_network_flags_t
+Attempt to dereference null libtorrent::resume_data_flags_t
+Attempt to dereference null libtorrent::save_state_flags_t
+Attempt to dereference null libtorrent::sha1_hash
+Attempt to dereference null libtorrent::sha256_hash
+Attempt to dereference null libtorrent::status_flags_t
+Attempt to dereference null libtorrent::torrent_flags_t
+Attempt to dereference null libtorrent::udp::endpoint
+Attempt to dereference null libtorrent::web_seed_entry::headers_t
+Attempt to dereference null libtorrent::write_torrent_flags_t
+Attempt to dereference null std::map< int,libtorrent::bitfield >::iterator
+Attempt to dereference null std::map< int,libtorrent::bitfield,std::less< int > >::iterator const
+Attempt to dereference null std::map< std::string,libtorrent::entry >::iterator
+Attempt to dereference null std::map< std::string,libtorrent::entry,std::less< std::string > >::iterator const
+Attempt to dereference null std::vector< libtorrent::create_file_entry >
+Attempt to dereference null std::vector< libtorrent::sha1_hash >
+CPUINFO: OPENSSL_armcap=0x%x
+Calling OPENSSL_DIR_read("%s")
+Could not bind usrsctp socket, errno=
+ECP_NISTZ256 for ARMv8, CRYPTOGAMS by <appro@openssl.org>
+ENGINESDIR: "/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/lib/engines-3"
+FNSt6__ndk110shared_ptrIN10libtorrent14torrent_pluginEEERKNS1_14torrent_handleENS1_13client_data_tEE
+FNSt6__ndk110unique_ptrIN10libtorrent14disk_interfaceENS_14default_deleteIS2_EEEERN5boost4asio10io_contextERKNS1_18settings_interfaceERNS1_8countersEE
+FNSt6__ndk110unique_ptrIN10libtorrent3dht21dht_storage_interfaceENS_14default_deleteIS3_EEEERKNS1_18settings_interfaceEE
+FvRKNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES7_RN10libtorrent13storage_errorEE
+GHASH for ARMv8, CRYPTOGAMS by <appro@openssl.org>
+Generating certificate (OpenSSL)
+Importing certificate from PEM file (OpenSSL): 
+Importing certificate from PEM string (OpenSSL)
+Initializing DTLS transport (OpenSSL)
  KMACOpenSSL NIST SP 800-90A DRBG
 !"08N10libtorrent3dht11dht_trackerE
 (Lorg/libtorrent4j/swig/alert_notify_callback;)V
@@ -732,7 +1038,6 @@ Embedded string matches for srtp: 1
 /home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/netinet/sctputil.c
 /home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/user_socket.c
 /home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/src/websocket_tracker_connection.cpp
-3.5.5
 Attempt to dereference null libtorrent::add_piece_flags_t
 Attempt to dereference null libtorrent::address
 Attempt to dereference null libtorrent::bdecode_node
@@ -804,6 +1109,7 @@ GHASH for ARMv8, CRYPTOGAMS by <appro@openssl.org>
 Generating certificate (OpenSSL)
 Importing certificate from PEM file (OpenSSL): 
 Importing certificate from PEM string (OpenSSL)
+Initializing DTLS transport (OpenSSL)
 ```
 
 ## x86_64 (libtorrent4j-android-x86_64)
@@ -1037,13 +1343,166 @@ Representative selected symbols:
    522: 0000000000475400   557 FUNC    GLOBAL DEFAULT   15 Java_org_libtorrent4j_swig_libtorrent_1jni_read_1resume_1data_1ex_1_1SWIG_11
 
 Selected embedded strings:
-Embedded string matches for boost/: 1
-Embedded string matches for openssl-3\.5\.5: 1
-Embedded string matches for libjuice/src: 1
-Embedded string matches for usrsctp/: 1
-Embedded string matches for libdatachannel: 1
-Embedded string matches for try_signal: 1
-Embedded string matches for srtp: 1
+Embedded string matches for boost/: 58\nEmbedded string matches for openssl-3\\.5\\.5: 0\nEmbedded string matches for libjuice/src: 13\nEmbedded string matches for usrsctp/: 4\nEmbedded string matches for libdatachannel: 23\nEmbedded string matches for try_signal: 1\nEmbedded string matches for srtp: 30\n!"08N10libtorrent3dht11dht_trackerE
+(Lorg/libtorrent4j/swig/alert_notify_callback;)V
+(Lorg/libtorrent4j/swig/list_files_listener;Ljava/lang/String;)Z
+(Lorg/libtorrent4j/swig/set_piece_hashes_listener;I)V
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/basic_socket_acceptor.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/impl/epoll_reactor.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/impl/eventfd_select_interrupter.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/impl/posix_event.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/impl/posix_mutex.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/impl/posix_thread.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/reactive_socket_accept_op.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/reactive_socket_connect_op.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/reactive_socket_recv_op.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/reactive_socket_recvfrom_op.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/reactive_socket_send_op.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/detail/reactive_socket_service.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/impl/io_context.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/ip/detail/impl/endpoint.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/ip/impl/address_v4.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/ip/impl/address_v6.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/ssl/detail/impl/engine.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/ssl/impl/context.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/asio/ssl/impl/host_name_verification.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/core/detail/buffer.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/core/impl/flat_buffer.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/core/impl/flat_static_buffer.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/core/impl/static_buffer.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/detail/basic_parser.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/impl/basic_parser.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/impl/fields.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/impl/message.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/impl/read.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/impl/verb.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/impl/write.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/parser.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/http/string_body.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/websocket/detail/frame.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/websocket/impl/close.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/websocket/impl/handshake.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/websocket/impl/ping.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/websocket/impl/read.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/websocket/impl/stream_impl.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/websocket/impl/write.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/zlib/detail/deflate_stream.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/beast/zlib/detail/inflate_stream.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/basic_parser_impl.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/detail/impl/string_impl.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/detail/sbo_buffer.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/array.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/null_resource.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/object.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/parse.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/parser.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/pointer.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/static_resource.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/stream_parser.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/string.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/impl/value.ipp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/json/value.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/multiprecision/cpp_int.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/multiprecision/cpp_int/divide.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/boost/boost/static_string/static_string.hpp
+/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/lib64/engines-3
+/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/lib64/ossl-modules
+/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/ssl
+/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/ssl/cert.pem
+/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/ssl/certs
+/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/ssl/ct_log_list.cnf
+/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/ssl/private
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/addr.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/agent.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/conn.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/conn_mux.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/conn_poll.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/conn_thread.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/ice.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/random.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/server.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/stun.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/tcp.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/turn.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/libjuice/src/udp.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/netinet/sctp_input.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/netinet/sctp_output.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/netinet/sctputil.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/user_socket.c
+/home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/src/websocket_tracker_connection.cpp
+AES for Intel AES-NI, CRYPTOGAMS by <appro@openssl.org>
+AES for x86_64, CRYPTOGAMS by <appro@openssl.org>
+AES-NI GCM module for x86_64, CRYPTOGAMS by <appro@openssl.org>
+AESNI-CBC+SHA1 stitch for x86_64, CRYPTOGAMS by <appro@openssl.org>
+AESNI-CBC+SHA256 stitch for x86_64, CRYPTOGAMS by <appro@openssl.org>
+Attempt to dereference null libtorrent::add_piece_flags_t
+Attempt to dereference null libtorrent::address
+Attempt to dereference null libtorrent::bdecode_node
+Attempt to dereference null libtorrent::client_data_t
+Attempt to dereference null libtorrent::create_flags_t
+Attempt to dereference null libtorrent::deadline_flags_t
+Attempt to dereference null libtorrent::digest32< 160 >
+Attempt to dereference null libtorrent::entry
+Attempt to dereference null libtorrent::entry::dictionary_type
+Attempt to dereference null libtorrent::entry::list_type
+Attempt to dereference null libtorrent::error_code
+Attempt to dereference null libtorrent::file_flags_t
+Attempt to dereference null libtorrent::file_flags_t const
+Attempt to dereference null libtorrent::file_progress_flags_t
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint32_t,libtorrent::alert_category_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint32_t,libtorrent::create_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint32_t,libtorrent::peer_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint32_t,libtorrent::picker_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint32_t,libtorrent::save_state_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint32_t,libtorrent::status_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint32_t,libtorrent::write_torrent_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint64_t,libtorrent::torrent_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::add_piece_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::bandwidth_state_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::connection_type_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::deadline_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::file_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::file_progress_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::pause_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::peer_source_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::pex_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::reannounce_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::remove_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::reopen_network_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::resume_data_flags_tag > const
+Attempt to dereference null libtorrent::flags::bitfield_flag< std::uint8_t,libtorrent::session_flags_tag > const
+Attempt to dereference null libtorrent::ip_filter
+Attempt to dereference null libtorrent::pause_flags_t
+Attempt to dereference null libtorrent::peer_source_flags_t
+Attempt to dereference null libtorrent::pex_flags_t
+Attempt to dereference null libtorrent::reannounce_flags_t
+Attempt to dereference null libtorrent::remove_flags_t
+Attempt to dereference null libtorrent::reopen_network_flags_t
+Attempt to dereference null libtorrent::resume_data_flags_t
+Attempt to dereference null libtorrent::save_state_flags_t
+Attempt to dereference null libtorrent::sha1_hash
+Attempt to dereference null libtorrent::sha256_hash
+Attempt to dereference null libtorrent::status_flags_t
+Attempt to dereference null libtorrent::torrent_flags_t
+Attempt to dereference null libtorrent::udp::endpoint
+Attempt to dereference null libtorrent::web_seed_entry::headers_t
+Attempt to dereference null libtorrent::write_torrent_flags_t
+Attempt to dereference null std::map< int,libtorrent::bitfield >::iterator
+Attempt to dereference null std::map< int,libtorrent::bitfield,std::less< int > >::iterator const
+Attempt to dereference null std::map< std::string,libtorrent::entry >::iterator
+Attempt to dereference null std::map< std::string,libtorrent::entry,std::less< std::string > >::iterator const
+Attempt to dereference null std::vector< libtorrent::create_file_entry >
+Attempt to dereference null std::vector< libtorrent::sha1_hash >
+CPUINFO: OPENSSL_ia32cap=0x%.16llx:0x%.16llx:0x%.16llx:0x%.16llx:0x%.16llx
+Calling OPENSSL_DIR_read("%s")
+Camellia for x86_64 by <appro@openssl.org>
+ChaCha20 for x86_64, CRYPTOGAMS by <appro@openssl.org>
+Could not bind usrsctp socket, errno=
+ENGINESDIR: "/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openssl/lib64/engines-3"
+FNSt6__ndk110shared_ptrIN10libtorrent14torrent_pluginEEERKNS1_14torrent_handleENS1_13client_data_tEE
+FNSt6__ndk110unique_ptrIN10libtorrent14disk_interfaceENS_14default_deleteIS2_EEEERN5boost4asio10io_contextERKNS1_18settings_interfaceERNS1_8countersEE
+FNSt6__ndk110unique_ptrIN10libtorrent3dht21dht_storage_interfaceENS_14default_deleteIS3_EEEERKNS1_18settings_interfaceEE
+FvRKNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES7_RN10libtorrent13storage_errorEE
 !"08N10libtorrent3dht11dht_trackerE
 (Lorg/libtorrent4j/swig/alert_notify_callback;)V
 (Lorg/libtorrent4j/swig/list_files_listener;Ljava/lang/String;)Z
@@ -1131,7 +1590,6 @@ Embedded string matches for srtp: 1
 /home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/netinet/sctputil.c
 /home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/deps/libdatachannel/deps/usrsctp/usrsctplib/user_socket.c
 /home/runner/work/libtorrent4j/libtorrent4j/swig/deps/libtorrent/src/websocket_tracker_connection.cpp
-3.5.5
 AES for Intel AES-NI, CRYPTOGAMS by <appro@openssl.org>
 AES for x86_64, CRYPTOGAMS by <appro@openssl.org>
 AES-NI GCM module for x86_64, CRYPTOGAMS by <appro@openssl.org>
@@ -1204,4 +1662,5 @@ ENGINESDIR: "/home/runner/work/libtorrent4j/libtorrent4j/openssl-3.5.5/../openss
 FNSt6__ndk110shared_ptrIN10libtorrent14torrent_pluginEEERKNS1_14torrent_handleENS1_13client_data_tEE
 FNSt6__ndk110unique_ptrIN10libtorrent14disk_interfaceENS_14default_deleteIS2_EEEERN5boost4asio10io_contextERKNS1_18settings_interfaceERNS1_8countersEE
 FNSt6__ndk110unique_ptrIN10libtorrent3dht21dht_storage_interfaceENS_14default_deleteIS3_EEEERKNS1_18settings_interfaceEE
+FvRKNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEES7_RN10libtorrent13storage_errorEE
 ```
