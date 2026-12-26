@@ -2,6 +2,8 @@ package com.revivelabs.arcanebrowser.engine.cefrium
 
 import android.app.Activity
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import com.cefrium.CefriumBrowser
 import com.cefrium.CefriumProfile
 import com.revivelabs.arcanebrowser.settings.BrowserPreferences
@@ -24,6 +26,7 @@ class CefriumBrowserEngine(
     private val preferences: BrowserPreferences,
     private val privateProtection: PrivateContentProtectionState
 ) : BrowserEngine {
+    private val mainHandler = Handler(Looper.getMainLooper())
     override fun createSession(
         activity: Activity,
         configuration: BrowserSessionConfiguration,
@@ -61,8 +64,10 @@ class CefriumBrowserEngine(
             ) {
                 callback(null)
             } else {
-                profile.cookieManager.getCookie(url) { value ->
-                    callback(value?.takeIf(String::isNotBlank))
+                mainHandler.post {
+                    profile.cookieManager.getCookie(url) { value ->
+                        callback(value?.takeIf(String::isNotBlank))
+                    }
                 }
             }
         }
