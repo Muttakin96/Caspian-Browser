@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
  * Process-scoped owner for native regular-download work.
  *
  * The coordinator owns records, destination consent and publication. This class
- * owns only bounded worker execution and active pause/cancel controls.
+ * owns bounded execution, active controls, and the admission/drain boundary.
  */
 internal class NativeHttpDownloadManager(
     context: Context,
@@ -55,6 +55,9 @@ internal class NativeHttpDownloadManager(
     )
 
     private val controls = ConcurrentHashMap<String, ActiveTransfer>()
+    private val admissionLock = Any()
+    private val blockedProfiles = mutableSetOf<String>()
+    private var privateContextActive = false
 
     fun start(
         profileId: String,
@@ -67,7 +70,15 @@ internal class NativeHttpDownloadManager(
         onFinished: (Result<NativeHttpDownloadRunResult>) -> Unit
     ): Boolean {
         val active = ActiveTransfer(NativeHttpDownloadControl(profileId, operationId))
-        if (controls.putIfAbsent(operationId, active) != null) return false
+        synchronized(admissionLock) {
+            if (profileId.startsWith(PRIVATE_PROFILE_PREFIX)) {
+                if (!privateContextActive) return false
+            } else if (profileId in blockedProfiles) {
+                return false
+            }
+            if (controls.putIfAbsent(operationId, active) != null) return false
+        }
+
         return try {
             transferExecutor.execute {
                 val result = runCatching {
@@ -101,6 +112,30 @@ internal class NativeHttpDownloadManager(
         return true
     }
 
+    /** Prevents new work for this profile before canceling and draining existing work. */
+    fun blockProfileAndDrain(
+        profileId: String,
+        timeoutMs: Long = DRAIN_TIMEOUT_MS
+    ): Boolean {
+        synchronized(admissionLock) { blockedProfiles += profileId }
+        return cancelAndAwait(profileId = profileId, timeoutMs = timeoutMs)
+    }
+
+    /** Call only when profile deletion was abandoned and the profile remains usable. */
+    fun unblockProfile(profileId: String) {
+        synchronized(admissionLock) { blockedProfiles -= profileId }
+    }
+
+    /** Closes admission first; a failed drain leaves the private context closed. */
+    fun setPrivateContextActive(active: Boolean): Boolean {
+        synchronized(admissionLock) { privateContextActive = active }
+        if (active) return true
+
+        val drained = cancelAndAwait(privateOnly = true)
+        if (drained) checkpointStore.clearPrivateContext()
+        return drained
+    }
+
     /** Cancels selected operations and confirms their native response handles have closed. */
     fun cancelAndAwait(
         profileId: String? = null,
@@ -123,12 +158,6 @@ internal class NativeHttpDownloadManager(
                 transfer.finished.await(remaining, TimeUnit.NANOSECONDS)
             }.getOrDefault(false)
         }
-    }
-
-    fun clearPrivateContext(): Boolean {
-        val drained = cancelAndAwait(privateOnly = true)
-        checkpointStore.clearPrivateContext()
-        return drained
     }
 
     companion object {
