@@ -1,3 +1,11 @@
+## 2026-12-27 — Harden Gradle license inventory workflow
+
+- Corrected the dependency-tree parser to include nested Gradle tree entries and exclude constraint-only rows; strict checks against the committed release/debug reports identify 150 selected external coordinates with no unparsed module-coordinate lines.
+- Changed license metadata extraction to retrieve the resolved component POMs from the configured Cefrium, Google Maven, and Maven Central repositories when not present in the local Gradle artifact cache. The report records POM source/retrieval results and explicitly treats declarations as metadata, not legal conclusions.
+- Fixed the workflow's report staging and Git push race handling. It rebases immediately before pushing and retries bounded non-fast-forward races.
+- Added a 20-minute job timeout and cancellation of superseded inventory runs to prevent stale jobs blocking newer runs.
+- Current validation run [52024632645](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52024632645) is still in progress. No Android/Rust build, APK packaging, or tests are invoked.
+
 ## 2026-12-27 — Bound Cast/MediaRouter source-use review
 
 - Scanned all 43 app Kotlin source files for MediaRouter, Cast, and Google Play Services API references; none were found.
