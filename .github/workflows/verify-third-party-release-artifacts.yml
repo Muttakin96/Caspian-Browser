@@ -235,8 +235,10 @@ jobs:
               printf '\nDebug/symbol sections:\n'
               grep -E '\.debug_info|\.debug_line|\.symtab' "$work/$abi-sections.txt" || true
               printf '\nSelected dynamic symbols:\n'
-              nm --defined-only "$so" > "$work/$abi-symbols.txt" 2>&1 || true
-              grep -Ei 'torrent|webtorrent|channel|juice|sctp|ssl|crypto|boost|ed25519|inflate|sha' "$work/$abi-symbols.txt" | sed -n '1,160p' || true
+              readelf -Ws "$so" > "$work/$abi-symbols.txt" 2>&1 || true
+              printf 'Symbol table entries: '
+              wc -l < "$work/$abi-symbols.txt"
+              grep -Ei 'libtorrent|webtorrent|libjuice|juice_|usrsctp|sctp_|SSL_|OPENSSL_|CRYPTO_|boost' "$work/$abi-symbols.txt" | sed -n '1,160p' || true
               printf '\nSelected embedded strings:\n'
               strings -a "$so" > "$work/$abi-strings.txt"
               grep -Ei 'OpenSSL|libtorrent|WebTorrent|libdatachannel|usrsctp|libjuice|Boost|3\.5\.5|1\.90\.0' "$work/$abi-strings.txt" | sort -u > "$work/$abi-matched-strings.txt" || true
