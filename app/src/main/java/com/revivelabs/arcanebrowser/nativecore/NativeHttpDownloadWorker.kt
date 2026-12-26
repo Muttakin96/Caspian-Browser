@@ -5,7 +5,6 @@ import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
 import java.util.concurrent.CancellationException
-import java.util.concurrent.atomic.AtomicReference
 
 /** A transfer can be paused without being canceled or losing a valid checkpoint. */
 internal class NativeHttpDownloadControl(
@@ -130,7 +129,7 @@ internal class NativeHttpDownloadWorker(
         var validatorHeader: String? = checkpoint?.validatorHeader
         var validatorValue: String? = checkpoint?.validatorValue
         var rangeSupported = checkpoint != null
-        var responseReady = false
+        var lastProgressAt = 0L
 
         control.registerOperation(control.operationId)
         try {
@@ -142,7 +141,6 @@ internal class NativeHttpDownloadWorker(
                     isCancelled = control::isStopped
                 )
                 control.attach(control.operationId, response)
-                responseReady = true
                 if (!validResumeResponse(response, checkpoint, offset)) {
                     closeResponse(control, response)
                     response = null
@@ -186,12 +184,13 @@ internal class NativeHttpDownloadWorker(
                 mimeType = response.header("content-type")?.substringBefore(';')?.trim()
             }
 
+            val activeResponse = checkNotNull(response)
             val output = FileOutputStream(temporary, offset > 0L)
             output.use {
                 try {
                     while (true) {
                         checkActive(control)
-                        val chunk = response.readNextChunk() ?: break
+                        val chunk = activeResponse.readNextChunk() ?: break
                         if (chunk.isEmpty()) continue
                         it.write(chunk)
                         receivedBytes += chunk.size
@@ -210,7 +209,7 @@ internal class NativeHttpDownloadWorker(
             }
 
             checkActive(control)
-            check(totalBytes != UNKNOWN_LENGTH && receivedBytes == totalBytes) {
+            check(totalBytes == UNKNOWN_LENGTH || receivedBytes == totalBytes) {
                 "Downloaded byte count does not match the verified resource length"
             }
             check(!destination.exists()) { "Download staging destination was created concurrently" }
