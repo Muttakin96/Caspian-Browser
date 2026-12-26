@@ -1,6 +1,6 @@
 [versions]
 agp = "9.4.0"
-cefrium = "0.23.0"
+cefrium = "0.24.0"
 libtorrent4j = "2.1.0-39"
 appcompat = "1.7.0"
 mediarouter = "1.7.0"
