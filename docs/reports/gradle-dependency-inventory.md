@@ -13,7 +13,7 @@ The workflow resolved only `:app:dependencies` for `releaseRuntimeClasspath` and
 - `docs/reports/gradle-release-runtime-dependencies.txt`
 - `docs/reports/gradle-debug-runtime-dependencies.txt`
 
-Both runtime reports resolve the same 152 selected group/artifact/version coordinates. The reports and generated metadata are committed in `08a4685540eccefdc2c7d36f9cf2937276200b85`.
+Both runtime reports resolve the same 150 selected external group/artifact/version coordinates when constraint-only `(c)` rows are excluded. A strict parser check against the committed reports found 571 dependency-tree entries per configuration and no unparsed module-coordinate lines. The reports and generated metadata are committed in `08a4685540eccefdc2c7d36f9cf2937276200b85`.
 
 ## Direct runtime dependencies observed
 
