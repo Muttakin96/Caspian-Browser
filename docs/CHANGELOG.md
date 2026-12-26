@@ -1,3 +1,10 @@
+## 2026-12-26 — Acceleration-aware native HTTP strategy selector
+
+- Added `NativeHttpDownloadRunner` to consume the global acceleration preference: Off selects single-stream; Balanced/Fast attempt validator-backed segmented transfer using the configured segment size and concurrency.
+- The runner falls back to single-stream only when the segmented worker reports that Range support or consistency is insufficient. Transport failures and cancellation remain visible errors and are not masked by retrying a second transfer.
+- The runner is not yet wired into `BrowserDownloadCoordinator`; Cefrium remains the active regular-download executor.
+- No builds or tests were run.
+
 ## 2026-12-26 — Shared download acceleration preference
 
 - Added a global Off/Balanced/Fast setting under Settings → Downloads, defaulting to Balanced.
