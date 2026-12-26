@@ -53,20 +53,19 @@ internal class NativeHttpSegmentedDownloadWorker(
         val temporary = File(destination.absolutePath + PART_SUFFIX)
         var checkpoint = checkpointStore.load(control.profileId, control.operationId, isPrivate)
         var probe: Probe
-        if (checkpoint != null && isValidCheckpoint(
-                checkpoint, url, temporary, segmentSizeBytes
-            )
-        ) {
+        if (checkpoint != null) {
+            if (!isValidCheckpoint(checkpoint, url, temporary, segmentSizeBytes)) {
+                checkpointStore.remove(control.profileId, control.operationId, isPrivate)
+                temporary.delete()
+                return null
+            }
             probe = Probe(
-                totalBytes = checkpoint!!.totalBytes,
-                finalUrl = checkpoint!!.finalUrl,
-                mimeType = checkpoint!!.mimeType ?: expectedMimeType,
-                validator = Validator(checkpoint!!.validatorHeader, checkpoint!!.validatorValue)
+                totalBytes = checkpoint.totalBytes,
+                finalUrl = checkpoint.finalUrl,
+                mimeType = checkpoint.mimeType ?: expectedMimeType,
+                validator = Validator(checkpoint.validatorHeader, checkpoint.validatorValue)
             )
         } else {
-            checkpointStore.remove(control.profileId, control.operationId, isPrivate)
-            temporary.delete()
-            checkpoint = null
             probe = fetchProbe(control, url, cookieProvider, expectedMimeType) ?: return null
             if (probe.totalBytes <= 0L) return null
             val count = segmentCount(probe.totalBytes, segmentSizeBytes)
