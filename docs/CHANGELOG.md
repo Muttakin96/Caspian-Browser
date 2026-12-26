@@ -8,7 +8,7 @@
 - Added profile-scoped cookie-provider lookup on Cefrium's UI thread, redirect-scoped cookie refresh, and suppression of late cookie callbacks after cancellation.
 - Profile deletion now closes native admission and drains; private teardown drains before closing the incognito keeper. Added safe fallback for unexpected HTML responses and checkpoint protocol continuity across acceleration-setting changes. Added HTTPS-to-HTTP redirect downgrade rejection, orphaned partial cleanup, and recovery of completed staging files renamed immediately before process death. Removed the superseded standalone transfer primitive.
 - Added retry from zero after transient restored-transfer failures, cleanup of checkpoints for deleted profiles, and suppression of late Cefrium cancellation callbacks against native-owned staging paths. Checkpoints now retain the originating MIME type, including when a response omits Content-Type.
-- Added durable normal-profile native download history using atomic per-record files for state transitions and terminal records. Metadata excludes cookies/authentication and private sessions; progress callbacks do not trigger disk writes. History is restored with the download list and removed with the record/profile. A complete staging file found after process death is recovered for publication even if the last persisted record state was still In Progress; interrupted entries without checkpoints can be resumed from byte zero. Broader retry policy, SAF partial-document cleanup, and Stage 8 verification remain open. No build or test was run.
+- Added durable normal-profile native download history using atomic per-record files for state transitions and terminal records. Metadata excludes cookies/authentication and private sessions; progress callbacks do not trigger disk writes. History is restored with the download list and removed with the record/profile. A complete staging file found after process death is recovered for publication even if the last persisted record state was still In Progress; interrupted entries without checkpoints can be resumed from byte zero. Broader retry policy and Stage 8 verification remain open. SAF publication now uses truncating output mode and attempts to clear partial bytes on write failure without deleting the user-selected document; staging remains available for retry. No build or test was run.
 
 ## 2026-12-26 — Bounded native HTTP transfer manager foundation
 
@@ -190,3 +190,11 @@
 - Resume verifies checkpoint source URL, staging path/length, original segment size and exact segment boundaries. Remaining segments use the saved final URL and If-Range validator; changed validators, mismatched ranges or unsafe responses discard the partial and fall back to a fresh single-stream transfer.
 - A pause during a batch retains only previously checkpointed ranges; unfinished or not-yet-checkpointed segments are safely requested again. Explicit cancellation remains destructive. Private checkpoints stay memory-only.
 - No build or test was run; Stage 8 verification remains pending.
+
+
+## 2026-12-26 — SAF publication failure handling
+
+- SAF publication now opens the CreateDocument URI with truncating write mode so a retry replaces rather than appends to any prior partial content.
+- If copying fails, the publisher attempts to truncate the newly created document but does not delete it. The complete app-owned staging file and remembered destination remain available for a later retry.
+- Completed Cefrium download display-name metadata is intentionally retained after destination URI cleanup because the Downloads list still needs it.
+- Provider-specific truncate behavior remains a Stage 8 verification item. No build or test was run.
