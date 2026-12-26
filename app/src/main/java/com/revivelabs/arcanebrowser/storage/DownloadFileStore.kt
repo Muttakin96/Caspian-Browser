@@ -68,7 +68,10 @@ class DownloadFileStore(context: Context) {
         preferences.contains(stagingPath)
 
     fun forgetDestination(stagingPath: String) {
-        preferences.edit().remove(stagingPath).apply()
+        preferences.edit()
+            .remove(stagingPath)
+            .remove("$stagingPath#name")
+            .apply()
     }
 
     fun forgetDisplayName(stagingPath: String) {
@@ -114,9 +117,18 @@ class DownloadFileStore(context: Context) {
 
     @Throws(IOException::class)
     fun publishToUri(stagingPath: String, destination: Uri) {
-        appContext.contentResolver.openOutputStream(destination, "w")?.use { output ->
-            FileInputStream(stagingPath).use { input -> input.copyTo(output) }
-        } ?: throw IOException("Could not open selected destination")
+        try {
+            appContext.contentResolver.openOutputStream(destination, "wt")?.use { output ->
+                FileInputStream(stagingPath).use { input -> input.copyTo(output) }
+            } ?: throw IOException("Could not open selected destination")
+        } catch (error: Exception) {
+            // CreateDocument returns a newly created document. Clear any partial
+            // bytes when the provider supports truncation; retain staging for retry.
+            runCatching {
+                appContext.contentResolver.openOutputStream(destination, "wt")?.close()
+            }
+            throw error
+        }
         File(stagingPath).delete()
         releaseWritePermission(destination)
         forgetDestination(stagingPath)
