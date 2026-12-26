@@ -38,6 +38,7 @@ This is the consolidated roadmap. It preserves the original nine-stage product p
 - [x] Define validated profile/operation identities, typed core errors, and cooperative cancellation.
 - [x] Select direct JNI as the Kotlin–Rust bridge standard, matching StreamPortal; do not introduce UniFFI unless explicitly approved.
 - [x] Define supported Android ABIs, pinned Rust toolchain, cargo-ndk integration, and generated native-library packaging.
+- [x] Cross-check the selected JDK 25 / Gradle 9.7.1 / AGP 9.4.0 combination against official Gradle, Android Gradle Plugin, and Cefrium compatibility requirements; build verification remains Stage 8.
 - [x] Complete bounded source ownership audits for Stages 1–7 and record retain/adapt decisions for the components reviewed; an exhaustive repository-wide file-by-file classification is not claimed.
 - [x] Map the audited feature behavior, persistence, dependencies, and lifecycle ownership in `docs/RESET_AUDIT.md` and the stage checkpoints.
 - [ ] Complete the reproducible build/CI setup and full resolved dependency/license audit; exact Cefrium release NOTICE/SBOM retrieval remains a distribution blocker.
