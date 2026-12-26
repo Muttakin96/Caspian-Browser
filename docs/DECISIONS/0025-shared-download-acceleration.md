@@ -74,7 +74,7 @@ The existing download list now displays native records and routes pause/resume/c
 
 ## Segmented completed-range checkpoint implementation (2026-12-26)
 
-- The segmented worker now uses the stable staging-side `.part` path shared with startup recovery. A checkpoint records the original source/final URL, profile/operation identity, stable staging identifier, total length, identity encoding, validator, MIME type, original segment size and completed byte ranges.
+- The segmented worker now uses the stable staging-side `.part` path shared with startup recovery. A checkpoint records the original source/final URL, profile/operation identity, exact staging path and total length, identity encoding, validator, MIME type, original segment size and completed byte ranges.
 - After each bounded batch succeeds, the worker forces the staging file before atomically saving that batch's exact ranges. It does not checkpoint partially written segments.
 - Resume accepts only a matching staging file with the expected total length and segment-aligned, non-overlapping completed ranges. It retains the original segment size and validator even if the acceleration preference changes. Missing segments are fetched with Range and If-Range and checked for 206, exact Content-Range, total, final URL, encoding and validator.
 - If a segment is unsafe or the resource validator changes, the partial file/checkpoint is discarded and the runner falls back to a fresh single-stream request. Explicit cancellation also discards it. Private checkpoints remain in-memory and are cleared at private teardown.
