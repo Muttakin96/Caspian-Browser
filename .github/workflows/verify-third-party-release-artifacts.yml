@@ -60,7 +60,7 @@ jobs:
             sdk_name="cefrium-sdk-${version}.aar"
             grep -F "$sdk_name" "$work/SHA256SUMS-${version}" >/dev/null
             curl --fail --location --connect-timeout 10 --max-time 40 --retry 1 --retry-all-errors \
-              "https://maven.cefrium.com/com/cefrium/cefrium-sdk/${version}/${sdk_name}" \
+              "$base/$sdk_name" \
               --output "$work/$sdk_name"
             (cd "$work" && sha256sum --check --ignore-missing "SHA256SUMS-${version}" > checksum-verification.txt)
             grep -F "$sdk_name: OK" "$work/checksum-verification.txt" >/dev/null
