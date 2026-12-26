@@ -239,8 +239,9 @@ class MainActivity : AppCompatActivity() {
             if (isChangingConfigurations) {
                 sessions.detachFromHost()
             } else if (isFinishing) {
-                val privateDrained = !::downloadCoordinator.isInitialized ||
-                    downloadCoordinator.setPrivateContextActive(false)
+                val app = application as ArcaneApplication
+                val privateDrained = !app.isDownloadCoordinatorInitialized() ||
+                    app.downloadCoordinator.setPrivateContextActive(false)
                 if (privateDrained) sessions.closeAll() else sessions.detachFromHost()
                 workspace.clearPrivateTabs()
             }
