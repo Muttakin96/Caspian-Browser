@@ -548,3 +548,11 @@ This is an approved policy, not an implemented feature. Current native workers s
 - Added the originating method to the engine-neutral `BrowserDownloadRequest` and populated it from Cefrium's download item.
 - Native HTTP takeover must be restricted to GET. POST/form downloads remain on Cefrium because the current native request contract has no POST body or replayable request payload. Do not infer GET from the URL or MIME type.
 - This is an integration prerequisite only; the coordinator still uses Cefrium for all transfers. No build or test was run.
+
+
+## Stage 6 — Bounded native HTTP transfer manager foundation (2026-12-26)
+
+- Added process-owned `NativeHttpDownloadManager`, lazily owned by `ArcaneApplication`.
+- The manager separates transfer execution (2 workers, queue capacity 8) from segmented request execution (6 workers, queue capacity 24). Both use bounded queues and reject overload rather than accumulating unbounded work.
+- It constructs the existing strategy runner and checkpoint store, and exposes operation-scoped start, pause/cancel control, and private-context checkpoint clearing. The manager itself does not own destination consent, UI records, publication, or browser profile policy.
+- This is execution infrastructure only. `BrowserDownloadCoordinator` does not yet invoke it; no native download is active in the app. Private cancellation still needs coordinator-level drain/teardown ordering before the feature can be enabled. No build or test was run.
