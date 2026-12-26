@@ -33,6 +33,7 @@ class BrowserDownloadCoordinator internal constructor(
     private val nativeRecords = LinkedHashMap<String, BrowserDownloadRecord>()
     private val nativeTransfers = LinkedHashMap<String, NativeTransfer>()
     private val nativeNames = mutableMapOf<String, String>()
+    private val pendingFallbacks = mutableMapOf<String, String>()
     private val publishingPaths = mutableSetOf<String>()
     private val privatePaths = mutableMapOf<String, String>()
     private val privateDestinations = mutableMapOf<String, PrivateDestination>()
@@ -111,7 +112,7 @@ class BrowserDownloadCoordinator internal constructor(
         if (!nativeDownloads.setPrivateContextActive(false)) return false
         privateSubscription?.close()
         privateSubscription = null
-        nativeTransfers.values.filter(NativeTransfer::isPrivate).toList().forEach { transfer ->
+        nativeTransfers.values.filter { it.isPrivate }.toList().forEach { transfer ->
             transfer.request?.takeIf { transfer.callbackPending }?.cancel()
             fileStore.discard(transfer.stagingPath)
             nativeRecords.remove(transfer.operationId)
@@ -160,8 +161,9 @@ class BrowserDownloadCoordinator internal constructor(
         nativeRecords.values.filter { it.profileId == profileId }
             .forEach { fileStore.forgetDisplayName(it.filePath) }
         nativeRecords.entries.removeAll { it.value.profileId == profileId }
-        nativeTransfers.values.filter { it.profileId == profileId }.map(NativeTransfer::operationId)
-            .forEach(nativeTransfers::remove)
+        nativeTransfers.values.filter { it.profileId == profileId }
+            .map { it.operationId }.forEach { nativeTransfers.remove(it) }
+        pendingFallbacks.entries.removeAll { it.value == profileId }
         nativeDownloads.removeProfileCheckpoints(profileId)
     }
 
@@ -178,7 +180,7 @@ class BrowserDownloadCoordinator internal constructor(
             }
             return true
         }
-        return records.values.any {
+        return profileId in pendingFallbacks.values || records.values.any {
             it.profileId == profileId && it.state !in TERMINAL_DOWNLOAD_STATES
         } || nativeRecords.values.any {
             it.profileId == profileId && it.state !in TERMINAL_DOWNLOAD_STATES
@@ -353,7 +355,15 @@ class BrowserDownloadCoordinator internal constructor(
             nativeRecords.remove(transfer.operationId)
             nativeTransfers.remove(transfer.operationId)
             nativeNames.remove(transfer.operationId)
-            request.allow(transfer.stagingPath)
+            if (!transfer.isPrivate) {
+                pendingFallbacks[transfer.stagingPath] = transfer.profileId ?: "default"
+            }
+            runCatching { request.allow(transfer.stagingPath) }
+                .onFailure {
+                    pendingFallbacks.remove(transfer.stagingPath)
+                    request.cancel()
+                    fileStore.discard(transfer.stagingPath)
+                }
         } else {
             putNativeRecord(
                 transfer, "INTERRUPTED", transfer.receivedBytes, transfer.totalBytes,
@@ -488,6 +498,7 @@ class BrowserDownloadCoordinator internal constructor(
             if (record.filePath.isNotBlank()) privatePaths[record.id] = record.filePath
         } else {
             records[key] = record
+            if (record.filePath.isNotBlank()) pendingFallbacks.remove(record.filePath)
         }
 
         if (record.state == "CANCELED") {
