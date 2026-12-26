@@ -101,6 +101,7 @@ internal class NativeHttpDownloadWorker(
         url: String,
         cookieProvider: BrowserCookieHeaderProvider,
         destination: File,
+        expectedMimeType: String? = null,
         isPrivate: Boolean = false,
         onProgress: (receivedBytes: Long, totalBytes: Long) -> Unit = { _, _ -> }
     ): NativeHttpDownloadResult {
@@ -126,7 +127,7 @@ internal class NativeHttpDownloadWorker(
         var response: NativeHttpResponse? = null
         var receivedBytes = offset
         var totalBytes = checkpoint?.totalBytes ?: UNKNOWN_LENGTH
-        var mimeType: String? = checkpoint?.mimeType
+        var mimeType: String? = checkpoint?.mimeType ?: expectedMimeType
         var finalUrl = checkpoint?.finalUrl ?: url
         var validatorHeader: String? = checkpoint?.validatorHeader
         var validatorValue: String? = checkpoint?.validatorValue
