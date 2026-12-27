@@ -1,3 +1,13 @@
+## 2026-12-27 — Generate and validate Arcane provisional SPDX inventory
+
+- Added a metadata-only generator and GitHub Actions workflow for Arcane's provisional SPDX 2.3 dependency inventory.
+- The generated document records 145 selected Gradle release/debug runtime coordinates and 119 Cargo Android-target registry packages: 265 package records including Arcane, with 264 DESCRIBES relationships.
+- Internal checks found no duplicate SPDX IDs or dangling relationships; all five selected GMS integrations are present and Play Core/Digital Credentials are absent.
+- The document passed SPDX Tools 0.8.3 validation. Package comments retain POM/Cargo provenance; license conclusions remain NOASSERTION.
+- This is not a final built-APK SBOM: Cargo metadata may include build/procedural-macro dependencies, and native static components are described separately because exact object-level correlation and Arcane APK contents are unverified.
+- Added a consolidated native component evidence report. Pruned five excluded Play Core/Digital Credentials entries from Gradle SHA-256 verification metadata.
+- No Android/Rust compilation, APK packaging or application tests were run.
+
 ## 2026-12-27 — Verify selected Cefrium GMS dependencies
 
 - Metadata-only Gradle resolution succeeded for both release and debug after excluding Play Core (`com.google.android.play`) and Digital Credentials (`play-services-identity-credentials`).
