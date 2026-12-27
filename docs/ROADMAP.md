@@ -6,8 +6,9 @@
 - [x] Verify Cefrium's documented full-GMS startup-provider behavior and disabled GenAI Prompt API against its current component inventory.
 - [x] Prepare the bounded merged-manifest/first-launch probe in `.github/workflows/stage8-manifest-runtime-probe.yml`.
 - [x] Correct the SDK package selection to stable API 37.2 (`platforms/android-37.2`) and its current x86_64 Google APIs 16 KB image (`system-images/android-37.2/google_apis_ps16k/x86_64`). Refresh Android CLI and enumerate remote packages with `android sdk list --all`.
-- [ ] Generate and inspect the merged manifest; confirm whether `MlKitInitProvider` and `FirebaseInitProvider` are present in Arcane's actual app package. Corrected run [52039881488](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52039881488) was active during this update.
-- [ ] Observe controlled first-launch network behavior and determine whether ML Kit metrics/model-update traffic occurs without invoking a user-facing ML Kit API. Awaiting successful build and emulator startup.
+- [x] Build the debug APK and inspect the merged manifest/native package inventory in run [52057864143](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52057864143); Kotlin/Rust compilation and manifest/native inspection passed. Emulator creation then failed before boot because the default 12 GiB userdata partition exceeded the runner's 4.84 GiB available disk.
+- [x] Bound the clean API 37.2 AVD userdata partition to 2 GiB and add a pre-boot disk-capacity record in the Stage 8 workflow (commit `9c1f977c630d5180e2eee23ab7f449d955b4260e`).
+- [ ] Inspect merged-manifest provider presence and observe controlled first-launch network behavior. Awaiting rerun with the bounded userdata partition.
 - Runtime applicability remains unresolved. Earlier package-availability failures were caused by incorrect package IDs and incomplete CLI listing, not evidence that API 37.2 is unavailable. Do not change `compileSdk`, remove dependencies or disable providers. See `docs/reports/mlkit-runtime-applicability.md`.
 # Arcane Browser implementation roadmap
 
