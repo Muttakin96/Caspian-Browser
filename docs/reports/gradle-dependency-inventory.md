@@ -128,3 +128,8 @@ The current verification metadata contains 410 component/version entries and 708
 ## Embedded notice manifest refinement — 2026-12-27
 
 The targeted refresh workflow [52032918310](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52032918310) regenerated the notice archive and report without repeating Gradle dependency resolution. It inspected the same 134 binary JAR/AAR artifacts, retained 36 non-empty notice/license files, and skipped 9 empty candidate files. The generated manifest lists each retained archive path and SHA-256; 21 distinct notice-file hashes occur across the 36 retained files. This is the final retained corpus for the current metadata-only pass. The 21 unique payloads have since been text-inspected; completeness, binary/object provenance and final linked-component reconciliation remain open. See `docs/reports/gradle-runtime-notice-review.md`.
+
+
+## ML Kit startup evidence boundary — 2026-12-27
+
+Arcane's source manifest and `ArcaneApplication.onCreate()` contain no direct ML Kit provider declaration or API call. Cefrium's full-GMS inventory says `MlKitInitProvider` and `FirebaseInitProvider` otherwise run at every app start and are removed by the no-GMS variant; Cefrium also says GenAI Prompt is off. Arcane retains full GMS for the five selected browser capabilities. The expected provider merge is not confirmed because no merged manifest/build was generated. Google states ML Kit API input/output remains on-device, while APIs may contact Google for updates/compatibility and send performance/utilization metrics; runtime use and metrics remain unverified. See `docs/reports/mlkit-runtime-applicability.md`. Do not remove ML Kit dependencies or claim metrics are active/inactive based on provider presence alone.
