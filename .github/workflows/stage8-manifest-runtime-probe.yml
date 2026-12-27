@@ -58,7 +58,7 @@ jobs:
           printf '%s\\n' "$PATH" >> "$GITHUB_PATH"
           "$ANDROID_CLI" --version | tee stage8-output/android-sdk-tools-version.txt
           "$ANDROID_CLI" sdk list --all > stage8-output/android-sdk-package-catalog.txt
-          SDKMANAGER="$(dirname "$SDKMANAGER")/sdkmanager"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           test -x "$SDKMANAGER"
           "$SDKMANAGER" --list --channel=0 > stage8-output/sdkmanager-package-catalog.txt 2>&1
           grep -E 'platforms/android-37|build-tools/37|ndk/29|system-images/android-37|emulator' \
