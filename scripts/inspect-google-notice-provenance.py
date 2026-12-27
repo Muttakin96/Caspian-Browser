@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Trace high-attention license notice entries against exact published JAR/AAR contents."""
 from __future__ import annotations
-import hashlib, io, re, urllib.request, zipfile
+import hashlib, io, json, re, urllib.request, zipfile
 from pathlib import Path
 
 REPORT = Path("docs/reports/gradle-runtime-artifact-notices.md")
@@ -41,13 +41,20 @@ def targets():
  return out
 
 def scan(data):
- matches=[]; nested=[]; notices=[]
+ matches=[]; nested=[]; notices=[]; json_meta=[]
  with zipfile.ZipFile(io.BytesIO(data)) as z:
   names=z.namelist()
   for name in names:
    low=name.lower()
    if any(t.decode() in low for t in TERMS): matches.append((name,"archive path"))
    if "third_party_license" in low or "license" in low or "notice" in low: notices.append(name)
+   if low.endswith("third_party_licenses.json"):
+    try:
+     parsed=json.loads(z.read(name).decode("utf-8"))
+     if isinstance(parsed,dict): json_meta.append((name,"object",list(parsed.keys())[:30],len(parsed)))
+     elif isinstance(parsed,list): json_meta.append((name,"array",parsed[:10],len(parsed)))
+     else: json_meta.append((name,type(parsed).__name__,str(parsed)[:500],1))
+    except Exception as exc: json_meta.append((name,"unparsed",str(exc),0))
    if low.endswith(".jar") and z.getinfo(name).file_size<=LIMIT:
     body=z.read(name)
     try:
@@ -61,7 +68,7 @@ def scan(data):
         for term in TERMS:
          if term in raw: matches.append((name+"!/"+member,"class constant "+term.decode()))
     except (zipfile.BadZipFile,OSError): pass
- return sorted(set(matches)),nested,notices,len(names)
+ return sorted(set(matches)),nested,notices,json_meta,len(names)
 
 def main():
  selected=targets()
@@ -73,12 +80,15 @@ def main():
   try:
    data=get(url); digest=hashlib.sha256(data).hexdigest()
    if expected and digest!=expected: raise ValueError(f"SHA-256 mismatch: expected {expected}, got {digest}")
-   matches,nested,notices,count=scan(data)
+   matches,nested,notices,json_meta,count=scan(data)
    out += [f"## {coord}","",f"- Artifact SHA-256: {digest} (matches inventory)",
     f"- Notice payload SHA-256: {notice_sha}",f"- Notice markers: {marker}",
     f"- Top-level archive entries: {count}",f"- Nested JARs inspected: {len(nested)}",
     "- Notice/license paths: "+(", ".join(notices) if notices else "none detected by path"),
     f"- Candidate path/class-string matches: {len(matches)}"]
+   if json_meta:
+    out.append("- third_party_licenses.json structure:")
+    for name,kind,sample,n in json_meta: out.append(f"  - {name}: {kind}, {n} entries; sample={sample}")
    if nested: out += ["- Nested JAR inventory:"]+[f"  - {name} ({n} entries)" for name,n in nested]
    if matches: out += ["- Candidate matches:"]+[f"  - {kind}: {name}" for name,kind in matches]
    else: out.append("- No candidate name/class-string matches found.")
