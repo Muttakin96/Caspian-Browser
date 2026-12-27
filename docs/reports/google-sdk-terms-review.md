@@ -42,7 +42,7 @@ The four Play Core artifacts and Digital Credentials are not in the current grap
 
 ## Android Software Development Kit License
 
-The current Android SDK License Agreement defines the SDK to include Android system files, packaged APIs and Google APIs add-ons. Section 3.4 restricts copying, redistribution, modification and derivative works except where third-party licenses require otherwise. Section 3.5 states that components licensed under an open-source software license are governed solely by their open-source terms.
+The current Android SDK License Agreement (dated April 28, 2026 on Google's page) defines the SDK to include Android system files, packaged APIs and Google APIs add-ons. Section 3.4 restricts copying, redistribution, modification and derivative works except where third-party licenses require otherwise. Section 3.5 states that use, reproduction and distribution of components licensed under an open-source software license are governed solely by their open-source terms. Section 6.1 separately describes Google SDK usage statistics and says the SDK will notify and seek consent before collecting them.
 
 Official agreement: https://developer.android.com/studio/terms
 
