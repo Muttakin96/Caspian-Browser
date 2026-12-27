@@ -49,7 +49,7 @@ Arcane Browser uses the subscriptions as published and does not claim authorship
 
 ## libtorrent4j and bundled native dependencies
 
-Arcane Browser directly declares libtorrent4j 2.1.0-39 and its Android ABI artifacts for arm, arm64 and x86_64. The published Maven metadata identifies the libtorrent4j artifacts as MIT-licensed.
+Arcane Browser directly declares libtorrent4j 2.1.0-39 and its Android ABI artifacts for arm, arm64 and x86_64. The published Maven metadata identifies the libtorrent4j artifacts as MIT-licensed. The bounded ABI-symbol/source-path/build-recipe correlation and its confidence limits are consolidated in `docs/reports/native-component-evidence.md`.
 
 - Project: https://github.com/aldenml/libtorrent4j
 - License: https://github.com/aldenml/libtorrent4j/blob/master/LICENSE.md
