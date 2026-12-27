@@ -1,3 +1,11 @@
+## 2026-12-27 — Review Google SDK and ML Kit terms metadata
+
+- Reconciled the refreshed POM inventory: 20 Android SDK License declarations and 3 ML Kit Terms declarations remain in the selected 145-coordinate graph; Play Core terms entries are absent after the approved exclusions.
+- Added an exact-coordinate review of the Android SDK License Agreement and ML Kit/GenAI terms, distinguishing POM metadata from actual API use and redistribution rights.
+- Cefrium states the GenAI Prompt API is disabled in its builds; runtime ML Kit initialization/metrics behavior and per-artifact redistribution applicability remain open.
+- No additional GMS dependencies were excluded; all five selected browser capabilities remain intact.
+- No build, compilation, APK packaging or application tests were run.
+
 ## 2026-12-27 — Generate and validate Arcane provisional SPDX inventory
 
 - Added a metadata-only generator and GitHub Actions workflow for Arcane's provisional SPDX 2.3 dependency inventory.
