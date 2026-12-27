@@ -4,7 +4,7 @@ Notable project changes are recorded here. Entries describe repository changes, 
 
 ## Unreleased
 
-- Advanced the bounded Stage 8 merged-manifest/first-launch probe: stable API 37.2 SDK/image setup and Rust installation now pass, and the debug APK compiles with manifest/native inspection complete. The first emulator attempt failed before boot because its default 12 GiB userdata partition exceeded runner disk space (4.84 GiB available). The workflow now explicitly bounds clean AVD userdata to 2 GiB and records disk capacity before boot. First-launch runtime/network evidence is still pending; see `docs/reports/mlkit-runtime-applicability.md` and the Stage 8 workflow.
+- Advanced the bounded Stage 8 merged-manifest/first-launch probe: API 37.2 SDK/image setup, Rust installation, debug APK compilation, manifest inspection and native-object inspection pass. Emulator startup exposed the API 37+ enforced 6 GiB userdata minimum (with a 1.2x host-space safety factor); a 2 GiB AVD override cannot reduce it. The workflow now configures the actual 6 GiB minimum, removes build-only Rust/NDK/Gradle/platform outputs after APK inspection, and requires at least 8 GiB free before boot. First-launch runtime/network evidence remains pending; see `docs/reports/mlkit-runtime-applicability.md` and the Stage 8 workflow.
 
 - Replaced the initial blocking HTTP response reader with asynchronous chunk streaming and cancellation-aware waits. Added response-header and body-inactivity deadlines. Runtime ownership and JNI/download integration remain pending.
 
