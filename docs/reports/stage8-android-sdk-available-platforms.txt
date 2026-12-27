@@ -1,0 +1,9 @@
+  build-tools/37.0.0                         37.0.0            Android SDK Build-Tools 37             
+  ndk/29.0.14206865                          29.0.14206865     NDK (Side by side) 29.0.14206865       
+  platforms/android-37.0                     2.0.0             Android SDK Platform 37.0              
+  platforms/android-37.1                     1.0.0             Android SDK Platform 37.1              
+  platforms/android-37.2                     2.0.0             Android SDK Platform 37.2              
+  platforms/android-37.2-beta1               1.0.0             Android SDK Platform 37.2-beta1        
+  platforms/android-37.2-beta2               2.0.0             Android SDK Platform 37.2-beta2        
+  platforms/android-37.2-beta3               3.0.0             Android SDK Platform 37.2-beta3        
+  platforms/android-37.2-ext25               1.0.0             Android SDK Platform 37.2-ext25        
