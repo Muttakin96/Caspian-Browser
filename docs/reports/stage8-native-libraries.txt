@@ -1,0 +1,12 @@
+  3378048  1981-01-01 01:01   lib/arm64-v8a/libarcane_jni.so
+224791192  1981-01-01 01:01   lib/arm64-v8a/libcef.so
+     7112  1981-01-01 01:01   lib/arm64-v8a/libdatastore_shared_counter.so
+ 15883152  1981-01-01 01:01   lib/arm64-v8a/libtorrent4j.so
+  2186072  1981-01-01 01:01   lib/armeabi-v7a/libarcane_jni.so
+115558252  1981-01-01 01:01   lib/armeabi-v7a/libcef.so
+     4416  1981-01-01 01:01   lib/armeabi-v7a/libdatastore_shared_counter.so
+ 13734884  1981-01-01 01:01   lib/armeabi-v7a/libtorrent4j.so
+  3837192  1981-01-01 01:01   lib/x86_64/libarcane_jni.so
+254085632  1981-01-01 01:01   lib/x86_64/libcef.so
+     6224  1981-01-01 01:01   lib/x86_64/libdatastore_shared_counter.so
+ 16358808  1981-01-01 01:01   lib/x86_64/libtorrent4j.so

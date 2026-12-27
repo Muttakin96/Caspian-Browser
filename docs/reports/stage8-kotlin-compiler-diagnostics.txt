@@ -1,0 +1,3 @@
+w: file:///home/runner/work/Arcane-Browser/Arcane-Browser/app/src/main/java/com/revivelabs/arcanebrowser/downloads/TorrentTransferJobService.kt:102:47 'constructor(p0: Int, p1: CharSequence!, p2: PendingIntent?): Notification.Action.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Arcane-Browser/Arcane-Browser/app/src/main/java/com/revivelabs/arcanebrowser/downloads/TorrentTransferService.kt:94:47 'constructor(p0: Int, p1: CharSequence!, p2: PendingIntent?): Notification.Action.Builder' is deprecated. Deprecated in Java.
+BUILD SUCCESSFUL in 11m 6s
