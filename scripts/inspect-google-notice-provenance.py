@@ -41,20 +41,21 @@ def targets():
  return out
 
 def scan(data):
- matches=[]; nested=[]; notices=[]; json_meta=[]
+ matches=[]; nested=[]; notices=[]; json_meta=[]; indexed_high=[]
  with zipfile.ZipFile(io.BytesIO(data)) as z:
-  names=z.namelist()
+  names=z.namelist(); index=None; license_text=None
   for name in names:
    low=name.lower()
    if any(t.decode() in low for t in TERMS): matches.append((name,"archive path"))
    if "third_party_license" in low or "license" in low or "notice" in low: notices.append(name)
    if low.endswith("third_party_licenses.json"):
     try:
-     parsed=json.loads(z.read(name).decode("utf-8"))
-     if isinstance(parsed,dict): json_meta.append((name,"object",list(parsed.items())[:20],len(parsed)))
-     elif isinstance(parsed,list): json_meta.append((name,"array",parsed[:10],len(parsed)))
-     else: json_meta.append((name,type(parsed).__name__,str(parsed)[:500],1))
+     index=json.loads(z.read(name).decode("utf-8"))
+     if isinstance(index,dict): json_meta.append((name,"object",list(index.items())[:20],len(index)))
+     elif isinstance(index,list): json_meta.append((name,"array",index[:10],len(index)))
+     else: json_meta.append((name,type(index).__name__,str(index)[:500],1))
     except Exception as exc: json_meta.append((name,"unparsed",str(exc),0))
+   if low.endswith("third_party_licenses.txt"): license_text=z.read(name)
    if low.endswith(".jar") and z.getinfo(name).file_size<=LIMIT:
     body=z.read(name)
     try:
@@ -68,7 +69,22 @@ def scan(data):
         for term in TERMS:
          if term in raw: matches.append((name+"!/"+member,"class constant "+term.decode()))
     except (zipfile.BadZipFile,OSError): pass
- return sorted(set(matches)),nested,notices,json_meta,len(names)
+  if isinstance(index,dict) and license_text is not None:
+   for label,span in index.items():
+    if not isinstance(span,dict): continue
+    start=span.get("start"); length=span.get("length")
+    if not isinstance(start,int) or not isinstance(length,int): continue
+    block=license_text[start:start+length].decode("utf-8",errors="replace")
+    hits=[term for term,pat in [
+     ("GPL-2.0",r"GNU GENERAL PUBLIC LICENSE"),
+     ("LGPL-2.1",r"GNU LESSER GENERAL PUBLIC LICENSE"),
+     ("EPL-1.0",r"Eclipse Public License"),
+     ("NPL-1.1",r"Netscape Public License"),
+     ("MPL-1.1",r"MOZILLA PUBLIC LICENSE")] if re.search(pat,block,re.I)]
+    if hits:
+     files=[line.strip() for line in block.splitlines() if re.match(r"^\\s*Files?:",line,re.I)]
+     indexed_high.append((label,start,length,hits,files))
+ return sorted(set(matches)),nested,notices,json_meta,indexed_high,len(names)
 
 def main():
  selected=targets()
@@ -80,7 +96,7 @@ def main():
   try:
    data=get(url); digest=hashlib.sha256(data).hexdigest()
    if expected and digest!=expected: raise ValueError(f"SHA-256 mismatch: expected {expected}, got {digest}")
-   matches,nested,notices,json_meta,count=scan(data)
+   matches,nested,notices,json_meta,indexed_high,count=scan(data)
    out += [f"## {coord}","",f"- Artifact SHA-256: {digest} (matches inventory)",
     f"- Notice payload SHA-256: {notice_sha}",f"- Notice markers: {marker}",
     f"- Top-level archive entries: {count}",f"- Nested JARs inspected: {len(nested)}",
