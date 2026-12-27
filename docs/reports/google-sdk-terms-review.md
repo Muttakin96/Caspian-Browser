@@ -72,3 +72,10 @@ Cefrium component inventory: https://cefrium.com/components/
 - No legal conclusion is made. This report is an engineering inventory and terms-risk record, not legal advice.
 
 No Android/Rust compilation, APK packaging or application tests were run for this review.
+
+
+## ML Kit runtime applicability — static evidence update (2026-12-27)
+
+Arcane's source manifest does not declare `MlKitInitProvider` or `FirebaseInitProvider`, and `ArcaneApplication.onCreate()` contains no direct ML Kit/Firebase initialization or API call. It initializes the native core and starts Cefrium's EasyList/AdBlock loading. However, Arcane selects the full-GMS `cefrium-sdk` composition. Cefrium's component inventory says the no-GMS variant removes eleven manifest components, including `FirebaseInitProvider` and `MlKitInitProvider`, which otherwise run at every app start; it also says the GenAI Prompt API is off in its builds. The merged manifest has not been generated, so provider inclusion in Arcane remains expected from the vendor manifest, not yet directly verified.
+
+Google's ML Kit terms state that API input/output processing is on-device and not sent to Google, while ML Kit APIs may contact Google for fixes/models/hardware compatibility and send performance/utilization metrics; developers must inform users as required by applicable law. Provider startup alone does not prove that a feature API or metrics path is invoked. Runtime applicability remains open pending the merged manifest and controlled first-launch network observation. See `docs/reports/mlkit-runtime-applicability.md`. No dependencies were removed.
