@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  debug-runtime-probe:
+  release-runtime-probe:
     runs-on: ubuntu-latest
     timeout-minutes: 55
     env:
@@ -150,7 +150,7 @@ jobs:
           present = {(coordinate, artifact) for coordinate, artifact, _ in new_hashes}
           expected_present = expected & present
           report = [
-              "Gradle dependency-verification check for the Stage 8 debug build",
+              "Gradle dependency-verification check for the Stage 8 release build",
               "The two expected Google Maven AAPT2 9.4.0 artifacts must be present;",
               "they may already be recorded by an earlier verified run.",
               "",
@@ -417,7 +417,7 @@ jobs:
           sleep 2
           probe_cmd set-proxy 45 adb shell settings put global http_proxy 10.0.2.2:8080
           BUNDLETOOL=/tmp/bundletool-all-1.18.3.jar
-          probe_cmd capture-device-spec 45 java -jar "$BUNDLETOOL" get-device-spec \
+          probe_cmd capture-device-spec 180 java -jar "$BUNDLETOOL" get-device-spec \
             --output=stage8-output/android-emulator-device-spec.json
           probe_cmd build-device-apks 240 java -jar "$BUNDLETOOL" build-apks \
             --connected-device --bundle=/tmp/arcane-release.aab \
