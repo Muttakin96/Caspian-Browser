@@ -12,26 +12,26 @@ The 20 Android SDK License POM declarations are:
 
 | Coordinate | Cefrium/browser role or dependency family |
 |---|---|
-| `play-services-auth-api-phone:18.3.1` | WebOTP |
-| `play-services-auth-base:18.3.0` | WebOTP support |
-| `play-services-base:18.11.1` | Shared Play Services runtime |
-| `play-services-basement:18.12.0` | Shared Play Services runtime |
-| `play-services-cast:22.2.0` | Cast |
-| `play-services-cast-framework:22.2.0` | Cast |
-| `play-services-clearcut:17.0.0` | Transitive Play Services support |
-| `play-services-cloud-messaging:17.4.0` | FCM/Web Push support |
-| `play-services-flags:18.1.0` | Transitive Play Services support |
-| `play-services-gcm:17.0.0` | FCM/Web Push subscription support |
-| `play-services-iid:17.0.0` | FCM/Web Push token support |
-| `play-services-location:21.4.0` | Fused Geolocation |
-| `play-services-phenotype:17.0.0` | Transitive Play Services support |
-| `play-services-stats:17.0.2` | Transitive push support |
-| `play-services-tasks:18.4.1` | Shared asynchronous task API |
-| `play-services-vision:20.1.3` | Barcode Detection |
-| `play-services-vision-common:19.1.3` | Barcode/vision shared support |
-| `firebase-iid-interop:17.1.0` | Firebase/FCM interop |
-| `firebase-measurement-connector:19.0.0` | Firebase support dependency |
-| `genai-schema:1.0.0-alpha1` | Transitive ML Kit GenAI schema |
+| `com.google.android.gms:play-services-auth-api-phone:18.3.1` | WebOTP |
+| `com.google.android.gms:play-services-auth-base:18.3.0` | WebOTP support |
+| `com.google.android.gms:play-services-base:18.11.1` | Shared Play Services runtime |
+| `com.google.android.gms:play-services-basement:18.12.0` | Shared Play Services runtime |
+| `com.google.android.gms:play-services-cast:22.2.0` | Cast |
+| `com.google.android.gms:play-services-cast-framework:22.2.0` | Cast |
+| `com.google.android.gms:play-services-clearcut:17.0.0` | Transitive Play Services support |
+| `com.google.android.gms:play-services-cloud-messaging:17.4.0` | FCM/Web Push support |
+| `com.google.android.gms:play-services-flags:18.1.0` | Transitive Play Services support |
+| `com.google.android.gms:play-services-gcm:17.0.0` | FCM/Web Push subscription support |
+| `com.google.android.gms:play-services-iid:17.0.0` | FCM/Web Push token support |
+| `com.google.android.gms:play-services-location:21.4.0` | Fused Geolocation |
+| `com.google.android.gms:play-services-phenotype:17.0.0` | Transitive Play Services support |
+| `com.google.android.gms:play-services-stats:17.0.2` | Transitive push support |
+| `com.google.android.gms:play-services-tasks:18.4.1` | Shared asynchronous task API |
+| `com.google.android.gms:play-services-vision:20.1.3` | Barcode Detection |
+| `com.google.android.gms:play-services-vision-common:19.1.3` | Barcode/vision shared support |
+| `com.google.firebase:firebase-iid-interop:17.1.0` | Firebase/FCM interop |
+| `com.google.firebase:firebase-measurement-connector:19.0.0` | Firebase support dependency |
+| `com.google.mlkit:genai-schema:1.0.0-alpha1` | Transitive ML Kit GenAI schema |
 
 The three ML Kit Terms POM declarations are:
 - `com.google.mlkit:common:18.11.0`
