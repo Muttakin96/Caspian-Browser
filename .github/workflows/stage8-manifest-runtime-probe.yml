@@ -58,15 +58,20 @@ jobs:
           printf '%s\\n' "$PATH" >> "$GITHUB_PATH"
           "$ANDROID_CLI" --version | tee stage8-output/android-sdk-tools-version.txt
           "$ANDROID_CLI" sdk list --all > stage8-output/android-sdk-package-catalog.txt
+          SDKMANAGER="$(dirname "$SDKMANAGER")/sdkmanager"
+          test -x "$SDKMANAGER"
+          "$SDKMANAGER" --list --channel=0 > stage8-output/sdkmanager-package-catalog.txt 2>&1
           grep -E 'platforms/android-37|build-tools/37|ndk/29|system-images/android-37|emulator' \
             stage8-output/android-sdk-package-catalog.txt > stage8-output/android-sdk-available-platforms.txt || true
+          grep -E 'platforms;android-37|build-tools;37|ndk;29|system-images;android-37|emulator' \
+            stage8-output/sdkmanager-package-catalog.txt >> stage8-output/android-sdk-available-platforms.txt || true
 
           if ! grep -Fq 'platforms/android-37.2' stage8-output/android-sdk-package-catalog.txt; then
             echo "Required stable API 37.2 platform package is absent from the Android CLI catalog." >&2
             exit 1
           fi
-          if ! grep -Fq 'system-images/android-37.2/google_apis_ps16k/x86_64' stage8-output/android-sdk-package-catalog.txt; then
-            echo "Required API 37.2 Google APIs 16 KB x86_64 emulator image is absent from the Android CLI catalog." >&2
+          if ! grep -Fq 'system-images;android-37.2;google_apis_ps16k;x86_64' stage8-output/sdkmanager-package-catalog.txt; then
+            echo "Required API 37.2 Google APIs 16 KB x86_64 emulator image is absent from the legacy SDK Manager catalog. Both full catalogs are retained for diagnosis." >&2
             exit 1
           fi
 
@@ -75,8 +80,8 @@ jobs:
           yes | "$ANDROID_CLI" sdk install platforms/android-37.2
           yes | "$ANDROID_CLI" sdk install build-tools/37.0.0
           yes | "$ANDROID_CLI" sdk install ndk/29.0.13113456
-          yes | "$ANDROID_CLI" sdk install emulator
-          yes | "$ANDROID_CLI" sdk install system-images/android-37.2/google_apis_ps16k/x86_64
+          yes | "$SDKMANAGER" --licenses
+          yes | "$SDKMANAGER" --install emulator "system-images;android-37.2;google_apis_ps16k;x86_64"
           set -o pipefail
 
       - name: Install pinned Rust toolchain and cargo-ndk
@@ -257,7 +262,8 @@ jobs:
           for file in merged-manifest.xml dex-packages.txt google-provider-manifest-matches.txt \
                       google-dex-package-matches.txt native-libraries.txt native-elf-load-alignment.txt \
                       https-destinations.log filtered-runtime-logcat.txt installed-package.txt \
-                      debug-apk-sha256.txt android-sdk-available-platforms.txt android-sdk-tools-version.txt; do
+                      debug-apk-sha256.txt android-sdk-available-platforms.txt android-sdk-tools-version.txt \
+                      android-sdk-package-catalog.txt sdkmanager-package-catalog.txt; do
             if [ -f "stage8-output/$file" ]; then
               cp "stage8-output/$file" "docs/reports/stage8-$file"
             fi
