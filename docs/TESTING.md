@@ -18,6 +18,8 @@ Gradle Kotlin DSL configuration, version catalog, one Android app module, XML la
 ## Planned coverage
 
 - Build/configuration verification on JDK 25, Gradle 9.7.1, Android SDK 37, AGP 9.4.0.
+- Build the optimized release AAB and inspect Play-style ABI-specific APK splits; record compressed download and installed sizes separately for arm64-v8a, armeabi-v7a, and x86_64.
+- Verify R8/resource shrinking does not break JNI registration, Cefrium initialization, browser navigation, media, downloads, or manifest-declared Android components.
 - Unit tests for browser-domain state and policy.
 - Adapter/contract tests for engine integration.
 - Instrumented tests for navigation, tabs, lifecycle, and permissions.
