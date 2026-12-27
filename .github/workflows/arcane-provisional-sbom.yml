@@ -1,0 +1,58 @@
+name: Arcane provisional SBOM
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/arcane-provisional-sbom.yml'
+      - 'scripts/generate-arcane-provisional-sbom.py'
+      - 'Cargo.lock'
+      - 'docs/reports/gradle-release-runtime-dependencies.txt'
+      - 'docs/reports/gradle-debug-runtime-dependencies.txt'
+      - 'docs/reports/gradle-runtime-license-inventory.md'
+      - 'docs/reports/gradle-runtime-artifact-notices.md'
+      - 'docs/reports/cargo-dependency-licenses.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: arcane-provisional-sbom-main
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out main
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Generate and validate provisional SPDX inventory
+        run: python3 scripts/generate-arcane-provisional-sbom.py --root .
+
+      - name: Commit generated SBOM and validation report
+        run: |
+          git add docs/reports/arcane-provisional-dependency-inventory.spdx.json \
+            docs/reports/arcane-sbom-validation.md
+          if git diff --cached --quiet; then
+            echo "Provisional SBOM is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: generate provisional dependency inventory SBOM"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep "$attempt"
+          done
+          echo "Could not push provisional SBOM after three rebase attempts." >&2
+          exit 1
