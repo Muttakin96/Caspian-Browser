@@ -112,6 +112,7 @@ def inspect_coordinate(coord):
             return coord, "artifact-unavailable", [], [], "; ".join(errors)
         sha = hashlib.sha256(data).hexdigest()
         matches = []
+        empty_notice_count = 0
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
             for name in archive.namelist():
                 path = PurePosixPath(name)
@@ -122,12 +123,16 @@ def inspect_coordinate(coord):
                 if archive.getinfo(name).file_size > 2 * 1024 * 1024:
                     continue
                 body = archive.read(name)
+                if not body.strip():
+                    empty_notice_count += 1
+                    continue
                 try:
                     body.decode("utf-8")
                 except UnicodeDecodeError:
                     continue
                 matches.append((name, body))
-        return coord, f"inspected:{packaging}", matches, [sha, artifact_url], ""
+        detail = f"{empty_notice_count} empty notice candidate(s) skipped" if empty_notice_count else ""
+        return coord, f"inspected:{packaging}", matches, [sha, artifact_url], detail
     except (RuntimeError, ET.ParseError, zipfile.BadZipFile, urllib.error.URLError,
             TimeoutError, OSError, ValueError) as exc:
         return coord, "inspection-error", [], [], str(exc)
