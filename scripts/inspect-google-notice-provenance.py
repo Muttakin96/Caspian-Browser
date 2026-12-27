@@ -105,6 +105,12 @@ def main():
    if json_meta:
     out.append("- third_party_licenses.json structure:")
     for name,kind,sample,n in json_meta: out.append(f"  - {name}: {kind}, {n} entries; sample={sample}")
+   if indexed_high:
+    out.append("- High-attention license text mapped by third_party_licenses.json:")
+    for label,start,length,hits,files in indexed_high:
+     out.append(f"  - {label}: {', '.join(hits)}; byte range start={start}, length={length}; Files labels={files}")
+   else:
+    out.append("- No GPL/LGPL/EPL/NPL/MPL text found inside a named third_party_licenses.json byte range.")
    if nested: out += ["- Nested JAR inventory:"]+[f"  - {name} ({n} entries)" for name,n in nested]
    if matches: out += ["- Candidate matches:"]+[f"  - {kind}: {name}" for name,kind in matches]
    else: out.append("- No candidate name/class-string matches found.")
