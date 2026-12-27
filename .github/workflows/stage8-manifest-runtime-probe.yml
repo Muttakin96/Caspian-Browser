@@ -1,10 +1,6 @@
 name: Stage 8 merged manifest and first-launch probe
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/stage8-manifest-runtime-probe.yml'
   workflow_dispatch:
 
 permissions:
@@ -232,7 +228,7 @@ jobs:
             echo "No Stage 8 evidence files were produced."
             exit 0
           fi
+          git commit -m "docs: record Stage 8 manifest and runtime evidence"
           git fetch origin main
           git rebase origin/main
-          git commit -m "docs: record Stage 8 manifest and runtime evidence"
           git push origin HEAD:main
