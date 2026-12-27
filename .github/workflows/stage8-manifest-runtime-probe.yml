@@ -241,11 +241,22 @@ jobs:
           fi
           nohup emulator -avd arcane-stage8 -no-window -no-audio -no-boot-anim \
             -gpu swiftshader_indirect -no-snapshot -wipe-data -accel "$ACCEL" \
+            -cores 4 -memory 4096 -show-kernel -verbose \
             > /tmp/arcane-emulator.log 2>&1 &
-          timeout 120 adb wait-for-device
-          for attempt in $(seq 1 180); do
-            if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
+          timeout 180 adb wait-for-device
+          for attempt in $(seq 1 300); do
+            BOOT_COMPLETED="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+            if [ "$BOOT_COMPLETED" = "1" ]; then
               break
+            fi
+            if [ $((attempt % 12)) -eq 0 ]; then
+              {
+                echo "poll=$attempt"
+                echo "sys.boot_completed=$BOOT_COMPLETED"
+                adb shell getprop dev.bootcomplete 2>/dev/null || true
+                adb shell getprop init.svc.bootanim 2>/dev/null || true
+                adb shell cat /proc/uptime 2>/dev/null || true
+              } >> stage8-output/android-emulator-boot-progress.txt
             fi
             sleep 5
           done
