@@ -63,7 +63,7 @@ jobs:
           ANDROID_CLI="$ANDROID_HOME/cmdline-tools/latest/bin/android"
           test -x "$ANDROID_CLI"
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
-          printf '%s\\n' "$PATH" >> "$GITHUB_PATH"
+          printf '%s\n' "$PATH" >> "$GITHUB_PATH"
           "$ANDROID_CLI" --version | tee stage8-output/android-sdk-tools-version.txt
           "$ANDROID_CLI" sdk list --all > stage8-output/android-sdk-package-catalog.txt
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
@@ -191,8 +191,8 @@ jobs:
               "Compressed ZIP entry totals (not Play Console download estimates):",
           ]
           lines.extend(f"{key}: {value} bytes" for key, value in sorted(totals.items()))
-          pathlib.Path("stage8-output/release-aab-size.txt").write_text("\\n".join(lines) + "\\n")
-          print("\\n".join(lines))
+          pathlib.Path("stage8-output/release-aab-size.txt").write_text("\n".join(lines) + "\n")
+          print("\n".join(lines))
           PY
           cp app/build/outputs/apk/debug/app-debug.apk /tmp/arcane-app-debug.apk
           sha256sum /tmp/arcane-app-debug.apk > stage8-output/debug-apk-sha256.txt
