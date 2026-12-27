@@ -74,6 +74,23 @@ android {
     }
 }
 
+buildTypes {
+    getByName("release") {
+        isMinifyEnabled = true
+        isShrinkResources = true
+        proguardFiles(
+            getDefaultProguardFile("proguard-android-optimize.txt"),
+            "proguard-rules.pro"
+        )
+    }
+}
+
+bundle {
+    abi {
+        enableSplit = true
+    }
+}
+
 dependencies {
     implementation(libs.cefrium.sdk) {
         exclude(group = "com.google.android.play")
