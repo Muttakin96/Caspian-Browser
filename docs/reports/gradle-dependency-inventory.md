@@ -13,7 +13,7 @@ The workflow resolved only `:app:dependencies` for `releaseRuntimeClasspath` and
 - `docs/reports/gradle-release-runtime-dependencies.txt`
 - `docs/reports/gradle-debug-runtime-dependencies.txt`
 
-Both runtime reports resolve the same 150 selected external group/artifact/version coordinates when constraint-only `(c)` rows are excluded. A strict parser check against the committed reports found 571 dependency-tree entries per configuration and no unparsed module-coordinate lines. The reports and generated metadata are committed in `08a4685540eccefdc2c7d36f9cf2937276200b85`.
+The initial full-GMS reports resolved 150 coordinates. After the approved exclusions for unselected Play Core and Digital Credentials, the refreshed release and debug reports each resolve the same 145 selected external coordinates. The regenerated lockfile reflects the current graph. The SHA-256 verification metadata was also pruned of the five now-unresolved components; checksum verification remains enabled and publisher-signature verification remains disabled. The refreshed reports and lockfile were committed by the successful metadata-only inventory run.
 
 ## Direct runtime dependencies observed
 
@@ -26,8 +26,8 @@ The three libtorrent4j ABI artifacts are all present in the resolved graph. The 
 
 ## Dependency review findings — follow-up required
 
-1. **Cefrium GMS transitive surface:** the runtime graph includes `com.cefrium:cefrium-gms:0.24.0`, which brings Firebase Messaging 26.0.1, Firebase measurement/installation components, ML Kit GenAI Prompt 1.0.0-beta4 and schema 1.0.0-alpha1, and `protobuf-javalite:4.37.0-RC1`. These are resolved dependencies, not proof that Arcane invokes their functionality. Confirm which Cefrium features require this artifact and whether a supported non-GMS/optional variant exists before considering exclusions. Do not exclude components speculatively.
-2. **AndroidX MediaRouter prerelease:** the app directly requests 1.7.0, but Gradle selects 1.8.0-beta01. Trace the Cefrium constraint/request and verify compatibility before forcing a version or changing the direct declaration.
+1. **Cefrium GMS transitive surface:** the selected full-GMS composition intentionally retains WebOTP, Cast, FCM Web Push, Barcode Detection and fused Geolocation. The resolved graph also contains Firebase measurement/installation support and ML Kit GenAI Prompt/schema artifacts; Cefrium states its GenAI Prompt API is disabled in its builds. Do not infer that every transitive library is directly invoked by Arcane, and do not exclude further components without exact engine/runtime evidence.
+2. **AndroidX MediaRouter prerelease:** the app directly requests 1.7.0, but the selected Cast Framework branch requests 1.8.0-beta01. The exact dependencyInsight reports identify this path. The beta remains a known compatibility risk; do not force a version without runtime evidence.
 3. **Publisher signatures:** Gradle signature verification remains disabled. SHA-256 verification is now pinned for resolved artifacts, but it does not independently authenticate publishers. Do not enable signature verification globally without checking which dependencies publish verifiable signatures and planning a controlled migration.
 4. **License reconciliation:** this graph is the input for transitive Android dependency license/notice review. Component metadata and checksum entries do not establish license correctness. Reconcile the resolved runtime coordinates, POM license declarations, packaged native contents, and existing third-party notices before any distribution decision.
 
@@ -41,27 +41,27 @@ Cefrium's official component documentation confirms that `cefrium-sdk` is a POM 
 
 The current full SDK brings the GMS surface into Arcane. Cefrium documents the no-Google trade-off: WebOTP, Cast, Web Push via FCM, and Barcode Detection are unavailable; platform location providers replace fused location. Cefrium also reports that the no-Google variant removes the Firebase/MlKit initializer providers, eleven manifest components, and three permissions (`WAKE_LOCK`, C2DM receive, and AICore bind-service). This is a real browser-feature decision, not a harmless dependency cleanup.
 
-**Current decision:** retain the full SDK for now. No GMS exclusions or dependency substitutions have been made. Before changing it, decide whether Arcane must support WebOTP, Cast, FCM-backed Web Push, and Barcode Detection. If those capabilities are not required, the no-Google composition deserves preference for smaller dependency surface, fewer startup components/permissions, and reduced third-party service integration. See Cefrium's [component inventory](https://cefrium.com/components/) and [adopting guide](https://cefrium.com/guides/adopting-cefrium/).
+**Current decision:** retain the full GMS composition for the five selected browser capabilities. The `cefrium-sdk` dependency excludes only `com.google.android.play` and `play-services-identity-credentials`; the successful release/debug resolution confirms all five selected integration paths remain and neither excluded group resolves. The no-Google composition was rejected because it would remove or alter selected browser capabilities. See Cefrium's [component inventory](https://cefrium.com/components/) and [adopting guide](https://cefrium.com/guides/adopting-cefrium/).
 
-The MediaRouter beta selection is associated with the GMS/Cast dependency branch in the resolved graph: `play-services-cast:22.2.0` brings MediaRouter, and Gradle selects `1.8.0-beta01` over Arcane's direct `1.7.0` request. The exact version-selection constraint has not yet been isolated with `dependencyInsight`; do not force a version until the GMS decision is made and the remaining request path is understood.
+The MediaRouter beta selection is associated with the GMS/Cast dependency branch: Cast Framework requests `1.8.0-beta01`, and Gradle selects it over Arcane's direct `1.7.0` request. The exact paths are isolated in the committed dependencyInsight reports. This remains a compatibility item for later runtime verification.
 
 
 ## Cast/MediaRouter source-use check
 
-A bounded source scan of all 43 Kotlin files under `app/src/main/java` found no imports or references to AndroidX MediaRouter, Google Cast APIs, or Google Play Services APIs. The app nevertheless declares `androidx.mediarouter:mediarouter:1.7.0` directly, while the resolved graph also brings it transitively through Cefrium's Cast/GMS branch and selects `1.8.0-beta01`. No dependency was removed: Cefrium may expose browser-level Cast integration without Arcane directly invoking those APIs, and the full-GMS versus no-Google decision remains open. This source scan does not prove that browser engine features are unused.
+A bounded source scan of all 43 Kotlin files under `app/src/main/java` found no imports or references to AndroidX MediaRouter, Google Cast APIs, or Google Play Services APIs. Arcane retains the Cast/GMS dependencies because Cefrium provides browser-level Cast integration; the absence of direct app API references does not establish that the engine feature is unused. The selected Cast Framework branch still resolves MediaRouter `1.8.0-beta01`.
 
 
 ## Runtime POM license-metadata extraction — 2026-12-27
 
-The metadata-only extraction completed in workflow run [52024632645](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52024632645). It processed all 150 selected release/debug runtime coordinates:
+The metadata-only extraction was rerun against the approved composition and processed all 145 selected release/debug runtime coordinates:
 
-- 145 coordinates contain a POM license declaration.
+- 140 coordinates contain a POM license declaration.
 - 5 coordinates have no license declaration in the retrieved POM: `com.google.auto.service:auto-service-annotations:1.1.1`, `com.google.guava:failureaccess:1.0.3`, `com.google.guava:guava:33.7.2-jre`, `com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava`, and `com.google.protobuf:protobuf-javalite:4.37.0-RC1`.
 - The full per-coordinate declaration and retrieval evidence is in `docs/reports/gradle-runtime-license-inventory.md`.
 
-Do not infer that the five undeclared components are unlicensed. Their exact artifact/source license texts still need package-specific verification. The report also contains Google ML Kit Terms of Service and Android SDK License entries; these are not interchangeable with an open-source license grant and need separate terms review before relying on the corresponding functionality. POM metadata is only a discovery aid, not a legal determination.
+Do not infer that the five undeclared components are unlicensed. Their exact-version upstream/artifact evidence has been recorded in `docs/reports/gradle-license-manual-verification.md`: four Apache-2.0 and one BSD-3-Clause. The report also contains Google ML Kit Terms of Service and Android SDK License entries; these are not interchangeable with an open-source license grant and need separate terms review. POM metadata is only a discovery aid, not a legal determination.
 
-The inventory is now sufficient to scope the remaining Android dependency review, but it does not close it. Reconcile exact artifact notices and source license files, Cefrium's signed NOTICE/SBOM limitations, and the actual native libraries shipped by the selected ABI artifacts. No dependency was removed or changed.
+The inventory now includes resolved JAR/AAR hashes and extracted embedded notices (134 binary artifacts inspected; 45 text notices extracted). This discovery scan does not prove notice completeness or inspect embedded code. Remaining work is review of exact notices, Google service/platform terms, Cefrium's signed NOTICE/SBOM limitations, and correlation with native libraries.
 
 
 ## Manual license verification follow-up
@@ -109,3 +109,12 @@ A bounded GitHub source search found no direct imports/references in Arcane's ap
 - ML Kit's general terms apply to use of ML Kit APIs and describe on-device processing plus API usage metrics; GenAI has additional restrictions, including age and app-audience requirements: https://developers.google.com/ml-kit/terms and https://developers.google.com/ml-kit/genai-terms. Cefrium states the GenAI Prompt API is disabled in its builds, and Arcane has no direct ML Kit imports, so do not treat these GenAI terms as an active feature requirement unless that API is enabled or invoked later.
 
 **Potential targeted cleanup, not yet approved:** exclude the `com.google.android.play` group from the transitive `cefrium-gms` dependency while retaining the rest of GMS. This would remove Play Core app-update, feature-delivery, review and core-common artifacts without intentionally removing WebOTP, Cast, FCM Web Push, Barcode Detection or fused location. Before applying it, confirm the resolved paths and that no engine startup path loads these classes. This is distinct from choosing the no-Google composition, which removes the full GMS surface and changes the browser features listed above. No exclusion or module change has been made.
+
+
+## Approved five-feature GMS composition and refreshed dependency graph — 2026-12-27
+
+The selected Cefrium GMS-backed browser features are WebOTP, Cast/Presentation API, Web Push via FCM, Barcode Detection and fused Geolocation. The app excludes the `com.google.android.play` group and `com.google.android.gms:play-services-identity-credentials`; no other GMS components were excluded. A successful metadata-only workflow run [52029977977](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52029977977) confirms that release and debug runtime graphs each retain `play-services-auth-api-phone`, Cast Framework/Cast, `firebase-messaging`, Play Services Vision and `play-services-location`, and contain neither Play Core nor Digital Credentials. Both graphs contain 145 selected external coordinates. The regenerated `app/gradle.lockfile` reflects that graph.
+
+The SHA-256 verification metadata was subsequently pruned of exactly five components that no longer resolve: `play-services-identity-credentials`, Play Core `app-update`, `core-common`, `feature-delivery` and `review`. No selected integration dependency was removed. Gradle publisher-signature verification remains disabled; SHA-256 verification authenticates downloaded bytes against the committed metadata but does not independently authenticate publishers.
+
+The current POM inventory covers 145 coordinates: 140 POM declarations and five separately verified omissions. The current embedded artifact report covers 134 binary JAR/AAR artifacts and 45 extracted text notice/license files. Neither extraction is a complete legal or final-binary inventory. No Android/Rust compilation, APK packaging or application tests were run.
