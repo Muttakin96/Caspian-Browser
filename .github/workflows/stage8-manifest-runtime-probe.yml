@@ -286,7 +286,7 @@ jobs:
                       return
                   while True:
                       raw = self.rfile.readline(8192)
-                      if not raw or raw in (b"\\r\\n", b"\\n"):
+                      if not raw or raw in (b"\r\n", b"\n"):
                           break
                   method, target, _ = (line.split(" ", 2) + ["", ""])[:3]
                   if method.upper() != "CONNECT":
