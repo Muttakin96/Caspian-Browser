@@ -1,3 +1,11 @@
+## 2026-12-28 — Release package-size optimization baseline
+
+- Enabled R8 code shrinking/optimization and Android resource shrinking for the release build only; debug builds remain unchanged.
+- Added a narrow R8 keep rule for classes containing JNI native methods so Rust-registered entry points retain their names and descriptors.
+- Explicitly enabled ABI splits for Android App Bundles so Play delivery can select the device ABI while preserving arm64-v8a, armeabi-v7a, and x86_64 support.
+- No browser features, Cefrium components, dependencies, or supported ABIs were removed.
+- Release build/AAB generation and size measurement remain pending Stage 8 verification. No build or test was run in this configuration change.
+
 ## 2026-12-27 — Google AAR notice-catalog provenance scan
 
 - SHA-256 verified and inspected 12 exact Google Play Services/ML Kit AARs, including their nested classes.jar archives and third_party_licenses.json offset mappings.
