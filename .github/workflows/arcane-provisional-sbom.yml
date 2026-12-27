@@ -34,6 +34,11 @@ jobs:
 
       - name: Generate and validate provisional SPDX inventory
         run: python3 scripts/generate-arcane-provisional-sbom.py --root .
+      - name: Validate SPDX 2.3 document with SPDX Tools
+        run: |
+          python3 -m pip install --disable-pip-version-check --no-input spdx-tools==0.8.3
+          pyspdxtools --infile docs/reports/arcane-provisional-dependency-inventory.spdx.json --version SPDX-2.3
+          echo "- External SPDX validation: spdx-tools 0.8.3 — passed." >> docs/reports/arcane-sbom-validation.md
 
       - name: Commit generated SBOM and validation report
         run: |
