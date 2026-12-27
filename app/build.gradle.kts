@@ -75,7 +75,10 @@ android {
 }
 
 dependencies {
-    implementation(libs.cefrium.sdk)
+    implementation(libs.cefrium.sdk) {
+        exclude(group = "com.google.android.play")
+        exclude(group = "com.google.android.gms", module = "play-services-identity-credentials")
+    }
     implementation(libs.libtorrent4j)
     implementation(libs.libtorrent4j.android.arm)
     implementation(libs.libtorrent4j.android.arm64)
