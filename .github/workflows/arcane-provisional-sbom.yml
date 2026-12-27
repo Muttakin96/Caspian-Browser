@@ -12,6 +12,8 @@ on:
       - 'docs/reports/gradle-runtime-license-inventory.md'
       - 'docs/reports/gradle-runtime-artifact-notices.md'
       - 'docs/reports/cargo-dependency-licenses.md'
+      - 'docs/third-party/cefrium/0.24.0/cefrium-sdk-0.24.0.spdx.json'
+      - 'docs/third-party/cefrium/0.24.0/cefrium-sdk-0.24.0-NOTICE.txt'
   workflow_dispatch:
 
 permissions:
