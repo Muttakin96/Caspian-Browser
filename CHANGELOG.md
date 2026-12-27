@@ -4,6 +4,8 @@ Notable project changes are recorded here. Entries describe repository changes, 
 
 ## Unreleased
 
+- Added a manual-only Stage 8 merged-manifest/first-launch verification workflow. The authorized run is currently blocked before Gradle because the Android SDK catalog cannot resolve the project's required `platforms;android-37` package, even on preview channel 3. No APK, merged manifest or runtime network capture was produced; see `docs/reports/mlkit-runtime-applicability.md`.
+
 - Replaced the initial blocking HTTP response reader with asynchronous chunk streaming and cancellation-aware waits. Added response-header and body-inactivity deadlines. Runtime ownership and JNI/download integration remain pending.
 
 - Added the initial `arcane-net` Rust HTTP transport crate with profile/operation-correlated GET/HEAD requests, bounded redirects/headers, a connect timeout, default TLS verification, and cancellation checks between blocking body reads. Interruptible reads remain a prerequisite for transfer integration. It is not yet connected to JNI or Cefrium downloads; authentication and Android trust/proxy integration remain pending.
