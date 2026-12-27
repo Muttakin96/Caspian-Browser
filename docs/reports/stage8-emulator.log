@@ -15,4 +15,4 @@ INFO         |   Checking: hasSufficientSystem
 INFO         |      Warning: AVD 'arcane-stage8' will run more smoothly with 4 CPU cores (currently using 2)
 USER_WARNING | AVD 'arcane-stage8' will run more smoothly with 4 CPU cores (currently using 2).
 WARNING      | Feature QuickbootFileBacked is disabled due to stability issues, if you really want that, the environment variable ANDROID_EMU_FORCE_QUICKBOOT_FILE_BACKED need to set to 1
-FATAL        | Not enough space to create userdata partition. Available: 4842.04 MB at /home/runner/.android/avd/../avd/arcane-stage8.avd, need 7372.80 MB.
+ERROR        | Software CPU emulation (-accel off) is not supported. A hardware CPU accelerator is required (or set ANDROID_I_WANT_MY_TCG=yes to force TCG software emulation).
