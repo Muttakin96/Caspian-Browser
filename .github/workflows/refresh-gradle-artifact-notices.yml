@@ -1,4 +1,5 @@
 name: Refresh Android runtime embedded notices
+# Keeps the manual-review corpus generation isolated from app build/test workflows.
 
 on:
   push:
