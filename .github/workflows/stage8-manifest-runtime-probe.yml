@@ -291,7 +291,7 @@ jobs:
                   method, target, _ = (line.split(" ", 2) + ["", ""])[:3]
                   if method.upper() != "CONNECT":
                       print(f"{datetime.now(timezone.utc).isoformat()} NON_CONNECT {method} {target}", flush=True)
-                      self.wfile.write(b"HTTP/1.1 501 CONNECT-only probe\\r\\nConnection: close\\r\\n\\r\\n")
+                      self.wfile.write(b"HTTP/1.1 501 CONNECT-only probe\r\nConnection: close\r\n\r\n")
                       return
                   host, _, port = target.rpartition(":")
                   port = int(port or "443")
@@ -300,9 +300,9 @@ jobs:
                       upstream = socket.create_connection((host.strip("[]"), port), timeout=15)
                   except Exception as exc:
                       print(f"CONNECT_FAIL {host} {type(exc).__name__}: {exc}", flush=True)
-                      self.wfile.write(b"HTTP/1.1 502 Bad Gateway\\r\\nConnection: close\\r\\n\\r\\n")
+                      self.wfile.write(b"HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n")
                       return
-                  self.wfile.write(b"HTTP/1.1 200 Connection established\\r\\n\\r\\n")
+                  self.wfile.write(b"HTTP/1.1 200 Connection established\r\n\r\n")
                   client = self.connection
                   client.settimeout(30)
                   upstream.settimeout(30)
