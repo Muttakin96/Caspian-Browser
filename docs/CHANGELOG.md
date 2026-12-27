@@ -1,3 +1,10 @@
+## 2026-12-27 — Verify selected Cefrium GMS dependencies
+
+- Metadata-only Gradle resolution succeeded for both release and debug after excluding Play Core (`com.google.android.play`) and Digital Credentials (`play-services-identity-credentials`).
+- Both runtime graphs retain WebOTP (`play-services-auth-api-phone`), Cast (Cast Framework/Cast), FCM Web Push (`firebase-messaging`), Barcode Detection (Play Services Vision), and fused Geolocation (`play-services-location`). Neither excluded dependency group appears in either graph.
+- The selected runtime graph is now 145 external coordinates. The lockfile and generated reports were refreshed; POM metadata covers 145 coordinates (140 declared, five manually verified). Embedded notice scan covers 134 JAR/AAR artifacts and extracted 45 notice/license files.
+- SHA-256 verification metadata retains historical component entries for excluded dependencies; these are not resolved runtime dependencies. No compilation, APK packaging or application tests were performed.
+
 ## 2026-12-27 — Narrow Cefrium GMS dependency composition
 
 - Kept WebOTP, Cast/Presentation API, FCM Web Push, Barcode Detection, and fused Geolocation.
