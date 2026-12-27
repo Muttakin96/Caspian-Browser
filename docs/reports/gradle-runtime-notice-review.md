@@ -73,3 +73,23 @@ The hash is the SHA-256 filename under `docs/third-party/runtime-notices/`. Coor
 - Unique text corpus: `docs/third-party/runtime-notices/<sha256>.txt`.
 - Google SDK and ML Kit terms review: `docs/reports/google-sdk-terms-review.md`.
 - Native linkage evidence and limits: `docs/reports/native-component-evidence.md`.
+
+
+## Targeted Google AAR provenance scan — 2026-12-27
+
+A metadata-only workflow downloaded the exact 12 notice-bearing Google Play Services/ML Kit AARs identified by the Gradle inventory and verified each artifact SHA-256 against the inventory. It inspected each AAR's archive paths, nested `classes.jar` member paths and class-file constant bytes, then parsed `third_party_licenses.json` offsets into `third_party_licenses.txt`.
+
+### What the catalog actually maps
+
+- The high-attention text is indexed under two named notice records: **J2ObjC** and **Kotlin**. These are records in the vendor's license catalog, not proof that code for either project is present in the AAR.
+- J2ObjC records include GPL-2.0 text. Some catalog variants also enumerate Android source paths for ICU test data, jsr166 tests, W3C DOM/SAX files and `protobuf/*`; other variants carry the GPL text without any `File(s):` mapping.
+- Kotlin records include Apache/MIT material and, in some catalog variants, GPL-2.0, LGPL-2.1, EPL-1.0 and NPL/MPL-1.1 texts. The explicit paths include `kotlinc/*`, `kotlinc/lib/kotlin-compiler.jar` and `kotlinc/lib/trove4j.jar`; several additional license sections have blank `Files:` labels.
+- The class/archive scan found no path or class-constant matches for J2ObjC, ICU, jsr166, W3C DOM/SAX, Kotlin compiler, Trove, Rhino/GWT, ASM or Eclipse. It did find Protobuf class constants in a small number of Google internal classes; those are consistent with the separately indexed Protocol Buffers notice and are not evidence of the copyleft items above.
+
+### Assessment and limits
+
+The evidence supports treating the GPL/LGPL/EPL/NPL/MPL text as broad or stale upstream notice-catalog content whose relationship to the shipped runtime code is not demonstrated by these AARs. It does **not** establish that the associated code is absent: relocation, obfuscation, native code and final APK transformations are outside this scan. The source paths inside notice records are attribution metadata, not archive member paths. Keep all upstream notice files; do not remove dependencies or notices on this evidence alone.
+
+The scan covers 12 exact published AARs and their nested Java class archives, not Cefrium's engine, native libraries or the final APK. Final object-level linkage and merged-package reconciliation remain open for the authorized Stage 8 build/runtime pass. No build, compilation, tests or APK packaging were run.
+
+Evidence: `docs/reports/google-notice-artifact-provenance.md`; workflow run [52038053046](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52038053046).
