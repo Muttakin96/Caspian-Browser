@@ -9,7 +9,7 @@ OUT = Path("docs/reports/google-notice-artifact-provenance.md")
 LIMIT = 80 * 1024 * 1024
 TERMS = (b"trove4j", b"gnu/trove", b"org/mozilla/javascript", b"rhino",
  b"com/google/gwt", b"org/objectweb/asm", b"org/jetbrains/kotlin",
- b"kotlin-compiler", b"org/eclipse", b"eclipse public license",
+ b"kotlin-compiler", b"j2objc", b"android/icu", b"jsr166", b"org/w3c/dom", b"org/xml/sax", b"protobuf", b"org/eclipse", b"eclipse public license",
  b"gnu general public license", b"gnu lesser general public license",
  b"netscape public license", b"mozilla public license")
 HIGH = re.compile(r"GPL-2\.0|LGPL-2\.1|EPL-1\.0|NPL-1\.1|MPL-1\.1", re.I)
@@ -82,7 +82,8 @@ def scan(data):
      ("NPL-1.1",r"Netscape Public License"),
      ("MPL-1.1",r"MOZILLA PUBLIC LICENSE")] if re.search(pat,block,re.I)]
     if hits:
-     files=[line.strip() for line in block.splitlines() if re.match(r"^\s*Files?:",line,re.I)]
+     lines=block.splitlines()
+    files=[(i+1, lines[i-1].strip() if i else "", line.strip(), lines[i+1].strip() if i+1<len(lines) else "") for i,line in enumerate(lines) if re.match(r"^\s*Files?:",line,re.I)]
      indexed_high.append((label,start,length,hits,files))
  return sorted(set(matches)),nested,notices,json_meta,indexed_high,len(names)
 
@@ -108,7 +109,7 @@ def main():
    if indexed_high:
     out.append("- High-attention license text mapped by third_party_licenses.json:")
     for label,start,length,hits,files in indexed_high:
-     out.append(f"  - {label}: {', '.join(hits)}; byte range start={start}, length={length}; Files labels={files}")
+     out.append(f"  - {label}: {', '.join(hits)}; byte range start={start}, length={length}; Files label contexts={files}")
    else:
     out.append("- No GPL/LGPL/EPL/NPL/MPL text found inside a named third_party_licenses.json byte range.")
    if nested: out += ["- Nested JAR inventory:"]+[f"  - {name} ({n} entries)" for name,n in nested]
