@@ -57,7 +57,7 @@ jobs:
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           printf '%s\\n' "$PATH" >> "$GITHUB_PATH"
           "$ANDROID_CLI" --version | tee stage8-output/android-sdk-tools-version.txt
-          "$ANDROID_CLI" sdk list > stage8-output/android-sdk-package-catalog.txt
+          "$ANDROID_CLI" sdk list --all > stage8-output/android-sdk-package-catalog.txt
           grep -E 'platforms/android-37|build-tools/37|ndk/29|system-images/android-37|emulator' \
             stage8-output/android-sdk-package-catalog.txt > stage8-output/android-sdk-available-platforms.txt || true
 
