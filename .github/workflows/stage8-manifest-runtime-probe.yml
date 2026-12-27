@@ -368,11 +368,12 @@ jobs:
           probe_cmd launch-app 90 adb shell monkey -p com.revivelabs.arcanebrowser 1
           echo "PROBE_WAIT first-launch-observation duration=90s"
           sleep 90
-          probe_cmd capture-installed-package 60 adb shell dumpsys package com.revivelabs.arcanebrowser
-            > stage8-output/installed-package.txt
-          probe_cmd capture-runtime-logcat 60 adb logcat -d -v time
-            | grep -Ei 'Arcane|Cefrium|MlKit|Firebase|FATAL EXCEPTION|AndroidRuntime' \
-            > stage8-output/filtered-runtime-logcat.txt || true
+          probe_cmd capture-installed-package 60 bash -c \
+            'adb shell dumpsys package com.revivelabs.arcanebrowser > stage8-output/installed-package.txt'
+          probe_cmd capture-runtime-logcat 60 bash -c \
+            'adb logcat -d -v time > stage8-output/runtime-logcat.txt'
+          grep -Ei 'Arcane|Cefrium|MlKit|Firebase|FATAL EXCEPTION|AndroidRuntime' \
+            stage8-output/runtime-logcat.txt > stage8-output/filtered-runtime-logcat.txt || true
           probe_cmd force-stop-app 45 adb shell am force-stop com.revivelabs.arcanebrowser
           kill "$PROXY_PID" 2>/dev/null || true
           probe_cmd reset-proxy 45 adb shell settings put global http_proxy :0
