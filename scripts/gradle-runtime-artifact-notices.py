@@ -159,7 +159,7 @@ def main():
             safe_prefix = "__".join(coord)
             archive_name = str(PurePosixPath(safe_prefix) / internal_name)
             archive_items.append((archive_name, body))
-            notice_details.append((coordinate, internal_name, hashlib.sha256(body).hexdigest()))
+            notice_details.append((coordinate, archive_name, hashlib.sha256(body).hexdigest()))
             notice_count += 1
         sha = metadata[0] if metadata else ""
         url = metadata[1] if len(metadata) > 1 else ""
@@ -188,6 +188,9 @@ def main():
     clean = lambda value: str(value).replace("|", "\\|").replace("\n", " ")
     for row in report_rows:
         out.append("| " + " | ".join(clean(v) for v in row) + " |")
+    out.extend(["", "## Extracted notice file manifest", "", "| Coordinate | Archive path | Notice SHA-256 |", "|---|---|---|"])
+    for coordinate, archive_name, notice_sha in sorted(notice_details):
+        out.append("| " + " | ".join(clean(v) for v in (coordinate, archive_name, notice_sha)) + " |")
     args.output_report.parent.mkdir(parents=True, exist_ok=True)
     args.output_report.write_text("\n".join(out) + "\n", encoding="utf-8")
     print(f"Inspected {inspected} binary artifacts; extracted {notice_count} notice/license files from {len(coords)} coordinates.")
