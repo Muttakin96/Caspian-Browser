@@ -4,7 +4,7 @@ Notable project changes are recorded here. Entries describe repository changes, 
 
 ## Unreleased
 
-- Added a manual-only Stage 8 merged-manifest/first-launch verification workflow. The authorized run is currently blocked before Gradle because the Android SDK catalog cannot resolve the project's required `platforms;android-37` package, even on preview channel 3. No APK, merged manifest or runtime network capture was produced; see `docs/reports/mlkit-runtime-applicability.md`.
+- Added a bounded Stage 8 merged-manifest/first-launch verification workflow. Corrected its SDK setup to stable API 37.2, the matching 16 KB Google APIs emulator image, and Android CLI `sdk list --all`; earlier failures were caused by obsolete package IDs and incomplete package enumeration, not an unavailable API. The corrected run is in progress; no application build/runtime result is claimed yet. See `docs/reports/mlkit-runtime-applicability.md`.
 
 - Replaced the initial blocking HTTP response reader with asynchronous chunk streaming and cancellation-aware waits. Added response-header and body-inactivity deadlines. Runtime ownership and JNI/download integration remain pending.
 
