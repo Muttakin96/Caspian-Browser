@@ -39,6 +39,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p stage8-output
           yes | sdkmanager --licenses >/dev/null
           sdkmanager --install \
             "platform-tools" \
@@ -63,16 +64,15 @@ jobs:
           set -o pipefail
           ./gradlew --no-daemon --no-configuration-cache --console=plain --stacktrace \
             :app:assembleDebug 2>&1 | tee stage8-build.log
-          mkdir -p stage8-output
           cp app/build/outputs/apk/debug/app-debug.apk stage8-output/
           apkanalyzer manifest print stage8-output/app-debug.apk > stage8-output/merged-manifest.xml
           apkanalyzer dex packages --defined-only stage8-output/app-debug.apk > stage8-output/dex-packages.txt
-          unzip -l stage8-output/app-debug.apk | grep -E 'lib/[^/]+/[^/]+\\.so$' \
+          unzip -l stage8-output/app-debug.apk | grep -E 'lib/[^/]+/[^/]+\.so$' \
             > stage8-output/native-libraries.txt || true
 
-          grep -E 'MlKitInitProvider|FirebaseInitProvider|com\\.google\\.mlkit|com\\.google\\.firebase' \
+          grep -E 'MlKitInitProvider|FirebaseInitProvider|com\.google\.mlkit|com\.google\.firebase' \
             stage8-output/merged-manifest.xml > stage8-output/google-provider-manifest-matches.txt || true
-          grep -Ei 'com\\.google\\.mlkit|com\\.google\\.firebase' \
+          grep -Ei 'com\.google\.mlkit|com\.google\.firebase' \
             stage8-output/dex-packages.txt > stage8-output/google-dex-package-matches.txt || true
 
       - name: Create Android emulator
@@ -87,12 +87,12 @@ jobs:
             > /tmp/arcane-emulator.log 2>&1 &
           adb wait-for-device
           for attempt in $(seq 1 90); do
-            if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r')" = "1" ]; then
+            if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
               break
             fi
             sleep 5
           done
-          test "$(adb shell getprop sys.boot_completed | tr -d '\\r')" = "1"
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1"
           adb shell settings put global window_animation_scale 0
           adb shell settings put global transition_animation_scale 0
           adb shell settings put global animator_duration_scale 0
@@ -105,7 +105,6 @@ jobs:
           import select
           import socket
           import socketserver
-          import sys
           from datetime import datetime, timezone
 
           class Handler(socketserver.StreamRequestHandler):
@@ -113,18 +112,14 @@ jobs:
                   line = self.rfile.readline(8192).decode("latin1", "replace").strip()
                   if not line:
                       return
-                  headers = {}
                   while True:
                       raw = self.rfile.readline(8192)
-                      if not raw or raw in (b"\\r\\n", b"\\n"):
+                      if not raw or raw in (b"\r\n", b"\n"):
                           break
-                      key, sep, value = raw.decode("latin1", "replace").partition(":")
-                      if sep:
-                          headers[key.lower()] = value.strip()
                   method, target, _ = (line.split(" ", 2) + ["", ""])[:3]
                   if method.upper() != "CONNECT":
                       print(f"{datetime.now(timezone.utc).isoformat()} NON_CONNECT {method} {target}", flush=True)
-                      self.wfile.write(b"HTTP/1.1 501 CONNECT-only probe\\r\\nConnection: close\\r\\n\\r\\n")
+                      self.wfile.write(b"HTTP/1.1 501 CONNECT-only probe\r\nConnection: close\r\n\r\n")
                       return
                   host, _, port = target.rpartition(":")
                   port = int(port or "443")
@@ -133,12 +128,12 @@ jobs:
                       upstream = socket.create_connection((host.strip("[]"), port), timeout=15)
                   except Exception as exc:
                       print(f"CONNECT_FAIL {host} {type(exc).__name__}: {exc}", flush=True)
-                      self.wfile.write(b"HTTP/1.1 502 Bad Gateway\\r\\nConnection: close\\r\\n\\r\\n")
+                      self.wfile.write(b"HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n")
                       return
-                  self.wfile.write(b"HTTP/1.1 200 Connection established\\r\\n\\r\\n")
+                  self.wfile.write(b"HTTP/1.1 200 Connection established\r\n\r\n")
                   client = self.connection
-                  client.setblocking(False)
-                  upstream.setblocking(False)
+                  client.settimeout(30)
+                  upstream.settimeout(30)
                   peers = {client: upstream, upstream: client}
                   try:
                       while True:
@@ -164,7 +159,6 @@ jobs:
           PY
           python3 -u /tmp/connect-proxy.py > stage8-output/https-destinations.log 2>&1 &
           PROXY_PID=$!
-          echo "$PROXY_PID" > /tmp/arcane-proxy.pid
           sleep 2
           adb shell settings put global http_proxy 10.0.2.2:8080
           adb install stage8-output/app-debug.apk
@@ -183,6 +177,7 @@ jobs:
         if: always()
         shell: bash
         run: |
+          mkdir -p stage8-output
           {
             echo "## Stage 8 manifest/runtime probe"
             echo
@@ -202,6 +197,7 @@ jobs:
             echo
             echo "No TLS payloads were decrypted or retained. This is a single clean-install first launch."
           } > stage8-output/summary.md
+          if [ -f /tmp/arcane-emulator.log ]; then cp /tmp/arcane-emulator.log stage8-output/; fi
 
       - name: Upload debug APK and verification evidence
         if: always()
@@ -211,6 +207,5 @@ jobs:
           path: |
             stage8-output/
             stage8-build.log
-            /tmp/arcane-emulator.log
           if-no-files-found: warn
           retention-days: 14
