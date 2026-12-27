@@ -4,7 +4,7 @@ Notable project changes are recorded here. Entries describe repository changes, 
 
 ## Unreleased
 
-- Added a bounded Stage 8 merged-manifest/first-launch verification workflow. Corrected its SDK setup to stable API 37.2, the matching 16 KB Google APIs emulator image, and Android CLI `sdk list --all`; earlier failures were caused by obsolete package IDs and incomplete package enumeration, not an unavailable API. The corrected run is in progress; no application build/runtime result is claimed yet. See `docs/reports/mlkit-runtime-applicability.md`.
+- Advanced the bounded Stage 8 merged-manifest/first-launch probe: stable API 37.2 SDK/image setup and Rust installation now pass, and the debug APK compiles with manifest/native inspection complete. The first emulator attempt failed before boot because its default 12 GiB userdata partition exceeded runner disk space (4.84 GiB available). The workflow now explicitly bounds clean AVD userdata to 2 GiB and records disk capacity before boot. First-launch runtime/network evidence is still pending; see `docs/reports/mlkit-runtime-applicability.md` and the Stage 8 workflow.
 
 - Replaced the initial blocking HTTP response reader with asynchronous chunk streaming and cancellation-aware waits. Added response-header and body-inactivity deadlines. Runtime ownership and JNI/download integration remain pending.
 
