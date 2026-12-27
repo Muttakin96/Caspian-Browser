@@ -234,7 +234,7 @@ def main():
     unique_dir = args.output_unique_dir
     unique_dir.mkdir(parents=True, exist_ok=True)
     unique_notices = {}
-    for _, _, body in archive_items:
+    for _, body in archive_items:
         digest = hashlib.sha256(body).hexdigest()
         unique_notices.setdefault(digest, body)
     for stale in unique_dir.glob("*.txt"):
