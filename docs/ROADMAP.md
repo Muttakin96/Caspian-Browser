@@ -1,3 +1,12 @@
+
+
+### Stage 8 ML Kit static applicability pass — 2026-12-27
+
+- [x] Inspect Arcane's source manifest, application startup and selected dependency composition for direct ML Kit initialization/API use.
+- [x] Verify Cefrium's documented full-GMS startup-provider behavior and disabled GenAI Prompt API against its current component inventory.
+- [ ] Generate and inspect the merged manifest after Stage 8 build authorization; confirm whether `MlKitInitProvider` and `FirebaseInitProvider` are present in Arcane's actual app package.
+- [ ] Observe controlled first-launch network behavior and determine whether ML Kit metrics/model-update traffic occurs without invoking a user-facing ML Kit API.
+- Runtime applicability is unresolved. Provider startup alone does not establish ML Kit API use or metrics transmission. See `docs/reports/mlkit-runtime-applicability.md`.
 # Arcane Browser implementation roadmap
 
 This is the consolidated roadmap. It preserves the original nine-stage product plan and its feature requirements while integrating the revised Kotlin + Rust + direct JNI architecture. The original stage numbering and scope remain intact; Rust work is placed in the stages where it belongs rather than replacing the product roadmap.
