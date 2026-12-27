@@ -110,6 +110,7 @@ internal class NativeHttpDownloadWorker(
         check(parent.isDirectory || parent.mkdirs()) { "Download staging directory could not be created" }
 
         val temporary = File(destination.absolutePath + PART_SUFFIX)
+        val store = checkpointStore
         var checkpoint = checkpointStore?.load(control.profileId, control.operationId, isPrivate)
         var offset = checkpoint?.completedRanges?.singleOrNull()?.let { it.endInclusive + 1L } ?: 0L
         if (checkpoint == null || checkpoint.sourceUrl != url ||
@@ -230,9 +231,9 @@ internal class NativeHttpDownloadWorker(
                     rangeSupported && !validatorHeader.isNullOrBlank() &&
                     !validatorValue.isNullOrBlank() && temporary.isFile &&
                     temporary.length() == receivedBytes
-                val saved = if (canCheckpoint && checkpointStore != null) {
+                val saved = if (canCheckpoint && store != null) {
                     runCatching {
-                        checkpointStore.save(
+                        store.save(
                             NativeHttpCheckpoint(
                                 profileId = control.profileId,
                                 operationId = control.operationId,
@@ -257,7 +258,7 @@ internal class NativeHttpDownloadWorker(
                     checkpointStore?.remove(control.profileId, control.operationId, isPrivate)
                 }
                 return NativeHttpDownloadResult(
-                    receivedBytes = if (saved) receivedBytes else 0L,
+                    bytesWritten = if (saved) receivedBytes else 0L,
                     totalBytes = if (saved) totalBytes else UNKNOWN_LENGTH,
                     mimeType = mimeType,
                     finalUrl = finalUrl,
@@ -265,14 +266,14 @@ internal class NativeHttpDownloadWorker(
                     checkpointSaved = saved
                 )
             }
-            val retainedCheckpoint = checkpoint != null && checkpointStore != null &&
+            val retainedCheckpoint = checkpoint != null && store != null &&
                 temporary.isFile && temporary.length() >= offset &&
                 runCatching {
                     RandomAccessFile(temporary, "rw").use { file ->
                         file.setLength(offset)
                         file.fd.sync()
                     }
-                    checkpointStore.load(control.profileId, control.operationId, isPrivate) != null
+                    store.load(control.profileId, control.operationId, isPrivate) != null
                 }.getOrDefault(false)
             if (retainedCheckpoint) {
                 runCatching { onProgress(offset, checkNotNull(checkpoint).totalBytes) }
