@@ -127,6 +127,8 @@ def main():
       "artifacts":root/"docs/reports/gradle-runtime-artifact-notices.md",
       "cargo":root/"docs/reports/cargo-dependency-licenses.md",
       "lock":root/"Cargo.lock",
+      "cefrium_sbom":root/"docs/third-party/cefrium/0.24.0/cefrium-sdk-0.24.0.spdx.json",
+      "cefrium_notice":root/"docs/third-party/cefrium/0.24.0/cefrium-sdk-0.24.0-NOTICE.txt",
     }
     for p in paths.values():
         if not p.is_file(): raise FileNotFoundError(p)
@@ -151,14 +153,31 @@ def main():
       "copyrightText":"NOASSERTION","primaryPackagePurpose":"APPLICATION",
       "packageComment":(
        "PROVISIONAL DEPENDENCY-INVENTORY SBOM, NOT A FINAL BUILT-APK SBOM. Includes the "
-       "selected Gradle release/debug runtime coordinate union and Android-target-filtered "
-       "Cargo registry package union. Cargo entries can include build/procedural-macro "
-       "dependencies and do not prove final native linkage. Static native component evidence "
-       "is documented in docs/reports/libtorrent4j-2.1.0-39-abi-inspection.md and "
-       "docs/THIRD_PARTY_NOTICES.md; exact object-level mapping and final APK contents remain "
-       "unverified. This inventory is not legal clearance."
+       "selected Gradle release/debug runtime coordinate union, Android-target-filtered Cargo "
+       "registry package union, and Chromium engine root named by Cefrium 0.24.0 signed SPDX. "
+       "The signed vendor SPDX is defective and omits its 310 internal third-party components; "
+       "this document records the engine root only and does not fabricate the missing package "
+       "records. Cargo entries can include build/procedural-macro dependencies and do not prove "
+       "final native linkage. Static native component evidence is documented in "
+       "docs/reports/libtorrent4j-2.1.0-39-abi-inspection.md and docs/THIRD_PARTY_NOTICES.md; "
+       "exact object-level mapping and final APK contents remain unverified. This inventory is "
+       "not legal clearance."
       )
     }]
+    vendor_sbom=json.loads(paths["cefrium_sbom"].read_text(encoding="utf-8"))
+    chromium=vendor_sbom["packages"][0]
+    if chromium.get("name")!="Chromium" or chromium.get("versionInfo")!="158.0.8127.108":
+        raise ValueError("Unexpected Chromium package identity/version in retained Cefrium 0.24.0 SBOM")
+    chromium_purl="pkg:generic/chromium@158.0.8127.108"
+    pkgs.append(package(
+      "Chromium","158.0.8127.108",chromium_purl,"Vendor","NOASSERTION",
+      "Engine package named by the retained signed Cefrium 0.24.0 SPDX document. That vendor "
+      "document has one package record, zero file records and undefined Chromium package "
+      "references; it explicitly omits the engine third-party component package records. "
+      "The current Cefrium component inventory lists 310 internal components. This record "
+      "captures only the engine root, not those omitted components. See "
+      "docs/reports/cefrium-0.24.0-spdx-review.md."
+    ))
     for g,a,v in sorted(gradle):
         raw,source=pom[(g,a,v)]
         expr=MANUAL.get((g,a,v),gradle_license(raw))
@@ -175,7 +194,7 @@ def main():
           "are retained in docs/third-party/cargo-android-license-files.tar.gz.")
         pkgs.append(package(name,version,purl,"Cargo",expr,comment,
           download=f"https://crates.io/crates/{name}/{version}",checksum=p.get("checksum")))
-    if len(pkgs)!=265: raise ValueError(f"Expected 265 packages including root, found {len(pkgs)}")
+    if len(pkgs)!=266: raise ValueError(f"Expected 266 packages including root and Chromium engine, found {len(pkgs)}")
     ids=[p["SPDXID"] for p in pkgs]
     if len(ids)!=len(set(ids)): raise ValueError("Duplicate SPDX IDs")
     relationships=[{"spdxElementId":root_id,"relationshipType":"DESCRIBES","relatedSpdxElement":p["SPDXID"]} for p in pkgs[1:]]
@@ -201,8 +220,8 @@ def main():
     out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps(doc,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     check=json.loads(out.read_text(encoding="utf-8"))
-    assert check["spdxVersion"]=="SPDX-2.3" and len(check["packages"])==265
-    assert len({p["SPDXID"] for p in check["packages"]})==265
+    assert check["spdxVersion"]=="SPDX-2.3" and len(check["packages"])==266
+    assert len({p["SPDXID"] for p in check["packages"]})==266
     gradle_names={p["name"] for p in check["packages"] if p["SPDXID"].startswith("SPDXRef-Maven-")}
     required={"com.google.android.gms:play-services-auth-api-phone","com.google.android.gms:play-services-cast-framework","com.google.firebase:firebase-messaging","com.google.android.gms:play-services-vision","com.google.android.gms:play-services-location"}
     if not required.issubset(gradle_names): raise ValueError(f"Missing selected GMS integrations: {required-gradle_names}")
@@ -214,9 +233,10 @@ def main():
       f"- Source inventory digest: {digest}",
       f"- Gradle release/debug runtime coordinates: {len(gradle)}",
       f"- Cargo Android-target registry package union: {len(cargo)}",
-      f"- Total SPDX package records including Arcane root: {len(check['packages'])}",
+      f"- Total SPDX package records including Arcane root and Chromium engine: {len(check['packages'])}",
       f"- SPDX relationships: {len(relationships)}",
       "- Duplicate SPDX IDs: 0","- Dangling SPDX relationships: 0",
+      "- Cefrium Chromium engine package present: 158.0.8127.108",
       "- Selected GMS integrations present: 5/5",
       "- Excluded Play Core and Digital Credentials packages present: no","",
       "## Evidence boundary","",
@@ -225,6 +245,8 @@ def main():
       "Android-target-filtered registry package union and may include build/procedural-macro "
       "dependencies. licenseConcluded is NOASSERTION for every package; POM/manifest declarations "
       "are recorded as metadata only.","",
+      "Cefrium 0.24.0 lists 310 internal third-party components, but the retained signed vendor SPDX "
+      "omits those package records; this inventory records only the Chromium engine root.","",
       "Native static components evidenced by published libtorrent4j ABI ELF symbols, source-path "
       "strings and the pinned upstream build recipe are documented separately. They are not "
       "represented as independently confirmed linked packages because exact object-level "
