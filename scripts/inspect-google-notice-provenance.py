@@ -51,7 +51,7 @@ def scan(data):
    if low.endswith("third_party_licenses.json"):
     try:
      parsed=json.loads(z.read(name).decode("utf-8"))
-     if isinstance(parsed,dict): json_meta.append((name,"object",list(parsed.keys())[:30],len(parsed)))
+     if isinstance(parsed,dict): json_meta.append((name,"object",list(parsed.items())[:20],len(parsed)))
      elif isinstance(parsed,list): json_meta.append((name,"array",parsed[:10],len(parsed)))
      else: json_meta.append((name,type(parsed).__name__,str(parsed)[:500],1))
     except Exception as exc: json_meta.append((name,"unparsed",str(exc),0))
