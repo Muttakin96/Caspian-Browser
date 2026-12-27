@@ -155,6 +155,7 @@ def main():
        "PROVISIONAL DEPENDENCY-INVENTORY SBOM, NOT A FINAL BUILT-APK SBOM. Includes the "
        "selected Gradle release/debug runtime coordinate union, Android-target-filtered Cargo "
        "registry package union, and Chromium engine root named by Cefrium 0.24.0 signed SPDX. "
+       "It does not inventory Gradle plugin/buildscript dependencies or Android SDK/NDK toolchain packages. "
        "The signed vendor SPDX is defective and omits its 310 internal third-party components; "
        "this document records the engine root only and does not fabricate the missing package "
        "records. Cargo entries can include build/procedural-macro dependencies and do not prove "
@@ -213,7 +214,8 @@ def main():
       "creationInfo":{"creators":["Tool: arcane-provisional-sbom-generator-1.0"],"created":created},
       "documentDescribes":[root_id],"packages":pkgs,"relationships":relationships,
       "documentComment":("Provisional metadata inventory only. Does not assert that all listed "
-       "dependencies are linked into the final APK/native library. See package comments and "
+       "dependencies are linked into the final APK/native library, and omits Gradle build plugins "
+       "and Android SDK/NDK toolchain packages. See package comments and "
        "arcane-sbom-validation.md for evidence boundaries.")
     }
     out=root/"docs/reports/arcane-provisional-dependency-inventory.spdx.json"
@@ -240,8 +242,9 @@ def main():
       "- Selected GMS integrations present: 5/5",
       "- Excluded Play Core and Digital Credentials packages present: no","",
       "## Evidence boundary","",
-      "This is a provisional dependency-inventory SBOM, not a final SBOM for a built APK. "
-      "Gradle entries come from release/debug runtime graphs. Cargo entries come from the "
+      "This is a provisional dependency-inventory SBOM, not a final SBOM for a built APK. It omits "
+      "Gradle plugin/buildscript dependencies and Android SDK/NDK toolchain packages. Gradle "
+      "entries come from release/debug runtime graphs. Cargo entries come from the "
       "Android-target-filtered registry package union and may include build/procedural-macro "
       "dependencies. licenseConcluded is NOASSERTION for every package; POM/manifest declarations "
       "are recorded as metadata only.","",
