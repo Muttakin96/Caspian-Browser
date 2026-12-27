@@ -171,6 +171,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--output-archive", type=Path, required=True)
     parser.add_argument("--output-report", type=Path, required=True)
+    parser.add_argument("--output-unique-dir", type=Path, required=True)
     parser.add_argument("reports", nargs="+", type=Path)
     args = parser.parse_args()
 
@@ -227,6 +228,21 @@ def main():
         out.append("| " + " | ".join(clean(v) for v in (coordinate, archive_name, notice_sha, size, markers)) + " |")
     args.output_report.parent.mkdir(parents=True, exist_ok=True)
     args.output_report.write_text("\n".join(out) + "\n", encoding="utf-8")
+
+    # Store one byte-identical copy per unique notice digest so each retained
+    # text can be reviewed independently without unpacking the tar archive.
+    unique_dir = args.output_unique_dir
+    unique_dir.mkdir(parents=True, exist_ok=True)
+    unique_notices = {}
+    for _, _, body in archive_items:
+        digest = hashlib.sha256(body).hexdigest()
+        unique_notices.setdefault(digest, body)
+    for stale in unique_dir.glob("*.txt"):
+        if stale.stem not in unique_notices:
+            stale.unlink()
+    for digest, body in unique_notices.items():
+        (unique_dir / f"{digest}.txt").write_bytes(body)
+    print(f"Retained {len(unique_notices)} unique notice texts by SHA-256.")
     print(f"Inspected {inspected} binary artifacts; extracted {notice_count} notice/license files from {len(coords)} coordinates.")
 
 
