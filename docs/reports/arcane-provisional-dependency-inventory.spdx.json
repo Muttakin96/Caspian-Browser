@@ -1,7 +1,7 @@
 {
   "SPDXID": "SPDXRef-DOCUMENT",
   "creationInfo": {
-    "created": "2026-12-27T00:44:03Z",
+    "created": "2026-12-27T00:59:14Z",
     "creators": [
       "Tool: arcane-provisional-sbom-generator-1.0"
     ]
@@ -11,7 +11,7 @@
   "documentDescribes": [
     "SPDXRef-ArcaneBrowser"
   ],
-  "documentNamespace": "https://spdx.org/spdxdocs/arcane-browser-provisional-9865823be6deed3117b47e94d117f09a717c5facd9110ab520239a16a4219e14",
+  "documentNamespace": "https://spdx.org/spdxdocs/arcane-browser-provisional-36e19d7fb28acc7f6c97916c38b215c024d0a05dd5fea94c3441c95fabe5b8b6",
   "name": "Arcane Browser provisional dependency inventory",
   "packages": [
     {
