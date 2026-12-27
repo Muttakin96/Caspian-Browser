@@ -1,4 +1,5 @@
 name: Stage 8 merged manifest and first-launch probe
+# Re-run after source-verified Kotlin compatibility corrections.
 
 on:
   push:
