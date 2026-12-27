@@ -35,13 +35,15 @@ jobs:
           python3 scripts/gradle-runtime-artifact-notices.py \
             --output-archive docs/third-party/android-runtime-notice-files.tar.gz \
             --output-report docs/reports/gradle-runtime-artifact-notices.md \
+            --output-unique-dir docs/third-party/runtime-notices \
             docs/reports/gradle-release-runtime-dependencies.txt \
             docs/reports/gradle-debug-runtime-dependencies.txt
 
       - name: Commit refreshed notice manifest and archive
         run: |
           git add docs/reports/gradle-runtime-artifact-notices.md \
-            docs/third-party/android-runtime-notice-files.tar.gz
+            docs/third-party/android-runtime-notice-files.tar.gz \
+            docs/third-party/runtime-notices/
           if git diff --cached --quiet; then
             echo "Embedded notice inventory is already current."
             exit 0
