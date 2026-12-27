@@ -37,7 +37,7 @@ TEXT_SUFFIXES = {".txt", ".md", ".html", ".htm", ".xml", ".properties", ".rst", 
 MAX_ARTIFACT_BYTES = 80 * 1024 * 1024
 
 LICENSE_MARKERS = [
-    ("Apache-2.0", re.compile(r"Apache License[^\\n]{0,30}Version 2\\.0", re.I)),
+    ("Apache-2.0", re.compile(r"Apache License[\\s\\S]{0,60}Version 2\\.0", re.I)),
     ("MIT", re.compile(r"Permission is hereby granted, free of charge, to any person obtaining a copy", re.I)),
     ("BSD-3-Clause", re.compile(r"BSD[- ]3[- ]Clause|Neither the name of the copyright holder nor the names of its contributors", re.I)),
     ("BSD-2-Clause", re.compile(r"BSD[- ]2[- ]Clause", re.I)),
