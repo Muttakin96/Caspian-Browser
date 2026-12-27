@@ -112,7 +112,7 @@ jobs:
           cp gradle/verification-metadata.xml stage8-output/verification-metadata-before.xml
           ./gradlew --no-daemon --no-configuration-cache --console=plain --stacktrace \
             --write-verification-metadata sha256 \
-            :app:assembleDebug :app:bundleRelease 2>&1 | tee stage8-build.log
+            :app:bundleRelease 2>&1 | tee stage8-build.log
 
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
@@ -194,31 +194,63 @@ jobs:
           pathlib.Path("stage8-output/release-aab-size.txt").write_text("\n".join(lines) + "\n")
           print("\n".join(lines))
           PY
-          cp app/build/outputs/apk/debug/app-debug.apk /tmp/arcane-app-debug.apk
-          sha256sum /tmp/arcane-app-debug.apk > stage8-output/debug-apk-sha256.txt
-          apkanalyzer manifest print /tmp/arcane-app-debug.apk > stage8-output/merged-manifest.xml
-          # Keep only the package evidence needed for the Google SDK audit; the full
-          # defined-class listing can exceed GitHub's 100 MB per-file limit.
-          apkanalyzer dex packages --defined-only /tmp/arcane-app-debug.apk \
-            | grep -Ei 'com\.google\.mlkit|com\.google\.firebase' \
-            > stage8-output/google-dex-package-matches.txt || true
-          unzip -l /tmp/arcane-app-debug.apk | grep -E 'lib/[^/]+/[^/]+\.so$' \
-            > stage8-output/native-libraries.txt || true
+          # Keep the optimized release bundle for device-specific APK generation after emulator boot.
+          cp app/build/outputs/bundle/release/app-release.aab /tmp/arcane-release.aab
+          BUNDLETOOL=/tmp/bundletool-all-1.18.3.jar
+          curl -fsSL \
+            https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar \
+            -o "$BUNDLETOOL"
+          echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $BUNDLETOOL" \
+            | sha256sum -c -
+          java -jar "$BUNDLETOOL" dump manifest --bundle=/tmp/arcane-release.aab --module=base \
+            > stage8-output/merged-manifest.xml
 
-          mkdir -p /tmp/arcane-apk-libs
-          unzip -oq /tmp/arcane-app-debug.apk 'lib/*/*.so' -d /tmp/arcane-apk-libs
-          find /tmp/arcane-apk-libs -type f -name '*.so' -print0 | while IFS= read -r -d '' library; do
-            echo "### ${library#/tmp/arcane-apk-libs/}"
+          # Inventory every ABI directly from the AAB; no universal debug APK is created or installed.
+          python3 - <<'PY'
+          import pathlib, zipfile
+          aab = pathlib.Path("/tmp/arcane-release.aab")
+          output = pathlib.Path("stage8-output/native-libraries.txt")
+          with zipfile.ZipFile(aab) as archive:
+              entries = sorted(name for name in archive.namelist()
+                               if name.startswith("base/lib/") and name.endswith(".so"))
+              output.write_text("\n".join(entries) + ("\n" if entries else ""))
+              for name in entries:
+                  target = pathlib.Path("/tmp/arcane-aab-libs") / name.removeprefix("base/lib/")
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(archive.read(name))
+          PY
+          find /tmp/arcane-aab-libs -type f -name '*.so' -print0 | while IFS= read -r -d '' library; do
+            echo "### ${library#/tmp/arcane-aab-libs/}"
             readelf -lW "$library" | awk '$1 == "LOAD" { print "LOAD alignment: " $NF }'
           done > stage8-output/native-elf-load-alignment.txt
-
           grep -E 'MlKitInitProvider|FirebaseInitProvider|com\.google\.mlkit|com\.google\.firebase' \
             stage8-output/merged-manifest.xml > stage8-output/google-provider-manifest-matches.txt || true
 
-          # APK and inspection evidence are copied out; these build-only caches are no longer needed.
+          # Record whether R8 mapping contains the dynamic Cefrium class-name targets.
+          python3 - <<'PY'
+          import pathlib
+          mapping = pathlib.Path("app/build/outputs/mapping/release/mapping.txt")
+          targets = [
+              "org.chromium.chrome.browser.xr.scenecore.XrModuleProviderImpl",
+              "org.chromium.chrome.modules.on_demand.OnDemandModuleEntryPointsImpl",
+              "org.chromium.chrome.modules.stack_unwinder.StackUnwinderModuleContentsImpl",
+              "org.chromium.chrome.features.dev_ui.DevUiImpl",
+          ]
+          lines = mapping.read_text(errors="replace").splitlines() if mapping.exists() else []
+          report = ["Cefrium R8 identifier-name target mapping inspection",
+                    "A missing target means it was not present as an R8 program class in this mapping."]
+          for target in targets:
+              matches = [line for line in lines if line.startswith(target + " ->")]
+              report.append(f"{target}: " + (matches[0] if matches else "not present in mapping"))
+          pathlib.Path("stage8-output/r8-cefrium-identifier-mapping.txt").write_text("\n".join(report) + "\n")
+          print("\n".join(report))
+          PY
+
+          # Keep only the analyzer needed after emulator boot; discard build caches and SDK bulk.
+          cp -a "$ANDROID_HOME/build-tools/37.0.0" /tmp/arcane-build-tools-37.0.0
           rm -rf "$HOME/.cargo" "$HOME/.rustup" "$HOME/.gradle" \
             "$ANDROID_NDK_HOME" "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms" \
-            app/build rust/target /tmp/arcane-apk-libs
+            app/build rust/target /tmp/arcane-aab-libs
           df -h "$HOME" | tee stage8-output/android-sdk-disk-after-build-cleanup.txt
 
 
@@ -385,7 +417,38 @@ jobs:
           PROXY_PID=$!
           sleep 2
           probe_cmd set-proxy 45 adb shell settings put global http_proxy 10.0.2.2:8080
-          probe_cmd install-apk 240 adb install --no-streaming /tmp/arcane-app-debug.apk
+          BUNDLETOOL=/tmp/bundletool-all-1.18.3.jar
+          probe_cmd capture-device-spec 45 java -jar "$BUNDLETOOL" get-device-spec \
+            --output=stage8-output/android-emulator-device-spec.json
+          probe_cmd build-device-apks 240 java -jar "$BUNDLETOOL" build-apks \
+            --connected-device --bundle=/tmp/arcane-release.aab \
+            --output=/tmp/arcane-device.apks --overwrite
+          java -jar "$BUNDLETOOL" get-size total --apks=/tmp/arcane-device.apks \
+            --device-spec=stage8-output/android-emulator-device-spec.json \
+            > stage8-output/release-device-download-size.txt
+          python3 - <<'PY'
+          import pathlib, zipfile
+          apks = pathlib.Path("/tmp/arcane-device.apks")
+          with zipfile.ZipFile(apks) as archive:
+              master = next((name for name in archive.namelist()
+                             if name.endswith("base-master.apk")), None)
+              if master is None:
+                  raise SystemExit("Device APK set does not contain base-master.apk")
+              pathlib.Path("/tmp/arcane-base-master.apk").write_bytes(archive.read(master))
+              split_sizes = [(item.filename, item.file_size, item.compress_size)
+                             for item in archive.infolist() if item.filename.endswith(".apk")]
+          report = [f"Device-specific APK set archive: {apks.stat().st_size} bytes"]
+          report.extend(f"{name}: uncompressed={size} compressed={compressed} bytes"
+                        for name, size, compressed in split_sizes)
+          pathlib.Path("stage8-output/release-device-apk-size.txt").write_text("\n".join(report) + "\n")
+          print("\n".join(report))
+          PY
+          /tmp/arcane-build-tools-37.0.0/apkanalyzer dex packages --defined-only \
+            /tmp/arcane-base-master.apk \
+            | grep -Ei 'com\.google\.mlkit|com\.google\.firebase' \
+            > stage8-output/google-dex-package-matches.txt || true
+          probe_cmd install-release-apks 240 java -jar "$BUNDLETOOL" install-apks \
+            --apks=/tmp/arcane-device.apks
           probe_cmd clear-app-data 60 adb shell pm clear com.revivelabs.arcanebrowser
           probe_cmd clear-logcat 45 adb logcat -c
           probe_cmd launch-app 90 adb shell monkey -p com.revivelabs.arcanebrowser 1
@@ -446,7 +509,9 @@ jobs:
                       google-dex-package-matches.txt native-libraries.txt native-elf-load-alignment.txt \
                       https-destinations.log filtered-runtime-logcat.txt installed-package.txt \
                       emulator.log emulator-adb-devices.txt \
-                      debug-apk-sha256.txt android-sdk-available-platforms.txt android-sdk-tools-version.txt \
+                      r8-cefrium-identifier-mapping.txt release-device-download-size.txt \
+                      release-device-apk-size.txt android-emulator-device-spec.json \
+                      android-sdk-available-platforms.txt android-sdk-tools-version.txt \
                       android-sdk-package-catalog.txt sdkmanager-package-catalog.txt \
                       android-sdk-disk-after-cleanup.txt android-sdk-disk-after-build-cleanup.txt \
                       android-avd-data-partition-config.txt android-avd-disk-before-boot.txt \
