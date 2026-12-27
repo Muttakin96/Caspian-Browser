@@ -1,1 +1,1 @@
-adc69777a6af14a8df3d89a46b168c37db6948aea79579bde89539fdbb52112d  /tmp/arcane-app-debug.apk
+24eb6d4dbd3b1525126750d033293425f6e4903084d2ce5cd7f3b426eef04871  /tmp/arcane-app-debug.apk
