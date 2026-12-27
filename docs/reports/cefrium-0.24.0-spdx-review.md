@@ -60,7 +60,7 @@ Cefrium's official release page confirms 0.23.0 was published with Chromium 158.
 - Ask Cefrium for either a corrected 0.24.0 SBOM with a new signed checksum manifest/signature, or a patch release (for example 0.24.1) whose signed SBOM passes structural validation. Do not replace the retained original or silently patch its JSON.
 - Request clarification on the contradiction between the SBOM's explicit component omission and the website's claim that the SBOM covers every engine component.
 - Keep the 310-name inventory and NOTICE as supplementary evidence, not as a substitute for a complete machine-readable component inventory.
-- During Stage 8, generate Arcane's own SBOM from the resolved Gradle graph and actual native linked-component evidence. It must describe Arcane's selected components and preserve upstream provenance; it must not be represented as Cefrium's corrected SBOM.
+- Arcane's provisional SPDX 2.3 dependency-inventory SBOM has been generated and passed SPDX Tools validation. It records the Chromium engine root plus Gradle/Cargo metadata; it does not invent package records for Cefrium's 310 omitted internal components or claim exact native object linkage. It is not a final built-APK SBOM and must not be represented as Cefrium's corrected SBOM.
 - No dependency version, engine, or source files were changed. No build, Rust compilation, Android build or tests were run.
 
 ### Sources checked
