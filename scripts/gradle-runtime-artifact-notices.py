@@ -14,6 +14,7 @@ import hashlib
 import io
 import re
 import tarfile
+import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -125,12 +126,17 @@ def inspect_coordinate(coord):
         artifact_url = None
         for repo in repos(group):
             url = f"{repo}/{rel}"
-            try:
-                data = get(url)
-                artifact_url = url
+            for attempt in range(3):
+                try:
+                    data = get(url)
+                    artifact_url = url
+                    break
+                except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+                    errors.append(f"{repo} (attempt {attempt + 1}/3): {exc}")
+                    if attempt < 2:
+                        time.sleep(attempt + 1)
+            if data is not None:
                 break
-            except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
-                errors.append(f"{repo}: {exc}")
         if data is None:
             return coord, "artifact-unavailable", [], [], "; ".join(errors)
         sha = hashlib.sha256(data).hexdigest()
