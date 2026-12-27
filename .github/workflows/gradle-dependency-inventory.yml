@@ -51,7 +51,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ./gradlew --no-daemon --stacktrace \
+          ./gradlew --no-daemon --no-configuration-cache --console=plain --stacktrace \
             :app:dependencies \
             --configuration releaseRuntimeClasspath \
             --write-locks \
