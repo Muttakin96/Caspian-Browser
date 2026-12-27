@@ -1,0 +1,7 @@
+Release AAB package-size inventory
+AAB file size: 308238887 bytes
+Compressed ZIP entry totals (not Play Console download estimates):
+arm64-v8a: 103150548 bytes
+armeabi-v7a: 71107904 bytes
+common-and-other: 19479174 bytes
+x86_64: 113468833 bytes
