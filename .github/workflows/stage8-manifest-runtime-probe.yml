@@ -43,7 +43,7 @@ jobs:
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print | sort -V | tail -n 1)"
           test -n "$SDKMANAGER"
 
-          # Refresh command-line tools for current minor-version platform and AVD package IDs.
+          # Refresh command-line tools; the current Android CLI uses slash-separated package IDs.
           "$SDKMANAGER" --install "cmdline-tools;latest"
           LATEST_TOOLS="$(find "$ANDROID_HOME/cmdline-tools" -mindepth 1 -maxdepth 1 -type d -name 'latest*' -print | sort -V | tail -n 1)"
           test -n "$LATEST_TOOLS"
@@ -52,27 +52,32 @@ jobs:
             mv "$LATEST_TOOLS" "$ANDROID_HOME/cmdline-tools/latest"
           fi
 
-          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          ANDROID_CLI="$ANDROID_HOME/cmdline-tools/latest/bin/android"
+          test -x "$ANDROID_CLI"
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
-          printf '%s\n' "$PATH" >> "$GITHUB_PATH"
-          "$SDKMANAGER" --version | tee stage8-output/android-sdk-tools-version.txt
-          yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" --list > stage8-output/android-sdk-package-catalog.txt
+          printf '%s\\n' "$PATH" >> "$GITHUB_PATH"
+          "$ANDROID_CLI" --version | tee stage8-output/android-sdk-tools-version.txt
+          "$ANDROID_CLI" sdk list > stage8-output/android-sdk-package-catalog.txt
+          grep -E 'platforms/android-37|build-tools/37|ndk/29|system-images/android-37|emulator' \
+            stage8-output/android-sdk-package-catalog.txt > stage8-output/android-sdk-available-platforms.txt || true
 
-          if ! grep -Fq 'platforms;android-37.2' stage8-output/android-sdk-package-catalog.txt; then
-            echo "Required stable API 37.2 platform package is absent from the refreshed SDK catalog." >&2
-            grep -E 'platforms;android-37|build-tools;37|system-images;android-37' \
-              stage8-output/android-sdk-package-catalog.txt > stage8-output/android-sdk-available-platforms.txt || true
+          if ! grep -Fq 'platforms/android-37.2' stage8-output/android-sdk-package-catalog.txt; then
+            echo "Required stable API 37.2 platform package is absent from the Android CLI catalog." >&2
+            exit 1
+          fi
+          if ! grep -Fq 'system-images/android-37.2/google_apis_ps16k/x86_64' stage8-output/android-sdk-package-catalog.txt; then
+            echo "Required API 37.2 Google APIs 16 KB x86_64 emulator image is absent from the Android CLI catalog." >&2
             exit 1
           fi
 
-          "$SDKMANAGER" --install \
-            "platform-tools" \
-            "platforms;android-37.2" \
-            "build-tools;37.0.0" \
-            "ndk;29.0.13113456" \
-            "emulator" \
-            "system-images;android-37.2;google_apis_ps16k;x86_64"
+          set +o pipefail
+          yes | "$ANDROID_CLI" sdk install platform-tools
+          yes | "$ANDROID_CLI" sdk install platforms/android-37.2
+          yes | "$ANDROID_CLI" sdk install build-tools/37.0.0
+          yes | "$ANDROID_CLI" sdk install ndk/29.0.13113456
+          yes | "$ANDROID_CLI" sdk install emulator
+          yes | "$ANDROID_CLI" sdk install system-images/android-37.2/google_apis_ps16k/x86_64
+          set -o pipefail
 
       - name: Install pinned Rust toolchain and cargo-ndk
         shell: bash
