@@ -65,3 +65,10 @@ The earlier Stage 8 blocker conclusion was incorrect. The SDK was not absent; th
 Do not treat runs 52038889361, 52039712319 or 52039810616 as evidence that API 37.2 is unavailable. The first requested the obsolete `android-37` package ID; later attempts used an incomplete listing guard.
 
 The corrected workflow remains the same bounded Stage 8 probe. It does not lower `compileSdk`, change `targetSdk`, alter app dependencies or application behavior.
+
+
+## Stage 8 build success and emulator disk constraint — 2026-12-27
+
+Run [52057864143](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52057864143) completed Kotlin/Rust compilation, debug APK packaging, merged-manifest extraction, and native-object inspection successfully. The clean API 37.2 emulator did not boot: the generated AVD requested a 12 GiB userdata partition while the runner had 4.84 GiB available. Emulator diagnostics reported the exact partition-space failure; the first-launch network step was skipped. Evidence was committed by the workflow. This is an emulator provisioning failure, not an application build failure.
+
+The workflow now sets `disk.dataPartition.size=2G` in the freshly created AVD configuration and records available disk space before emulator launch. The API 37.2 16 KB image, compile SDK, target behavior, and application sources are unchanged. The retry is run [52102593644](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52102593644); it is active at the time of this update. Merged-manifest contents and runtime/network behavior remain unreviewed until the probe completes.
