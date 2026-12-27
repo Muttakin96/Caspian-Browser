@@ -107,6 +107,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Preserve concise compiler diagnostics even when Gradle exits before APK inspection.
+          trap 'if [ -f stage8-build.log ]; then grep -E "^e: file:|^w: file:|BUILD (FAILED|SUCCESSFUL)" stage8-build.log > stage8-output/kotlin-compiler-diagnostics.txt || true; fi' EXIT
           cp gradle/verification-metadata.xml stage8-output/verification-metadata-before.xml
           ./gradlew --no-daemon --no-configuration-cache --console=plain --stacktrace \
             --write-verification-metadata sha256 \
@@ -324,7 +326,8 @@ jobs:
                       https-destinations.log filtered-runtime-logcat.txt installed-package.txt \
                       debug-apk-sha256.txt android-sdk-available-platforms.txt android-sdk-tools-version.txt \
                       android-sdk-package-catalog.txt sdkmanager-package-catalog.txt \
-                      android-sdk-disk-after-cleanup.txt gradle-verification-delta.txt; do
+                      android-sdk-disk-after-cleanup.txt gradle-verification-delta.txt \
+                      kotlin-compiler-diagnostics.txt; do
             if [ -f "stage8-output/$file" ]; then
               cp "stage8-output/$file" "docs/reports/stage8-$file"
             fi
