@@ -1,4 +1,4 @@
-Gradle dependency-verification check for the Stage 8 debug build
+Gradle dependency-verification check for the Stage 8 release build
 The two expected Google Maven AAPT2 9.4.0 artifacts must be present;
 they may already be recorded by an earlier verified run.
 

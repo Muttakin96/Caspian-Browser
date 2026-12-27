@@ -1,2 +1,2 @@
 Filesystem     1024-blocks     Used Available Capacity Mounted on
-/dev/root         75076664 59605884  15454396      80% /
+/dev/root         75076664 59593516  15466764      80% /
