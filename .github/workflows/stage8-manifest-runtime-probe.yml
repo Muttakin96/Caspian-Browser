@@ -106,8 +106,60 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          cp gradle/verification-metadata.xml stage8-output/verification-metadata-before.xml
           ./gradlew --no-daemon --no-configuration-cache --console=plain --stacktrace \
+            --write-verification-metadata sha256 \
             :app:assembleDebug 2>&1 | tee stage8-build.log
+
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+
+          NS = {"v": "https://schema.gradle.org/dependency-verification"}
+          OLD = ET.parse("stage8-output/verification-metadata-before.xml").getroot()
+          NEW = ET.parse("gradle/verification-metadata.xml").getroot()
+
+          def hashes(root):
+              result = set()
+              components = root.find("v:components", NS)
+              for component in components.findall("v:component", NS):
+                  coordinate = (
+                      component.get("group"),
+                      component.get("name"),
+                      component.get("version"),
+                  )
+                  for artifact in component.findall("v:artifact", NS):
+                      for digest in artifact:
+                          if digest.tag.endswith("sha256"):
+                              result.add((coordinate, artifact.get("name"), digest.get("value")))
+              return result
+
+          old_hashes = hashes(OLD)
+          new_hashes = hashes(NEW)
+          added = new_hashes - old_hashes
+          removed = old_hashes - new_hashes
+          expected = {
+              (("com.android.tools.build", "aapt2", "9.4.0-15978811"),
+               "aapt2-9.4.0-15978811-linux.jar"),
+              (("com.android.tools.build", "aapt2", "9.4.0-15978811"),
+               "aapt2-9.4.0-15978811.pom"),
+          }
+          actual = {(coordinate, artifact) for coordinate, artifact, _ in added}
+          report = [
+              "Gradle dependency-verification delta for the Stage 8 debug build",
+              "Expected only the two previously unrecorded Google Maven AAPT2 9.4.0 artifacts.",
+              "",
+          ]
+          for coordinate, artifact, digest in sorted(added):
+              report.append(f"{':'.join(coordinate)} | {artifact} | sha256={digest}")
+          report.extend(["", f"Removed or changed existing SHA-256 entries: {len(removed)}"])
+          open("stage8-output/gradle-verification-delta.txt", "w").write("\n".join(report) + "\n")
+          if removed or actual != expected or len(added) != 2:
+              print("\n".join(report))
+              print(f"Unexpected verification delta: added={len(added)}, removed={len(removed)}")
+              raise SystemExit("Refusing to accept an unexpected dependency-verification metadata change.")
+          print("\n".join(report))
+          PY
+          cp gradle/verification-metadata.xml stage8-output/verified-gradle-verification-metadata.xml
           cp app/build/outputs/apk/debug/app-debug.apk /tmp/arcane-app-debug.apk
           sha256sum /tmp/arcane-app-debug.apk > stage8-output/debug-apk-sha256.txt
           apkanalyzer manifest print /tmp/arcane-app-debug.apk > stage8-output/merged-manifest.xml
@@ -271,7 +323,7 @@ jobs:
                       https-destinations.log filtered-runtime-logcat.txt installed-package.txt \
                       debug-apk-sha256.txt android-sdk-available-platforms.txt android-sdk-tools-version.txt \
                       android-sdk-package-catalog.txt sdkmanager-package-catalog.txt \
-                      android-sdk-disk-after-cleanup.txt; do
+                      android-sdk-disk-after-cleanup.txt gradle-verification-delta.txt; do
             if [ -f "stage8-output/$file" ]; then
               cp "stage8-output/$file" "docs/reports/stage8-$file"
             fi
@@ -279,6 +331,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/reports/stage8-*
+          if [ -f stage8-output/verified-gradle-verification-metadata.xml ]; then
+            cp stage8-output/verified-gradle-verification-metadata.xml gradle/verification-metadata.xml
+            git add gradle/verification-metadata.xml
+          fi
           if git diff --cached --quiet; then
             echo "No Stage 8 evidence files were produced."
             exit 0
