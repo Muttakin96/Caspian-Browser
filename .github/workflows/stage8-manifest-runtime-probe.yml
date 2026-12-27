@@ -394,7 +394,8 @@ jobs:
                       android-sdk-package-catalog.txt sdkmanager-package-catalog.txt \
                       android-sdk-disk-after-cleanup.txt android-sdk-disk-after-build-cleanup.txt \
                       android-avd-data-partition-config.txt android-avd-disk-before-boot.txt \
-                      android-emulator-acceleration.txt gradle-verification-delta.txt kotlin-compiler-diagnostics.txt; do
+                      android-emulator-acceleration.txt android-emulator-boot-progress.txt \\
+                      gradle-verification-delta.txt kotlin-compiler-diagnostics.txt; do
             if [ -f "stage8-output/$file" ]; then
               cp "stage8-output/$file" "docs/reports/stage8-$file"
             fi
