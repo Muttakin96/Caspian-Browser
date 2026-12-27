@@ -270,9 +270,16 @@ jobs:
           adb shell settings put global animator_duration_scale 0
 
       - name: Capture first-launch HTTPS destinations without decrypting traffic
+        timeout-minutes: 8
         shell: bash
         run: |
           set -euo pipefail
+          cleanup() {
+            timeout 15 adb shell am force-stop com.revivelabs.arcanebrowser >/dev/null 2>&1 || true
+            if [ -n "${PROXY_PID:-}" ]; then kill "$PROXY_PID" 2>/dev/null || true; fi
+            timeout 15 adb shell settings put global http_proxy :0 >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
           cat > /tmp/connect-proxy.py <<'PY'
           import select
           import socket
@@ -332,14 +339,14 @@ jobs:
           python3 -u /tmp/connect-proxy.py > stage8-output/https-destinations.log 2>&1 &
           PROXY_PID=$!
           sleep 2
-          adb shell settings put global http_proxy 10.0.2.2:8080
-          adb install /tmp/arcane-app-debug.apk
-          adb shell pm clear com.revivelabs.arcanebrowser
-          adb logcat -c
-          adb shell monkey -p com.revivelabs.arcanebrowser 1
+          timeout 30 adb shell settings put global http_proxy 10.0.2.2:8080
+          timeout 90 adb install /tmp/arcane-app-debug.apk
+          timeout 30 adb shell pm clear com.revivelabs.arcanebrowser
+          timeout 30 adb logcat -c
+          timeout 30 adb shell monkey -p com.revivelabs.arcanebrowser 1
           sleep 90
-          adb shell dumpsys package com.revivelabs.arcanebrowser > stage8-output/installed-package.txt
-          adb logcat -d -v time | grep -Ei 'Arcane|Cefrium|MlKit|Firebase|FATAL EXCEPTION|AndroidRuntime' \
+          timeout 30 adb shell dumpsys package com.revivelabs.arcanebrowser > stage8-output/installed-package.txt
+          timeout 30 adb logcat -d -v time | grep -Ei 'Arcane|Cefrium|MlKit|Firebase|FATAL EXCEPTION|AndroidRuntime' \
             > stage8-output/filtered-runtime-logcat.txt || true
           adb shell am force-stop com.revivelabs.arcanebrowser
           kill "$PROXY_PID" 2>/dev/null || true
@@ -394,7 +401,7 @@ jobs:
                       android-sdk-package-catalog.txt sdkmanager-package-catalog.txt \
                       android-sdk-disk-after-cleanup.txt android-sdk-disk-after-build-cleanup.txt \
                       android-avd-data-partition-config.txt android-avd-disk-before-boot.txt \
-                      android-emulator-acceleration.txt android-emulator-boot-progress.txt \\
+                      android-emulator-acceleration.txt android-emulator-boot-progress.txt \
                       gradle-verification-delta.txt kotlin-compiler-diagnostics.txt; do
             if [ -f "stage8-output/$file" ]; then
               cp "stage8-output/$file" "docs/reports/stage8-$file"
