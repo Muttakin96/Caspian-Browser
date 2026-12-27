@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: arcane-stage8-manifest-runtime-probe
@@ -45,7 +45,14 @@ jobs:
           echo "$(dirname "$SDKMANAGER")" >> "$GITHUB_PATH"
           export PATH="$(dirname "$SDKMANAGER"):$PATH"
           yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager --install \
+          sdkmanager --list --channel=3 > stage8-output/android-sdk-package-catalog.txt
+          if ! grep -Fq 'platforms;android-37' stage8-output/android-sdk-package-catalog.txt; then
+            echo "Android SDK catalog does not publish platforms;android-37, including preview channel 3." >&2
+            grep -E 'platforms;android-3[567]|build-tools;3[567]|system-images;android-3[567]' \
+              stage8-output/android-sdk-package-catalog.txt > stage8-output/android-sdk-available-platforms.txt || true
+            exit 1
+          fi
+          sdkmanager --channel=3 --install \
             "platform-tools" \
             "platforms;android-37" \
             "build-tools;37.0.0" \
@@ -68,10 +75,168 @@ jobs:
           set -o pipefail
           ./gradlew --no-daemon --no-configuration-cache --console=plain --stacktrace \
             :app:assembleDebug 2>&1 | tee stage8-build.log
-          cp app/build/outputs/apk/debug/app-debug.apk stage8-output/
-          apkanalyzer manifest print stage8-output/app-debug.apk > stage8-output/merged-manifest.xml
-          apkanalyzer dex packages --defined-only stage8-output/app-debug.apk > stage8-output/dex-packages.txt
-          unzip -l stage8-output/app-debug.apk | grep -E 'lib/[^/]+/[^/]+\.so$' \
+          cp app/build/outputs/apk/debug/app-debug.apk /tmp/arcane-app-debug.apk
+          sha256sum /tmp/arcane-app-debug.apk > stage8-output/debug-apk-sha256.txt
+          apkanalyzer manifest print /tmp/arcane-app-debug.apk > stage8-output/merged-manifest.xml
+          apkanalyzer dex packages --defined-only /tmp/arcane-app-debug.apk > stage8-output/dex-packages.txt
+          unzip -l /tmp/arcane-app-debug.apk | grep -E 'lib/[^/]+/[^/]+\.so
+
+          grep -E 'MlKitInitProvider|FirebaseInitProvider|com\.google\.mlkit|com\.google\.firebase' \
+            stage8-output/merged-manifest.xml > stage8-output/google-provider-manifest-matches.txt || true
+          grep -Ei 'com\.google\.mlkit|com\.google\.firebase' \
+            stage8-output/dex-packages.txt > stage8-output/google-dex-package-matches.txt || true
+
+      - name: Create Android emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "no" | avdmanager create avd --force --name arcane-stage8 \
+            --package "system-images;android-37;google_apis;x86_64" \
+            --device "pixel_2"
+          nohup emulator -avd arcane-stage8 -no-window -no-audio -no-boot-anim \
+            -gpu swiftshader_indirect -no-snapshot -wipe-data -accel auto \
+            > /tmp/arcane-emulator.log 2>&1 &
+          adb wait-for-device
+          for attempt in $(seq 1 90); do
+            if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
+              break
+            fi
+            sleep 5
+          done
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1"
+          adb shell settings put global window_animation_scale 0
+          adb shell settings put global transition_animation_scale 0
+          adb shell settings put global animator_duration_scale 0
+
+      - name: Capture first-launch HTTPS destinations without decrypting traffic
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/connect-proxy.py <<'PY'
+          import select
+          import socket
+          import socketserver
+          from datetime import datetime, timezone
+
+          class Handler(socketserver.StreamRequestHandler):
+              def handle(self):
+                  line = self.rfile.readline(8192).decode("latin1", "replace").strip()
+                  if not line:
+                      return
+                  while True:
+                      raw = self.rfile.readline(8192)
+                      if not raw or raw in (b"\r\n", b"\n"):
+                          break
+                  method, target, _ = (line.split(" ", 2) + ["", ""])[:3]
+                  if method.upper() != "CONNECT":
+                      print(f"{datetime.now(timezone.utc).isoformat()} NON_CONNECT {method} {target}", flush=True)
+                      self.wfile.write(b"HTTP/1.1 501 CONNECT-only probe\r\nConnection: close\r\n\r\n")
+                      return
+                  host, _, port = target.rpartition(":")
+                  port = int(port or "443")
+                  print(f"{datetime.now(timezone.utc).isoformat()} CONNECT {host} {port}", flush=True)
+                  try:
+                      upstream = socket.create_connection((host.strip("[]"), port), timeout=15)
+                  except Exception as exc:
+                      print(f"CONNECT_FAIL {host} {type(exc).__name__}: {exc}", flush=True)
+                      self.wfile.write(b"HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n")
+                      return
+                  self.wfile.write(b"HTTP/1.1 200 Connection established\r\n\r\n")
+                  client = self.connection
+                  client.settimeout(30)
+                  upstream.settimeout(30)
+                  peers = {client: upstream, upstream: client}
+                  try:
+                      while True:
+                          readable, _, exceptional = select.select([client, upstream], [], [client, upstream], 30)
+                          if exceptional or not readable:
+                              break
+                          for source in readable:
+                              data = source.recv(65536)
+                              if not data:
+                                  return
+                              peers[source].sendall(data)
+                  except (OSError, TimeoutError):
+                      pass
+                  finally:
+                      upstream.close()
+
+          class Server(socketserver.ThreadingTCPServer):
+              allow_reuse_address = True
+              daemon_threads = True
+
+          with Server(("0.0.0.0", 8080), Handler) as server:
+              server.serve_forever()
+          PY
+          python3 -u /tmp/connect-proxy.py > stage8-output/https-destinations.log 2>&1 &
+          PROXY_PID=$!
+          sleep 2
+          adb shell settings put global http_proxy 10.0.2.2:8080
+          adb install /tmp/arcane-app-debug.apk
+          adb shell pm clear com.revivelabs.arcanebrowser
+          adb logcat -c
+          adb shell monkey -p com.revivelabs.arcanebrowser 1
+          sleep 90
+          adb shell dumpsys package com.revivelabs.arcanebrowser > stage8-output/installed-package.txt
+          adb logcat -d -v time | grep -Ei 'Arcane|Cefrium|MlKit|Firebase|FATAL EXCEPTION|AndroidRuntime' \
+            > stage8-output/filtered-runtime-logcat.txt || true
+          adb shell am force-stop com.revivelabs.arcanebrowser
+          kill "$PROXY_PID" 2>/dev/null || true
+          adb shell settings put global http_proxy :0
+
+      - name: Record concise probe summary
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p stage8-output
+          {
+            echo "## Stage 8 manifest/runtime probe"
+            echo
+            if [ -f stage8-output/merged-manifest.xml ]; then
+              echo "### Merged manifest providers"
+              grep -E 'MlKitInitProvider|FirebaseInitProvider' stage8-output/merged-manifest.xml || true
+              echo
+              echo "### Google SDK packages present in DEX"
+              cat stage8-output/google-dex-package-matches.txt 2>/dev/null || true
+              echo
+              echo "### Native libraries"
+              cat stage8-output/native-libraries.txt 2>/dev/null || true
+            fi
+            echo
+            echo "### First-launch HTTPS CONNECT destinations"
+            cat stage8-output/https-destinations.log 2>/dev/null || true
+            echo
+            echo "No TLS payloads were decrypted or retained. This is a single clean-install first launch."
+          } > stage8-output/summary.md
+          if [ -f /tmp/arcane-emulator.log ]; then cp /tmp/arcane-emulator.log stage8-output/; fi
+
+      - name: Commit Stage 8 evidence without retaining the APK
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p docs/reports
+          cp stage8-output/summary.md docs/reports/stage8-runtime-probe-summary.md
+          for file in merged-manifest.xml dex-packages.txt google-provider-manifest-matches.txt \
+                      google-dex-package-matches.txt native-libraries.txt \
+                      https-destinations.log filtered-runtime-logcat.txt \
+                      installed-package.txt debug-apk-sha256.txt android-sdk-available-platforms.txt; do
+            if [ -f "stage8-output/$file" ]; then
+              cp "stage8-output/$file" "docs/reports/stage8-$file"
+            fi
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/reports/stage8-*
+          if git diff --cached --quiet; then
+            echo "No Stage 8 evidence files were produced."
+            exit 0
+          fi
+          git fetch origin main
+          git rebase origin/main
+          git commit -m "docs: record Stage 8 manifest and runtime evidence"
+          git push origin HEAD:main
+ \
             > stage8-output/native-libraries.txt || true
 
           grep -E 'MlKitInitProvider|FirebaseInitProvider|com\.google\.mlkit|com\.google\.firebase' \
