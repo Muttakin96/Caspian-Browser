@@ -1219,8 +1219,7 @@ class MainActivity : AppCompatActivity() {
         }
         AlertDialog.Builder(this)
             .setTitle(title)
-            .setItems(pages.map { "${it.title}
-${it.url}" }.toTypedArray()) { _, index ->
+            .setItems(pages.map { "${it.title}\n${it.url}" }.toTypedArray()) { _, index ->
                 navigateToUrl(pages[index].url)
             }
             .setNegativeButton(android.R.string.cancel, null)
@@ -1580,7 +1579,7 @@ ${it.url}" }.toTypedArray()) { _, index ->
             permissionDialogs.remove(request.id)
             permissionDialogTabIds.remove(request.id)
         }
-        dialog.showWithMotion()
+        BrowserMotion.showDialog(dialog)
     }
 
     private fun grantWebsitePermission(
