@@ -1,7 +1,7 @@
 {
   "SPDXID": "SPDXRef-DOCUMENT",
   "creationInfo": {
-    "created": "2026-12-27T00:32:54Z",
+    "created": "2026-12-27T00:37:16Z",
     "creators": [
       "Tool: arcane-provisional-sbom-generator-1.0"
     ]
@@ -11,7 +11,7 @@
   "documentDescribes": [
     "SPDXRef-ArcaneBrowser"
   ],
-  "documentNamespace": "https://spdx.org/spdxdocs/arcane-browser-provisional-a86c85700cbce82774c6d0a890274153061c3f9e6bb4b7312312557f0ba29ec1",
+  "documentNamespace": "https://spdx.org/spdxdocs/arcane-browser-provisional-cf1f111360af34ce52dff12d81e74bc2ac67e1d5eb404b52aae461919bcfc594",
   "name": "Arcane Browser provisional dependency inventory",
   "packages": [
     {
@@ -22,9 +22,28 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "NOASSERTION",
       "name": "Arcane Browser",
-      "packageComment": "PROVISIONAL DEPENDENCY-INVENTORY SBOM, NOT A FINAL BUILT-APK SBOM. Includes the selected Gradle release/debug runtime coordinate union and Android-target-filtered Cargo registry package union. Cargo entries can include build/procedural-macro dependencies and do not prove final native linkage. Static native component evidence is documented in docs/reports/libtorrent4j-2.1.0-39-abi-inspection.md and docs/THIRD_PARTY_NOTICES.md; exact object-level mapping and final APK contents remain unverified. This inventory is not legal clearance.",
+      "packageComment": "PROVISIONAL DEPENDENCY-INVENTORY SBOM, NOT A FINAL BUILT-APK SBOM. Includes the selected Gradle release/debug runtime coordinate union, Android-target-filtered Cargo registry package union, and Chromium engine root named by Cefrium 0.24.0 signed SPDX. The signed vendor SPDX is defective and omits its 310 internal third-party components; this document records the engine root only and does not fabricate the missing package records. Cargo entries can include build/procedural-macro dependencies and do not prove final native linkage. Static native component evidence is documented in docs/reports/libtorrent4j-2.1.0-39-abi-inspection.md and docs/THIRD_PARTY_NOTICES.md; exact object-level mapping and final APK contents remain unverified. This inventory is not legal clearance.",
       "primaryPackagePurpose": "APPLICATION",
       "versionInfo": "0.1.0"
+    },
+    {
+      "SPDXID": "SPDXRef-Vendor-c144affc9ba6690ff9a8",
+      "copyrightText": "NOASSERTION",
+      "downloadLocation": "NOASSERTION",
+      "externalRefs": [
+        {
+          "referenceCategory": "PACKAGE-MANAGER",
+          "referenceLocator": "pkg:generic/chromium@158.0.8127.108",
+          "referenceType": "purl"
+        }
+      ],
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "name": "Chromium",
+      "packageComment": "Engine package named by the retained signed Cefrium 0.24.0 SPDX document. That vendor document has one package record, zero file records and undefined Chromium package references; it explicitly omits the engine third-party component package records. The current Cefrium component inventory lists 310 internal components. This record captures only the engine root, not those omitted components. See docs/reports/cefrium-0.24.0-spdx-review.md.",
+      "primaryPackagePurpose": "LIBRARY",
+      "versionInfo": "158.0.8127.108"
     },
     {
       "SPDXID": "SPDXRef-Maven-b0567726072e9b216932",
@@ -6562,6 +6581,11 @@
     }
   ],
   "relationships": [
+    {
+      "relatedSpdxElement": "SPDXRef-Vendor-c144affc9ba6690ff9a8",
+      "relationshipType": "DESCRIBES",
+      "spdxElementId": "SPDXRef-ArcaneBrowser"
+    },
     {
       "relatedSpdxElement": "SPDXRef-Maven-b0567726072e9b216932",
       "relationshipType": "DESCRIBES",
