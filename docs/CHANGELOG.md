@@ -1,3 +1,10 @@
+## 2026-12-27 — Narrow Cefrium GMS dependency composition
+
+- Kept WebOTP, Cast/Presentation API, FCM Web Push, Barcode Detection, and fused Geolocation.
+- Excluded the Play Core group (`com.google.android.play`) because Cefrium documents app-update/review as unused and feature-delivery as unnecessary without dynamic-feature delivery.
+- Excluded `play-services-identity-credentials` because Digital Credentials is not one of the selected five capabilities.
+- Gradle metadata-only dependency verification is pending; runtime/build validation remains deferred to the authorized build/test stage. The exclusion is not considered verified until the resulting graph confirms all five selected integration dependencies remain present.
+
 ## 2026-12-27 — Select Cefrium GMS browser capabilities
 
 - Chose to retain WebOTP, Cast/Presentation API, Web Push via FCM, Barcode Detection, and fused Geolocation; the no-Google composition would disable these selected capabilities or require a replacement push transport.
