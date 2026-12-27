@@ -253,4 +253,4 @@ The Android SDK License Agreement governs use of the Android SDK/Google API add-
 
 ML Kit general terms apply to API use and describe on-device processing with API usage metrics; GenAI adds age/audience and other restrictions: https://developers.google.com/ml-kit/terms and https://developers.google.com/ml-kit/genai-terms. Cefrium explicitly states that GenAI is disabled in its builds, so do not treat those additional GenAI terms as active for Arcane unless that API is enabled or invoked later.
 
-No Google dependency exclusion or Cefrium module change has been made. The full-GMS versus no-Google decision remains open.
+No Google dependency exclusion or Cefrium module change has been made. The selected composition is full GMS for five browser capabilities: WebOTP, Cast, FCM Web Push, Barcode Detection and fused Geolocation. Digital Credentials is not selected. Play Core app-update, review and feature-delivery are also not selected, but their exclusions remain unapplied pending runtime/class-loading verification.
