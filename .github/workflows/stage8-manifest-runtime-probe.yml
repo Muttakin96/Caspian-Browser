@@ -70,8 +70,8 @@ jobs:
             echo "Required stable API 37.2 platform package is absent from the Android CLI catalog." >&2
             exit 1
           fi
-          if ! grep -Fq 'system-images;android-37.2;google_apis_ps16k;x86_64' stage8-output/sdkmanager-package-catalog.txt; then
-            echo "Required API 37.2 Google APIs 16 KB x86_64 emulator image is absent from the legacy SDK Manager catalog. Both full catalogs are retained for diagnosis." >&2
+          if ! grep -Fq 'system-images/android-37.2/google_apis_ps16k/x86_64' stage8-output/sdkmanager-package-catalog.txt; then
+            echo "Required stable API 37.2 Google APIs 16 KB x86_64 emulator image is absent from the Android SDK catalog." >&2
             exit 1
           fi
 
@@ -80,8 +80,8 @@ jobs:
           yes | "$ANDROID_CLI" sdk install platforms/android-37.2
           yes | "$ANDROID_CLI" sdk install build-tools/37.0.0
           yes | "$ANDROID_CLI" sdk install ndk/29.0.13113456
-          yes | "$SDKMANAGER" --licenses
-          yes | "$SDKMANAGER" --install emulator "system-images;android-37.2;google_apis_ps16k;x86_64"
+          yes | "$ANDROID_CLI" sdk install emulator
+          yes | "$ANDROID_CLI" sdk install system-images/android-37.2/google_apis_ps16k/x86_64
           set -o pipefail
 
       - name: Install pinned Rust toolchain and cargo-ndk
