@@ -1,15 +1,18 @@
 
 
-### Stage 8 ML Kit applicability and authorized verification — 2026-12-27
+### Stage 8 ML Kit applicability and authorized verification — 2026-12-28
 
 - [x] Inspect Arcane's source manifest, application startup and selected dependency composition for direct ML Kit initialization/API use.
 - [x] Verify Cefrium's documented full-GMS startup-provider behavior and disabled GenAI Prompt API against its current component inventory.
 - [x] Prepare the bounded merged-manifest/first-launch probe in `.github/workflows/stage8-manifest-runtime-probe.yml`.
-- [x] Correct the SDK package selection to stable API 37.2 (`platforms/android-37.2`) and its current x86_64 Google APIs 16 KB image (`system-images/android-37.2/google_apis_ps16k/x86_64`). Refresh Android CLI and enumerate remote packages with `android sdk list --all`.
-- [x] Build the debug APK and inspect the merged manifest/native package inventory in run [52057864143](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52057864143); Kotlin/Rust compilation and manifest/native inspection passed. Emulator creation then failed before boot because the default 12 GiB userdata partition exceeded the runner's 4.84 GiB available disk.
-- [x] Bound the clean API 37.2 AVD userdata partition to 2 GiB and add a pre-boot disk-capacity record in the Stage 8 workflow (commit `9c1f977c630d5180e2eee23ab7f449d955b4260e`).
-- [ ] Inspect merged-manifest provider presence and observe controlled first-launch network behavior. Awaiting rerun with the bounded userdata partition.
-- Runtime applicability remains unresolved. Earlier package-availability failures were caused by incorrect package IDs and incomplete CLI listing, not evidence that API 37.2 is unavailable. Do not change `compileSdk`, remove dependencies or disable providers. See `docs/reports/mlkit-runtime-applicability.md`.
+- [x] Correct the SDK package selection to stable API 37.2 (`platforms/android-37.2`) and its current x86_64 Google APIs 16 KB image (`system-images/android-37.2/google_apis_ps16k/x86_64`).
+- [x] Build the optimized release AAB with R8 and resource shrinking in run [52165658627](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52165658627). AAB size: 308,238,887 bytes; per-ABI compressed native entry totals are in `docs/reports/stage8-release-aab-size.txt`.
+- [x] Confirm emulator boot and proxy setup in run [52165658627](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52165658627); the first runtime attempt timed out while installing the 765 MB universal debug APK, before app launch.
+- [x] Replace universal debug installation with a checksum-pinned bundletool workflow that derives and installs the x86_64 device-specific APK set from the optimized release AAB. All three ABIs remain in the release bundle.
+- [ ] Verify the device-specific release split installs, the app launches, and controlled first-launch HTTPS destinations are captured.
+- [ ] Review the four Cefrium R8 identifier-name warnings against the generated release mapping and runtime behavior; no speculative keep rules or warning suppressions.
+- Runtime applicability remains unresolved until the revised probe completes. Do not change `compileSdk`, remove dependencies or disable providers based only on static warnings. See `docs/reports/mlkit-runtime-applicability.md`.
+
 # Arcane Browser implementation roadmap
 
 This is the consolidated roadmap. It preserves the original nine-stage product plan and its feature requirements while integrating the revised Kotlin + Rust + direct JNI architecture. The original stage numbering and scope remain intact; Rust work is placed in the stages where it belongs rather than replacing the product roadmap.
