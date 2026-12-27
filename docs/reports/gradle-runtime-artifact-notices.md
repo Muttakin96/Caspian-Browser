@@ -3,8 +3,8 @@
 Generated from the resolved release/debug runtime coordinates. This metadata-only pass downloads published JAR/AAR files, extracts only small text files whose paths identify license/notice/copyright/third-party terms, and records artifact hashes. It does not inspect classes/native binaries for embedded code, establish completeness of vendor notices, or make a legal determination. Cefrium artifacts are excluded because their exact signed release NOTICE/SBOM are retained separately.
 
 - Resolved external coordinates: 145
-- Binary JAR/AAR artifacts inspected: 133
-- Extracted notice/license text files: 35
+- Binary JAR/AAR artifacts inspected: 134
+- Extracted notice/license text files: 36
 - Extracted archive: docs/third-party/android-runtime-notice-files.tar.gz
 
 | Coordinate | Result | Notice files | Artifact SHA-256 | Source | Detail |
@@ -44,7 +44,7 @@ Generated from the resolved release/debug runtime coordinates. This metadata-onl
 | androidx.datastore:datastore-preferences-proto:1.1.7 | inspected:jar | 0 | 63686a612f39b8ca603bebe3376d55fb6c9ee28a4a5173efa49c89cbcca8a127 | https://dl.google.com/dl/android/maven2/androidx/datastore/datastore-preferences-proto/1.1.7/datastore-preferences-proto-1.1.7.jar |  |
 | androidx.documentfile:documentfile:1.0.0 | inspected:aar | 0 | 865a061ef2fad16522f8433536b8d47208c46ff7c7745197dfa1eeb481869487 | https://dl.google.com/dl/android/maven2/androidx/documentfile/documentfile/1.0.0/documentfile-1.0.0.aar |  |
 | androidx.drawerlayout:drawerlayout:1.1.1 | inspected:aar | 0 | 2c5f0dca378eb78ca2c4403f9889c77daa3059302260f26a07fe9f63c08926fe | https://dl.google.com/dl/android/maven2/androidx/drawerlayout/drawerlayout/1.1.1/drawerlayout-1.1.1.aar |  |
-| androidx.dynamicanimation:dynamicanimation:1.1.0 | inspection-error | 0 |  |  | https://dl.google.com/dl/android/maven2: <urlopen error _ssl.c:1063: The handshake operation timed out>; https://repo.maven.apache.org/maven2: HTTP Error 404: Not Found |
+| androidx.dynamicanimation:dynamicanimation:1.1.0 | inspected:aar | 1 | 9062cc6637136a49ad17f8603c72519052ff9a569e617fc1b6db7086304da88f | https://dl.google.com/dl/android/maven2/androidx/dynamicanimation/dynamicanimation/1.1.0/dynamicanimation-1.1.0.aar |  |
 | androidx.emoji2:emoji2:1.3.0 | inspected:aar | 0 | 2bf23818b23a996ddaa1b5fd5bb32129daff6bbb2dce15166e2fccdd2010b1a5 | https://dl.google.com/dl/android/maven2/androidx/emoji2/emoji2/1.3.0/emoji2-1.3.0.aar |  |
 | androidx.emoji2:emoji2-views-helper:1.3.0 | inspected:aar | 0 | 9a1351295a4f739df0efe8344adaa9afb34856c3af584d4a9afbec105a45b90b | https://dl.google.com/dl/android/maven2/androidx/emoji2/emoji2-views-helper/1.3.0/emoji2-views-helper-1.3.0.aar |  |
 | androidx.fragment:fragment:1.5.4 | inspected:aar | 0 | bc3c2431dda42e94bb9511c587eae890d276e4aafe393a8da7b00169186dafde | https://dl.google.com/dl/android/maven2/androidx/fragment/fragment/1.5.4/fragment-1.5.4.aar |  |
@@ -167,6 +167,7 @@ The license markers below are heuristic text matches only. They are not license 
 | androidx.core:core-viewtree:1.0.0 | androidx.core__core-viewtree__1.0.0/META-INF/androidx/core/core-viewtree/LICENSE.txt | 809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0 | 10175 | Apache-2.0 |
 | androidx.core:core:1.16.0 | androidx.core__core__1.16.0/META-INF/androidx/core/core/LICENSE.txt | 809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0 | 10175 | Apache-2.0 |
 | androidx.customview:customview:1.2.0 | androidx.customview__customview__1.2.0/META-INF/androidx/customview/customview/LICENSE.txt | 809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0 | 10175 | Apache-2.0 |
+| androidx.dynamicanimation:dynamicanimation:1.1.0 | androidx.dynamicanimation__dynamicanimation__1.1.0/META-INF/androidx/dynamicanimation/dynamicanimation/LICENSE.txt | 809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0 | 10175 | Apache-2.0 |
 | androidx.graphics:graphics-shapes-android:1.0.1 | androidx.graphics__graphics-shapes-android__1.0.1/META-INF/androidx/graphics/graphics-shapes/LICENSE.txt | 809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0 | 10175 | Apache-2.0 |
 | androidx.graphics:graphics-shapes:1.0.1 | androidx.graphics__graphics-shapes__1.0.1/META-INF/androidx/graphics/graphics-shapes/LICENSE.txt | 809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0 | 10175 | Apache-2.0 |
 | androidx.mediarouter:mediarouter:1.8.0-beta01 | androidx.mediarouter__mediarouter__1.8.0-beta01/META-INF/androidx/mediarouter/mediarouter/LICENSE.txt | 809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0 | 10175 | Apache-2.0 |
