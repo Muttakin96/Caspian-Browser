@@ -482,3 +482,12 @@ This narrows the native dependency set substantially and distinguishes the actua
 - [ ] Validate Google/ML Kit SDK terms against actual engine runtime initialization, API use and metrics behavior.
 - [ ] Reconcile the final merged APK's packaged notices and native objects with Gradle/Cargo inventories and Cefrium's signed upstream notice material after Stage 8 build authorization.
 - Review status is text-level and evidence-bounded, not legal clearance. Arcane remains intended for personal use; reassess recipient-facing distribution obligations if that intent changes.
+
+
+### Stage 8 Google notice-catalog provenance — 2026-12-27
+
+- [x] Download and SHA-256 verify the 12 Google AARs whose embedded notice catalogs contain high-attention license texts.
+- [x] Inspect `third_party_licenses.json` offset mappings: GPL/LGPL/EPL/NPL/MPL text is indexed under J2ObjC/Kotlin notice records; Kotlin paths include compiler/build-tool artifacts, and some file mappings remain blank.
+- [x] Inspect nested `classes.jar` paths and class constants for J2ObjC/ICU/jsr166/DOM/SAX/Kotlin compiler/Trove/Rhino/GWT/ASM/Eclipse candidates. No candidate matches were found; Protobuf class constants were found and align with the Protocol Buffers notice record.
+- [ ] Correlate any potentially relocated/obfuscated/native components and final merged APK contents after Stage 8 build/runtime authorization. Absence of class-name strings is not proof of absence.
+- Preserve upstream notice catalogs; do not remove dependencies or notices based on catalog strings alone. See `docs/reports/google-notice-artifact-provenance.md`.
