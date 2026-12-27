@@ -83,7 +83,7 @@ def scan(data):
      ("MPL-1.1",r"MOZILLA PUBLIC LICENSE")] if re.search(pat,block,re.I)]
     if hits:
      lines=block.splitlines()
-    files=[(i+1, lines[i-1].strip() if i else "", line.strip(), lines[i+1].strip() if i+1<len(lines) else "") for i,line in enumerate(lines) if re.match(r"^\s*Files?:",line,re.I)]
+     files=[(i+1, lines[i-1].strip() if i else "", line.strip(), lines[i+1].strip() if i+1<len(lines) else "") for i,line in enumerate(lines) if re.match(r"^\s*Files?:",line,re.I)]
      indexed_high.append((label,start,length,hits,files))
  return sorted(set(matches)),nested,notices,json_meta,indexed_high,len(names)
 
