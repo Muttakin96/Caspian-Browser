@@ -3,7 +3,7 @@
 - Stage 8 run [52165658627](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52165658627) built the optimized release AAB successfully with R8 minification and resource shrinking enabled.
 - The AAB is 308,238,887 bytes. Compressed native-library entries are 103,150,548 bytes for arm64-v8a, 71,107,904 bytes for armeabi-v7a, and 113,468,833 bytes for x86_64; these are AAB ZIP entry totals, not exact Play download sizes.
 - The same run's runtime probe did not reach app launch: installing the 765,366,963-byte universal debug APK timed out after 240 seconds. Emulator boot and proxy setup succeeded. This is an install-path timeout, not evidence of a browser crash.
-- R8 emitted four Cefrium identifier-name warnings for optional XR, on-demand, stack-unwinder, and DevUI class-name targets. No broad keep rule or warning suppression was added; the release mapping is now inspected for those targets.
+- R8 emitted four Cefrium identifier-name warnings for optional XR, on-demand, stack-unwinder, and DevUI class-name targets. No broad keep rule or warning suppression was added; the revised workflow now records whether those targets appear in the release mapping, with results pending.
 - The Stage 8 workflow now builds only the release AAB, retains all three ABIs in it, generates an x86_64 device-specific APK set with checksum-pinned bundletool 1.18.3, and installs that optimized release set for the runtime probe. It records device-specific APK and estimated download sizes. This revised runtime probe is pending.
 
 ## 2026-12-28 — Release package-size optimization baseline
