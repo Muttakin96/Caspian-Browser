@@ -1,3 +1,10 @@
+## 2026-12-27 — Google AAR notice-catalog provenance scan
+
+- SHA-256 verified and inspected 12 exact Google Play Services/ML Kit AARs, including their nested classes.jar archives and third_party_licenses.json offset mappings.
+- Mapped high-attention license text to J2ObjC and Kotlin notice records. Kotlin entries name compiler/build-tool files; some entries have blank Files labels. No candidate J2ObjC/ICU/jsr166/DOM/SAX/Kotlin compiler/Trove/Rhino/GWT/ASM/Eclipse class/path strings were found in the scanned Java archives.
+- Protobuf class constants were found in Google internal classes and align with the separately indexed Protocol Buffers notice. The evidence narrows the copyleft finding to upstream catalog provenance, but does not prove absence from native code or the final APK.
+- Added `docs/reports/google-notice-artifact-provenance.md` and updated the manual notice review, third-party notices and roadmap. No dependency or notice was removed; no build, compilation, tests or APK packaging were run.
+
 ## 2026-12-27 — ML Kit runtime applicability static pass
 
 - Inspected Arcane's source manifest, application startup and selected full-GMS dependency configuration. No direct ML Kit/Firebase API initialization or provider declaration exists in app source.
