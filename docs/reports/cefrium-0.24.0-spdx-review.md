@@ -85,3 +85,19 @@ The signed upstream SBOM, NOTICE, checksum manifest, and signature remain preser
 ### Vendor inquiry sent
 
 On 2026-12-27, the previously reviewed Gmail draft was sent to `cefrium@proton.me` with subject `Cefrium 0.24.0 — request for corrected signed SPDX SBOM`. It asks whether the current SBOM is intentionally incomplete or defective, requests a corrected complete SPDX artifact with updated checksum/signature if available, and asks how the separate 310-component inventory should be associated with the signed release. No legal conclusion, distribution commitment, or dependency change was made.
+
+
+## Current release/component inventory cross-check — 2026-12-27
+
+Cefrium's current release page identifies 0.24.0 as the current release and Chromium 158.0.8127.108 as its engine version. Its current component page describes the 0.24.0 SDK composition as 56 direct Maven libraries (14 in core and 42 in GMS), with 140 transitive Gradle-resolved libraries in a Cefrium-only sample app. It separately states that the engine contains 310 third-party components. The published component-name list occupies 310 bullet entries on the page (lines 220–529); the page says the tables are generated from the release itself.
+
+The retained signed 0.24.0 NOTICE contains 327 license sections. These counts are different inventory units: a component may have more than one license/notice section, and the page's component names are not a one-to-one key into the NOTICE. No unsupported one-to-one mapping is inferred. The official page is supplementary name/version evidence; the signed NOTICE remains the actual vendor notice artifact.
+
+The current Cefrium-only Gradle baseline of 140 coordinates is not expected to equal Arcane's 145-coordinate graph: Arcane adds its own direct AndroidX and libtorrent4j dependencies and excludes the five unselected Play Core/Digital Credentials coordinates. The current Arcane graph is separately recorded and resolved.
+
+The provisional Arcane SPDX inventory now records the vendor-declared Chromium engine package (158.0.8127.108) as a distinct package record, with a comment pointing to the defective signed vendor SBOM. It does not fabricate records for the 310 internal components omitted by that SBOM. Those remain a documented vendor-inventory gap, supported by the signed NOTICE and current official component page.
+
+Sources:
+- Cefrium 0.24.0 release page: https://cefrium.com/releases/
+- Cefrium component inventory: https://cefrium.com/components/
+- Retained signed SPDX and NOTICE: `docs/third-party/cefrium/0.24.0/`
