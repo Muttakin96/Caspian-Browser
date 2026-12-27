@@ -1,0 +1,61 @@
+name: Refresh Android runtime embedded notices
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/refresh-gradle-artifact-notices.yml'
+      - 'scripts/gradle-runtime-artifact-notices.py'
+      - 'docs/reports/gradle-release-runtime-dependencies.txt'
+      - 'docs/reports/gradle-debug-runtime-dependencies.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Share the inventory concurrency group so this targeted refresh supersedes a
+# full inventory rerun when only the notice extraction script/report needs refresh.
+concurrency:
+  group: gradle-dependency-inventory-main
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out main
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Extract non-empty embedded notice files from resolved artifacts
+        run: |
+          python3 scripts/gradle-runtime-artifact-notices.py \
+            --output-archive docs/third-party/android-runtime-notice-files.tar.gz \
+            --output-report docs/reports/gradle-runtime-artifact-notices.md \
+            docs/reports/gradle-release-runtime-dependencies.txt \
+            docs/reports/gradle-debug-runtime-dependencies.txt
+
+      - name: Commit refreshed notice manifest and archive
+        run: |
+          git add docs/reports/gradle-runtime-artifact-notices.md \
+            docs/third-party/android-runtime-notice-files.tar.gz
+          if git diff --cached --quiet; then
+            echo "Embedded notice inventory is already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: refresh embedded Android runtime notice inventory"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep "$attempt"
+          done
+          echo "Could not push refreshed notice inventory after three rebase attempts." >&2
+          exit 1
