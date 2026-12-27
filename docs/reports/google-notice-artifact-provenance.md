@@ -16,6 +16,8 @@ Metadata-only scan of exact JAR/AAR artifacts in the resolved runtime inventory.
 - Nested JARs inspected: 1
 - Notice/license paths: third_party_licenses.json, third_party_licenses.txt
 - Candidate path/class-string matches: 0
+- third_party_licenses.json structure:
+  - third_party_licenses.json: object, 23 entries; sample=['Animal Sniffer', 'Checker Framework Annotations', 'Dagger', 'Error Prone', 'Guava JDK5', 'Guava JDK7', 'J2ObjC', 'JSR 250', 'JSR 305', 'JSR 330', 'JSpecify', 'Jakarta Inject', 'JsInterop Annotations', 'Kotlin', 'Kotlin coroutines', 'Protocol Buffers', 'Protocol Buffers for Java', 'SafeParcelable library', 'apksig', 'gsfclient', 'java_annotations', 'kotlinx_atomicfu', 'kotlinx_serialization']
 - Nested JAR inventory:
   - classes.jar (61 entries)
 - No candidate name/class-string matches found.
@@ -29,6 +31,8 @@ Metadata-only scan of exact JAR/AAR artifacts in the resolved runtime inventory.
 - Nested JARs inspected: 1
 - Notice/license paths: third_party_licenses.json, third_party_licenses.txt
 - Candidate path/class-string matches: 0
+- third_party_licenses.json structure:
+  - third_party_licenses.json: object, 27 entries; sample=['Animal Sniffer', 'Checker Framework Annotations', 'Dagger', 'Error Prone', 'Google Auto', 'Guava JDK5', 'Guava JDK7', 'HighwayHash', 'J2ObjC', 'JSR 250', 'JSR 305', 'JSR 330', 'JSpecify', 'Jakarta Inject', 'JsInterop Annotations', 'Kotlin', 'Kotlin coroutines', 'Protocol Buffers for Go v2', 'Protocol Buffers for Java', 'SafeParcelable library', 'apksig', 'gsfclient', 'java_annotations', 'kotlin', 'kotlinx_atomicfu', 'kotlinx_serialization', 'mobiledatadownload']
 - Nested JAR inventory:
   - classes.jar (904 entries)
 - No candidate name/class-string matches found.
@@ -42,6 +46,8 @@ Metadata-only scan of exact JAR/AAR artifacts in the resolved runtime inventory.
 - Nested JARs inspected: 1
 - Notice/license paths: third_party_licenses.json, third_party_licenses.txt
 - Candidate path/class-string matches: 0
+- third_party_licenses.json structure:
+  - third_party_licenses.json: object, 22 entries; sample=['Animal Sniffer', 'Checker Framework Annotations', 'Dagger', 'Error Prone', 'Guava JDK5', 'Guava JDK7', 'J2ObjC', 'JSR 250', 'JSR 305', 'JSR 330', 'JSpecify', 'Jakarta Inject', 'JsInterop Annotations', 'Kotlin', 'Kotlin coroutines', 'Protocol Buffers for Java', 'SafeParcelable library', 'apksig', 'gsfclient', 'java_annotations', 'kotlinx_atomicfu', 'kotlinx_serialization']
 - Nested JAR inventory:
   - classes.jar (449 entries)
 - No candidate name/class-string matches found.
@@ -55,6 +61,8 @@ Metadata-only scan of exact JAR/AAR artifacts in the resolved runtime inventory.
 - Nested JARs inspected: 1
 - Notice/license paths: third_party_licenses.json, third_party_licenses.txt
 - Candidate path/class-string matches: 0
+- third_party_licenses.json structure:
+  - third_party_licenses.json: object, 22 entries; sample=['Animal Sniffer', 'Checker Framework Annotations', 'Dagger', 'Error Prone', 'Guava JDK5', 'Guava JDK7', 'J2ObjC', 'JSR 250', 'JSR 305', 'JSR 330', 'JSpecify', 'Jakarta Inject', 'JsInterop Annotations', 'Kotlin', 'Kotlin coroutines', 'Protocol Buffers for Java', 'SafeParcelable library', 'apksig', 'gsfclient', 'java_annotations', 'kotlinx_atomicfu', 'kotlinx_serialization']
 - Nested JAR inventory:
   - classes.jar (377 entries)
 - No candidate name/class-string matches found.
@@ -68,6 +76,8 @@ Metadata-only scan of exact JAR/AAR artifacts in the resolved runtime inventory.
 - Nested JARs inspected: 1
 - Notice/license paths: third_party_licenses.json, third_party_licenses.txt
 - Candidate path/class-string matches: 0
+- third_party_licenses.json structure:
+  - third_party_licenses.json: object, 30 entries; sample=['Animal Sniffer', 'Checker Framework Annotations', 'Dagger', 'Error Prone', 'Firebase', 'Google Auto', 'Guava JDK5', 'Guava JDK7', 'HighwayHash', 'J2ObjC', 'JSR 250', 'JSR 305', 'JSR 330', 'JSpecify', 'Jakarta Inject', 'JsInterop Annotations', 'Kotlin', 'Kotlin coroutines', 'Protocol Buffers', 'Protocol Buffers for Go v2', 'Protocol Buffers for Java', 'SafeParcelable library', 'apksig', 'cast', 'gsfclient', 'java_annotations', 'kotlin', 'kotlinx_atomicfu', 'kotlinx_serialization', 'mobiledatadownload']
 - Nested JAR inventory:
   - classes.jar (480 entries)
 - No candidate name/class-string matches found.
@@ -81,6 +91,8 @@ Metadata-only scan of exact JAR/AAR artifacts in the resolved runtime inventory.
 - Nested JARs inspected: 1
 - Notice/license paths: third_party_licenses.json, third_party_licenses.txt
 - Candidate path/class-string matches: 0
+- third_party_licenses.json structure:
+  - third_party_licenses.json: object, 21 entries; sample=['Animal Sniffer', 'Checker Framework Annotations', 'Error Prone', 'Firebase', 'Google Auto', 'Guava JDK5', 'Guava JDK7', 'J2ObjC', 'JSR 250', 'JSR 305', 'JSpecify', 'JsInterop Annotations', 'Kotlin', 'Kotlin coroutines', 'SafeParcelable library', 'apksig', 'cast', 'gsfclient', 'java_annotations', 'kotlinx_atomicfu', 'kotlinx_serialization']
 - Nested JAR inventory:
   - classes.jar (760 entries)
 - No candidate name/class-string matches found.
@@ -94,6 +106,8 @@ Metadata-only scan of exact JAR/AAR artifacts in the resolved runtime inventory.
 - Nested JARs inspected: 1
 - Notice/license paths: third_party_licenses.json, third_party_licenses.txt
 - Candidate path/class-string matches: 0
+- third_party_licenses.json structure:
+  - third_party_licenses.json: object, 22 entries; sample=['Animal Sniffer', 'Checker Framework Annotations', 'Dagger', 'Error Prone', 'Guava JDK5', 'Guava JDK7', 'J2ObjC', 'JSR 250', 'JSR 305', 'JSR 330', 'JSpecify', 'Jakarta Inject', 'JsInterop Annotations', 'Kotlin', 'Kotlin coroutines', 'Protocol Buffers for Java', 'SafeParcelable library', 'apksig', 'gsfclient', 'java_annotations', 'kotlinx_atomicfu', 'kotlinx_serialization']
 - Nested JAR inventory:
   - classes.jar (70 entries)
 - No candidate name/class-string matches found.
@@ -107,6 +121,8 @@ Metadata-only scan of exact JAR/AAR artifacts in the resolved runtime inventory.
 - Nested JARs inspected: 1
 - Notice/license paths: third_party_licenses.json, third_party_licenses.txt
 - Candidate path/class-string matches: 0
+- third_party_licenses.json structure:
+  - third_party_licenses.json: object, 26 entries; sample=['Animal Sniffer', 'Checker Framework Annotations', 'Dagger', 'Error Prone', 'Google Auto', 'Guava JDK5', 'Guava JDK7', 'HighwayHash', 'J2ObjC', 'JSR 250', 'JSR 305', 'JSR 330', 'JSpecify', 'Jakarta Inject', 'JsInterop Annotations', 'Kotlin', 'Kotlin coroutines', 'Protocol Buffers', 'Protocol Buffers for Java', 'SafeParcelable library', 'apksig', 'gsfclient', 'java_annotations', 'kotlin', 'kotlinx_atomicfu', 'kotlinx_serialization']
 - Nested JAR inventory:
   - classes.jar (262 entries)
 - No candidate name/class-string matches found.
@@ -120,6 +136,8 @@ Metadata-only scan of exact JAR/AAR artifacts in the resolved runtime inventory.
 - Nested JARs inspected: 1
 - Notice/license paths: third_party_licenses.json, third_party_licenses.txt
 - Candidate path/class-string matches: 0
+- third_party_licenses.json structure:
+  - third_party_licenses.json: object, 17 entries; sample=['Animal Sniffer', 'Checker Framework Annotations', 'Error Prone', 'Guava JDK5', 'Guava JDK7', 'J2ObjC', 'JSR 305', 'JSpecify', 'JsInterop Annotations', 'Kotlin', 'Kotlin coroutines', 'SafeParcelable library', 'apksig', 'gsfclient', 'java_annotations', 'kotlinx_atomicfu', 'kotlinx_serialization']
 - Nested JAR inventory:
   - classes.jar (50 entries)
 - No candidate name/class-string matches found.
@@ -133,6 +151,8 @@ Metadata-only scan of exact JAR/AAR artifacts in the resolved runtime inventory.
 - Nested JARs inspected: 1
 - Notice/license paths: third_party_licenses.json, third_party_licenses.txt
 - Candidate path/class-string matches: 0
+- third_party_licenses.json structure:
+  - third_party_licenses.json: object, 57 entries; sample=['Android SDK Platforms', 'AndroidX activity library', 'AndroidX annotation experimental library', 'AndroidX annotation library', 'AndroidX architecture core common library', 'AndroidX architecture core runtime library', 'AndroidX asynclayoutinflater library', 'AndroidX collection library', 'AndroidX concurrent futures library', 'AndroidX coordinatorlayout library', 'AndroidX core ktx library', 'AndroidX core library', 'AndroidX cursoradapter library', 'AndroidX customview library', 'AndroidX documentfile library', 'AndroidX drawerlayout library', 'AndroidX fragment library', 'AndroidX interpolator library', 'AndroidX legacy coreui library', 'AndroidX legacy coreutils library', 'AndroidX legacy v4 library', 'AndroidX lifecycle common library', 'AndroidX lifecycle livedatacore library', 'AndroidX lifecycle runtime library', 'AndroidX lifecycle viewmodel library', 'AndroidX lifecycle viewmodel savedstate library', 'AndroidX loader library', 'AndroidX localbroadcastmanager library', 'AndroidX media base library', 'AndroidX print library']
 - Nested JAR inventory:
   - classes.jar (626 entries)
 - No candidate name/class-string matches found.
@@ -146,6 +166,8 @@ Metadata-only scan of exact JAR/AAR artifacts in the resolved runtime inventory.
 - Nested JARs inspected: 1
 - Notice/license paths: third_party_licenses.json, third_party_licenses.txt
 - Candidate path/class-string matches: 0
+- third_party_licenses.json structure:
+  - third_party_licenses.json: object, 61 entries; sample=['Android SDK Platforms', 'AndroidX activity library', 'AndroidX annotation experimental library', 'AndroidX annotation library', 'AndroidX architecture core common library', 'AndroidX architecture core runtime library', 'AndroidX asynclayoutinflater library', 'AndroidX collection library', 'AndroidX compose runtime annotation library', 'AndroidX concurrent futures library', 'AndroidX coordinatorlayout library', 'AndroidX core ktx library', 'AndroidX core library', 'AndroidX core viewtree library', 'AndroidX cursoradapter library', 'AndroidX customview library', 'AndroidX documentfile library', 'AndroidX drawerlayout library', 'AndroidX fragment library', 'AndroidX interpolator library', 'AndroidX legacy coreui library', 'AndroidX legacy coreutils library', 'AndroidX legacy v4 library', 'AndroidX lifecycle common library', 'AndroidX lifecycle livedatacore library', 'AndroidX lifecycle runtime library', 'AndroidX lifecycle viewmodel library', 'AndroidX lifecycle viewmodel savedstate library', 'AndroidX loader library', 'AndroidX localbroadcastmanager library']
 - Nested JAR inventory:
   - classes.jar (23 entries)
 - No candidate name/class-string matches found.
@@ -159,6 +181,8 @@ Metadata-only scan of exact JAR/AAR artifacts in the resolved runtime inventory.
 - Nested JARs inspected: 1
 - Notice/license paths: third_party_licenses.json, third_party_licenses.txt
 - Candidate path/class-string matches: 0
+- third_party_licenses.json structure:
+  - third_party_licenses.json: object, 66 entries; sample=['Android SDK Platforms', 'AndroidX activity library', 'AndroidX annotation experimental library', 'AndroidX annotation library', 'AndroidX architecture core common library', 'AndroidX architecture core runtime library', 'AndroidX asynclayoutinflater library', 'AndroidX collection library', 'AndroidX compose runtime annotation library', 'AndroidX concurrent futures library', 'AndroidX coordinatorlayout library', 'AndroidX core ktx library', 'AndroidX core library', 'AndroidX core viewtree library', 'AndroidX cursoradapter library', 'AndroidX customview library', 'AndroidX documentfile library', 'AndroidX drawerlayout library', 'AndroidX fragment library', 'AndroidX interpolator library', 'AndroidX legacy coreui library', 'AndroidX legacy coreutils library', 'AndroidX legacy v4 library', 'AndroidX lifecycle common library', 'AndroidX lifecycle livedatacore library', 'AndroidX lifecycle runtime library', 'AndroidX lifecycle viewmodel library', 'AndroidX lifecycle viewmodel savedstate library', 'AndroidX loader library', 'AndroidX localbroadcastmanager library']
 - Nested JAR inventory:
   - classes.jar (1478 entries)
 - No candidate name/class-string matches found.
