@@ -1,10 +1,18 @@
+## 2026-12-28 — Release AAB verification and device-specific runtime probe
+
+- Stage 8 run [52165658627](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52165658627) built the optimized release AAB successfully with R8 minification and resource shrinking enabled.
+- The AAB is 308,238,887 bytes. Compressed native-library entries are 103,150,548 bytes for arm64-v8a, 71,107,904 bytes for armeabi-v7a, and 113,468,833 bytes for x86_64; these are AAB ZIP entry totals, not exact Play download sizes.
+- The same run's runtime probe did not reach app launch: installing the 765,366,963-byte universal debug APK timed out after 240 seconds. Emulator boot and proxy setup succeeded. This is an install-path timeout, not evidence of a browser crash.
+- R8 emitted four Cefrium identifier-name warnings for optional XR, on-demand, stack-unwinder, and DevUI class-name targets. No broad keep rule or warning suppression was added; the release mapping is now inspected for those targets.
+- The Stage 8 workflow now builds only the release AAB, retains all three ABIs in it, generates an x86_64 device-specific APK set with checksum-pinned bundletool 1.18.3, and installs that optimized release set for the runtime probe. It records device-specific APK and estimated download sizes. This revised runtime probe is pending.
+
 ## 2026-12-28 — Release package-size optimization baseline
 
 - Enabled R8 code shrinking/optimization and Android resource shrinking for the release build only; debug builds remain unchanged.
 - Added a narrow R8 keep rule for classes containing JNI native methods so Rust-registered entry points retain their names and descriptors.
 - Explicitly enabled ABI splits for Android App Bundles so Play delivery can select the device ABI while preserving arm64-v8a, armeabi-v7a, and x86_64 support.
 - No browser features, Cefrium components, dependencies, or supported ABIs were removed.
-- Release build/AAB generation and size measurement remain pending Stage 8 verification. No build or test was run in this configuration change.
+- Release AAB generation passed in Stage 8 run [52165658627](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52165658627); release size evidence is recorded in `docs/reports/stage8-release-aab-size.txt`.
 
 ## 2026-12-27 — Google AAR notice-catalog provenance scan
 
