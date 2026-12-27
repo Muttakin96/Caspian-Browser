@@ -59,6 +59,6 @@ com.google.android.gms:play-services-cast-framework:22.2.0
 
 A web-based, searchable dependency report is available by adding the --scan option.
 
-BUILD SUCCESSFUL in 9s
+BUILD SUCCESSFUL in 8s
 1 actionable task: 1 executed
 Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html

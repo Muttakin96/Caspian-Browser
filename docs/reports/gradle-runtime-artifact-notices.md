@@ -2,9 +2,9 @@
 
 Generated from the resolved release/debug runtime coordinates. This metadata-only pass downloads published JAR/AAR files, extracts only small text files whose paths identify license/notice/copyright/third-party terms, and records artifact hashes. It does not inspect classes/native binaries for embedded code, establish completeness of vendor notices, or make a legal determination. Cefrium artifacts are excluded because their exact signed release NOTICE/SBOM are retained separately.
 
-- Resolved external coordinates: 150
-- Binary JAR/AAR artifacts inspected: 139
-- Extracted notice/license text files: 54
+- Resolved external coordinates: 145
+- Binary JAR/AAR artifacts inspected: 134
+- Extracted notice/license text files: 45
 - Extracted archive: docs/third-party/android-runtime-notice-files.tar.gz
 
 | Coordinate | Result | Notice files | Artifact SHA-256 | Source | Detail |
@@ -98,7 +98,6 @@ Generated from the resolved release/debug runtime coordinates. This metadata-onl
 | com.google.android.gms:play-services-cloud-messaging:17.4.0 | inspected:aar | 1 | c525314ab50fb6bb915da1dab99ea71b45fdb2aeb5ea6b857e7b9562ebbb8c85 | https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-cloud-messaging/17.4.0/play-services-cloud-messaging-17.4.0.aar |  |
 | com.google.android.gms:play-services-flags:18.1.0 | inspected:aar | 1 | 48a1a6894f964792f57f6f8f7e757ec40f83f43d12ac35158a475d7ae4ccbec0 | https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-flags/18.1.0/play-services-flags-18.1.0.aar |  |
 | com.google.android.gms:play-services-gcm:17.0.0 | inspected:aar | 1 | 646cbef62cf237f2847b462d1cd696a7755a60483c35ceaa44cb5404b3cc06af | https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-gcm/17.0.0/play-services-gcm-17.0.0.aar |  |
-| com.google.android.gms:play-services-identity-credentials:16.0.0-alpha12 | inspected:aar | 1 | 01473583a0da70dc775735f1c5bde91ec21bdcd82861574bde2180dc7f16ca87 | https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-identity-credentials/16.0.0-alpha12/play-services-identity-credentials-16.0.0-alpha12.aar |  |
 | com.google.android.gms:play-services-iid:17.0.0 | inspected:aar | 1 | d7ddceac8612de5b091371651279eb461f5cf6f9b66d9d95d07c383b81991869 | https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-iid/17.0.0/play-services-iid-17.0.0.aar |  |
 | com.google.android.gms:play-services-location:21.4.0 | inspected:aar | 1 | d01c5cbb18c46309b1980535acd7b9d49062537a0c666ab2946c9aabc6b4dcbd | https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-location/21.4.0/play-services-location-21.4.0.aar |  |
 | com.google.android.gms:play-services-phenotype:17.0.0 | inspected:aar | 1 | 53d40a205e48ad4e35923a01f04d9850acbd7403b3d30fb388e586fad1540ece | https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-phenotype/17.0.0/play-services-phenotype-17.0.0.aar |  |
@@ -107,10 +106,6 @@ Generated from the resolved release/debug runtime coordinates. This metadata-onl
 | com.google.android.gms:play-services-vision:20.1.3 | inspected:aar | 1 | d70173ca5a87fa29c679443de1bc6b03b6ee92379aeecb48463403a42ec99303 | https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-vision/20.1.3/play-services-vision-20.1.3.aar |  |
 | com.google.android.gms:play-services-vision-common:19.1.3 | inspected:aar | 1 | 1ff6a6a52d14a400f27e3c19191f3b4e185c07bf35ab6a396b29d50077ec7562 | https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-vision-common/19.1.3/play-services-vision-common-19.1.3.aar |  |
 | com.google.android.material:material:1.14.0 | inspected:aar | 0 | 19e8fab43df6870f8e4322059624384be0279da56dc910529ff591dc674008cd | https://dl.google.com/dl/android/maven2/com/google/android/material/material/1.14.0/material-1.14.0.aar |  |
-| com.google.android.play:app-update:2.1.0 | inspected:aar | 2 | 1565e9ef014f7cb7193f0462e4d817480aff4b333fc7f7e0052bb932cc28820d | https://dl.google.com/dl/android/maven2/com/google/android/play/app-update/2.1.0/app-update-2.1.0.aar |  |
-| com.google.android.play:core-common:2.0.4 | inspected:aar | 2 | 36400824014fc61d9379b13dd1ab13f6514847fb04347c0fdfe618bace78f3ed | https://dl.google.com/dl/android/maven2/com/google/android/play/core-common/2.0.4/core-common-2.0.4.aar |  |
-| com.google.android.play:feature-delivery:2.1.0 | inspected:aar | 2 | 085bd4632ccf96ceafcbfb10219ae57d604c5f680a2ea3bf860fe2b289afe5ad | https://dl.google.com/dl/android/maven2/com/google/android/play/feature-delivery/2.1.0/feature-delivery-2.1.0.aar |  |
-| com.google.android.play:review:2.0.2 | inspected:aar | 2 | 1602026678231dba0f7482d1244e45ff83d9ff22fc8b6d6be8961228ac7a32dd | https://dl.google.com/dl/android/maven2/com/google/android/play/review/2.0.2/review-2.0.2.aar |  |
 | com.google.auto.service:auto-service-annotations:1.1.1 | inspected:jar | 0 | 16a76dd00a2650568447f5d6e3a9e2c809d9a42367d56b45215cfb89731f4d24 | https://repo.maven.apache.org/maven2/com/google/auto/service/auto-service-annotations/1.1.1/auto-service-annotations-1.1.1.jar |  |
 | com.google.code.findbugs:jsr305:3.0.2 | inspected:jar | 0 | 766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7 | https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar |  |
 | com.google.errorprone:error_prone_annotations:2.50.0 | inspected:jar | 0 | 4667724877f1d37a689202da191e23efa7657c62eef93ccdac406eccfe5cdd0a | https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.50.0/error_prone_annotations-2.50.0.jar |  |

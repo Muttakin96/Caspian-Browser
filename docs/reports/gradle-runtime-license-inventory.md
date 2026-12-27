@@ -2,8 +2,8 @@
 
 Extracted from the resolved component POMs. POM declarations are vendor-supplied metadata, not a legal determination; verify package contents, source notices, license alternatives, and bundled third-party code separately.
 
-- Resolved external coordinates: 150
-- Coordinates with a declared license: 145
+- Resolved external coordinates: 145
+- Coordinates with a declared license: 140
 - Coordinates with no declaration: 5
 
 | Resolved coordinate | Declared license metadata | POM source or retrieval result |
@@ -97,7 +97,6 @@ Extracted from the resolved component POMs. POM declarations are vendor-supplied
 | com.google.android.gms:play-services-cloud-messaging:17.4.0 | Android Software Development Kit License (https://developer.android.com/studio/terms.html) | https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-cloud-messaging/17.4.0/play-services-cloud-messaging-17.4.0.pom |
 | com.google.android.gms:play-services-flags:18.1.0 | Android Software Development Kit License (https://developer.android.com/studio/terms.html) | https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-flags/18.1.0/play-services-flags-18.1.0.pom |
 | com.google.android.gms:play-services-gcm:17.0.0 | Android Software Development Kit License (https://developer.android.com/studio/terms.html) | https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-gcm/17.0.0/play-services-gcm-17.0.0.pom |
-| com.google.android.gms:play-services-identity-credentials:16.0.0-alpha12 | Android Software Development Kit License (https://developer.android.com/studio/terms.html) | https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-identity-credentials/16.0.0-alpha12/play-services-identity-credentials-16.0.0-alpha12.pom |
 | com.google.android.gms:play-services-iid:17.0.0 | Android Software Development Kit License (https://developer.android.com/studio/terms.html) | https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-iid/17.0.0/play-services-iid-17.0.0.pom |
 | com.google.android.gms:play-services-location:21.4.0 | Android Software Development Kit License (https://developer.android.com/studio/terms.html) | https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-location/21.4.0/play-services-location-21.4.0.pom |
 | com.google.android.gms:play-services-phenotype:17.0.0 | Android Software Development Kit License (https://developer.android.com/studio/terms.html) | https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-phenotype/17.0.0/play-services-phenotype-17.0.0.pom |
@@ -106,10 +105,6 @@ Extracted from the resolved component POMs. POM declarations are vendor-supplied
 | com.google.android.gms:play-services-vision:20.1.3 | Android Software Development Kit License (https://developer.android.com/studio/terms.html) | https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-vision/20.1.3/play-services-vision-20.1.3.pom |
 | com.google.android.gms:play-services-vision-common:19.1.3 | Android Software Development Kit License (https://developer.android.com/studio/terms.html) | https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-vision-common/19.1.3/play-services-vision-common-19.1.3.pom |
 | com.google.android.material:material:1.14.0 | The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt) | https://dl.google.com/dl/android/maven2/com/google/android/material/material/1.14.0/material-1.14.0.pom |
-| com.google.android.play:app-update:2.1.0 | Play Core Software Development Kit Terms of Service (https://developer.android.com/guide/playcore/license) | https://dl.google.com/dl/android/maven2/com/google/android/play/app-update/2.1.0/app-update-2.1.0.pom |
-| com.google.android.play:core-common:2.0.4 | Play Core Software Development Kit Terms of Service (https://developer.android.com/guide/playcore/license) | https://dl.google.com/dl/android/maven2/com/google/android/play/core-common/2.0.4/core-common-2.0.4.pom |
-| com.google.android.play:feature-delivery:2.1.0 | Play Core Software Development Kit Terms of Service (https://developer.android.com/guide/playcore/license) | https://dl.google.com/dl/android/maven2/com/google/android/play/feature-delivery/2.1.0/feature-delivery-2.1.0.pom |
-| com.google.android.play:review:2.0.2 | Play Core Software Development Kit Terms of Service (https://developer.android.com/guide/playcore/license) | https://dl.google.com/dl/android/maven2/com/google/android/play/review/2.0.2/review-2.0.2.pom |
 | com.google.auto.service:auto-service-annotations:1.1.1 | No declaration found | https://repo.maven.apache.org/maven2/com/google/auto/service/auto-service-annotations/1.1.1/auto-service-annotations-1.1.1.pom: POM contains no license declaration; https://dl.google.com/dl/android/maven2/com/google/auto/service/auto-service-annotations/1.1.1/auto-service-annotations-1.1.1.pom: HTTP Error 404: Not Found |
 | com.google.code.findbugs:jsr305:3.0.2 | The Apache Software License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt) | https://repo.maven.apache.org/maven2/com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.pom |
 | com.google.errorprone:error_prone_annotations:2.50.0 | Apache 2.0 (http://www.apache.org/licenses/LICENSE-2.0.txt) | https://repo.maven.apache.org/maven2/com/google/errorprone/error_prone_annotations/2.50.0/error_prone_annotations-2.50.0.pom |
