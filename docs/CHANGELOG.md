@@ -1,3 +1,10 @@
+## 2026-12-27 — Select Cefrium GMS browser capabilities
+
+- Chose to retain WebOTP, Cast/Presentation API, Web Push via FCM, Barcode Detection, and fused Geolocation; the no-Google composition would disable these selected capabilities or require a replacement push transport.
+- Digital Credentials is not selected. Play Core app-update, review, and feature-delivery are not selected; Cefrium documents app-update/review as unused and feature-delivery as unnecessary for Arcane's non-dynamic-feature architecture.
+- No dependency exclusions have been applied. Play Core and Digital Credentials removal remain subject to dependency-path and runtime/class-loading verification.
+- Completed embedded runtime artifact notice extraction: 139 JAR/AAR artifacts inspected and 54 embedded license/notice text files extracted. The generated report and archive are committed; this is discovery evidence, not a complete legal reconciliation.
+
 ## 2026-12-27 — Harden Gradle license inventory workflow
 
 - Corrected the dependency-tree parser to include nested Gradle tree entries and exclude constraint-only rows; strict checks against the committed release/debug reports identify 150 selected external coordinates with no unparsed module-coordinate lines.
