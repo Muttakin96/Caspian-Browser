@@ -154,3 +154,53 @@ Generated from the resolved release/debug runtime coordinates. This metadata-onl
 | org.libtorrent4j:libtorrent4j-android-arm64:2.1.0-39 | inspected:jar | 0 | 59aa4c32c0dc62c95e24c2e3fdf805624625a1f8214e2442fae492e381ecbbdc | https://repo.maven.apache.org/maven2/org/libtorrent4j/libtorrent4j-android-arm64/2.1.0-39/libtorrent4j-android-arm64-2.1.0-39.jar |  |
 | org.libtorrent4j:libtorrent4j-android-x86_64:2.1.0-39 | inspected:jar | 0 | 07ed97a0cbffbd8573a838e42549aa139b04d00ae2769eeef1a6a5402aba0cf3 | https://repo.maven.apache.org/maven2/org/libtorrent4j/libtorrent4j-android-x86_64/2.1.0-39/libtorrent4j-android-x86_64-2.1.0-39.jar |  |
 | org.reactivestreams:reactive-streams:1.0.3 | inspected:jar | 0 | 1dee0481072d19c929b623e155e14d2f6085dc011529a0a0dbefc84cf571d865 | https://repo.maven.apache.org/maven2/org/reactivestreams/reactive-streams/1.0.3/reactive-streams-1.0.3.jar |  |
+
+## Extracted notice file manifest
+
+| Coordinate | Archive path | Notice SHA-256 |
+|---|---|---|
+| androidx.constraintlayout:constraintlayout-core:1.1.1 | androidx.constraintlayout__constraintlayout-core__1.1.1/META-INF/androidx/constraintlayout/constraintlayout-core/LICENSE.txt | 809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0 |
+| androidx.constraintlayout:constraintlayout:2.2.1 | androidx.constraintlayout__constraintlayout__2.2.1/META-INF/androidx/constraintlayout/constraintlayout/LICENSE.txt | 809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0 |
+| androidx.core:core-ktx:1.16.0 | androidx.core__core-ktx__1.16.0/META-INF/androidx/core/core-ktx/LICENSE.txt | 809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0 |
+| androidx.core:core-viewtree:1.0.0 | androidx.core__core-viewtree__1.0.0/META-INF/androidx/core/core-viewtree/LICENSE.txt | 809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0 |
+| androidx.core:core:1.16.0 | androidx.core__core__1.16.0/META-INF/androidx/core/core/LICENSE.txt | 809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0 |
+| androidx.customview:customview:1.2.0 | androidx.customview__customview__1.2.0/META-INF/androidx/customview/customview/LICENSE.txt | 809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0 |
+| androidx.dynamicanimation:dynamicanimation:1.1.0 | androidx.dynamicanimation__dynamicanimation__1.1.0/META-INF/androidx/dynamicanimation/dynamicanimation/LICENSE.txt | 809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0 |
+| androidx.graphics:graphics-shapes-android:1.0.1 | androidx.graphics__graphics-shapes-android__1.0.1/META-INF/androidx/graphics/graphics-shapes/LICENSE.txt | 809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0 |
+| androidx.graphics:graphics-shapes:1.0.1 | androidx.graphics__graphics-shapes__1.0.1/META-INF/androidx/graphics/graphics-shapes/LICENSE.txt | 809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0 |
+| androidx.mediarouter:mediarouter:1.8.0-beta01 | androidx.mediarouter__mediarouter__1.8.0-beta01/META-INF/androidx/mediarouter/mediarouter/LICENSE.txt | 809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0 |
+| androidx.profileinstaller:profileinstaller:1.4.0 | androidx.profileinstaller__profileinstaller__1.4.0/META-INF/androidx/profileinstaller/profileinstaller/LICENSE.txt | 809fa1ed21450f59827d1e9aec720bbc4b687434fa22283c6cb5dd82a47ab9c0 |
+| com.google.android.datatransport:transport-api:5.0.0 | com.google.android.datatransport__transport-api__5.0.0/third_party_licenses.txt | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 |
+| com.google.android.datatransport:transport-backend-cct:5.0.0 | com.google.android.datatransport__transport-backend-cct__5.0.0/third_party_licenses.txt | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 |
+| com.google.android.datatransport:transport-runtime:5.0.0 | com.google.android.datatransport__transport-runtime__5.0.0/third_party_licenses.txt | 5c733d3e2ea6117b49c1f0a773702bf1c5a3a38b7fc2ff2299dc6931cfc0013b |
+| com.google.android.gms:play-services-auth-api-phone:18.3.1 | com.google.android.gms__play-services-auth-api-phone__18.3.1/third_party_licenses.txt | dfdb24b6d4fb476e69e8939c5d09af96a334876d3a2b3ff259ec3c36add2c9e4 |
+| com.google.android.gms:play-services-auth-base:18.3.0 | com.google.android.gms__play-services-auth-base__18.3.0/third_party_licenses.txt | a1db1c757b24dc7f278100b387a3d09ce661530dc6ae5469dcdff43bc6c96d0f |
+| com.google.android.gms:play-services-base:18.11.1 | com.google.android.gms__play-services-base__18.11.1/third_party_licenses.txt | 495d49812bed7beaa237193d7d5859a57a4986b3044f259bc3e24a7fdbd45602 |
+| com.google.android.gms:play-services-basement:18.12.0 | com.google.android.gms__play-services-basement__18.12.0/third_party_licenses.txt | 495d49812bed7beaa237193d7d5859a57a4986b3044f259bc3e24a7fdbd45602 |
+| com.google.android.gms:play-services-cast-framework:22.2.0 | com.google.android.gms__play-services-cast-framework__22.2.0/third_party_licenses.txt | e0a539faeef461d938fc966a9b40673517b8f96646acf9a4bc3e03d000d6fa19 |
+| com.google.android.gms:play-services-cast:22.2.0 | com.google.android.gms__play-services-cast__22.2.0/third_party_licenses.txt | b2c6f7ea83ae7d27fce2051ecdae888461e585bd7bd4c96872306a54f20e0081 |
+| com.google.android.gms:play-services-clearcut:17.0.0 | com.google.android.gms__play-services-clearcut__17.0.0/third_party_licenses.txt | af106893a5827deaa5ded6f7ad9db71a8d6cc21b4e814627334acabe07634b65 |
+| com.google.android.gms:play-services-cloud-messaging:17.4.0 | com.google.android.gms__play-services-cloud-messaging__17.4.0/third_party_licenses.txt | 4227d84c6fed41e076123d862062bc181db64c83f69a3de1f9cb8e3a672eb832 |
+| com.google.android.gms:play-services-flags:18.1.0 | com.google.android.gms__play-services-flags__18.1.0/third_party_licenses.txt | 80f044f8fb4473537b5b2d4e52b42b525622b17c6eea0975416df38b807e4eeb |
+| com.google.android.gms:play-services-gcm:17.0.0 | com.google.android.gms__play-services-gcm__17.0.0/third_party_licenses.txt | 4a79af4b66aedbc765879a07c8cf29d51c81d2f71219de1ad5720cfcbe6dbc9d |
+| com.google.android.gms:play-services-iid:17.0.0 | com.google.android.gms__play-services-iid__17.0.0/third_party_licenses.txt | e0118dda5bfa3b51a09f4d9c0cbc520ff496a986994842ec1a4bb0d87c0322f5 |
+| com.google.android.gms:play-services-location:21.4.0 | com.google.android.gms__play-services-location__21.4.0/third_party_licenses.txt | 709d1d1d1d422e3bb7bf87c199f269265e048b4a9a06fda64f90417c0341b145 |
+| com.google.android.gms:play-services-phenotype:17.0.0 | com.google.android.gms__play-services-phenotype__17.0.0/third_party_licenses.txt | af106893a5827deaa5ded6f7ad9db71a8d6cc21b4e814627334acabe07634b65 |
+| com.google.android.gms:play-services-stats:17.0.2 | com.google.android.gms__play-services-stats__17.0.2/third_party_licenses.txt | 80f044f8fb4473537b5b2d4e52b42b525622b17c6eea0975416df38b807e4eeb |
+| com.google.android.gms:play-services-tasks:18.4.1 | com.google.android.gms__play-services-tasks__18.4.1/third_party_licenses.txt | 9737f0368fab4ef7d0ed4ea19e4a1b014eee309af6f723975a6595bc58adaeb6 |
+| com.google.android.gms:play-services-vision-common:19.1.3 | com.google.android.gms__play-services-vision-common__19.1.3/third_party_licenses.txt | a344fdfbc3f94c9a41cd14d413bc9075a468eda20b2a0308b35929a572f07e71 |
+| com.google.android.gms:play-services-vision:20.1.3 | com.google.android.gms__play-services-vision__20.1.3/third_party_licenses.txt | a344fdfbc3f94c9a41cd14d413bc9075a468eda20b2a0308b35929a572f07e71 |
+| com.google.firebase:firebase-common:23.0.0 | com.google.firebase__firebase-common__23.0.0/third_party_licenses.txt | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 |
+| com.google.firebase:firebase-components:20.0.0 | com.google.firebase__firebase-components__20.0.0/third_party_licenses.txt | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 |
+| com.google.firebase:firebase-datatransport:21.0.0 | com.google.firebase__firebase-datatransport__21.0.0/third_party_licenses.txt | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 |
+| com.google.firebase:firebase-encoders-json:19.0.0 | com.google.firebase__firebase-encoders-json__19.0.0/third_party_licenses.txt | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 |
+| com.google.firebase:firebase-iid-interop:17.1.0 | com.google.firebase__firebase-iid-interop__17.1.0/third_party_licenses.txt | 80f044f8fb4473537b5b2d4e52b42b525622b17c6eea0975416df38b807e4eeb |
+| com.google.firebase:firebase-installations-interop:18.0.0 | com.google.firebase__firebase-installations-interop__18.0.0/third_party_licenses.txt | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 |
+| com.google.firebase:firebase-installations:20.0.0 | com.google.firebase__firebase-installations__20.0.0/third_party_licenses.txt | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 |
+| com.google.firebase:firebase-measurement-connector:19.0.0 | com.google.firebase__firebase-measurement-connector__19.0.0/third_party_licenses.txt | 241481c4e3a8f515279c256edbf2c9b962f0e075fd42d717bb001889c2a92a35 |
+| com.google.firebase:firebase-messaging:26.0.1 | com.google.firebase__firebase-messaging__26.0.1/third_party_licenses.txt | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 |
+| com.google.guava:failureaccess:1.0.3 | com.google.guava__failureaccess__1.0.3/META-INF/LICENSE | cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30 |
+| com.google.mlkit:common:18.11.0 | com.google.mlkit__common__18.11.0/third_party_licenses.txt | 86ed829b6e5a860ae586e8aef21f14c95fa5f5255f85f6a9388e9c7b3ee48e14 |
+| com.google.mlkit:genai-common:1.0.0-beta4 | com.google.mlkit__genai-common__1.0.0-beta4/third_party_licenses.txt | e2ae718e4f45a3e92d339da488fd1fc566fbfe5d007eef161232a3803d30860b |
+| com.google.mlkit:genai-prompt:1.0.0-beta4 | com.google.mlkit__genai-prompt__1.0.0-beta4/third_party_licenses.txt | cbe3a38a465434a657f8859c9264b1e8a53f8fa8c67f853db29aeaa4f3797639 |
+| com.google.mlkit:genai-schema:1.0.0-alpha1 | com.google.mlkit__genai-schema__1.0.0-alpha1/META-INF/third_party_licenses/com.google.mlkit/genai-schema/third_party_licenses.txt | c59465453a0789483b52584cf15a308d94ad23be15b4570932a87ebab49e3074 |
