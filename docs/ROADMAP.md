@@ -1,13 +1,14 @@
 
 
-### Stage 8 ML Kit applicability and authorized verification attempt — 2026-12-27
+### Stage 8 ML Kit applicability and authorized verification — 2026-12-27
 
 - [x] Inspect Arcane's source manifest, application startup and selected dependency composition for direct ML Kit initialization/API use.
 - [x] Verify Cefrium's documented full-GMS startup-provider behavior and disabled GenAI Prompt API against its current component inventory.
-- [x] Authorize and prepare a bounded merged-manifest/first-launch probe in `.github/workflows/stage8-manifest-runtime-probe.yml`; keep it manual-only until the required SDK platform is available.
-- [ ] Generate and inspect the merged manifest; confirm whether `MlKitInitProvider` and `FirebaseInitProvider` are present in Arcane's actual app package. Blocked before Gradle by the Android SDK catalog's failure to resolve `platforms;android-37`, including preview channel 3 (run [52038889361](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52038889361)).
-- [ ] Observe controlled first-launch network behavior and determine whether ML Kit metrics/model-update traffic occurs without invoking a user-facing ML Kit API. Not run because no APK or emulator was produced.
-- Runtime applicability remains unresolved. Provider startup alone does not establish ML Kit API use or metrics transmission. Do not change `compileSdk`, remove dependencies or disable providers to bypass the blocker. See `docs/reports/mlkit-runtime-applicability.md`.
+- [x] Prepare the bounded merged-manifest/first-launch probe in `.github/workflows/stage8-manifest-runtime-probe.yml`.
+- [x] Correct the SDK package selection to stable API 37.2 (`platforms/android-37.2`) and its current x86_64 Google APIs 16 KB image (`system-images/android-37.2/google_apis_ps16k/x86_64`). Refresh Android CLI and enumerate remote packages with `android sdk list --all`.
+- [ ] Generate and inspect the merged manifest; confirm whether `MlKitInitProvider` and `FirebaseInitProvider` are present in Arcane's actual app package. Corrected run [52039881488](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52039881488) was active during this update.
+- [ ] Observe controlled first-launch network behavior and determine whether ML Kit metrics/model-update traffic occurs without invoking a user-facing ML Kit API. Awaiting successful build and emulator startup.
+- Runtime applicability remains unresolved. Earlier package-availability failures were caused by incorrect package IDs and incomplete CLI listing, not evidence that API 37.2 is unavailable. Do not change `compileSdk`, remove dependencies or disable providers. See `docs/reports/mlkit-runtime-applicability.md`.
 # Arcane Browser implementation roadmap
 
 This is the consolidated roadmap. It preserves the original nine-stage product plan and its feature requirements while integrating the revised Kotlin + Rust + direct JNI architecture. The original stage numbering and scope remain intact; Rust work is placed in the stages where it belongs rather than replacing the product roadmap.
