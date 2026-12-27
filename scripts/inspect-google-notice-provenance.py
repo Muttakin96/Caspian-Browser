@@ -82,7 +82,7 @@ def scan(data):
      ("NPL-1.1",r"Netscape Public License"),
      ("MPL-1.1",r"MOZILLA PUBLIC LICENSE")] if re.search(pat,block,re.I)]
     if hits:
-     files=[line.strip() for line in block.splitlines() if re.match(r"^\\s*Files?:",line,re.I)]
+     files=[line.strip() for line in block.splitlines() if re.match(r"^\s*Files?:",line,re.I)]
      indexed_high.append((label,start,length,hits,files))
  return sorted(set(matches)),nested,notices,json_meta,indexed_high,len(names)
 
