@@ -454,6 +454,8 @@ This narrows the native dependency set substantially and distinguishes the actua
 - [x] Regenerate the Gradle dependency lockfile for the 145-coordinate graph and remove the five excluded components from SHA-256 verification metadata.
 - [x] Extract POM license metadata for all 145 resolved runtime coordinates and manually verify the five POM omissions.
 - [x] Inspect 134 resolved non-Cefrium binary JAR/AAR artifacts and extract 45 embedded text notice/license files; retain report and archive.
+- [x] Decide the current Gradle publisher-verification policy: retain SHA-256 checksums, keep PGP verification disabled pending a bounded trusted-key review, and document the evidence boundary in `docs/reports/gradle-publisher-signature-policy.md`.
+- [ ] If public distribution is considered, audit `.asc` signature availability and verify publisher key fingerprints before enabling narrowly scoped PGP trust.
 - [ ] Review the extracted notices against the resolved package list and Cefrium's signed NOTICE/SBOM; extraction counts alone do not establish completeness.
 - [x] Generate and validate Arcane's provisional SPDX 2.3 dependency-inventory SBOM from the Gradle and Cargo metadata inventories. The 265-package document passed internal ID/relationship checks and SPDX Tools 0.8.3 validation. It clearly separates resolved Gradle/Cargo metadata from native components supported only by supplementary ABI/source evidence; it is not a final built-APK SBOM.
 - [ ] Reconcile native linked-component candidates and exact source/notice mapping; current ELF symbols and source-path strings are not object-level proof.
