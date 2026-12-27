@@ -1,48 +1,48 @@
-### lib/x86_64/libcef.so
+### x86_64/libcef.so
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
 LOAD alignment: 0x10000
-### lib/x86_64/libtorrent4j.so
+### x86_64/libtorrent4j.so
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
-### lib/x86_64/libdatastore_shared_counter.so
+### x86_64/libdatastore_shared_counter.so
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
-### lib/x86_64/libarcane_jni.so
+### x86_64/libarcane_jni.so
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
-### lib/armeabi-v7a/libcef.so
+### armeabi-v7a/libcef.so
 LOAD alignment: 0x1000
 LOAD alignment: 0x1000
 LOAD alignment: 0x1000
-### lib/armeabi-v7a/libtorrent4j.so
+### armeabi-v7a/libtorrent4j.so
 LOAD alignment: 0x1000
 LOAD alignment: 0x1000
 LOAD alignment: 0x1000
-### lib/armeabi-v7a/libdatastore_shared_counter.so
+### armeabi-v7a/libdatastore_shared_counter.so
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
-### lib/armeabi-v7a/libarcane_jni.so
+### armeabi-v7a/libarcane_jni.so
 LOAD alignment: 0x1000
 LOAD alignment: 0x1000
 LOAD alignment: 0x1000
 LOAD alignment: 0x1000
-### lib/arm64-v8a/libcef.so
+### arm64-v8a/libcef.so
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
 LOAD alignment: 0x10000
-### lib/arm64-v8a/libtorrent4j.so
+### arm64-v8a/libtorrent4j.so
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
-### lib/arm64-v8a/libdatastore_shared_counter.so
+### arm64-v8a/libdatastore_shared_counter.so
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
-### lib/arm64-v8a/libarcane_jni.so
+### arm64-v8a/libarcane_jni.so
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000

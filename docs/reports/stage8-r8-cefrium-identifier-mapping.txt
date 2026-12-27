@@ -1,0 +1,6 @@
+Cefrium R8 identifier-name target mapping inspection
+A missing target means it was not present as an R8 program class in this mapping.
+org.chromium.chrome.browser.xr.scenecore.XrModuleProviderImpl: not present in mapping
+org.chromium.chrome.modules.on_demand.OnDemandModuleEntryPointsImpl: not present in mapping
+org.chromium.chrome.modules.stack_unwinder.StackUnwinderModuleContentsImpl: not present in mapping
+org.chromium.chrome.features.dev_ui.DevUiImpl: not present in mapping
