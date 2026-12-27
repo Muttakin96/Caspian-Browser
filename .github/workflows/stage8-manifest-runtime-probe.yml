@@ -192,6 +192,13 @@ jobs:
           grep -E 'MlKitInitProvider|FirebaseInitProvider|com\.google\.mlkit|com\.google\.firebase' \
             stage8-output/merged-manifest.xml > stage8-output/google-provider-manifest-matches.txt || true
 
+          # APK and inspection evidence are copied out; these build-only caches are no longer needed.
+          rm -rf "$HOME/.cargo" "$HOME/.rustup" "$HOME/.gradle" \
+            "$ANDROID_NDK_HOME" "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms" \
+            app/build rust/target /tmp/arcane-apk-libs
+          df -h "$HOME" | tee stage8-output/android-sdk-disk-after-build-cleanup.txt
+
+
       - name: Create clean API 37.2 Android emulator
         timeout-minutes: 18
         shell: bash
@@ -201,14 +208,25 @@ jobs:
           echo "no" | avdmanager create avd --force --name arcane-stage8 \
             --package "system-images;android-37.2;google_apis_ps16k;x86_64" \
             --device "pixel_2"
-          # The default AVD userdata partition is 12 GiB, larger than the
-          # runner's remaining disk. Arcane's first-launch probe needs only a
-          # clean install and short startup window, so bound userdata to 2 GiB.
+          # API 37+ enforces a 6 GiB minimum userdata image (plus a 1.2x
+          # host-space safety factor). Set the actual minimum explicitly.
           AVD_CONFIG="$HOME/.android/avd/arcane-stage8.avd/config.ini"
-          grep -q '^disk.dataPartition.size=' "$AVD_CONFIG" \
-            && sed -i 's/^disk.dataPartition.size=.*/disk.dataPartition.size=2G/' "$AVD_CONFIG" \
-            || printf '\\ndisk.dataPartition.size=2G\\n' >> "$AVD_CONFIG"
-          df -h "$HOME/.android/avd" | tee stage8-output/android-avd-disk-before-boot.txt
+          python3 - "$AVD_CONFIG" <<'PY'
+          import pathlib, sys
+          path = pathlib.Path(sys.argv[1])
+          lines = [line for line in path.read_text().splitlines()
+                   if not line.startswith("disk.dataPartition.size=")]
+          lines.append("disk.dataPartition.size=6G")
+          path.write_text("\n".join(lines) + "\n")
+          PY
+          grep -Fx 'disk.dataPartition.size=6G' "$AVD_CONFIG" \
+            | tee stage8-output/android-avd-data-partition-config.txt
+          df -Pk "$HOME/.android/avd" | tee stage8-output/android-avd-disk-before-boot.txt
+          FREE_KB="$(df -Pk "$HOME/.android/avd" | awk 'NR==2 {print $4}')"
+          if [ "$FREE_KB" -lt $((8 * 1024 * 1024)) ]; then
+            echo "At least 8 GiB free is required before API 37 emulator boot; found $((FREE_KB / 1024)) MiB." >&2
+            exit 1
+          fi
           if emulator -accel-check >/dev/null 2>&1; then
             ACCEL=auto
           else
@@ -356,8 +374,9 @@ jobs:
                       emulator.log emulator-adb-devices.txt \
                       debug-apk-sha256.txt android-sdk-available-platforms.txt android-sdk-tools-version.txt \
                       android-sdk-package-catalog.txt sdkmanager-package-catalog.txt \
-                      android-sdk-disk-after-cleanup.txt gradle-verification-delta.txt \
-                      kotlin-compiler-diagnostics.txt; do
+                      android-sdk-disk-after-cleanup.txt android-sdk-disk-after-build-cleanup.txt \
+                      android-avd-data-partition-config.txt android-avd-disk-before-boot.txt \
+                      gradle-verification-delta.txt kotlin-compiler-diagnostics.txt; do
             if [ -f "stage8-output/$file" ]; then
               cp "stage8-output/$file" "docs/reports/stage8-$file"
             fi
