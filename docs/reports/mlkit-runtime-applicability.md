@@ -31,3 +31,21 @@ Scope: source/manifest/dependency evidence for the selected Cefrium 0.24.0 full-
 ## Verification boundary
 
 A source manifest is not the merged manifest. The expected provider merge and its exact initialization behavior must be confirmed from the resolved Cefrium 0.24.0 AARs and the final merged APK manifest. Runtime metrics/network behavior requires controlled device or emulator observation. Stage 8 build/runtime authorization remains required; no build or tests were run.
+
+
+## Stage 8 authorized verification attempt — 2026-12-27
+
+The user authorized the bounded merged-manifest and controlled first-launch verification pass. A dedicated manual-only GitHub Actions workflow was added at `.github/workflows/stage8-manifest-runtime-probe.yml`.
+
+- The workflow targets the project's configured `compileSdk = 37`, Android NDK r29, pinned Rust 1.85.1/cargo-ndk 3.5.4, and an API 37 Google APIs emulator.
+- Run [52038889361](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52038889361) checked the Android SDK catalog using preview channel 3. The subsequent SDK installation reported `Failed to find package 'platforms;android-37'` and exited before Rust toolchain setup, Gradle, compilation, APK packaging, manifest merge, emulator creation or runtime capture.
+- An earlier stable-channel attempt also failed to resolve `platforms;android-37` (run [52038750290](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52038750290)). The initial attempt additionally exposed a missing SDK command-line-tools PATH entry, which was corrected.
+- The workflow was changed to manual dispatch only while the required platform package is unavailable. Its evidence-commit ordering was also corrected. No debug APK was retained, and no Actions artifact was uploaded because the repository's artifact-storage quota is exhausted.
+
+## Current result and decision
+
+- No merged manifest or packaged DEX/native inventory was produced. The presence or absence of `MlKitInitProvider` and `FirebaseInitProvider` in Arcane's final package therefore remains unknown.
+- No emulator first launch occurred; there is no runtime network evidence for ML Kit/Firebase initialization, metrics, model updates or Cefrium list downloads.
+- The source-level findings above remain the only supported conclusions. Do not remove ML Kit dependencies, disable providers, or claim that metrics are or are not transmitted based on this blocked attempt.
+- No application source, dependency selection, manifest or runtime behavior was changed.
+- Resume this exact bounded probe when the Android SDK catalog exposes the project's required API 37 platform package, or when an authorized environment with that exact platform is available. Do not silently lower `compileSdk` or change target behavior to bypass the blocker.
