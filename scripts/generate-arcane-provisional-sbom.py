@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate a provisional SPDX inventory from resolved Gradle and Cargo metadata.
 
-The source notice report includes only non-empty embedded notice candidates and heuristic text markers for manual review.
+The source notice report includes only non-empty embedded notice candidates and heuristic text markers for manual review. Its marker classifications are discovery aids only and must not be treated as license conclusions.
 """
 from __future__ import annotations
 import argparse, datetime as dt, hashlib, json, re, tomllib
