@@ -457,5 +457,6 @@ This narrows the native dependency set substantially and distinguishes the actua
 - [ ] Review the extracted notices against the resolved package list and Cefrium's signed NOTICE/SBOM; extraction counts alone do not establish completeness.
 - [x] Generate and validate Arcane's provisional SPDX 2.3 dependency-inventory SBOM from the Gradle and Cargo metadata inventories. The 265-package document passed internal ID/relationship checks and SPDX Tools 0.8.3 validation. It clearly separates resolved Gradle/Cargo metadata from native components supported only by supplementary ABI/source evidence; it is not a final built-APK SBOM.
 - [ ] Reconcile native linked-component candidates and exact source/notice mapping; current ELF symbols and source-path strings are not object-level proof.
-- [ ] Review applicable Google service/platform terms and complete final linked-component/license election reconciliation.
+- [x] Complete the bounded POM/source-based review of the 20 Android SDK License and 3 ML Kit Terms entries; record the exact coordinates and applicability limits in `docs/reports/google-sdk-terms-review.md`.
+- [ ] Verify runtime applicability of Google/ML Kit terms (including ML Kit initialization/metrics behavior) and complete final linked-component/license election reconciliation.
 - [ ] Complete authorized reproducible build, ABI packaging, runtime, security and performance verification. No compilation, APK packaging or app tests have been run in the current metadata-only work.
