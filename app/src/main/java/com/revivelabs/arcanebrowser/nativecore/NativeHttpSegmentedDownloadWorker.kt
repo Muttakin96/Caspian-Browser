@@ -111,7 +111,7 @@ internal class NativeHttpSegmentedDownloadWorker(
                     val batch = missingIndices.subList(first, endExclusive)
                     val batchIds = batch.map { checkNotNull(operationIds[it]) }
                     val completed = CountDownLatch(batchIds.size)
-                    val futures = batch.mapIndexed { offset, operationId ->
+                    val futures = batchIds.mapIndexed { offset, operationId ->
                         val index = batch[offset]
                         val started = AtomicBoolean(false)
                         val counted = AtomicBoolean(false)
