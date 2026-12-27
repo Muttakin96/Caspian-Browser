@@ -1,3 +1,10 @@
+## 2026-12-27 — ML Kit runtime applicability static pass
+
+- Inspected Arcane's source manifest, application startup and selected full-GMS dependency configuration. No direct ML Kit/Firebase API initialization or provider declaration exists in app source.
+- Confirmed Cefrium's component inventory says the full-GMS build includes startup providers that the no-GMS variant removes, while GenAI Prompt remains disabled in Cefrium builds.
+- Recorded Google's ML Kit privacy terms: API input/output is processed on-device; APIs may still contact Google for updates/compatibility and send performance/utilization metrics. Provider startup alone does not prove API use or metrics transmission.
+- Added `docs/reports/mlkit-runtime-applicability.md`. Merged-manifest confirmation and controlled runtime network observation remain open; no dependency or source changes, builds or tests were performed.
+
 ## 2026-12-27 — Manual review of embedded Gradle runtime notices
 
 - Retrieved and text-inspected all 21 unique notice payloads from the 36 non-empty embedded JAR/AAR notice files; mapped each SHA-256 to the resolved coordinate(s).
