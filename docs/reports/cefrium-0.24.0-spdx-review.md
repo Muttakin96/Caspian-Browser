@@ -101,3 +101,6 @@ Sources:
 - Cefrium 0.24.0 release page: https://cefrium.com/releases/
 - Cefrium component inventory: https://cefrium.com/components/
 - Retained signed SPDX and NOTICE: `docs/third-party/cefrium/0.24.0/`
+
+
+**Vendor response status (2026-12-27):** A live Gmail search for a reply from `cefrium@proton.me` after the sent inquiry returned no matching message. The request remains pending; do not resend it unless the user asks.
