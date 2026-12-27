@@ -10,7 +10,7 @@
 - `verify-metadata=true`.
 - `verify-signatures=false`.
 
-The five components removed from the selected runtime graph (four Play Core modules and Digital Credentials) were also removed from the verification metadata. A dedicated metadata-only workflow is resolving both release and debug graphs against the pruned file; its result is tracked separately.
+The five components removed from the selected runtime graph (four Play Core modules and Digital Credentials) were also removed from the verification metadata. A dedicated metadata-only workflow (run 52032233480) successfully resolved both release and debug graphs against the pruned file and confirmed the five selected GMS integrations remain while Play Core and Digital Credentials are absent.
 
 ## What the current checks establish
 
