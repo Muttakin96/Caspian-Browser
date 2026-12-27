@@ -229,8 +229,15 @@ jobs:
           fi
           if emulator -accel-check >/dev/null 2>&1; then
             ACCEL=auto
+            echo "Hardware acceleration available; using emulator acceleration." \
+              | tee stage8-output/android-emulator-acceleration.txt
           else
             ACCEL=off
+            # GitHub-hosted Linux runners do not expose KVM. Recent emulator
+            # versions require this explicit opt-in for TCG software emulation.
+            export ANDROID_I_WANT_MY_TCG=yes
+            echo "Hardware acceleration unavailable; explicitly enabling TCG software emulation." \
+              | tee stage8-output/android-emulator-acceleration.txt
           fi
           nohup emulator -avd arcane-stage8 -no-window -no-audio -no-boot-anim \
             -gpu swiftshader_indirect -no-snapshot -wipe-data -accel "$ACCEL" \
@@ -376,7 +383,7 @@ jobs:
                       android-sdk-package-catalog.txt sdkmanager-package-catalog.txt \
                       android-sdk-disk-after-cleanup.txt android-sdk-disk-after-build-cleanup.txt \
                       android-avd-data-partition-config.txt android-avd-disk-before-boot.txt \
-                      gradle-verification-delta.txt kotlin-compiler-diagnostics.txt; do
+                      android-emulator-acceleration.txt gradle-verification-delta.txt kotlin-compiler-diagnostics.txt; do
             if [ -f "stage8-output/$file" ]; then
               cp "stage8-output/$file" "docs/reports/stage8-$file"
             fi
