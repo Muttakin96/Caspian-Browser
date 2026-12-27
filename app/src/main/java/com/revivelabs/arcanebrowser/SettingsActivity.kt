@@ -43,7 +43,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var accentValue: TextView
     private lateinit var toolbarValue: TextView
     private lateinit var downloadAccelerationValue: TextView
-    private lateinit var torrentSeedingValue
+    private lateinit var torrentSeedingValue: TextView
     private lateinit var torrentLimitsValue: TextView
     private lateinit var protectionProfileValue: TextView
     private lateinit var protectionValue: TextView
