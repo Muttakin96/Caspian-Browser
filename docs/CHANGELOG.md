@@ -440,6 +440,13 @@
 - The workflow runs `cargo metadata --locked --format-version 1` using the pinned Rust 1.85.1 toolchain and commits the generated Markdown license-expression inventory to `docs/reports/cargo-dependency-licenses.md`. The first metadata pass resolved 157 registry packages with zero packages missing both `license` and `license_file` metadata. The initial artifact upload failed because the repository's Actions storage quota was exhausted; the workflow was changed to commit the report instead, and the corrected run succeeded.
 - The workflow does not run Cargo build, check, test, Gradle, NDK or Android compilation tasks. It reports declared Cargo license metadata only; license-text review and SPDX validation remain manual follow-up.
 
+## 2026-12-27 — Refresh provisional SBOM after embedded-notice recovery
+
+- Re-ran the metadata-only embedded-notice scan with bounded retries after Maven Central intermittently failed to serve `androidx.dynamicanimation:1.1.0`; the final report retains all 36 non-empty notice files across 134 inspected JAR/AAR artifacts.
+- Regenerated Arcane's provisional SPDX 2.3 inventory from the refreshed source metadata. The 266-package / 265-relationship document passed internal consistency checks and external `spdx-tools==0.8.3` validation. Source digest: `36e19d7fb28acc7f6c97916c38b215c024d0a05dd5fea94c3441c95fabe5b8b6`.
+- This remains a provisional dependency inventory, not a final built-APK SBOM or legal conclusion. Manual review of all 36 notice texts and native/engine component reconciliation remain open. No Android/Rust compilation, tests or APK packaging were run.
+
+
 ## 2026-12-27 — Cefrium SBOM disposition and Stage 0 blocker correction
 
 - Sent the previously reviewed inquiry to `cefrium@proton.me`, asking about the undefined SPDX package references, intentionally omitted third-party package records, availability of a corrected signed artifact, and the authoritative relationship between the signed release and the separate 310-component inventory.
