@@ -29,7 +29,7 @@ The refreshed POM table contains 140 license declarations. Normalizing equivalen
 - 1 entry declares CC0-1.0.
 - 5 POMs had no declaration; all five now have exact-version upstream/artifact license evidence documented above (four Apache-2.0, one BSD-3-Clause).
 
-These are POM metadata categories, not a finding that all 21 SDK-license or 7 service-terms entries impose identical obligations on Arcane. The exact artifact terms, the app's use of the corresponding APIs, and any applicable redistributable-code provisions must be assessed separately. The Google terms review is recorded in the dependency inventory report.
+These are POM metadata categories, not a finding that all 20 Android SDK License or 3 ML Kit service-terms entries impose identical obligations on Arcane. The four Play Core terms entries were removed with the excluded Play Core artifacts. The exact artifact terms, the app's use of the corresponding APIs, and any applicable redistributable-code provisions must be assessed separately. The Google terms review is recorded in the dependency inventory report.
 
 
 The refreshed 145-coordinate graph excludes the four Play Core artifacts and Digital Credentials. Its current POM category counts are 105 Apache-2.0, 20 Android SDK License, 3 ML Kit Terms, 6 LGPL-3.0-or-later, 4 MIT, 1 BSD-3-Clause, and 1 CC0 declaration (140 total), plus five manually verified POM omissions (four Apache-2.0 and one BSD-3-Clause). The Play Core terms category from the superseded 150-coordinate graph no longer applies to the selected graph.
