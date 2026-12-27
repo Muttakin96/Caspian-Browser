@@ -1,17 +1,17 @@
 {
   "SPDXID": "SPDXRef-DOCUMENT",
   "creationInfo": {
-    "created": "2026-12-27T00:37:16Z",
+    "created": "2026-12-27T00:40:18Z",
     "creators": [
       "Tool: arcane-provisional-sbom-generator-1.0"
     ]
   },
   "dataLicense": "CC0-1.0",
-  "documentComment": "Provisional metadata inventory only. Does not assert that all listed dependencies are linked into the final APK/native library. See package comments and arcane-sbom-validation.md for evidence boundaries.",
+  "documentComment": "Provisional metadata inventory only. Does not assert that all listed dependencies are linked into the final APK/native library, and omits Gradle build plugins and Android SDK/NDK toolchain packages. See package comments and arcane-sbom-validation.md for evidence boundaries.",
   "documentDescribes": [
     "SPDXRef-ArcaneBrowser"
   ],
-  "documentNamespace": "https://spdx.org/spdxdocs/arcane-browser-provisional-cf1f111360af34ce52dff12d81e74bc2ac67e1d5eb404b52aae461919bcfc594",
+  "documentNamespace": "https://spdx.org/spdxdocs/arcane-browser-provisional-a510c4b0994c0219329601f4a8ab3bf0b05f310ce889374730ad364642522ed7",
   "name": "Arcane Browser provisional dependency inventory",
   "packages": [
     {
@@ -22,7 +22,7 @@
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "NOASSERTION",
       "name": "Arcane Browser",
-      "packageComment": "PROVISIONAL DEPENDENCY-INVENTORY SBOM, NOT A FINAL BUILT-APK SBOM. Includes the selected Gradle release/debug runtime coordinate union, Android-target-filtered Cargo registry package union, and Chromium engine root named by Cefrium 0.24.0 signed SPDX. The signed vendor SPDX is defective and omits its 310 internal third-party components; this document records the engine root only and does not fabricate the missing package records. Cargo entries can include build/procedural-macro dependencies and do not prove final native linkage. Static native component evidence is documented in docs/reports/libtorrent4j-2.1.0-39-abi-inspection.md and docs/THIRD_PARTY_NOTICES.md; exact object-level mapping and final APK contents remain unverified. This inventory is not legal clearance.",
+      "packageComment": "PROVISIONAL DEPENDENCY-INVENTORY SBOM, NOT A FINAL BUILT-APK SBOM. Includes the selected Gradle release/debug runtime coordinate union, Android-target-filtered Cargo registry package union, and Chromium engine root named by Cefrium 0.24.0 signed SPDX. It does not inventory Gradle plugin/buildscript dependencies or Android SDK/NDK toolchain packages. The signed vendor SPDX is defective and omits its 310 internal third-party components; this document records the engine root only and does not fabricate the missing package records. Cargo entries can include build/procedural-macro dependencies and do not prove final native linkage. Static native component evidence is documented in docs/reports/libtorrent4j-2.1.0-39-abi-inspection.md and docs/THIRD_PARTY_NOTICES.md; exact object-level mapping and final APK contents remain unverified. This inventory is not legal clearance.",
       "primaryPackagePurpose": "APPLICATION",
       "versionInfo": "0.1.0"
     },

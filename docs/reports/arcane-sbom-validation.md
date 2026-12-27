@@ -1,8 +1,8 @@
 # Arcane Browser provisional SPDX inventory validation
 
-- Generated: 2026-12-27T00:37:16Z
+- Generated: 2026-12-27T00:40:18Z
 - SPDX version: 2.3
-- Source inventory digest: cf1f111360af34ce52dff12d81e74bc2ac67e1d5eb404b52aae461919bcfc594
+- Source inventory digest: a510c4b0994c0219329601f4a8ab3bf0b05f310ce889374730ad364642522ed7
 - Gradle release/debug runtime coordinates: 145
 - Cargo Android-target registry package union: 119
 - Total SPDX package records including Arcane root and Chromium engine: 266
@@ -15,7 +15,7 @@
 
 ## Evidence boundary
 
-This is a provisional dependency-inventory SBOM, not a final SBOM for a built APK. Gradle entries come from release/debug runtime graphs. Cargo entries come from the Android-target-filtered registry package union and may include build/procedural-macro dependencies. licenseConcluded is NOASSERTION for every package; POM/manifest declarations are recorded as metadata only.
+This is a provisional dependency-inventory SBOM, not a final SBOM for a built APK. It omits Gradle plugin/buildscript dependencies and Android SDK/NDK toolchain packages. Gradle entries come from release/debug runtime graphs. Cargo entries come from the Android-target-filtered registry package union and may include build/procedural-macro dependencies. licenseConcluded is NOASSERTION for every package; POM/manifest declarations are recorded as metadata only.
 
 Cefrium 0.24.0 lists 310 internal third-party components, but the retained signed vendor SPDX omits those package records; this inventory records only the Chromium engine root.
 
