@@ -1,3 +1,10 @@
+## 2026-12-27 — Verify pruned Gradle checksum metadata
+
+- Added a dedicated metadata-only workflow to resolve release and debug runtime graphs against the pruned gradle/verification-metadata.xml.
+- Workflow run [52032233480](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52032233480) passed for both configurations.
+- All five selected GMS integrations remain resolved; Play Core and Digital Credentials remain absent.
+- No dependency locks or verification metadata were regenerated in this validation workflow; no compilation, Rust build, APK packaging or tests were invoked.
+
 ## 2026-12-27 — Set Gradle dependency verification policy
 
 - Confirmed the current verification metadata contains 410 components and 708 SHA-256 entries, with no PGP signatures or trusted keys.
