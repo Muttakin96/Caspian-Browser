@@ -193,6 +193,14 @@ jobs:
           echo "no" | avdmanager create avd --force --name arcane-stage8 \
             --package "system-images;android-37.2;google_apis_ps16k;x86_64" \
             --device "pixel_2"
+          # The default AVD userdata partition is 12 GiB, larger than the
+          # runner's remaining disk. Arcane's first-launch probe needs only a
+          # clean install and short startup window, so bound userdata to 2 GiB.
+          AVD_CONFIG="$HOME/.android/avd/arcane-stage8.avd/config.ini"
+          grep -q '^disk.dataPartition.size=' "$AVD_CONFIG" \
+            && sed -i 's/^disk.dataPartition.size=.*/disk.dataPartition.size=2G/' "$AVD_CONFIG" \
+            || printf '\\ndisk.dataPartition.size=2G\\n' >> "$AVD_CONFIG"
+          df -h "$HOME/.android/avd" | tee stage8-output/android-avd-disk-before-boot.txt
           if emulator -accel-check >/dev/null 2>&1; then
             ACCEL=auto
           else
