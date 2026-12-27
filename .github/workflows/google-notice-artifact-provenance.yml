@@ -1,0 +1,39 @@
+name: Google notice artifact provenance
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/google-notice-artifact-provenance.yml'
+      - 'scripts/inspect-google-notice-provenance.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: google-notice-artifact-provenance-main
+  cancel-in-progress: true
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out main
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+      - name: Inspect exact runtime artifact contents
+        run: python3 scripts/inspect-google-notice-provenance.py
+      - name: Commit provenance report
+        run: |
+          git add docs/reports/google-notice-artifact-provenance.md
+          if git diff --cached --quiet; then
+            echo "Artifact provenance report is unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: record Google notice artifact provenance"
+          git push origin HEAD:main
