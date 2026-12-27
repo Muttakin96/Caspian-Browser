@@ -103,7 +103,7 @@ jobs:
           rustup default 1.85.1
           cargo install cargo-ndk --version 3.5.4 --locked
 
-      - name: Build debug APK and inspect merged manifest and native objects
+      - name: Build optimized release AAB and inspect manifest and native objects
         shell: bash
         run: |
           set -euo pipefail
@@ -246,8 +246,7 @@ jobs:
           print("\n".join(report))
           PY
 
-          # Keep only the analyzer needed after emulator boot; discard build caches and SDK bulk.
-          cp -a "$ANDROID_HOME/build-tools/37.0.0" /tmp/arcane-build-tools-37.0.0
+          # Keep the AAB and verified bundletool; discard build caches and SDK bulk.
           rm -rf "$HOME/.cargo" "$HOME/.rustup" "$HOME/.gradle" \
             "$ANDROID_NDK_HOME" "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms" \
             app/build rust/target /tmp/arcane-aab-libs
@@ -443,7 +442,7 @@ jobs:
           pathlib.Path("stage8-output/release-device-apk-size.txt").write_text("\n".join(report) + "\n")
           print("\n".join(report))
           PY
-          /tmp/arcane-build-tools-37.0.0/apkanalyzer dex packages --defined-only \
+          apkanalyzer dex packages --defined-only \
             /tmp/arcane-base-master.apk \
             | grep -Ei 'com\.google\.mlkit|com\.google\.firebase' \
             > stage8-output/google-dex-package-matches.txt || true
