@@ -1,12 +1,13 @@
 
 
-### Stage 8 ML Kit static applicability pass — 2026-12-27
+### Stage 8 ML Kit applicability and authorized verification attempt — 2026-12-27
 
 - [x] Inspect Arcane's source manifest, application startup and selected dependency composition for direct ML Kit initialization/API use.
 - [x] Verify Cefrium's documented full-GMS startup-provider behavior and disabled GenAI Prompt API against its current component inventory.
-- [ ] Generate and inspect the merged manifest after Stage 8 build authorization; confirm whether `MlKitInitProvider` and `FirebaseInitProvider` are present in Arcane's actual app package.
-- [ ] Observe controlled first-launch network behavior and determine whether ML Kit metrics/model-update traffic occurs without invoking a user-facing ML Kit API.
-- Runtime applicability is unresolved. Provider startup alone does not establish ML Kit API use or metrics transmission. See `docs/reports/mlkit-runtime-applicability.md`.
+- [x] Authorize and prepare a bounded merged-manifest/first-launch probe in `.github/workflows/stage8-manifest-runtime-probe.yml`; keep it manual-only until the required SDK platform is available.
+- [ ] Generate and inspect the merged manifest; confirm whether `MlKitInitProvider` and `FirebaseInitProvider` are present in Arcane's actual app package. Blocked before Gradle by the Android SDK catalog's failure to resolve `platforms;android-37`, including preview channel 3 (run [52038889361](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52038889361)).
+- [ ] Observe controlled first-launch network behavior and determine whether ML Kit metrics/model-update traffic occurs without invoking a user-facing ML Kit API. Not run because no APK or emulator was produced.
+- Runtime applicability remains unresolved. Provider startup alone does not establish ML Kit API use or metrics transmission. Do not change `compileSdk`, remove dependencies or disable providers to bypass the blocker. See `docs/reports/mlkit-runtime-applicability.md`.
 # Arcane Browser implementation roadmap
 
 This is the consolidated roadmap. It preserves the original nine-stage product plan and its feature requirements while integrating the revised Kotlin + Rust + direct JNI architecture. The original stage numbering and scope remain intact; Rust work is placed in the stages where it belongs rather than replacing the product roadmap.
@@ -97,8 +98,7 @@ Arcane Browser is currently intended for the user's personal use, not public or 
 
 ## Stage 2 — Cefrium integration
 
-**Status: Cefrium 0.24.0 paired SDK/plugin update and adapter/permission/download source audits complete; artifact resolution, compilation and runtime verification remain pending for Stage 8**
-### Engine and navigation integration
+**Status: Cefrium 0.24.0 paired SDK/plugin update and adapter/permission/download source audits complete; artifact resolution, compilation and runtime verification remain pending for Stage 8**### Engine and navigation integration
 - [x] Create surface-mode browsers for normal and private tabs.
 - [x] Map URL, title, loading, progress, and main-frame load errors to app-owned callbacks.
 - [x] Map browser navigation and host lifecycle methods.
@@ -197,8 +197,7 @@ Arcane Browser is currently intended for the user's personal use, not public or 
 **Status: Privacy and content-control source audit complete; strict private-origin torrent restriction implemented; runtime/security verification pending for Stage 8**
 
 - [x] Load EasyList and EasyPrivacy through Cefrium's daily-cached filter-list loader.
-- [x] Enable request blocking by default for each normal profile, with a per-profile off switch.
-- [x] Persist per-profile site exceptions and provide a current-site toggle in More.
+- [x] Enable request blocking by default for each normal profile, with a per-profile off switch.- [x] Persist per-profile site exceptions and provide a current-site toggle in More.
 - [x] Manage and remove site exceptions from Settings.
 - [x] Record the default-on, profile-scoped filtering policy in ADR 0019.
 - [x] Add EasyList/EasyPrivacy attribution and dual-license notice in Settings and `docs/THIRD_PARTY_NOTICES.md`.
@@ -297,7 +296,6 @@ Arcane Browser is currently intended for the user's personal use, not public or 
 - [x] Keep current HTML5 media playback and media-session integration inside Chromium/Cefrium. No custom playlist/manifest parser is currently required; add Rust processing only when a separate approved Arcane feature needs it.
 - [x] Preserve existing browser playback behavior and enable Cefrium media-session integration; runtime/system-control verification remains Stage 8.
 - [ ] Verify media-session and any approved playlist/manifest processing in Stage 8.
-
 **Exit criteria:** Regular downloads, torrent transfers, media integration, destination publishing, acceleration behavior, and Android background execution are implemented behind clear ownership boundaries and ready for consolidated verification.
 
 ### Stage 6 — Approved native HTTP pause/resume policy (2026-12-26)
@@ -398,7 +396,6 @@ Arcane Browser is currently intended for the user's personal use, not public or 
 
 
 ## Stage 0 dependency-license inventory checkpoint — 2026-12-26
-
 The direct dependency manifests and existing notices were reconciled. `docs/THIRD_PARTY_NOTICES.md` now records the direct AndroidX runtime dependencies, Android Gradle Plugin build tooling, libtorrent4j artifacts, and direct Rust crates with their declared licenses. This is a manifest-and-published-metadata inventory only.
 
 The inventory must not be marked complete yet. Open evidence includes:
