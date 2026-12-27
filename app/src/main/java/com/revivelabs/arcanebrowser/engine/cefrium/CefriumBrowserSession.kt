@@ -50,7 +50,7 @@ internal class CefriumBrowserSession(
 
             override fun onLoadStart(browser: CefriumBrowser, url: String) {
                 listener.onLoadStarted(url)
-                publishNavigationState(isLoading = true)
+                publishNavigationState(loading = true)
             }
 
             override fun onLoadingStateChanged(
