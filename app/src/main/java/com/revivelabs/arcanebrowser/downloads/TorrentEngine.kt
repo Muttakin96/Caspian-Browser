@@ -354,7 +354,7 @@ class TorrentEngine(
     private fun captureTorrentAdded(alert: AddTorrentAlert) {
         val params = alert.params()
         val savePath = File(params.getSavePath()).absolutePath
-        val name = params.name().takeIf(String::isNotBlank)
+        val name = params.name().takeIf { it.isNotBlank() }
         val handle = alert.handle()
         worker.execute { onTorrentAdded(savePath, name, handle) }
     }
