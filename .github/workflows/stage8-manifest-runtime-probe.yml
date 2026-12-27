@@ -166,7 +166,11 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk /tmp/arcane-app-debug.apk
           sha256sum /tmp/arcane-app-debug.apk > stage8-output/debug-apk-sha256.txt
           apkanalyzer manifest print /tmp/arcane-app-debug.apk > stage8-output/merged-manifest.xml
-          apkanalyzer dex packages --defined-only /tmp/arcane-app-debug.apk > stage8-output/dex-packages.txt
+          # Keep only the package evidence needed for the Google SDK audit; the full
+          # defined-class listing can exceed GitHub's 100 MB per-file limit.
+          apkanalyzer dex packages --defined-only /tmp/arcane-app-debug.apk \
+            | grep -Ei 'com\.google\.mlkit|com\.google\.firebase' \
+            > stage8-output/google-dex-package-matches.txt || true
           unzip -l /tmp/arcane-app-debug.apk | grep -E 'lib/[^/]+/[^/]+\.so$' \
             > stage8-output/native-libraries.txt || true
 
@@ -179,27 +183,36 @@ jobs:
 
           grep -E 'MlKitInitProvider|FirebaseInitProvider|com\.google\.mlkit|com\.google\.firebase' \
             stage8-output/merged-manifest.xml > stage8-output/google-provider-manifest-matches.txt || true
-          grep -Ei 'com\.google\.mlkit|com\.google\.firebase' \
-            stage8-output/dex-packages.txt > stage8-output/google-dex-package-matches.txt || true
 
       - name: Create clean API 37.2 Android emulator
+        timeout-minutes: 18
         shell: bash
         run: |
           set -euo pipefail
+          trap 'cp /tmp/arcane-emulator.log stage8-output/emulator.log 2>/dev/null || true; adb devices -l > stage8-output/emulator-adb-devices.txt 2>&1 || true' EXIT
           echo "no" | avdmanager create avd --force --name arcane-stage8 \
             --package "system-images;android-37.2;google_apis_ps16k;x86_64" \
             --device "pixel_2"
+          if emulator -accel-check >/dev/null 2>&1; then
+            ACCEL=auto
+          else
+            ACCEL=off
+          fi
           nohup emulator -avd arcane-stage8 -no-window -no-audio -no-boot-anim \
-            -gpu swiftshader_indirect -no-snapshot -wipe-data -accel auto \
+            -gpu swiftshader_indirect -no-snapshot -wipe-data -accel "$ACCEL" \
             > /tmp/arcane-emulator.log 2>&1 &
-          adb wait-for-device
-          for attempt in $(seq 1 90); do
+          timeout 120 adb wait-for-device
+          for attempt in $(seq 1 180); do
             if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then
               break
             fi
             sleep 5
           done
-          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1"
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" || {
+            cat /tmp/arcane-emulator.log >&2
+            adb devices -l >&2 || true
+            exit 1
+          }
           adb shell settings put global window_animation_scale 0
           adb shell settings put global transition_animation_scale 0
           adb shell settings put global animator_duration_scale 0
@@ -321,9 +334,10 @@ jobs:
           set -euo pipefail
           mkdir -p docs/reports
           cp stage8-output/summary.md docs/reports/stage8-runtime-probe-summary.md
-          for file in merged-manifest.xml dex-packages.txt google-provider-manifest-matches.txt \
+          for file in merged-manifest.xml google-provider-manifest-matches.txt \
                       google-dex-package-matches.txt native-libraries.txt native-elf-load-alignment.txt \
                       https-destinations.log filtered-runtime-logcat.txt installed-package.txt \
+                      emulator.log emulator-adb-devices.txt \
                       debug-apk-sha256.txt android-sdk-available-platforms.txt android-sdk-tools-version.txt \
                       android-sdk-package-catalog.txt sdkmanager-package-catalog.txt \
                       android-sdk-disk-after-cleanup.txt gradle-verification-delta.txt \
