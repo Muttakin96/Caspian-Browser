@@ -49,3 +49,19 @@ The user authorized the bounded merged-manifest and controlled first-launch veri
 - The source-level findings above remain the only supported conclusions. Do not remove ML Kit dependencies, disable providers, or claim that metrics are or are not transmitted based on this blocked attempt.
 - No application source, dependency selection, manifest or runtime behavior was changed.
 - Resume this exact bounded probe when the Android SDK catalog exposes the project's required API 37 platform package, or when an authorized environment with that exact platform is available. Do not silently lower `compileSdk` or change target behavior to bypass the blocker.
+
+
+
+## Correction: API 37.2 SDK package and Android CLI discovery — 2026-12-27
+
+The earlier Stage 8 blocker conclusion was incorrect. The SDK was not absent; the workflow used outdated package identifiers and then misread the Android CLI's default package listing.
+
+- The correct stable platform package for the project's `compileSdk = 37` is `platforms/android-37.2` (slash form in the Android CLI; equivalent semicolon form for legacy `sdkmanager`).
+- The current x86_64 Google APIs emulator image is `system-images/android-37.2/google_apis_ps16k/x86_64`. The 16 KB page-size image is the current API 37.2 variant.
+- The runner now refreshes the Android command-line tools and uses Android CLI `1.1.17205650`.
+- Android CLI `sdk list` without `--all` does not enumerate every remote package. The prior check therefore falsely reported the system image as absent. The workflow now uses `android sdk list --all` before installing exact package paths.
+- Corrected workflow run [52039881488](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52039881488) was active at the time of this documentation update. Its SDK installation step had not yet completed; no build/runtime conclusion is available yet.
+
+Do not treat runs 52038889361, 52039712319 or 52039810616 as evidence that API 37.2 is unavailable. The first requested the obsolete `android-37` package ID; later attempts used an incomplete listing guard.
+
+The corrected workflow remains the same bounded Stage 8 probe. It does not lower `compileSdk`, change `targetSdk`, alter app dependencies or application behavior.
