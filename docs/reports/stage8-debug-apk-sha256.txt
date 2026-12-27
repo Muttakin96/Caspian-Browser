@@ -1,1 +1,1 @@
-3907badff19e46208a8eb57c001184c8e9eab6fba2be61e29fc181e6b5f45cc0  /tmp/arcane-app-debug.apk
+960193338830c354a03ef08692ced96e6d5fc7192deb324f32ef0fb8235db66f  /tmp/arcane-app-debug.apk
