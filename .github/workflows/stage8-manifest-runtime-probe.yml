@@ -112,7 +112,7 @@ jobs:
           cp gradle/verification-metadata.xml stage8-output/verification-metadata-before.xml
           ./gradlew --no-daemon --no-configuration-cache --console=plain --stacktrace \
             --write-verification-metadata sha256 \
-            :app:assembleDebug 2>&1 | tee stage8-build.log
+            :app:assembleDebug :app:bundleRelease 2>&1 | tee stage8-build.log
 
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
@@ -171,6 +171,29 @@ jobs:
           print("\n".join(report))
           PY
           cp gradle/verification-metadata.xml stage8-output/verified-gradle-verification-metadata.xml
+          python3 - <<'PY'
+          import pathlib, zipfile
+          aab = pathlib.Path("app/build/outputs/bundle/release/app-release.aab")
+          if not aab.is_file():
+              raise SystemExit("Release AAB was not generated.")
+          totals = {}
+          with zipfile.ZipFile(aab) as archive:
+              for item in archive.infolist():
+                  parts = item.filename.split("/")
+                  if len(parts) >= 4 and parts[0] == "base" and parts[1] == "lib":
+                      key = parts[2]
+                  else:
+                      key = "common-and-other"
+                  totals[key] = totals.get(key, 0) + item.compress_size
+          lines = [
+              "Release AAB package-size inventory",
+              f"AAB file size: {aab.stat().st_size} bytes",
+              "Compressed ZIP entry totals (not Play Console download estimates):",
+          ]
+          lines.extend(f"{key}: {value} bytes" for key, value in sorted(totals.items()))
+          pathlib.Path("stage8-output/release-aab-size.txt").write_text("\\n".join(lines) + "\\n")
+          print("\\n".join(lines))
+          PY
           cp app/build/outputs/apk/debug/app-debug.apk /tmp/arcane-app-debug.apk
           sha256sum /tmp/arcane-app-debug.apk > stage8-output/debug-apk-sha256.txt
           apkanalyzer manifest print /tmp/arcane-app-debug.apk > stage8-output/merged-manifest.xml
@@ -428,7 +451,7 @@ jobs:
                       android-sdk-disk-after-cleanup.txt android-sdk-disk-after-build-cleanup.txt \
                       android-avd-data-partition-config.txt android-avd-disk-before-boot.txt \
                       android-emulator-acceleration.txt android-emulator-boot-progress.txt \
-                      gradle-verification-delta.txt kotlin-compiler-diagnostics.txt; do
+                      gradle-verification-delta.txt kotlin-compiler-diagnostics.txt release-aab-size.txt; do
             if [ -f "stage8-output/$file" ]; then
               cp "stage8-output/$file" "docs/reports/stage8-$file"
             fi
