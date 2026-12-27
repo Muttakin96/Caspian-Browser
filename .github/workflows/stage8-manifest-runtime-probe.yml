@@ -43,6 +43,12 @@ jobs:
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print | sort -V | tail -n 1)"
           test -n "$SDKMANAGER"
 
+          # Reclaim the runner's limited disk space; every removed SDK package is reinstalled below.
+          rm -rf "$ANDROID_HOME/ndk" "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms" \
+            "$ANDROID_HOME/system-images" "$ANDROID_HOME/emulator" "$ANDROID_HOME/cmake" \
+            "$ANDROID_HOME/extras" "$ANDROID_HOME/sources" "$ANDROID_HOME/platform-tools"
+          df -h "$ANDROID_HOME" | tee stage8-output/android-sdk-disk-after-cleanup.txt
+
           # Refresh command-line tools; the current Android CLI uses slash-separated package IDs.
           "$SDKMANAGER" --install "cmdline-tools;latest"
           LATEST_TOOLS="$(find "$ANDROID_HOME/cmdline-tools" -mindepth 1 -maxdepth 1 -type d -name 'latest*' -print | sort -V | tail -n 1)"
@@ -51,6 +57,7 @@ jobs:
             rm -rf "$ANDROID_HOME/cmdline-tools/latest"
             mv "$LATEST_TOOLS" "$ANDROID_HOME/cmdline-tools/latest"
           fi
+          find "$ANDROID_HOME/cmdline-tools" -mindepth 1 -maxdepth 1 -type d ! -name latest -exec rm -rf {} +
 
           ANDROID_CLI="$ANDROID_HOME/cmdline-tools/latest/bin/android"
           test -x "$ANDROID_CLI"
@@ -263,7 +270,8 @@ jobs:
                       google-dex-package-matches.txt native-libraries.txt native-elf-load-alignment.txt \
                       https-destinations.log filtered-runtime-logcat.txt installed-package.txt \
                       debug-apk-sha256.txt android-sdk-available-platforms.txt android-sdk-tools-version.txt \
-                      android-sdk-package-catalog.txt sdkmanager-package-catalog.txt; do
+                      android-sdk-package-catalog.txt sdkmanager-package-catalog.txt \
+                      android-sdk-disk-after-cleanup.txt; do
             if [ -f "stage8-output/$file" ]; then
               cp "stage8-output/$file" "docs/reports/stage8-$file"
             fi
