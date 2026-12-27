@@ -1,3 +1,9 @@
+## 2026-12-27 — Refine embedded Android notice archive
+
+- Targeted refresh workflow [52032918310](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52032918310) re-inspected the 134 resolved non-Cefrium JAR/AAR artifacts without rerunning Gradle dependency resolution.
+- Retained 36 non-empty notice/license files and skipped 9 empty candidate files; the generated report now lists every archive path and SHA-256. The 36 files have 21 distinct content hashes.
+- The archive remains a discovery/retention aid, not proof of complete notice coverage or a substitute for manual text review.
+
 ## 2026-12-27 — Verify pruned Gradle checksum metadata
 
 - Added a dedicated metadata-only workflow to resolve release and debug runtime graphs against the pruned gradle/verification-metadata.xml.
