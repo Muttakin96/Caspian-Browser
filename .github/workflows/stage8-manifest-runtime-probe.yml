@@ -147,16 +147,24 @@ jobs:
                "aapt2-9.4.0-15978811.pom"),
           }
           actual = {(coordinate, artifact) for coordinate, artifact, _ in added}
+          present = {(coordinate, artifact) for coordinate, artifact, _ in new_hashes}
+          expected_present = expected & present
           report = [
-              "Gradle dependency-verification delta for the Stage 8 debug build",
-              "Expected only the two previously unrecorded Google Maven AAPT2 9.4.0 artifacts.",
+              "Gradle dependency-verification check for the Stage 8 debug build",
+              "The two expected Google Maven AAPT2 9.4.0 artifacts must be present;",
+              "they may already be recorded by an earlier verified run.",
               "",
           ]
           for coordinate, artifact, digest in sorted(added):
-              report.append(f"{':'.join(coordinate)} | {artifact} | sha256={digest}")
-          report.extend(["", f"Removed or changed existing SHA-256 entries: {len(removed)}"])
+              report.append(f"New: {':'.join(coordinate)} | {artifact} | sha256={digest}")
+          for coordinate, artifact, digest in sorted(new_hashes):
+              if (coordinate, artifact) in expected:
+                  report.append(f"Recorded: {':'.join(coordinate)} | {artifact} | sha256={digest}")
+          report.extend(["", f"New SHA-256 entries: {len(added)}",
+                         f"Removed or changed existing SHA-256 entries: {len(removed)}"])
           open("stage8-output/gradle-verification-delta.txt", "w").write("\n".join(report) + "\n")
-          if removed or actual != expected or len(added) != 2:
+          additions_valid = not actual or actual == expected
+          if removed or not additions_valid or expected_present != expected or len(added) not in (0, 2):
               print("\n".join(report))
               print(f"Unexpected verification delta: added={len(added)}, removed={len(removed)}")
               raise SystemExit("Refusing to accept an unexpected dependency-verification metadata change.")
