@@ -1,9 +1,74 @@
-  build-tools/37.0.0                         37.0.0            Android SDK Build-Tools 37             
-  ndk/29.0.14206865                          29.0.14206865     NDK (Side by side) 29.0.14206865       
-  platforms/android-37.0                     2.0.0             Android SDK Platform 37.0              
-  platforms/android-37.1                     1.0.0             Android SDK Platform 37.1              
-  platforms/android-37.2                     2.0.0             Android SDK Platform 37.2              
-  platforms/android-37.2-beta1               1.0.0             Android SDK Platform 37.2-beta1        
-  platforms/android-37.2-beta2               2.0.0             Android SDK Platform 37.2-beta2        
-  platforms/android-37.2-beta3               3.0.0             Android SDK Platform 37.2-beta3        
-  platforms/android-37.2-ext25               1.0.0             Android SDK Platform 37.2-ext25        
+  build-tools/37.0.0                                                                      37.0.0                 Android SDK Build-Tools 37                                                      
+  ndk/29.0.14206865                                                                       29.0.14206865          NDK (Side by side) 29.0.14206865                                                
+  platforms/android-37.0                                                                  2.0.0                  Android SDK Platform 37.0                                                       
+  platforms/android-37.1                                                                  1.0.0                  Android SDK Platform 37.1                                                       
+  platforms/android-37.2                                                                  2.0.0                  Android SDK Platform 37.2                                                       
+  platforms/android-37.2-beta1                                                            1.0.0                  Android SDK Platform 37.2-beta1                                                 
+  platforms/android-37.2-beta2                                                            2.0.0                  Android SDK Platform 37.2-beta2                                                 
+  platforms/android-37.2-beta3                                                            3.0.0                  Android SDK Platform 37.2-beta3                                                 
+  platforms/android-37.2-ext25                                                            1.0.0                  Android SDK Platform 37.2-ext25                                                 
+  build-tools/37.0.0                                                                      37.0.0                 Android SDK Build-Tools 37                                                      
+  build-tools/37.0.0-rc1                                                                  37.0.0-rc.1            Android SDK Build-Tools 37-rc1                                                  
+  build-tools/37.0.0-rc2                                                                  37.0.0-rc.2            Android SDK Build-Tools 37-rc2                                                  
+  emulator                                                                                37.3.10                Android Emulator                                                                
+  ndk/29.0.13113456                                                                       29.0.13113456-rc.1     NDK (Side by side) 29.0.13113456                                                
+  ndk/29.0.13599879                                                                       29.0.13599879-rc.2     NDK (Side by side) 29.0.13599879                                                
+  ndk/29.0.13846066                                                                       29.0.13846066-rc.3     NDK (Side by side) 29.0.13846066                                                
+  ndk/29.0.14033849                                                                       29.0.14033849-rc.4     NDK (Side by side) 29.0.14033849                                                
+  ndk/29.0.14206865                                                                       29.0.14206865          NDK (Side by side) 29.0.14206865                                                
+  platforms/android-37.0                                                                  2.0.0                  Android SDK Platform 37.0                                                       
+  platforms/android-37.1                                                                  1.0.0                  Android SDK Platform 37.1                                                       
+  platforms/android-37.2                                                                  2.0.0                  Android SDK Platform 37.2                                                       
+  platforms/android-37.2-beta1                                                            1.0.0                  Android SDK Platform 37.2-beta1                                                 
+  platforms/android-37.2-beta2                                                            2.0.0                  Android SDK Platform 37.2-beta2                                                 
+  platforms/android-37.2-beta3                                                            3.0.0                  Android SDK Platform 37.2-beta3                                                 
+  platforms/android-37.2-ext25                                                            1.0.0                  Android SDK Platform 37.2-ext25                                                 
+  system-images/android-37.0/android-wear-signed/arm64-v8a                                1.0.0                  Wear OS 7.0 ARM 64 v8a System Image (signed)                                    
+  system-images/android-37.0/android-wear-signed/x86_64                                   1.0.0                  Wear OS 7.0 Intel x86_64 Atom System Image (signed)                             
+  system-images/android-37.0/aosp_atd/arm64-v8a                                           1.0.0                  AOSP ATD ARM 64 System Image                                                    
+  system-images/android-37.0/aosp_atd/x86_64                                              1.0.0                  AOSP ATD Intel x86_64 Atom System Image                                         
+  system-images/android-37.0/default/arm64-v8a                                            6.0.0                  ARM 64 v8a System Image                                                         
+  system-images/android-37.0/default/x86_64                                               6.0.0                  Intel x86_64 Atom System Image                                                  
+  system-images/android-37.0/google_apis/arm64-v8a                                        8.0.0                  Google APIs ARM 64 v8a System Image                                             
+  system-images/android-37.0/google_apis/x86_64                                           8.0.0                  Google APIs Intel x86_64 Atom System Image                                      
+  system-images/android-37.0/google_apis_playstore/arm64-v8a                              8.0.0                  Google Play ARM 64 v8a System Image                                             
+  system-images/android-37.0/google_apis_playstore/x86_64                                 8.0.0                  Google Play Intel x86_64 Atom System Image                                      
+  system-images/android-37.0/google_apis_playstore_ps16k/arm64-v8a                        8.0.0                  16 KB Page Size Google Play ARM 64 v8a System Image                             
+  system-images/android-37.0/google_apis_playstore_ps16k/x86_64                           8.0.0                  16 KB Page Size Google Play Intel x86_64 Atom System Image                      
+  system-images/android-37.0/google_apis_ps16k/arm64-v8a                                  8.0.0                  16 KB Page Size Google APIs ARM 64 v8a System Image                             
+  system-images/android-37.0/google_apis_ps16k/x86_64                                     8.0.0                  16 KB Page Size Google APIs Intel x86_64 Atom System Image                      
+  system-images/android-37.0/google_atd/arm64-v8a                                         7.0.0                  Google APIs ATD ARM 64 System Image                                             
+  system-images/android-37.0/google_atd/x86_64                                            7.0.0                  Google APIs ATD Intel x86_64 Atom System Image                                  
+  system-images/android-37.1/google_apis_playstore_ps16k/arm64-v8a                        9.0.0                  16 KB Page Size Google Play ARM 64 v8a System Image                             
+  system-images/android-37.1/google_apis_playstore_ps16k/x86_64                           9.0.0                  16 KB Page Size Google Play Intel x86_64 Atom System Image                      
+  system-images/android-37.1/google_apis_ps16k/arm64-v8a                                  9.0.0                  16 KB Page Size Google APIs ARM 64 v8a System Image                             
+  system-images/android-37.1/google_apis_ps16k/x86_64                                     9.0.0                  16 KB Page Size Google APIs Intel x86_64 Atom System Image                      
+  system-images/android-37.2-beta1/google_apis_playstore_ps16k/arm64-v8a                  1.0.0                  16 KB Page Size Google Play ARM 64 v8a System Image                             
+  system-images/android-37.2-beta1/google_apis_playstore_ps16k/x86_64                     1.0.0                  16 KB Page Size Google Play Intel x86_64 Atom System Image                      
+  system-images/android-37.2-beta1/google_apis_ps16k/arm64-v8a                            1.0.0                  16 KB Page Size Google APIs ARM 64 v8a System Image                             
+  system-images/android-37.2-beta1/google_apis_ps16k/x86_64                               1.0.0                  16 KB Page Size Google APIs Intel x86_64 Atom System Image                      
+  system-images/android-37.2-beta2/google_apis_playstore_ps16k/arm64-v8a                  2.0.0                  16 KB Page Size Google Play ARM 64 v8a System Image                             
+  system-images/android-37.2-beta2/google_apis_playstore_ps16k/x86_64                     2.0.0                  16 KB Page Size Google Play Intel x86_64 Atom System Image                      
+  system-images/android-37.2-beta2/google_apis_ps16k/arm64-v8a                            2.0.0                  16 KB Page Size Google APIs ARM 64 v8a System Image                             
+  system-images/android-37.2-beta2/google_apis_ps16k/x86_64                               2.0.0                  16 KB Page Size Google APIs Intel x86_64 Atom System Image                      
+  system-images/android-37.2-beta3/google_apis_playstore_ps16k/arm64-v8a                  3.0.0                  16 KB Page Size Google Play ARM 64 v8a System Image                             
+  system-images/android-37.2-beta3/google_apis_playstore_ps16k/x86_64                     3.0.0                  16 KB Page Size Google Play Intel x86_64 Atom System Image                      
+  system-images/android-37.2-beta3/google_apis_ps16k/arm64-v8a                            3.0.0                  16 KB Page Size Google APIs ARM 64 v8a System Image                             
+  system-images/android-37.2-beta3/google_apis_ps16k/x86_64                               3.0.0                  16 KB Page Size Google APIs Intel x86_64 Atom System Image                      
+  system-images/android-37.2/android-wear-signed/arm64-v8a                                1.0.0                  Wear OS 7.1 ARM 64 v8a System Image (signed)                                    
+  system-images/android-37.2/android-wear-signed/x86_64                                   1.0.0                  Wear OS 7.1 Intel x86_64 Atom System Image (signed)                             
+  system-images/android-37.2/aosp_atd/arm64-v8a                                           8.0.0                  AOSP ATD ARM 64 System Image                                                    
+  system-images/android-37.2/aosp_atd/x86_64                                              8.0.0                  AOSP ATD Intel x86_64 Atom System Image                                         
+  system-images/android-37.2/default/arm64-v8a                                            8.0.0                  ARM 64 v8a System Image                                                         
+  system-images/android-37.2/default/x86_64                                               8.0.0                  Intel x86_64 Atom System Image                                                  
+  system-images/android-37.2/google_apis/arm64-v8a                                        8.0.0                  Google APIs ARM 64 v8a System Image                                             
+  system-images/android-37.2/google_apis/x86_64                                           8.0.0                  Google APIs Intel x86_64 Atom System Image                                      
+  system-images/android-37.2/google_apis_playstore/arm64-v8a                              8.0.0                  Google Play ARM 64 v8a System Image                                             
+  system-images/android-37.2/google_apis_playstore/x86_64                                 8.0.0                  Google Play Intel x86_64 Atom System Image                                      
+  system-images/android-37.2/google_apis_playstore_ps16k/arm64-v8a                        8.0.0                  16 KB Page Size Google Play ARM 64 v8a System Image                             
+  system-images/android-37.2/google_apis_playstore_ps16k/x86_64                           8.0.0                  16 KB Page Size Google Play Intel x86_64 Atom System Image                      
+  system-images/android-37.2/google_apis_ps16k/arm64-v8a                                  8.0.0                  16 KB Page Size Google APIs ARM 64 v8a System Image                             
+  system-images/android-37.2/google_apis_ps16k/x86_64                                     8.0.0                  16 KB Page Size Google APIs Intel x86_64 Atom System Image                      
+  system-images/android-37.2/google_atd/arm64-v8a                                         8.0.0                  Google APIs ATD ARM 64 System Image                                             
+  system-images/android-37.2/google_atd/x86_64                                            8.0.0                  Google APIs ATD Intel x86_64 Atom System Image                                  
+  emulator                                                                                37.3.10                Android Emulator                                                                
