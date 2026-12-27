@@ -36,6 +36,29 @@ NOTICE_NAME = re.compile(r"(?:^|[/_.-])(license|licence|notice|copying|copyright
 TEXT_SUFFIXES = {".txt", ".md", ".html", ".htm", ".xml", ".properties", ".rst", ".adoc", "", "."}
 MAX_ARTIFACT_BYTES = 80 * 1024 * 1024
 
+LICENSE_MARKERS = [
+    ("Apache-2.0", re.compile(r"Apache License[^\\n]{0,30}Version 2\\.0", re.I)),
+    ("MIT", re.compile(r"Permission is hereby granted, free of charge, to any person obtaining a copy", re.I)),
+    ("BSD-3-Clause", re.compile(r"BSD[- ]3[- ]Clause|Neither the name of the copyright holder nor the names of its contributors", re.I)),
+    ("BSD-2-Clause", re.compile(r"BSD[- ]2[- ]Clause", re.I)),
+    ("MPL-2.0", re.compile(r"Mozilla Public License[^\\n]{0,20}2\\.0", re.I)),
+    ("LGPL-3.0", re.compile(r"GNU LESSER GENERAL PUBLIC LICENSE[^\\n]{0,30}Version 3", re.I)),
+    ("GPL-2.0", re.compile(r"GNU GENERAL PUBLIC LICENSE[^\\n]{0,30}Version 2", re.I)),
+    ("ISC", re.compile(r"Permission to use, copy, modify, and/or distribute this software", re.I)),
+    ("BSL-1.0", re.compile(r"Boost Software License[^\\n]{0,30}Version 1\\.0", re.I)),
+    ("Zlib", re.compile(r"This software is provided [’']as-is[’'].*without any express or implied warranty", re.I | re.S)),
+    ("CC0-1.0", re.compile(r"CC0 1\\.0 Universal", re.I)),
+    ("Unlicense", re.compile(r"free and unencumbered software released into the public domain", re.I)),
+    ("Unicode-3.0", re.compile(r"Unicode License.*Version 3", re.I | re.S)),
+    ("CDLA-Permissive-2.0", re.compile(r"Community Data License Agreement.*Permissive 2\\.0", re.I | re.S)),
+]
+
+
+def detect_license_markers(body: bytes) -> str:
+    text = body.decode("utf-8", errors="replace")
+    found = [name for name, pattern in LICENSE_MARKERS if pattern.search(text)]
+    return "; ".join(found) if found else "Unclassified — manual review"
+
 
 def coordinates(reports: list[Path]) -> list[tuple[str, str, str]]:
     found = set()
@@ -164,7 +187,7 @@ def main():
             safe_prefix = "__".join(coord)
             archive_name = str(PurePosixPath(safe_prefix) / internal_name)
             archive_items.append((archive_name, body))
-            notice_details.append((coordinate, archive_name, hashlib.sha256(body).hexdigest()))
+            notice_details.append((coordinate, archive_name, hashlib.sha256(body).hexdigest(), len(body), detect_license_markers(body)))
             notice_count += 1
         sha = metadata[0] if metadata else ""
         url = metadata[1] if len(metadata) > 1 else ""
@@ -193,9 +216,9 @@ def main():
     clean = lambda value: str(value).replace("|", "\\|").replace("\n", " ")
     for row in report_rows:
         out.append("| " + " | ".join(clean(v) for v in row) + " |")
-    out.extend(["", "## Extracted notice file manifest", "", "| Coordinate | Archive path | Notice SHA-256 |", "|---|---|---|"])
-    for coordinate, archive_name, notice_sha in sorted(notice_details):
-        out.append("| " + " | ".join(clean(v) for v in (coordinate, archive_name, notice_sha)) + " |")
+    out.extend(["", "## Extracted notice file manifest", "", "The license markers below are heuristic text matches only. They are not license conclusions; every file still requires manual review against its package and source.", "", "| Coordinate | Archive path | Notice SHA-256 | Bytes | Heuristic license markers |", "|---|---|---|---:|---|"])
+    for coordinate, archive_name, notice_sha, size, markers in sorted(notice_details):
+        out.append("| " + " | ".join(clean(v) for v in (coordinate, archive_name, notice_sha, size, markers)) + " |")
     args.output_report.parent.mkdir(parents=True, exist_ok=True)
     args.output_report.write_text("\n".join(out) + "\n", encoding="utf-8")
     print(f"Inspected {inspected} binary artifacts; extracted {notice_count} notice/license files from {len(coords)} coordinates.")
