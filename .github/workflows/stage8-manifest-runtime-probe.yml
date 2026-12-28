@@ -18,7 +18,7 @@ concurrency:
 jobs:
   release-runtime-probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 75
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
@@ -324,7 +324,7 @@ jobs:
           adb shell settings put global animator_duration_scale 0
 
       - name: Capture first-launch HTTPS destinations without decrypting traffic
-        timeout-minutes: 12
+        timeout-minutes: 15
         shell: bash
         run: |
           set -euo pipefail
@@ -487,7 +487,19 @@ jobs:
           pathlib.Path("/tmp/arcane-device-splits/install-paths.txt").write_text("\n".join(paths) + "\n")
           PY
           mapfile -t DEVICE_APKS < /tmp/arcane-device-splits/install-paths.txt
-          probe_cmd install-release-apk-splits 600 adb install-multiple -r "${DEVICE_APKS[@]}"
+          probe_cmd clear-install-logcat 45 adb logcat -c
+          if ! probe_cmd install-release-apk-splits 600 adb install-multiple -r "${DEVICE_APKS[@]}"; then
+            echo "Release split installation failed; collecting bounded Package Manager diagnostics."
+            timeout 30 adb shell df -h /data > stage8-output/install-failure-data-space.txt 2>&1 || true
+            timeout 30 adb shell dumpsys diskstats > stage8-output/install-failure-diskstats.txt 2>&1 || true
+            timeout 30 adb shell ps -A > stage8-output/install-failure-processes.txt 2>&1 || true
+            timeout 45 adb logcat -d -b all -v time > stage8-output/install-failure-logcat.txt 2>&1 || true
+            grep -Ei 'PackageManager|PackageInstaller|installd|vold|dex2oat|artd|pm install|INSTALL_FAILED|FATAL EXCEPTION|low.?storage' \
+              stage8-output/install-failure-logcat.txt > stage8-output/install-failure-package-log.txt || true
+            timeout 30 adb shell dumpsys package com.revivelabs.arcanebrowser \
+              > stage8-output/install-failure-package-state.txt 2>&1 || true
+            exit 1
+          fi
           probe_cmd clear-app-data 60 adb shell pm clear com.revivelabs.arcanebrowser
           probe_cmd clear-logcat 45 adb logcat -c
           probe_cmd launch-app 90 adb shell monkey -p com.revivelabs.arcanebrowser 1
@@ -550,6 +562,9 @@ jobs:
                       emulator.log emulator-adb-devices.txt \
                       r8-cefrium-identifier-mapping.txt release-device-download-size.txt \
                       release-device-apk-size.txt android-emulator-device-spec.json \
+                      install-failure-data-space.txt install-failure-diskstats.txt \
+                      install-failure-processes.txt install-failure-logcat.txt \
+                      install-failure-package-log.txt install-failure-package-state.txt \
                       android-sdk-available-platforms.txt android-sdk-tools-version.txt \
                       android-sdk-package-catalog.txt sdkmanager-package-catalog.txt \
                       android-sdk-disk-after-cleanup.txt android-sdk-disk-after-build-cleanup.txt \
