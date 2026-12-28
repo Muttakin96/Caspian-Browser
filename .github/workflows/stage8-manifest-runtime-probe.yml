@@ -437,9 +437,15 @@ jobs:
           )
           print(json.dumps(spec, indent=2))
           PY
+          keytool -genkeypair -noprompt -keystore /tmp/arcane-probe.keystore \
+            -storepass arcane-stage8-probe -keypass arcane-stage8-probe \
+            -alias arcane-probe -dname "CN=Arcane Stage 8 Probe" \
+            -keyalg RSA -keysize 2048 -validity 2
           probe_cmd build-device-apks 240 java -jar "$BUNDLETOOL" build-apks \
             --device-spec=stage8-output/android-emulator-device-spec.json \
             --bundle=/tmp/arcane-release.aab \
+            --ks=/tmp/arcane-probe.keystore --ks-pass=pass:arcane-stage8-probe \
+            --ks-key-alias=arcane-probe --key-pass=pass:arcane-stage8-probe \
             --output=/tmp/arcane-device.apks --overwrite
           java -jar "$BUNDLETOOL" get-size total --apks=/tmp/arcane-device.apks \
             --device-spec=stage8-output/android-emulator-device-spec.json \
@@ -465,8 +471,23 @@ jobs:
             /tmp/arcane-base-master.apk \
             | grep -Ei 'com\.google\.mlkit|com\.google\.firebase' \
             > stage8-output/google-dex-package-matches.txt || true
-          probe_cmd install-release-apks 240 java -jar "$BUNDLETOOL" install-apks \
-            --apks=/tmp/arcane-device.apks
+          mkdir -p /tmp/arcane-device-splits
+          python3 - <<'PY'
+          import pathlib, zipfile
+          with zipfile.ZipFile("/tmp/arcane-device.apks") as archive:
+              names = sorted(name for name in archive.namelist()
+                             if name.startswith("splits/") and name.endswith(".apk"))
+              if not names or not any(name.endswith("base-master.apk") for name in names):
+                  raise SystemExit("Device APK set is missing its base master APK.")
+              paths = []
+              for name in names:
+                  target = pathlib.Path("/tmp/arcane-device-splits") / pathlib.Path(name).name
+                  target.write_bytes(archive.read(name))
+                  paths.append(str(target))
+          pathlib.Path("/tmp/arcane-device-splits/install-paths.txt").write_text("\n".join(paths) + "\n")
+          PY
+          mapfile -t DEVICE_APKS < /tmp/arcane-device-splits/install-paths.txt
+          probe_cmd install-release-apk-splits 240 adb install-multiple -r "${DEVICE_APKS[@]}"
           probe_cmd clear-app-data 60 adb shell pm clear com.revivelabs.arcanebrowser
           probe_cmd clear-logcat 45 adb logcat -c
           probe_cmd launch-app 90 adb shell monkey -p com.revivelabs.arcanebrowser 1
