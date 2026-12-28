@@ -539,7 +539,7 @@ jobs:
             echo "STAGE_START file=$name bytes=$size sha256=$digest at=$started" \
               | tee -a stage8-output/apk-staging-timings.txt
             probe_cmd "push-$name" 240 adb push "$apk" "$remote"
-            remote_digest="$(timeout 45 adb shell sha256sum "$remote" | awk '{print $1}' | tr -d '\\r')"
+            remote_digest="$(timeout 180 adb shell sha256sum "$remote" | awk '{print $1}' | tr -d '\\r')"
             if [ "$remote_digest" != "$digest" ]; then
               echo "Staged APK checksum mismatch: $name host=$digest device=$remote_digest" >&2
               exit 1
