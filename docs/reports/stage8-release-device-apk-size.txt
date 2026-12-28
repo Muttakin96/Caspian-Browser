@@ -1,5 +1,5 @@
-Device-specific APK set archive: 299963604 bytes
-splits/base-en.apk: uncompressed=74319 compressed=74319 bytes
-splits/base-master.apk: uncompressed=25108201 compressed=25108201 bytes
-splits/base-x86_64.apk: uncompressed=274341657 compressed=274341657 bytes
-splits/base-xxhdpi.apk: uncompressed=438516 compressed=438516 bytes
+Device-specific APK set archive: 299987996 bytes
+splits/base-en.apk: uncompressed=82067 compressed=82067 bytes
+splits/base-master.apk: uncompressed=25114073 compressed=25114073 bytes
+splits/base-x86_64.apk: uncompressed=274346369 compressed=274346369 bytes
+splits/base-xxhdpi.apk: uncompressed=444568 compressed=444568 bytes
