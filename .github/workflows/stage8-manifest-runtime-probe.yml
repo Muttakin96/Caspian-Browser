@@ -523,19 +523,51 @@ jobs:
             exit 1
           fi
           echo "Storage readiness passed after $attempt checks." | tee -a "$STORAGE_REPORT"
+          # Separate raw APK transfer from PackageInstaller session sealing/commit.
+          # This identifies whether the previous stall occurred while staging bytes or
+          # after all split APKs were already resident on the emulator.
+          STAGING_DIR=/data/local/tmp/arcane-stage8
+          probe_cmd prepare-device-staging 30 adb shell mkdir -p "$STAGING_DIR"
+          : > stage8-output/apk-staging-timings.txt
+          REMOTE_APKS=()
+          for apk in "${DEVICE_APKS[@]}"; do
+            name="$(basename "$apk")"
+            remote="$STAGING_DIR/$name"
+            size="$(stat -c '%s' "$apk")"
+            digest="$(sha256sum "$apk" | awk '{print $1}')"
+            started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "STAGE_START file=$name bytes=$size sha256=$digest at=$started" \
+              | tee -a stage8-output/apk-staging-timings.txt
+            probe_cmd "push-$name" 240 adb push "$apk" "$remote"
+            remote_digest="$(timeout 45 adb shell sha256sum "$remote" | awk '{print $1}' | tr -d '\\r')"
+            if [ "$remote_digest" != "$digest" ]; then
+              echo "Staged APK checksum mismatch: $name host=$digest device=$remote_digest" >&2
+              exit 1
+            fi
+            ended="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "STAGE_END file=$name device_sha256=$remote_digest at=$ended" \
+              | tee -a stage8-output/apk-staging-timings.txt
+            REMOTE_APKS+=("$remote")
+          done
           probe_cmd clear-install-logcat 45 adb logcat -c
-          if ! probe_cmd install-release-apk-splits 600 adb install-multiple -r "${DEVICE_APKS[@]}"; then
-            echo "Release split installation failed; collecting bounded Package Manager diagnostics."
+          if ! probe_cmd install-release-apk-splits 600 adb shell pm install-multiple -r "${REMOTE_APKS[@]}"; then
+            echo "Device-side staged release split installation failed; collecting bounded Package Manager diagnostics."
             timeout 30 adb shell df -h /data > stage8-output/install-failure-data-space.txt 2>&1 || true
             timeout 30 adb shell dumpsys diskstats > stage8-output/install-failure-diskstats.txt 2>&1 || true
             timeout 30 adb shell ps -A > stage8-output/install-failure-processes.txt 2>&1 || true
             timeout 45 adb logcat -d -b all -v time > stage8-output/install-failure-logcat.txt 2>&1 || true
             grep -Ei 'PackageManager|PackageInstaller|installd|vold|dex2oat|artd|pm install|INSTALL_FAILED|FATAL EXCEPTION|low.?storage' \
               stage8-output/install-failure-logcat.txt > stage8-output/install-failure-package-log.txt || true
-            timeout 30 adb shell dumpsys package com.revivelabs.arcanebrowser \
+            timeout 30 adb shell dumpsys package \
               > stage8-output/install-failure-package-state.txt 2>&1 || true
+            timeout 30 adb shell dumpsys activity processes \
+              > stage8-output/install-failure-activity-processes.txt 2>&1 || true
+            timeout 30 adb shell dumpsys package installer \
+              > stage8-output/install-failure-installer-state.txt 2>&1 || true
+            timeout 15 adb shell rm -rf "$STAGING_DIR" >/dev/null 2>&1 || true
             exit 1
           fi
+          probe_cmd remove-staged-apks 30 adb shell rm -rf "$STAGING_DIR"
           probe_cmd clear-app-data 60 adb shell pm clear com.revivelabs.arcanebrowser
           probe_cmd clear-logcat 45 adb logcat -c
           probe_cmd launch-app 90 adb shell monkey -p com.revivelabs.arcanebrowser 1
