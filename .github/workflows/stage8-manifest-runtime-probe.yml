@@ -488,15 +488,14 @@ jobs:
           PY
           mapfile -t DEVICE_APKS < /tmp/arcane-device-splits/install-paths.txt
 
-          # sys.boot_completed can become 1 before vold has finished mounting
-          # emulated user storage. Wait for a stable mounted/writable state
-          # before asking Package Manager to stage the large native split.
+          # sys.boot_completed can precede vold finishing the emulated user-storage mount.
+          # Require three consecutive mounted and writable checks before package staging.
           STORAGE_READY=0
           STORAGE_STABLE=0
           STORAGE_REPORT="stage8-output/android-emulator-storage-readiness.txt"
           {
             echo "Waiting for emulated user storage to be mounted and writable."
-            echo "Required state: sm reports emulated;0 mounted and /storage/emulated/0 is writable."
+            echo "Required state: emulated;0 mounted and /storage/emulated/0 writable."
           } > "$STORAGE_REPORT"
           for attempt in $(seq 1 48); do
             VOLUME_STATE="$(timeout 15 adb shell sm list-volumes all 2>&1 | tr -d '\r' || true)"
@@ -504,7 +503,31 @@ jobs:
             if timeout 15 adb shell 'test -d /storage/emulated/0 && test -w /storage/emulated/0'; then
               USER_STORAGE_WRITABLE=1
             fi
-            if printf '%s\n' "$VOLUME_STATE" | grep -Eq '^emulated;0[[:space:]]+mounted
+            if printf '%s\\n' "$VOLUME_STATE" | grep -Eq '^emulated;0[[:space:]]+mounted$' && [ "$USER_STORAGE_WRITABLE" -eq 1 ]; then
+              STORAGE_STABLE=$((STORAGE_STABLE + 1))
+            else
+              STORAGE_STABLE=0
+            fi
+            {
+              echo "attempt=$attempt stable_checks=$STORAGE_STABLE writable=$USER_STORAGE_WRITABLE"
+              printf '%s\\n' "$VOLUME_STATE"
+            } >> "$STORAGE_REPORT"
+            if [ "$STORAGE_STABLE" -ge 3 ]; then
+              STORAGE_READY=1
+              break
+            fi
+            sleep 5
+          done
+          if [ "$STORAGE_READY" -ne 1 ]; then
+            timeout 30 adb shell dumpsys mount > stage8-output/android-emulator-storage-mount-state.txt 2>&1 || true
+            timeout 30 adb shell dumpsys storage > stage8-output/android-emulator-storage-service-state.txt 2>&1 || true
+            timeout 30 adb logcat -d -b all -v time | grep -Ei 'vold|StorageManagerService|StorageSessionController|mount' > stage8-output/android-emulator-storage-log.txt || true
+            echo "Emulated user storage did not reach a stable mounted/writable state; refusing to start APK installation." >&2
+            exit 1
+          fi
+          echo "Storage readiness passed after $attempt checks." | tee -a "$STORAGE_REPORT"
+          probe_cmd clear-install-logcat 45 adb logcat -c
+          if ! probe_cmd install-release-apk-splits 600 adb install-multiple -r "${DEVICE_APKS[@]}"; then
             echo "Release split installation failed; collecting bounded Package Manager diagnostics."
             timeout 30 adb shell df -h /data > stage8-output/install-failure-data-space.txt 2>&1 || true
             timeout 30 adb shell dumpsys diskstats > stage8-output/install-failure-diskstats.txt 2>&1 || true
