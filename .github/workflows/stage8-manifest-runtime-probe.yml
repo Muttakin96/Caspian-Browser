@@ -503,14 +503,14 @@ jobs:
             if timeout 15 adb shell 'test -d /storage/emulated/0 && test -w /storage/emulated/0'; then
               USER_STORAGE_WRITABLE=1
             fi
-            if printf '%s\\n' "$VOLUME_STATE" | grep -Eq '^emulated;0[[:space:]]+mounted$' && [ "$USER_STORAGE_WRITABLE" -eq 1 ]; then
+            if printf '%s\n' "$VOLUME_STATE" | grep -Eq '^emulated;0[[:space:]]+mounted$' && [ "$USER_STORAGE_WRITABLE" -eq 1 ]; then
               STORAGE_STABLE=$((STORAGE_STABLE + 1))
             else
               STORAGE_STABLE=0
             fi
             {
               echo "attempt=$attempt stable_checks=$STORAGE_STABLE writable=$USER_STORAGE_WRITABLE"
-              printf '%s\\n' "$VOLUME_STATE"
+              printf '%s\n' "$VOLUME_STATE"
             } >> "$STORAGE_REPORT"
             if [ "$STORAGE_STABLE" -ge 3 ]; then
               STORAGE_READY=1
