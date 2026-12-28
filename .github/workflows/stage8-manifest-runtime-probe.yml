@@ -433,7 +433,7 @@ jobs:
               "supportedLocales": [sys.argv[4]],
           }
           pathlib.Path("stage8-output/android-emulator-device-spec.json").write_text(
-              json.dumps(spec, indent=2) + "\\n"
+              json.dumps(spec, indent=2) + "\n"
           )
           print(json.dumps(spec, indent=2))
           PY
