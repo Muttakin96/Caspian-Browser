@@ -417,10 +417,29 @@ jobs:
           sleep 2
           probe_cmd set-proxy 45 adb shell settings put global http_proxy 10.0.2.2:8080
           BUNDLETOOL=/tmp/bundletool-all-1.18.3.jar
-          probe_cmd capture-device-spec 180 java -jar "$BUNDLETOOL" get-device-spec \
-            --output=stage8-output/android-emulator-device-spec.json
+          # Read the booted emulator properties directly through ADB. bundletool's
+          # get-device-spec fails on this API 37.2 image while querying SDK level.
+          SDK_VERSION="$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
+          ABI_LIST="$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+          DENSITY="$(adb shell wm density | awk '/Physical density/ {print $3; exit}')"
+          LOCALE="$(adb shell getprop persist.sys.locale | tr -d '\r')"
+          test -n "$SDK_VERSION" && test -n "$ABI_LIST" && test -n "$DENSITY"
+          python3 - "$SDK_VERSION" "$ABI_LIST" "$DENSITY" "${LOCALE:-en-US}" <<'PY'
+          import json, pathlib, sys
+          spec = {
+              "sdkVersion": int(sys.argv[1]),
+              "supportedAbis": sys.argv[2].split(","),
+              "screenDensity": int(sys.argv[3]),
+              "supportedLocales": [sys.argv[4]],
+          }
+          pathlib.Path("stage8-output/android-emulator-device-spec.json").write_text(
+              json.dumps(spec, indent=2) + "\\n"
+          )
+          print(json.dumps(spec, indent=2))
+          PY
           probe_cmd build-device-apks 240 java -jar "$BUNDLETOOL" build-apks \
-            --connected-device --bundle=/tmp/arcane-release.aab \
+            --device-spec=stage8-output/android-emulator-device-spec.json \
+            --bundle=/tmp/arcane-release.aab \
             --output=/tmp/arcane-device.apks --overwrite
           java -jar "$BUNDLETOOL" get-size total --apks=/tmp/arcane-device.apks \
             --device-spec=stage8-output/android-emulator-device-spec.json \
