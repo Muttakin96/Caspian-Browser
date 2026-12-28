@@ -248,7 +248,7 @@ jobs:
 
           # Keep the AAB and verified bundletool; discard build caches and SDK bulk.
           rm -rf "$HOME/.cargo" "$HOME/.rustup" "$HOME/.gradle" \
-            "$ANDROID_NDK_HOME" "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms" \
+            "$ANDROID_NDK_HOME" "$ANDROID_HOME/platforms" \
             app/build rust/target /tmp/arcane-aab-libs
           df -h "$HOME" | tee stage8-output/android-sdk-disk-after-build-cleanup.txt
 
@@ -487,7 +487,7 @@ jobs:
           pathlib.Path("/tmp/arcane-device-splits/install-paths.txt").write_text("\n".join(paths) + "\n")
           PY
           mapfile -t DEVICE_APKS < /tmp/arcane-device-splits/install-paths.txt
-          probe_cmd install-release-apk-splits 240 adb install-multiple -r "${DEVICE_APKS[@]}"
+          probe_cmd install-release-apk-splits 600 adb install-multiple -r "${DEVICE_APKS[@]}"
           probe_cmd clear-app-data 60 adb shell pm clear com.revivelabs.arcanebrowser
           probe_cmd clear-logcat 45 adb logcat -c
           probe_cmd launch-app 90 adb shell monkey -p com.revivelabs.arcanebrowser 1
