@@ -2,9 +2,7 @@ Waiting for /storage/emulated/0 to become writable.
 Required state: directory exists and is writable for three consecutive checks.
 attempt=1 stable_checks=0 writable=0
 attempt=2 stable_checks=0 writable=0
-attempt=3 stable_checks=0 writable=0
-attempt=4 stable_checks=0 writable=0
-attempt=5 stable_checks=1 writable=1
-attempt=6 stable_checks=2 writable=1
-attempt=7 stable_checks=3 writable=1
-Storage readiness passed after 7 checks.
+attempt=3 stable_checks=1 writable=1
+attempt=4 stable_checks=2 writable=1
+attempt=5 stable_checks=3 writable=1
+Storage readiness passed after 5 checks.

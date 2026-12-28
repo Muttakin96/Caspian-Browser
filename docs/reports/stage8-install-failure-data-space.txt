@@ -1,2 +1,2 @@
 Filesystem      Size Used Avail Use% Mounted on
-/dev/block/dm-6 5.8G 1.0G  4.6G  19% /data/user/0
+/dev/block/dm-6 5.8G 0.9G  4.6G  18% /data/user/0
