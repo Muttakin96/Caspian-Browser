@@ -1,0 +1,871 @@
+12-28 21:47:27.415 I/        (    0): Mount-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+12-28 21:47:27.415 I/        (    0): Mountpoint-cache hash table entries: 8192 (order: 4, 65536 bytes, linear)
+12-28 21:47:33.768 I/EXT4-fs (vdd1)(    0): mounted filesystem b08db4c1-cfe5-46f0-b32a-f06729e6a3f2 r/w with ordered data mode. Quota mode: none.
+12-28 21:47:33.771 I/init    (    0): [libfs_mgr] __mount(source=/dev/block/pci/pci0000:00/0000:00:06.0/by-name/metadata,target=/metadata,type=ext4)=0: Success
+12-28 21:47:35.883 I/init    (    0): [libfs_mgr] __mount(source=/dev/block/dm-5,target=/system,type=erofs)=-1: Invalid argument
+12-28 21:47:35.898 I/EXT4-fs (dm-5)(    0): mounted filesystem af40f2c8-b503-5b23-ad8a-e56fd722c5db ro without journal. Quota mode: none.
+12-28 21:47:35.898 I/init    (    0): [libfs_mgr] __mount(source=/dev/block/dm-5,target=/system,type=ext4)=0: Success
+12-28 21:47:35.930 I/init    (    0): [libfs_mgr] __mount(source=/dev/block/dm-4,target=/vendor,type=erofs)=-1: Invalid argument
+12-28 21:47:35.935 I/EXT4-fs (dm-4)(    0): mounted filesystem a1c574e6-b82f-59aa-a9d1-6fad5ba6bbe6 ro without journal. Quota mode: none.
+12-28 21:47:35.936 I/init    (    0): [libfs_mgr] __mount(source=/dev/block/dm-4,target=/vendor,type=ext4)=0: Success
+12-28 21:47:35.941 I/init    (    0): [libfs_mgr] __mount(source=/dev/block/dm-3,target=/product,type=erofs)=-1: Invalid argument
+12-28 21:47:35.945 I/EXT4-fs (dm-3)(    0): mounted filesystem 70a0c3c0-f571-595b-9fac-73fd0ca04b51 ro without journal. Quota mode: none.
+12-28 21:47:35.946 I/init    (    0): [libfs_mgr] __mount(source=/dev/block/dm-3,target=/product,type=ext4)=0: Success
+12-28 21:47:35.953 I/erofs   (    0): (device dm-1): mounted with root inode @ nid 38.
+12-28 21:47:35.954 I/init    (    0): [libfs_mgr] __mount(source=/dev/block/dm-1,target=/system_dlkm,type=erofs)=0: Success
+12-28 21:47:35.958 I/init    (    0): [libfs_mgr] __mount(source=/dev/block/dm-2,target=/system_ext,type=erofs)=-1: Invalid argument
+12-28 21:47:35.964 I/EXT4-fs (dm-2)(    0): mounted filesystem 989fc3e5-5ef9-5899-8f25-ecb4ec83fe64 ro without journal. Quota mode: none.
+12-28 21:47:35.964 I/init    (    0): [libfs_mgr] __mount(source=/dev/block/dm-2,target=/system_ext,type=ext4)=0: Success
+12-28 21:47:38.247 I/init    (    0): SetupMountNamespaces done
+12-28 21:47:38.720 I/init    (    0): Parsing file /system/etc/init/vold.rc...
+12-28 21:47:40.217 E/apexd   (    0): File-backed mount is only supported on devices with 4k page size. Current page size: 16384
+12-28 21:47:42.049 I/EXT4-fs (loop3)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.072 I/EXT4-fs (loop15)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.123 I/EXT4-fs (loop0)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.222 I/EXT4-fs (loop14)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.229 I/EXT4-fs (loop24)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.233 I/EXT4-fs (loop13)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.283 I/EXT4-fs (loop7)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.319 I/EXT4-fs (loop31)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.372 I/EXT4-fs (loop17)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.373 I/EXT4-fs (loop12)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.380 I/EXT4-fs (loop35)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.388 I/EXT4-fs (loop9)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.498 I/EXT4-fs (loop37)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.516 I/EXT4-fs (loop1)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.530 I/EXT4-fs (loop25)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.634 I/EXT4-fs (loop29)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.649 I/EXT4-fs (loop52)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.650 I/EXT4-fs (loop4)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.726 I/EXT4-fs (loop16)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.725 I/EXT4-fs (loop41)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.733 I/EXT4-fs (loop28)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.738 I/EXT4-fs (loop44)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.750 I/EXT4-fs (loop30)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.756 I/EXT4-fs (loop26)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.758 I/EXT4-fs (loop49)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.759 I/EXT4-fs (loop36)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.765 I/EXT4-fs (loop38)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.772 I/EXT4-fs (loop48)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.794 I/EXT4-fs (loop42)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.891 I/EXT4-fs (loop21)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:42.976 I/erofs   (    0): (device loop34): mounted with root inode @ nid 38.
+12-28 21:47:43.013 I/EXT4-fs (loop40)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:43.026 I/EXT4-fs (loop43)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:43.028 I/EXT4-fs (loop18)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:43.042 I/EXT4-fs (loop6)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:43.050 I/EXT4-fs (loop27)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:43.052 I/EXT4-fs (loop39)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:43.053 I/EXT4-fs (loop33)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:43.063 I/EXT4-fs (loop50)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:43.064 I/EXT4-fs (loop22)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:43.066 I/EXT4-fs (loop51)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:43.067 I/EXT4-fs (loop23)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:43.069 I/EXT4-fs (loop45)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:43.074 I/EXT4-fs (loop46)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:43.081 I/EXT4-fs (loop2)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:43.083 I/EXT4-fs (loop10)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:43.091 I/EXT4-fs (loop47)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:43.092 I/EXT4-fs (loop5)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:43.105 I/EXT4-fs (loop32)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:43.144 I/EXT4-fs (loop11)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:43.178 I/EXT4-fs (loop19)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:43.259 I/EXT4-fs (loop20)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:43.286 I/EXT4-fs (loop8)(    0): mounted filesystem 7d1522e1-9dfa-5edb-a43e-98e3a4d20250 ro without journal. Quota mode: none.
+12-28 21:47:45.344 I/init    (    0): linkerconfig generated /linkerconfig with mounted APEX modules info
+12-28 21:47:50.052 I/init    (    0): starting service 'vold'...
+12-28 21:47:50.294 I/init    (    0): ... started service 'vold' has pid 306
+12-28 21:47:50.294 I/init    (    0): Command 'start vold' action=early-fs (/system/etc/init/hw/init.rc:519) took 243ms and succeeded
+12-28 21:47:50.296 I/init    (    0): service 'vold' requested start, but it is already running (flags: 2052, pid: 306, started 202ms ago)
+12-28 21:47:50.424 I/init    (    0): Command 'mount_all /vendor/etc/fstab.ranchu --early' action=fs (/vendor/etc/init/hw/init.ranchu.rc:5) took 117ms and succeeded
+12-28 21:47:52.370 W/libbinder.BackendUnifiedServiceManager(    0): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+12-28 21:47:52.634 I/servicemanager(    0): Caller(pid=306,uid=0,sid=u:r:vold:s0) Found android.system.vold.IVold/default in framework VINTF manifest.
+12-28 21:47:52.640 I/servicemanager(    0): Caller(pid=306,uid=0,sid=u:r:vold:s0) Found android.system.vold.IVold/default in framework VINTF manifest.
+12-28 21:47:55.167 W/libbinder.BackendUnifiedServiceManager(    0): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+12-28 21:47:55.178 D/vdc     (    0): Waited 0ms for vold
+12-28 21:47:56.550 W/libbinder.BackendUnifiedServiceManager(    0): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+12-28 21:47:56.561 D/vdc     (    0): Waited 0ms for vold
+12-28 21:47:56.595 I/servicemanager(    0): Caller(pid=306,uid=0,sid=u:r:vold:s0) Could not find android.hardware.boot.IBootControl/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-28 21:47:56.682 E/vold    (    0): Error getting bootctrl v1.0 module.
+12-28 21:47:58.006 I/EXT4-fs (vdc)(    0): mounted filesystem 57f8f4bc-abf4-655f-bf67-946fc0f9f25b r/w with ordered data mode. Quota mode: journalled.
+12-28 21:47:58.044 I/init    (    0): [libfs_mgr] check_fs(): mount(/dev/block/vdc,/data,ext4)=0: Success
+12-28 21:47:58.061 I/EXT4-fs (vdc)(    0): unmounting filesystem 57f8f4bc-abf4-655f-bf67-946fc0f9f25b.
+12-28 21:47:58.087 I/init    (    0): [libfs_mgr] umount_retry(): unmount(/data) succeeded
+12-28 21:47:59.476 I/init    (    0): Mount point /dev/block/vdc @ /data uses metadata encryption, which means we need to unmount it later and call encryptFstab/encrypt_inplace. To avoid file operations before encryption, we will mount it as read-only first
+12-28 21:47:59.484 I/EXT4-fs (vdc)(    0): mounted filesystem 57f8f4bc-abf4-655f-bf67-946fc0f9f25b ro with ordered data mode. Quota mode: journalled.
+12-28 21:47:59.486 I/init    (    0): [libfs_mgr] __mount(source=/dev/block/vdc,target=/data,type=ext4)=0: Success
+12-28 21:47:59.491 I/EXT4-fs (vdc)(    0): unmounting filesystem 57f8f4bc-abf4-655f-bf67-946fc0f9f25b.
+12-28 21:47:59.493 I/init    (    0): [libfs_mgr] umount_retry(): unmount(/data) succeeded
+12-28 21:47:59.682 W/libbinder.BackendUnifiedServiceManager(    0): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+12-28 21:47:59.684 D/vdc     (    0): Waited 0ms for vold
+12-28 21:47:59.772 E/vold    (    0): keystore2 Keystore generateKey returned service specific error: -67
+12-28 21:47:59.773 W/vold    (    0): Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+12-28 21:48:07.154 I/EXT4-fs (dm-6)(    0): mounted filesystem 57f8f4bc-abf4-655f-bf67-946fc0f9f25b r/w with ordered data mode. Quota mode: journalled.
+12-28 21:48:07.157 I/EXT4-fs (dm-6)(    0): unmounting filesystem 57f8f4bc-abf4-655f-bf67-946fc0f9f25b.
+12-28 21:48:07.379 W/vold    (    0): [libfs_mgr] Reserved blocks 32768 is too large; capping to 31457
+12-28 21:48:07.390 I/EXT4-fs (dm-6)(    0): mounted filesystem 57f8f4bc-abf4-655f-bf67-946fc0f9f25b r/w with ordered data mode. Quota mode: journalled.
+12-28 21:48:07.392 E/init    (    0): Unable to set property 'ro.boottime.init.mount.data' from uid:0 gid:0 pid:306: Read-only property was already set
+12-28 21:48:07.400 W/libbinder.Binder(    0): Binder transaction to android.os.IVold, function: encryptFstab, code: 41, took 7712ms. Data bytes: 144 Reply bytes: 4 Flags: 48
+12-28 21:48:07.438 I/init    (    0): Command 'mount_all /vendor/etc/fstab.ranchu --late' action=late-fs (/vendor/etc/init/hw/init.ranchu.rc:9) took 12918ms and succeeded
+12-28 21:48:08.160 W/libbinder.BackendUnifiedServiceManager(    0): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+12-28 21:48:08.163 D/vdc     (    0): Waited 0ms for vold
+12-28 21:48:08.191 E/vold    (    0): keystore2 Keystore generateKey returned service specific error: -67
+12-28 21:48:08.192 W/vold    (    0): Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+12-28 21:48:08.345 I/init    (    0): Command 'enter_default_mount_ns' action=post-fs-data (/system/etc/init/hw/init.rc:662) took 0ms and failed: Failed to switch to default mount namespace.: Invalid argument
+12-28 21:48:10.011 W/libbinder.BackendUnifiedServiceManager(    0): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+12-28 21:48:10.860 I/apexd   (    0): Populating APEX database from mounts...
+12-28 21:48:14.498 W/libbinder.BackendUnifiedServiceManager(    0): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+12-28 21:48:14.500 D/vdc     (    0): Waited 0ms for vold
+12-28 21:48:14.589 E/vold    (    0): keystore2 Keystore generateKey returned service specific error: -67
+12-28 21:48:14.589 W/vold    (    0): Failed to generate rollback-resistant key.  This is expected if keystore doesn't support rollback resistance.  Falling back to non-rollback-resistant key.
+12-28 21:48:21.214 W/libbinder.BackendUnifiedServiceManager(    0): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+12-28 21:48:28.316 I/init    (    0): processing action (firmware_mounts_complete) from (/system/etc/init/hw/init.rc:480)
+12-28 21:48:40.676 I/init    (    0): service 'vold' requested start, but it is already running (flags: 2052, pid: 306, started 50582ms ago)
+12-28 22:01:36.176 I/StorageManagerService(  762): Running fstrim idle maintenance
+12-28 22:01:36.276 I/servicemanager(    0): Caller(pid=306,uid=0,sid=u:r:vold:s0) Found android.system.suspend.ISystemSuspend/default in framework VINTF manifest.
+12-28 22:01:36.338 D/vold    (  306): Starting trim of /data
+12-28 22:01:36.352 W/vold    (  306): Trim failed on /data: Operation not supported on transport endpoint
+12-28 22:01:36.354 D/vold    (  306): Starting trim of /metadata
+12-28 22:01:36.364 W/vold    (  306): Trim failed on /metadata: Operation not supported on transport endpoint
+12-28 22:01:49.747 W/StorageManagerService(  762): No primary storage defined yet; hacking together a stub
+12-28 22:01:56.841 D/SystemServerTimingAsync(  762): InitThreadPoolExec:OnBootPhase_480_com.android.server.StorageManagerService$Lifecycle
+12-28 22:01:56.841 V/SystemServerTimingAsync(  762): InitThreadPoolExec:OnBootPhase_480_com.android.server.StorageManagerService$Lifecycle took to complete: 0ms
+12-28 22:01:58.196 D/SystemServerTimingAsync(  762): InitThreadPoolExec:OnBootPhase_500_com.android.server.StorageManagerService$Lifecycle
+12-28 22:01:58.207 V/SystemServerTimingAsync(  762): InitThreadPoolExec:OnBootPhase_500_com.android.server.StorageManagerService$Lifecycle took to complete: 10ms
+12-28 22:02:10.705 D/SystemServerTimingAsync(  762): InitThreadPoolExec:OnBootPhase_520_com.android.server.StorageManagerService$Lifecycle
+12-28 22:02:10.705 V/SystemServerTimingAsync(  762): InitThreadPoolExec:OnBootPhase_520_com.android.server.StorageManagerService$Lifecycle took to complete: 0ms
+12-28 22:02:25.480 D/SystemServerTimingAsync(  762): InitThreadPoolExec:OnBootPhase_550_com.android.server.StorageManagerService$Lifecycle
+12-28 22:02:25.515 V/SystemServerTimingAsync(  762): InitThreadPoolExec:OnBootPhase_550_com.android.server.StorageManagerService$Lifecycle took to complete: 34ms
+12-28 22:02:28.529 I/StorageManagerService(  762): Filesystem configuration feature is disabled
+12-28 22:02:30.796 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:30.804 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:30.828 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:30.842 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:30.845 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:30.962 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:30.997 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:31.003 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:31.004 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:31.006 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:31.061 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:31.072 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:31.081 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:31.104 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:31.106 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:31.136 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:31.164 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:31.172 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:31.173 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:31.188 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:31.190 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:31.196 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:31.203 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:31.205 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:31.239 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:31.322 V/StorageManagerService(  762): Package null does not have legacy storage
+12-28 22:02:39.338 D/SystemServerTimingAsync(  762): InitThreadPoolExec:OnBootPhase_600_com.android.server.StorageManagerService$Lifecycle
+12-28 22:02:39.339 V/SystemServerTimingAsync(  762): InitThreadPoolExec:OnBootPhase_600_com.android.server.StorageManagerService$Lifecycle took to complete: 0ms
+12-28 22:03:12.624 D/SystemServerTimingAsync(  762): ssm.onStartUser-0_com.android.server.StorageManagerService$Lifecycle
+12-28 22:03:12.873 V/StorageManagerService(  762): Package com.google.android.networkstack.tethering does not have legacy storage
+12-28 22:03:12.880 V/StorageManagerService(  762): Package com.android.cts.priv.ctsshim does not have legacy storage
+12-28 22:03:12.884 V/StorageManagerService(  762): Package com.google.android.youtube does not have legacy storage
+12-28 22:03:12.885 V/StorageManagerService(  762): Package com.android.internal.display.cutout.emulation.corner does not have legacy storage
+12-28 22:03:12.909 V/StorageManagerService(  762): Package com.google.android.ext.services does not have legacy storage
+12-28 22:03:12.910 V/StorageManagerService(  762): Package com.android.internal.display.cutout.emulation.double does not have legacy storage
+12-28 22:03:12.949 V/StorageManagerService(  762): Package com.android.providers.telephony does not have legacy storage
+12-28 22:03:12.991 V/StorageManagerService(  762): Package com.android.dynsystem has legacy storage
+12-28 22:03:12.991 V/StorageManagerService(  762): Package com.google.android.googlequicksearchbox does not have legacy storage
+12-28 22:03:12.992 V/StorageManagerService(  762): Package com.google.android.wifi.resources.goldfish.overlay does not have legacy storage
+12-28 22:03:12.992 V/StorageManagerService(  762): Package com.google.android.cellbroadcastservice does not have legacy storage
+12-28 22:03:12.993 V/StorageManagerService(  762): Package com.android.providers.calendar does not have legacy storage
+12-28 22:03:12.993 V/StorageManagerService(  762): Package com.google.android.ext.shared does not have legacy storage
+12-28 22:03:12.994 V/StorageManagerService(  762): Package com.android.virtualmachine.res does not have legacy storage
+12-28 22:03:13.015 V/StorageManagerService(  762): Package com.android.wallpapercropper does not have legacy storage
+12-28 22:03:13.015 V/StorageManagerService(  762): Package com.google.android.federatedcompute does not have legacy storage
+12-28 22:03:13.016 V/StorageManagerService(  762): Package com.android.managedprovisioning.auto_generated_rro_product__ does not have legacy storage
+12-28 22:03:13.016 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_10_pro_fold does not have legacy storage
+12-28 22:03:13.016 V/StorageManagerService(  762): Package com.android.carrierconfig.auto_generated_rro_vendor__ does not have legacy storage
+12-28 22:03:13.017 V/StorageManagerService(  762): Package com.google.android.nfc.goldfish.overlay does not have legacy storage
+12-28 22:03:13.017 V/StorageManagerService(  762): Package com.android.virtualdevicemanager does not have legacy storage
+12-28 22:03:13.018 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_3_xl does not have legacy storage
+12-28 22:03:13.059 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_4_xl does not have legacy storage
+12-28 22:03:13.123 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_fold does not have legacy storage
+12-28 22:03:13.124 V/StorageManagerService(  762): Package com.android.providers.telephony.auto_generated_characteristics_rro does not have legacy storage
+12-28 22:03:13.124 V/StorageManagerService(  762): Package com.android.simappdialog.auto_generated_rro_product__ does not have legacy storage
+12-28 22:03:13.125 V/StorageManagerService(  762): Package com.android.externalstorage does not have legacy storage
+12-28 22:03:13.125 V/StorageManagerService(  762): Package com.android.htmlviewer does not have legacy storage
+12-28 22:03:13.126 V/StorageManagerService(  762): Package com.google.android.telecomui does not have legacy storage
+12-28 22:03:13.126 V/StorageManagerService(  762): Package com.android.companiondevicemanager does not have legacy storage
+12-28 22:03:13.273 V/StorageManagerService(  762): Package com.android.mms.service does not have legacy storage
+12-28 22:03:13.328 V/StorageManagerService(  762): Package com.android.providers.downloads does not have legacy storage
+12-28 22:03:13.329 V/StorageManagerService(  762): Package com.google.android.overlay.largescreenconfig does not have legacy storage
+12-28 22:03:13.385 V/StorageManagerService(  762): Package com.google.android.health.connect.backuprestore does not have legacy storage
+12-28 22:03:13.386 V/StorageManagerService(  762): Package com.android.systemui.auto_generated_rro_product__ does not have legacy storage
+12-28 22:03:13.429 V/StorageManagerService(  762): Package com.google.android.apps.messaging does not have legacy storage
+12-28 22:03:13.458 V/StorageManagerService(  762): Package com.google.android.soundpicker does not have legacy storage
+12-28 22:03:14.061 V/StorageManagerService(  762): Package com.google.android.marvin.talkbackoverlay does not have legacy storage
+12-28 22:03:14.062 V/StorageManagerService(  762): Package com.google.android.signature does not have legacy storage
+12-28 22:03:14.102 V/StorageManagerService(  762): Package com.google.android.configupdater does not have legacy storage
+12-28 22:03:14.136 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_3a_xl does not have legacy storage
+12-28 22:03:14.138 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_6_pro does not have legacy storage
+12-28 22:03:14.147 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_7_pro does not have legacy storage
+12-28 22:03:14.148 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_8_pro does not have legacy storage
+12-28 22:03:14.189 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_9_pro does not have legacy storage
+12-28 22:03:14.261 V/StorageManagerService(  762): Package com.google.android.providers.media.module does not have legacy storage
+12-28 22:03:14.272 V/StorageManagerService(  762): Package com.android.contactspicker does not have legacy storage
+12-28 22:03:14.272 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_10_pro does not have legacy storage
+12-28 22:03:14.273 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_10 does not have legacy storage
+12-28 22:03:14.273 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_3a does not have legacy storage
+12-28 22:03:14.274 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_4a does not have legacy storage
+12-28 22:03:14.274 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_6a does not have legacy storage
+12-28 22:03:14.323 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_7a does not have legacy storage
+12-28 22:03:14.324 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_8a does not have legacy storage
+12-28 22:03:14.324 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_9a does not have legacy storage
+12-28 22:03:14.325 V/StorageManagerService(  762): Package com.google.android.overlay.googlewebview does not have legacy storage
+12-28 22:03:14.325 V/StorageManagerService(  762): Package com.google.android.apps.safetyhub does not have legacy storage
+12-28 22:03:14.325 V/StorageManagerService(  762): Package com.android.eyedropper does not have legacy storage
+12-28 22:03:14.326 V/StorageManagerService(  762): Package com.android.systemui.plugin.globalactions.wallet does not have legacy storage
+12-28 22:03:14.375 V/StorageManagerService(  762): Package com.android.providers.downloads.ui does not have legacy storage
+12-28 22:03:14.376 V/StorageManagerService(  762): Package com.google.android.hotspot2.osulogin does not have legacy storage
+12-28 22:03:14.376 V/StorageManagerService(  762): Package com.android.vending does not have legacy storage
+12-28 22:03:14.377 V/StorageManagerService(  762): Package com.android.pacprocessor does not have legacy storage
+12-28 22:03:14.377 V/StorageManagerService(  762): Package com.android.simappdialog does not have legacy storage
+12-28 22:03:14.378 V/StorageManagerService(  762): Package com.google.android.adservices.api does not have legacy storage
+12-28 22:03:14.378 V/StorageManagerService(  762): Package com.android.internal.display.cutout.emulation.hole does not have legacy storage
+12-28 22:03:14.447 V/StorageManagerService(  762): Package com.android.internal.display.cutout.emulation.tall does not have legacy storage
+12-28 22:03:14.448 V/StorageManagerService(  762): Package com.android.certinstaller does not have legacy storage
+12-28 22:03:14.448 V/StorageManagerService(  762): Package com.android.carrierconfig does not have legacy storage
+12-28 22:03:14.448 V/StorageManagerService(  762): Package com.google.android.marvin.talkback does not have legacy storage
+12-28 22:03:14.449 V/StorageManagerService(  762): Package com.google.android.apps.accessibility.voiceaccess does not have legacy storage
+12-28 22:03:14.449 V/StorageManagerService(  762): Package com.android.internal.systemui.navbar.threebutton does not have legacy storage
+12-28 22:03:14.449 V/StorageManagerService(  762): Package android has legacy storage
+12-28 22:03:14.450 V/StorageManagerService(  762): Package com.android.camera2 does not have legacy storage
+12-28 22:03:14.450 V/StorageManagerService(  762): Package com.android.internal.ranchu.commonoverlay does not have legacy storage
+12-28 22:03:14.493 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_10a does not have legacy storage
+12-28 22:03:14.543 V/StorageManagerService(  762): Package com.android.appsearch.aiseal.config does not have legacy storage
+12-28 22:03:14.545 V/StorageManagerService(  762): Package com.google.android.sdksandbox does not have legacy storage
+12-28 22:03:14.546 V/StorageManagerService(  762): Package com.android.egg does not have legacy storage
+12-28 22:03:14.575 V/StorageManagerService(  762): Package com.android.mtp does not have legacy storage
+12-28 22:03:14.576 V/StorageManagerService(  762): Package com.android.nfc does not have legacy storage
+12-28 22:03:14.578 V/StorageManagerService(  762): Package com.android.ons does not have legacy storage
+12-28 22:03:14.584 V/StorageManagerService(  762): Package com.android.stk does not have legacy storage
+12-28 22:03:14.586 V/StorageManagerService(  762): Package com.android.backupconfirm does not have legacy storage
+12-28 22:03:14.595 V/StorageManagerService(  762): Package com.android.systemui.auto_generated_rro_vendor__ does not have legacy storage
+12-28 22:03:14.595 V/StorageManagerService(  762): Package com.google.android.deskclock does not have legacy storage
+12-28 22:03:14.596 V/StorageManagerService(  762): Package com.android.internal.systemui.navbar.twobutton does not have legacy storage
+12-28 22:03:14.596 V/StorageManagerService(  762): Package com.google.android.as does not have legacy storage
+12-28 22:03:14.597 V/StorageManagerService(  762): Package com.google.android.gm does not have legacy storage
+12-28 22:03:14.597 V/StorageManagerService(  762): Package com.android.virtualdevicemanager.auto_generated_characteristics_rro does not have legacy storage
+12-28 22:03:14.598 V/StorageManagerService(  762): Package com.android.systemui.accessibility.accessibilitymenu does not have legacy storage
+12-28 22:03:14.598 V/StorageManagerService(  762): Package com.google.android.permissioncontroller does not have legacy storage
+12-28 22:03:14.626 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_3 does not have legacy storage
+12-28 22:03:14.636 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_4 does not have legacy storage
+12-28 22:03:14.638 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_5 does not have legacy storage
+12-28 22:03:14.647 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_6 does not have legacy storage
+12-28 22:03:14.647 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_7 does not have legacy storage
+12-28 22:03:14.648 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_8 does not have legacy storage
+12-28 22:03:14.648 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_9 does not have legacy storage
+12-28 22:03:14.649 V/StorageManagerService(  762): Package com.android.emulator.radio.config does not have legacy storage
+12-28 22:03:14.649 V/StorageManagerService(  762): Package com.google.android.bluetooth does not have legacy storage
+12-28 22:03:14.649 V/StorageManagerService(  762): Package com.android.providers.settings has legacy storage
+12-28 22:03:14.650 V/StorageManagerService(  762): Package com.android.sharedstoragebackup does not have legacy storage
+12-28 22:03:14.696 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_10_pro_xl does not have legacy storage
+12-28 22:03:14.744 V/StorageManagerService(  762): Package com.android.printspooler does not have legacy storage
+12-28 22:03:14.746 V/StorageManagerService(  762): Package com.google.android.connectivity.resources.goldfish.overlay does not have legacy storage
+12-28 22:03:14.761 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_10a does not have legacy storage
+12-28 22:03:14.771 V/StorageManagerService(  762): Package com.android.dreams.basic does not have legacy storage
+12-28 22:03:14.773 V/StorageManagerService(  762): Package com.google.android.networkstack.tethering.emulator does not have legacy storage
+12-28 22:03:14.774 V/StorageManagerService(  762): Package com.android.providers.settings.auto_generated_rro_product__ does not have legacy storage
+12-28 22:03:14.788 V/StorageManagerService(  762): Package com.google.android.as.oss does not have legacy storage
+12-28 22:03:14.790 V/StorageManagerService(  762): Package com.android.se does not have legacy storage
+12-28 22:03:14.807 V/StorageManagerService(  762): Package com.android.inputdevices has legacy storage
+12-28 22:03:14.807 V/StorageManagerService(  762): Package com.android.traceur.auto_generated_rro_product__ does not have legacy storage
+12-28 22:03:14.808 V/StorageManagerService(  762): Package com.google.android.apps.wellbeing does not have legacy storage
+12-28 22:03:14.808 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_9_pro_fold does not have legacy storage
+12-28 22:03:14.808 V/StorageManagerService(  762): Package com.google.android.dialer does not have legacy storage
+12-28 22:03:14.809 V/StorageManagerService(  762): Package com.android.bips does not have legacy storage
+12-28 22:03:14.809 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_3 does not have legacy storage
+12-28 22:03:14.810 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_4 does not have legacy storage
+12-28 22:03:14.859 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_5 does not have legacy storage
+12-28 22:03:14.905 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_6 does not have legacy storage
+12-28 22:03:14.906 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_7 does not have legacy storage
+12-28 22:03:15.080 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_8 does not have legacy storage
+12-28 22:03:15.080 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_9 does not have legacy storage
+12-28 22:03:15.081 V/StorageManagerService(  762): Package com.google.android.captiveportallogin does not have legacy storage
+12-28 22:03:15.081 V/StorageManagerService(  762): Package com.android.privatespace does not have legacy storage
+12-28 22:03:15.082 V/StorageManagerService(  762): Package android.auto_generated_characteristics_rro does not have legacy storage
+12-28 22:03:15.099 V/StorageManagerService(  762): Package com.google.android.appsearch.apk does not have legacy storage
+12-28 22:03:15.099 V/StorageManagerService(  762): Package com.android.musicfx does not have legacy storage
+12-28 22:03:15.100 V/StorageManagerService(  762): Package com.google.android.apps.docs does not have legacy storage
+12-28 22:03:15.100 V/StorageManagerService(  762): Package com.google.android.apps.maps does not have legacy storage
+12-28 22:03:15.101 V/StorageManagerService(  762): Package com.google.android.modulemetadata does not have legacy storage
+12-28 22:03:15.101 V/StorageManagerService(  762): Package com.android.internal.display.cutout.emulation.emu01 does not have legacy storage
+12-28 22:03:15.102 V/StorageManagerService(  762): Package com.google.android.avatarpicker does not have legacy storage
+12-28 22:03:15.119 V/StorageManagerService(  762): Package com.google.android.markup does not have legacy storage
+12-28 22:03:15.119 V/StorageManagerService(  762): Package com.android.cellbroadcastreceiver does not have legacy storage
+12-28 22:03:15.120 V/StorageManagerService(  762): Package com.google.android.webview does not have legacy storage
+12-28 22:03:15.120 V/StorageManagerService(  762): Package com.google.android.networkstack does not have legacy storage
+12-28 22:03:15.121 V/StorageManagerService(  762): Package com.google.android.rkpdapp does not have legacy storage
+12-28 22:03:15.121 V/StorageManagerService(  762): Package com.google.android.contacts does not have legacy storage
+12-28 22:03:15.121 V/StorageManagerService(  762): Package com.android.server.telecom has legacy storage
+12-28 22:03:15.122 V/StorageManagerService(  762): Package com.android.keychain has legacy storage
+12-28 22:03:15.122 V/StorageManagerService(  762): Package com.android.phone.auto_generated_characteristics_rro does not have legacy storage
+12-28 22:03:15.132 V/StorageManagerService(  762): Package com.google.android.overlay.googleconfig does not have legacy storage
+12-28 22:03:15.167 V/StorageManagerService(  762): Package com.android.chrome does not have legacy storage
+12-28 22:03:15.169 V/StorageManagerService(  762): Package com.android.bips.auto_generated_rro_product__ does not have legacy storage
+12-28 22:03:15.243 V/StorageManagerService(  762): Package com.google.android.packageinstaller does not have legacy storage
+12-28 22:03:15.245 V/StorageManagerService(  762): Package com.google.android.apps.customization.pixel does not have legacy storage
+12-28 22:03:15.347 V/StorageManagerService(  762): Package com.google.android.gms does not have legacy storage
+12-28 22:03:15.350 V/StorageManagerService(  762): Package com.google.android.gsf does not have legacy storage
+12-28 22:03:15.355 V/StorageManagerService(  762): Package com.google.android.nfc does not have legacy storage
+12-28 22:03:15.400 V/StorageManagerService(  762): Package com.google.android.tag does not have legacy storage
+12-28 22:03:15.402 V/StorageManagerService(  762): Package com.google.android.tts does not have legacy storage
+12-28 22:03:15.412 V/StorageManagerService(  762): Package com.google.android.overlay.permissioncontroller does not have legacy storage
+12-28 22:03:15.413 V/StorageManagerService(  762): Package com.google.android.googlesdksetup does not have legacy storage
+12-28 22:03:15.428 V/StorageManagerService(  762): Package com.android.calllogbackup does not have legacy storage
+12-28 22:03:15.430 V/StorageManagerService(  762): Package com.google.android.partnersetup does not have legacy storage
+12-28 22:03:15.455 V/StorageManagerService(  762): Package com.android.cameraextensions does not have legacy storage
+12-28 22:03:15.457 V/StorageManagerService(  762): Package com.android.localtransport has legacy storage
+12-28 22:03:15.467 V/StorageManagerService(  762): Package com.google.android.apps.nexuslauncher does not have legacy storage
+12-28 22:03:15.469 V/StorageManagerService(  762): Package com.android.nfc.goldfish.overlay does not have legacy storage
+12-28 22:03:15.480 V/StorageManagerService(  762): Package com.android.carrierdefaultapp does not have legacy storage
+12-28 22:03:15.482 V/StorageManagerService(  762): Package com.android.credentialmanager does not have legacy storage
+12-28 22:03:15.495 V/StorageManagerService(  762): Package com.android.theme.font.notoserifsource does not have legacy storage
+12-28 22:03:15.495 V/StorageManagerService(  762): Package com.android.DeviceAsWebcam has legacy storage
+12-28 22:03:15.496 V/StorageManagerService(  762): Package com.android.proxyhandler does not have legacy storage
+12-28 22:03:15.496 V/StorageManagerService(  762): Package com.google.android.safetycenter.resources does not have legacy storage
+12-28 22:03:15.497 V/StorageManagerService(  762): Package com.android.internal.display.cutout.emulation.waterfall does not have legacy storage
+12-28 22:03:15.497 V/StorageManagerService(  762): Package com.android.intentresolver does not have legacy storage
+12-28 22:03:15.498 V/StorageManagerService(  762): Package com.android.internal.systemui.navbar.transparent does not have legacy storage
+12-28 22:03:15.498 V/StorageManagerService(  762): Package com.android.providers.contactkeys does not have legacy storage
+12-28 22:03:15.532 V/StorageManagerService(  762): Package com.google.android.connectivity.resources does not have legacy storage
+12-28 22:03:15.533 V/StorageManagerService(  762): Package com.android.providers.contacts.auto_generated_rro_product__ does not have legacy storage
+12-28 22:03:15.539 V/StorageManagerService(  762): Package com.google.android.feedback does not have legacy storage
+12-28 22:03:15.540 V/StorageManagerService(  762): Package com.google.android.printservice.recommendation does not have legacy storage
+12-28 22:03:15.542 V/StorageManagerService(  762): Package com.google.android.apps.photos does not have legacy storage
+12-28 22:03:15.551 V/StorageManagerService(  762): Package com.google.android.calendar does not have legacy storage
+12-28 22:03:15.552 V/StorageManagerService(  762): Package com.android.managedprovisioning does not have legacy storage
+12-28 22:03:15.553 V/StorageManagerService(  762): Package com.android.soundpicker does not have legacy storage
+12-28 22:03:15.553 V/StorageManagerService(  762): Package com.google.android.documentsui does not have legacy storage
+12-28 22:03:15.553 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_3a_xl does not have legacy storage
+12-28 22:03:15.554 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_6_pro does not have legacy storage
+12-28 22:03:15.599 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_7_pro does not have legacy storage
+12-28 22:03:15.600 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_8_pro does not have legacy storage
+12-28 22:03:15.601 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_9_pro does not have legacy storage
+12-28 22:03:15.616 V/StorageManagerService(  762): Package com.google.android.accessibility.switchaccess does not have legacy storage
+12-28 22:03:15.617 V/StorageManagerService(  762): Package com.google.mainline.telemetry does not have legacy storage
+12-28 22:03:15.631 V/StorageManagerService(  762): Package com.android.carrierconfig.auto_generated_rro_product__ does not have legacy storage
+12-28 22:03:15.632 V/StorageManagerService(  762): Package com.android.emulator.multidisplay has legacy storage
+12-28 22:03:15.632 V/StorageManagerService(  762): Package com.android.devicediagnostics.auto_generated_rro_product__ does not have legacy storage
+12-28 22:03:15.633 V/StorageManagerService(  762): Package com.android.devicediagnostics does not have legacy storage
+12-28 22:03:15.633 V/StorageManagerService(  762): Package com.google.android.overlay.largescreensettingsprovider does not have legacy storage
+12-28 22:03:15.668 V/StorageManagerService(  762): Package com.android.providers.partnerbookmarks does not have legacy storage
+12-28 22:03:15.669 V/StorageManagerService(  762): Package com.android.role.notes.enabled does not have legacy storage
+12-28 22:03:15.696 V/StorageManagerService(  762): Package com.android.wallpaper.livepicker does not have legacy storage
+12-28 22:03:15.698 V/StorageManagerService(  762): Package com.android.providers.telephony.auto_generated_rro_product__ does not have legacy storage
+12-28 22:03:15.713 V/StorageManagerService(  762): Package com.android.phone.auto_generated_rro_vendor__ does not have legacy storage
+12-28 22:03:15.714 V/StorageManagerService(  762): Package com.google.mainline.adservices does not have legacy storage
+12-28 22:03:15.743 V/StorageManagerService(  762): Package com.android.imsserviceentitlement does not have legacy storage
+12-28 22:03:15.746 V/StorageManagerService(  762): Package com.google.android.telecomresources does not have legacy storage
+12-28 22:03:15.783 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_9_pro_xl does not have legacy storage
+12-28 22:03:15.785 V/StorageManagerService(  762): Package com.google.android.healthconnect.controller does not have legacy storage
+12-28 22:03:15.818 V/StorageManagerService(  762): Package com.google.android.gms.supervision does not have legacy storage
+12-28 22:03:15.831 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_2_xl does not have legacy storage
+12-28 22:03:15.832 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_3_xl does not have legacy storage
+12-28 22:03:15.832 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_4_xl does not have legacy storage
+12-28 22:03:15.833 V/StorageManagerService(  762): Package com.google.android.webapp.service does not have legacy storage
+12-28 22:03:15.833 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_fold does not have legacy storage
+12-28 22:03:15.834 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_10_pro_fold does not have legacy storage
+12-28 22:03:15.834 V/StorageManagerService(  762): Package com.android.storagemanager does not have legacy storage
+12-28 22:03:15.867 V/StorageManagerService(  762): Package com.android.bookmarkprovider does not have legacy storage
+12-28 22:03:15.869 V/StorageManagerService(  762): Package com.google.android.overlay.pixelconfigcommon does not have legacy storage
+12-28 22:03:15.879 V/StorageManagerService(  762): Package com.android.settings has legacy storage
+12-28 22:03:15.880 V/StorageManagerService(  762): Package com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__ does not have legacy storage
+12-28 22:03:15.881 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_10 does not have legacy storage
+12-28 22:03:15.881 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_3a does not have legacy storage
+12-28 22:03:15.882 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_4a does not have legacy storage
+12-28 22:03:15.919 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_6a does not have legacy storage
+12-28 22:03:15.921 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_7a does not have legacy storage
+12-28 22:03:15.939 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_8a does not have legacy storage
+12-28 22:03:15.954 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_9a does not have legacy storage
+12-28 22:03:15.987 V/StorageManagerService(  762): Package com.google.android.settings.intelligence does not have legacy storage
+12-28 22:03:15.988 V/StorageManagerService(  762): Package com.google.android.projection.gearhead does not have legacy storage
+12-28 22:03:15.988 V/StorageManagerService(  762): Package com.google.android.apps.pulse does not have legacy storage
+12-28 22:03:15.989 V/StorageManagerService(  762): Package com.google.android.uwb.resources does not have legacy storage
+12-28 22:03:15.989 V/StorageManagerService(  762): Package com.android.cts.ctsshim does not have legacy storage
+12-28 22:03:15.990 V/StorageManagerService(  762): Package com.google.android.wifi.resources does not have legacy storage
+12-28 22:03:16.051 V/StorageManagerService(  762): Package com.google.android.wifi.dialog does not have legacy storage
+12-28 22:03:16.051 V/StorageManagerService(  762): Package com.google.android.telephony.satellite does not have legacy storage
+12-28 22:03:16.052 V/StorageManagerService(  762): Package com.android.wallpaper does not have legacy storage
+12-28 22:03:16.052 V/StorageManagerService(  762): Package com.android.vpndialogs does not have legacy storage
+12-28 22:03:16.053 V/StorageManagerService(  762): Package com.google.android.apps.wallpaper does not have legacy storage
+12-28 22:03:16.053 V/StorageManagerService(  762): Package com.google.android.odad does not have legacy storage
+12-28 22:03:16.054 V/StorageManagerService(  762): Package com.android.phone does not have legacy storage
+12-28 22:03:16.054 V/StorageManagerService(  762): Package com.android.shell does not have legacy storage
+12-28 22:03:16.147 V/StorageManagerService(  762): Package com.android.wallpaperbackup does not have legacy storage
+12-28 22:03:16.147 V/StorageManagerService(  762): Package com.android.providers.blockednumber does not have legacy storage
+12-28 22:03:16.148 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_10_pro_xl does not have legacy storage
+12-28 22:03:16.148 V/StorageManagerService(  762): Package com.android.settings.auto_generated_rro_product__ does not have legacy storage
+12-28 22:03:16.149 V/StorageManagerService(  762): Package com.android.providers.userdictionary does not have legacy storage
+12-28 22:03:16.149 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_9_pro_xl does not have legacy storage
+12-28 22:03:16.150 V/StorageManagerService(  762): Package com.android.emergency does not have legacy storage
+12-28 22:03:16.150 V/StorageManagerService(  762): Package com.android.companiondevicemanager.auto_generated_characteristics_rro does not have legacy storage
+12-28 22:03:16.163 V/StorageManagerService(  762): Package com.android.internal.systemui.navbar.gestural does not have legacy storage
+12-28 22:03:16.163 V/StorageManagerService(  762): Package com.android.location.fused has legacy storage
+12-28 22:03:16.163 V/StorageManagerService(  762): Package com.android.systemui does not have legacy storage
+12-28 22:03:16.164 V/StorageManagerService(  762): Package com.google.android.ondevicepersonalization.services does not have legacy storage
+12-28 22:03:16.164 V/StorageManagerService(  762): Package com.google.android.apps.youtube.music does not have legacy storage
+12-28 22:03:16.165 V/StorageManagerService(  762): Package com.android.bluetoothmidiservice does not have legacy storage
+12-28 22:03:16.165 V/StorageManagerService(  762): Package com.google.android.uwb.resources.goldfish.overlay does not have legacy storage
+12-28 22:03:16.166 V/StorageManagerService(  762): Package com.android.traceur does not have legacy storage
+12-28 22:03:16.178 V/StorageManagerService(  762): Package com.android.storagemanager.auto_generated_rro_product__ does not have legacy storage
+12-28 22:03:16.179 V/StorageManagerService(  762): Package com.google.android.cellbroadcastreceiver does not have legacy storage
+12-28 22:03:16.180 V/StorageManagerService(  762): Package com.android.phone.auto_generated_rro_product__ does not have legacy storage
+12-28 22:03:16.180 V/StorageManagerService(  762): Package com.android.systemui.emulation.pixel_9_pro_fold does not have legacy storage
+12-28 22:03:16.181 V/StorageManagerService(  762): Package android.auto_generated_rro_product__ does not have legacy storage
+12-28 22:03:16.181 V/StorageManagerService(  762): Package com.android.providers.contacts does not have legacy storage
+12-28 22:03:16.181 V/StorageManagerService(  762): Package com.android.devicelockcontroller does not have legacy storage
+12-28 22:03:16.182 V/StorageManagerService(  762): Package com.android.internal.emulation.pixel_10_pro does not have legacy storage
+12-28 22:03:16.195 V/StorageManagerService(  762): Package com.google.android.photopicker does not have legacy storage
+12-28 22:03:16.195 V/StorageManagerService(  762): Package com.google.android.inputmethod.latin does not have legacy storage
+12-28 22:03:16.196 V/StorageManagerService(  762): Package android.auto_generated_rro_vendor__ does not have legacy storage
+12-28 22:03:16.196 V/StorageManagerService(  762): Package com.google.android.apps.restore does not have legacy storage
+12-28 22:03:16.197 W/SystemServiceManager(  762): Service com.android.server.StorageManagerService$Lifecycle took 3574 ms in onStartUser-0
+12-28 22:03:16.197 V/SystemServerTimingAsync(  762): ssm.onStartUser-0_com.android.server.StorageManagerService$Lifecycle took to complete: 3574ms
+12-28 22:03:25.633 D/vold    (  306): fscrypt_set_ce_key_protection 0
+12-28 22:03:25.833 D/vold    (  306): Stored key /data/misc/vold/user_keys/ce/0/current
+12-28 22:03:25.834 I/vold    (  306): Stored CE key for new user 0
+12-28 22:05:12.824 E/ActivityManager(  762):   0.3% 306/vold: 0% user + 0.3% kernel / faults: 29 minor
+12-28 22:05:38.063 I/servicemanager(    0): Caller(pid=306,uid=0,sid=u:r:vold:s0) Could not find android.hardware.boot.IBootControl/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-28 22:05:38.000 I/Watchdog(  762): Pausing of HandlerChecker: monitor thread for reason: vold#commitChanges might be slow. Pause end time: 1121030
+12-28 22:05:38.001 I/Watchdog(  762): Pausing of HandlerChecker: display thread for reason: vold#commitChanges might be slow. Pause end time: 1121030
+12-28 22:05:38.074 I/vold    (  306): AIDL IBootControl not available, falling back to HIDL.
+12-28 22:05:39.268 E/vold    (  306): Error getting bootctrl v1.0 module.
+12-28 22:05:39.284 W/libbinder.Binder(  306): Binder transaction to android.os.IVold, function: commitChanges, code: 58, took 1265ms. Data bytes: 52 Reply bytes: 4 Flags: 50
+12-28 22:05:52.796 D/SystemServerTimingAsync(  762): InitThreadPoolExec:OnBootPhase_1000_com.android.server.StorageManagerService$Lifecycle
+12-28 22:05:52.797 V/SystemServerTimingAsync(  762): InitThreadPoolExec:OnBootPhase_1000_com.android.server.StorageManagerService$Lifecycle took to complete: 0ms
+12-28 22:05:52.863 D/StorageManagerService(  762): Thinking about reset, mBootCompleted=true, mDaemonConnected=true
+12-28 22:05:52.864 I/StorageSessionController(  762): Started resetting external storage service...
+12-28 22:05:52.864 I/StorageSessionController(  762): Finished resetting external storage service
+12-28 22:05:52.865 I/StorageManagerService(  762): Resetting vold...
+12-28 22:05:52.983 I/StorageManagerService(  762): Reset vold
+12-28 22:05:53.000 I/vold    (  306): onUserAdded: 0
+12-28 22:06:18.782 D/vold    (  306): fscrypt_prepare_user_storage for volume null, user 0, flags 2
+12-28 22:06:18.822 D/vold    (  306): Preparing: /data/system_ce/0.new
+12-28 22:06:19.031 I/vold    (  306): Encryption policy of /data/system_ce/0.new set to 5e166d87d8b24d76addaddc8ebdcc31b v2 modes 1/4 flags 0x2
+12-28 22:06:19.032 D/vold    (  306): Preparing: /data/vendor_ce/0.new
+12-28 22:06:19.058 I/vold    (  306): Encryption policy of /data/vendor_ce/0.new set to 5e166d87d8b24d76addaddc8ebdcc31b v2 modes 1/4 flags 0x2
+12-28 22:06:19.072 D/vold    (  306): Preparing: /data/media/0.new
+12-28 22:06:19.125 I/vold    (  306): Encryption policy of /data/media/0.new set to 5e166d87d8b24d76addaddc8ebdcc31b v2 modes 1/4 flags 0x2
+12-28 22:06:19.185 D/vold    (  306): Preparing: /data/misc_ce/0.new
+12-28 22:06:19.237 I/vold    (  306): Encryption policy of /data/misc_ce/0.new set to 5e166d87d8b24d76addaddc8ebdcc31b v2 modes 1/4 flags 0x2
+12-28 22:06:19.252 D/vold    (  306): Preparing: /data/user/0
+12-28 22:06:19.285 I/vold    (  306): Verified that /data/user/0 has the encryption policy 5e166d87d8b24d76addaddc8ebdcc31b v2 modes 1/4 flags 0x2
+12-28 22:06:19.285 D/vold    (  306): Starting restorecon of /data/system_ce/0
+12-28 22:06:19.479 D/vold    (  306): Finished restorecon of /data/system_ce/0
+12-28 22:06:19.480 D/vold    (  306): Starting restorecon of /data/vendor_ce/0
+12-28 22:06:19.539 D/vold    (  306): Finished restorecon of /data/vendor_ce/0
+12-28 22:06:19.540 D/vold    (  306): Starting restorecon of /data/misc_ce/0
+12-28 22:06:19.651 D/vold    (  306): Finished restorecon of /data/misc_ce/0
+12-28 22:06:19.652 D/vold    (  306): /system/bin/vold_prepare_subdirs
+12-28 22:06:19.652 D/vold    (  306):     prepare
+12-28 22:06:19.653 D/vold    (  306):     
+12-28 22:06:19.653 D/vold    (  306):     0
+12-28 22:06:19.653 D/vold    (  306):     2
+12-28 22:06:21.968 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 1000 gid 1000 context u:object_r:system_data_file:s0:c512,c768 on path: /data/user/0
+12-28 22:06:21.970 I/vold_prepare_subdirs( 2438): Relabelling from u:object_r:system_data_file:s0 to u:object_r:system_data_file:s0:c512,c768: /data/user/0
+12-28 22:06:21.986 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 1000 gid 1000 context u:object_r:sdk_sandbox_system_data_file:s0:c512,c768 on path: /data/misc_ce/0/sdksandbox
+12-28 22:06:22.002 D/vold_prepare_subdirs( 2438): Setting up mode 700 uid 0 gid 0 context u:object_r:vold_data_file:s0 on path: /data/misc_ce/0/vold
+12-28 22:06:22.068 D/vold_prepare_subdirs( 2438): Setting up mode 700 uid 0 gid 0 context u:object_r:storaged_data_file:s0 on path: /data/misc_ce/0/storaged
+12-28 22:06:22.086 D/vold_prepare_subdirs( 2438): Setting up mode 700 uid 0 gid 0 context u:object_r:rollback_data_file:s0 on path: /data/misc_ce/0/rollback
+12-28 22:06:22.221 D/vold_prepare_subdirs( 2438): Setting up mode 700 uid 0 gid 0 context u:object_r:apex_rollback_data_file:s0 on path: /data/misc_ce/0/apexrollback
+12-28 22:06:22.228 D/vold_prepare_subdirs( 2438): Setting up mode 711 uid 0 gid 0 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata
+12-28 22:06:22.293 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.adbd
+12-28 22:06:22.337 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.adservices
+12-28 22:06:22.403 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.apex.cts.shim
+12-28 22:06:22.573 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_system_server_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.appsearch
+12-28 22:06:22.663 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.art
+12-28 22:06:22.961 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.bt
+12-28 22:06:22.976 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.cellbroadcast
+12-28 22:06:22.978 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.configinfrastructure
+12-28 22:06:23.001 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.conscrypt
+12-28 22:06:23.045 I/init    (    0): processing action (persist.dbg.keep_debugfs_mounted= && ro.product.debugfs_restrictions.enabled=true && sys.boot_completed=1) from (/system/etc/init/init-debug.rc:15)
+12-28 22:06:23.048 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.crashrecovery
+12-28 22:06:23.086 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.devicelock
+12-28 22:06:23.109 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.extservices
+12-28 22:06:23.119 I/init    (    0): Command 'umount /sys/kernel/debug' action=persist.dbg.keep_debugfs_mounted= && ro.product.debugfs_restrictions.enabled=true && sys.boot_completed=1 (/system/etc/init/init-debug.rc:16) took 60ms and succeeded
+12-28 22:06:23.137 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.hardware.authsecret
+12-28 22:06:23.170 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.hardware.biometrics.fingerprint.virtual
+12-28 22:06:23.217 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.hardware.cas
+12-28 22:06:23.226 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.hardware.contexthub
+12-28 22:06:23.298 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.hardware.dumpstate
+12-28 22:06:23.381 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.hardware.gatekeeper
+12-28 22:06:23.426 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.hardware.nfc
+12-28 22:06:23.466 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.hardware.power
+12-28 22:06:23.512 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.hardware.rebootescrow
+12-28 22:06:23.551 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.hardware.thermal
+12-28 22:06:23.554 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.hardware.threadnetwork
+12-28 22:06:23.621 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.hardware.uwb
+12-28 22:06:23.625 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.hardware.vibrator
+12-28 22:06:23.652 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.healthfitness
+12-28 22:06:23.685 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.i18n
+12-28 22:06:23.755 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.ipsec
+12-28 22:06:23.757 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.media
+12-28 22:06:23.778 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.media.swcodec
+12-28 22:06:23.801 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.mediaprovider
+12-28 22:06:23.835 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.neuralnetworks
+12-28 22:06:23.838 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.nfcservices
+12-28 22:06:23.869 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.npumanager
+12-28 22:06:23.901 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.ondevicepersonalization
+12-28 22:06:23.923 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.os.statsd
+12-28 22:06:23.952 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_system_server_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.permission
+12-28 22:06:23.985 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.profiling
+12-28 22:06:24.599 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.resolv
+12-28 22:06:24.602 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.rkpd
+12-28 22:06:24.657 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.runtime
+12-28 22:06:24.743 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.scheduling
+12-28 22:06:24.802 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.sdkext
+12-28 22:06:24.935 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.telephonycore
+12-28 22:06:24.938 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.tethering
+12-28 22:06:24.973 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.tzdata
+12-28 22:06:25.102 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.uprobestats
+12-28 22:06:25.146 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_system_server_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.uwb
+12-28 22:06:25.229 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.virt
+12-28 22:06:25.258 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.webapp
+12-28 22:06:25.289 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_wifi_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.wifi
+12-28 22:06:25.430 D/vold_prepare_subdirs( 2438): Setting up mode 700 uid 1010 gid 1010 context u:object_r:apex_wifi_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.wifi/mainline_supplicant
+12-28 22:06:25.451 D/vold_prepare_subdirs( 2438): Setting up mode 700 uid 1010 gid 1010 context u:object_r:apex_wifi_data_file:s0 on path: /data/misc_ce/0/apexdata/com.android.wifi/mainline_supplicant/wpa
+12-28 22:06:25.454 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.google.android.gmssystem
+12-28 22:06:25.484 D/vold_prepare_subdirs( 2438): Setting up mode 771 uid 0 gid 1000 context u:object_r:apex_module_data_file:s0 on path: /data/misc_ce/0/apexdata/com.google.android.widevine
+12-28 22:06:25.500 D/vold_prepare_subdirs( 2438): Setting up mode 700 uid 1000 gid 1000 context u:object_r:pcc_auditlogs_data_file:s0 on path: /data/misc_ce/0/auditlogs
+12-28 22:06:25.513 D/vold_prepare_subdirs( 2438): Setting up mode 770 uid 1000 gid 2001 context u:object_r:checkin_data_file:s0:c512,c768 on path: /data/misc_ce/0/checkin
+12-28 22:06:25.538 D/vold_prepare_subdirs( 2438): Setting up mode 700 uid 1000 gid 1000 context u:object_r:backup_data_file:s0 on path: /data/system_ce/0/backup
+12-28 22:06:25.669 D/vold_prepare_subdirs( 2438): Setting up mode 700 uid 1000 gid 1000 context u:object_r:backup_data_file:s0 on path: /data/system_ce/0/backup_stage
+12-28 22:06:25.752 D/vold_prepare_subdirs( 2438): Setting up mode 700 uid 1000 gid 1000 context u:object_r:appsearch_data_file:s0 on path: /data/system_ce/0/appsearch
+12-28 22:06:25.776 D/vold_prepare_subdirs( 2438): Setting up mode 700 uid 1000 gid 1000 context u:object_r:hidservice_data_file:s0 on path: /data/system_ce/0/hid
+12-28 22:06:25.839 D/vold_prepare_subdirs( 2438): Setting up mode 700 uid 1000 gid 1000 context u:object_r:face_vendor_data_file:s0 on path: /data/vendor_ce/0/facedata
+12-28 22:06:25.842 D/vold_prepare_subdirs( 2438): Setting up mode 700 uid 1010 gid 1010 context u:object_r:wifi_vendor_user_data_file:s0 on path: /data/vendor_ce/0/wifi
+12-28 22:06:25.936 D/vold_prepare_subdirs( 2438): Setting up mode 700 uid 1010 gid 1010 context u:object_r:wpa_user_data_file:s0 on path: /data/vendor_ce/0/wifi/wpa
+12-28 22:06:25.985 D/vold_prepare_subdirs( 2438): Setting up mode 2770 uid 1104 gid 1000 context u:object_r:profcollectd_data_file:s0:c512,c768 on path: /data/misc_ce/0/profcollectd
+12-28 22:06:26.236 W/libbinder.Binder(  306): Binder transaction to android.os.IVold, function: prepareUserStorage, code: 49, took 7454ms. Data bytes: 64 Reply bytes: 4 Flags: 50
+12-28 22:07:30.382 D/SystemServerTimingAsync(  762): ssm.onUnlockingUser-0_com.android.server.StorageManagerService$Lifecycle
+12-28 22:07:30.382 D/StorageManagerService(  762): onUserUnlocking 0
+12-28 22:07:30.395 I/StorageSessionController(  762): On user unlock 0
+12-28 22:07:30.395 I/StorageSessionController(  762): Initialialising...
+12-28 22:07:30.436 I/vold    (  306): onUserStarted: 0
+12-28 22:07:30.520 W/SystemServiceManager(  762): Service com.android.server.StorageManagerService$Lifecycle took 138 ms in onUnlockingUser-0
+12-28 22:07:30.521 V/SystemServerTimingAsync(  762): ssm.onUnlockingUser-0_com.android.server.StorageManagerService$Lifecycle took to complete: 139ms
+12-28 22:07:33.333 W/UserManager(  762): 	at com.android.server.StorageManagerService.onVolumeCreatedLocked(StorageManagerService.java:1711)
+12-28 22:07:33.333 W/UserManager(  762): 	at com.android.server.StorageManagerService.-$$Nest$monVolumeCreatedLocked(StorageManagerService.java:0)
+12-28 22:07:33.333 W/UserManager(  762): 	at com.android.server.StorageManagerService$3.onVolumeCreated(StorageManagerService.java:1592)
+12-28 22:07:33.333 W/UserManager(  762): 	at android.os.IVoldListener$Stub.onTransact(IVoldListener.java:195)
+12-28 22:07:33.638 W/libbinder.BackendUnifiedServiceManager(    0): Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: vold
+12-28 22:07:36.133 V/StorageManagerService(  762): Found primary storage at VolumeInfo{emulated;0}:
+12-28 22:07:36.133 V/StorageManagerService(  762):     type=EMULATED diskId=null partGuid= mountFlags=0 mountUserId=0 
+12-28 22:07:36.133 V/StorageManagerService(  762):     state=UNMOUNTED 
+12-28 22:07:36.133 V/StorageManagerService(  762):     fsType=null fsUuid=null fsLabel=null 
+12-28 22:07:36.133 V/StorageManagerService(  762):     path=null internalPath=null 
+12-28 22:07:36.134 W/libbinder.Binder(  762): Binder transaction to android.os.IVoldListener, function: UNKNOWN_FUNCTION_NAME, code: 5, took 5682ms. Data bytes: 120 Reply bytes: 0 Flags: 17
+12-28 22:07:36.187 E/ActivityManager(  762):   0.6% 306/vold: 0% user + 0.5% kernel / faults: 86 minor
+12-28 22:07:44.217 W/system_server(  762): Long monitor contention with owner binder:762_16 (2524) at android.os.storage.VolumeInfo[] com.android.server.StorageManagerService.getVolumes(int)(StorageManagerService.java:4152) waiters=1 in boolean com.android.server.StorageManagerService.isCeStorageUnlocked(int) for 5.764s
+12-28 22:07:44.331 I/dvm_lock_sample(  762): [system_server,1,pool-20-thread-1,5764,StorageManagerService.java,3448,boolean com.android.server.StorageManagerService.isCeStorageUnlocked(int),-,4152,android.os.storage.VolumeInfo[] com.android.server.StorageManagerService.getVolumes(int),100]
+12-28 22:07:44.716 W/system_server(  762): Long monitor contention with owner binder:762_16 (2524) at android.os.storage.VolumeInfo[] com.android.server.StorageManagerService.getVolumes(int)(StorageManagerService.java:4152) waiters=0 in void com.android.server.StorageManagerService.completeUnlockUser(int) for 14.195s
+12-28 22:07:44.717 I/dvm_lock_sample(  762): [system_server,1,StorageManagerService,14195,StorageManagerService.java,1315,void com.android.server.StorageManagerService.completeUnlockUser(int),-,4152,android.os.storage.VolumeInfo[] com.android.server.StorageManagerService.getVolumes(int),100]
+12-28 22:07:45.296 I/StorageManagerService(  762): Mounting volume VolumeInfo{emulated;0}:
+12-28 22:07:45.296 I/StorageManagerService(  762):     type=EMULATED diskId=null partGuid= mountFlags=PRIMARY|VISIBLE_FOR_WRITE 
+12-28 22:07:45.296 I/StorageManagerService(  762):     mountUserId=0 state=UNMOUNTED 
+12-28 22:07:45.296 I/StorageManagerService(  762):     fsType=null fsUuid=null fsLabel=null 
+12-28 22:07:45.296 I/StorageManagerService(  762):     path=null internalPath=null 
+12-28 22:07:45.296 I/Watchdog(  762): Pausing of HandlerChecker: monitor thread for reason: #mount might be slow. Pause end time: 1248325
+12-28 22:07:45.799 I/vold    (  306): Mounting emulated fuse volume
+12-28 22:07:46.087 I/vold    (  306): Creating mount directory /mnt/user/0
+12-28 22:07:46.541 I/vold    (  306): Bind mounting /data/media to /mnt/pass_through/0/emulated
+12-28 22:07:46.594 I/StorageSessionController(  762): On volume mount VolumeInfo{emulated;0}:
+12-28 22:07:46.594 I/StorageSessionController(  762):     type=EMULATED diskId=null partGuid= mountFlags=PRIMARY|VISIBLE_FOR_WRITE 
+12-28 22:07:46.594 I/StorageSessionController(  762):     mountUserId=0 state=CHECKING 
+12-28 22:07:46.594 I/StorageSessionController(  762):     fsType=null fsUuid=null fsLabel=null 
+12-28 22:07:46.594 I/StorageSessionController(  762):     path=/storage/emulated internalPath=/data/media 
+12-28 22:07:47.203 I/dvm_lock_sample(  762): [system_server,1,StorageManagerService,301,AssetManager.java,1713,void android.content.res.AssetManager.setOverlayConstraints(int, int),-,961,int android.content.res.AssetManager.getResourceIdentifier(java.lang.String, java.lang.String, java.lang.String),60]
+12-28 22:07:47.412 I/apexd   (    0): Populating APEX database from mounts...
+12-28 22:07:47.504 W/UserManager(  762): 	at com.android.server.storage.StorageSessionController.getConnectionUserIdForVolume(StorageSessionController.java:89)
+12-28 22:07:47.504 W/UserManager(  762): 	at com.android.server.storage.StorageSessionController.onVolumeMount(StorageSessionController.java:123)
+12-28 22:07:47.504 W/UserManager(  762): 	at com.android.server.StorageManagerService$8.onVolumeChecking(StorageManagerService.java:2510)
+12-28 22:07:47.504 W/UserManager(  762): 	at android.os.IVoldMountCallback$Stub.onTransact(IVoldMountCallback.java:89)
+12-28 22:07:47.504 W/UserManager(  762): 	at android.os.IVold$Stub$Proxy.mount(IVold.java:1847)
+12-28 22:07:47.504 W/UserManager(  762): 	at com.android.server.StorageManagerService.mount(StorageManagerService.java:2499)
+12-28 22:07:47.504 W/UserManager(  762): 	at com.android.server.StorageManagerService.-$$Nest$mmount(StorageManagerService.java:0)
+12-28 22:07:47.504 W/UserManager(  762): 	at com.android.server.StorageManagerService$StorageManagerServiceHandler.handleMessage(StorageManagerService.java:816)
+12-28 22:07:47.505 I/StorageSessionController(  762): Creating connection for user: 0
+12-28 22:07:47.546 I/StorageSessionController(  762): Creating and starting session with id: emulated;0
+12-28 22:07:52.047 I/dvm_lock_sample(  762): [system_server,1,StorageManagerService,4407,ActivityManagerService.java,15525,int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.String, int),,0,null,100]
+12-28 22:07:53.284 W/system_server(  762): Long monitor contention with owner StorageManagerService (1257) at com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean)(PackageManagerService.java:1325) waiters=0 in com.android.server.pm.Computer com.android.server.pm.PackageManagerService.snapshotComputer(boolean) for 488ms
+12-28 22:08:53.136 E/StorageManagerService(  762): Failed to mount volume VolumeInfo{emulated;0}:
+12-28 22:08:53.136 E/StorageManagerService(  762):     type=EMULATED diskId=null partGuid= mountFlags=PRIMARY|VISIBLE_FOR_WRITE 
+12-28 22:08:53.136 E/StorageManagerService(  762):     mountUserId=0 state=CHECKING 
+12-28 22:08:53.136 E/StorageManagerService(  762):     fsType=null fsUuid=null fsLabel=null 
+12-28 22:08:53.136 E/StorageManagerService(  762):     path=/storage/emulated internalPath=/data/media 
+12-28 22:08:53.136 E/StorageManagerService(  762): 
+12-28 22:08:53.136 E/StorageManagerService(  762): com.android.server.storage.StorageSessionController$ExternalStorageServiceException: Failed to start session: [SessionId: emulated;0. UpperPath: /storage/emulated. LowerPath: /data/media]
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at com.android.server.storage.StorageUserConnection$ActiveConnection.startSession(StorageUserConnection.java:419)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at com.android.server.storage.StorageUserConnection.startSession(StorageUserConnection.java:117)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at com.android.server.storage.StorageSessionController.onVolumeMount(StorageSessionController.java:135)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at com.android.server.StorageManagerService$8.onVolumeChecking(StorageManagerService.java:2510)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at android.os.IVoldMountCallback$Stub.onTransact(IVoldMountCallback.java:89)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at android.os.Binder.execTransactInternal(Binder.java:1347)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at android.os.Binder.execTransact(Binder.java:1301)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at android.os.BinderProxy.transactNative(Native Method)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at android.os.BinderProxy.transact(BinderProxy.java:694)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at android.os.IVold$Stub$Proxy.mount(IVold.java:1847)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at com.android.server.StorageManagerService.mount(StorageManagerService.java:2499)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at com.android.server.StorageManagerService.-$$Nest$mmount(StorageManagerService.java:0)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at com.android.server.StorageManagerService$StorageManagerServiceHandler.handleMessage(StorageManagerService.java:816)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at android.os.Handler.dispatchMessageImpl(Handler.java:142)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at android.os.Handler.dispatchMessage(Handler.java:126)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at android.os.Looper.loopOnce(Looper.java:285)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at android.os.Looper.loop(Looper.java:390)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at android.os.HandlerThread.run(HandlerThread.java:143)
+12-28 22:08:53.136 E/StorageManagerService(  762): Caused by: java.util.concurrent.TimeoutException
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at java.util.concurrent.CompletableFuture.timedGet(CompletableFuture.java:1936)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at java.util.concurrent.CompletableFuture.get(CompletableFuture.java:2071)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at com.android.server.storage.StorageUserConnection$ActiveConnection.waitForAsync(StorageUserConnection.java:404)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at com.android.server.storage.StorageUserConnection$ActiveConnection.waitForAsyncVoid(StorageUserConnection.java:370)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at com.android.server.storage.StorageUserConnection$ActiveConnection.waitForAsyncVoid(StorageUserConnection.java:361)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	at com.android.server.storage.StorageUserConnection$ActiveConnection.startSession(StorageUserConnection.java:415)
+12-28 22:08:53.136 E/StorageManagerService(  762): 	... 17 more
+12-28 22:08:53.137 I/StorageManagerService(  762): Scheduling reset in 10s
+12-28 22:08:53.137 W/libbinder.Binder(  762): Binder transaction to android.os.IVoldMountCallback, function: UNKNOWN_FUNCTION_NAME, code: 1, took 66567ms. Data bytes: 168 Reply bytes: 8 Flags: 16
+12-28 22:08:53.172 I/vold    (  306): fuse_unmounter scope_guard running
+12-28 22:08:53.212 I/vold    (  306): Unmounting fuse paths
+12-28 22:08:53.212 I/vold    (  306): Unmounting fuse path /mnt/user/0/emulated
+12-28 22:08:53.437 I/vold    (  306): Unmounting fuse path /mnt/pass_through/0/emulated
+12-28 22:08:53.496 I/vold    (  306): sdcardfs_unmounter scope_guard running
+12-28 22:08:53.509 W/libbinder.Binder(  306): Binder transaction to android.os.IVold, function: mount, code: 15, took 68211ms. Data bytes: 116 Reply bytes: 20 Flags: 50
+12-28 22:08:53.523 W/libbinder.Binder(  306): Binder transaction to android.os.IVold, function: monitor, code: 3, took 21175ms. Data bytes: 52 Reply bytes: 4 Flags: 50
+12-28 22:08:53.548 E/StorageManagerService(  762): android.os.ServiceSpecificException:  (code -5)
+12-28 22:08:53.548 E/StorageManagerService(  762): 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3390)
+12-28 22:08:53.548 E/StorageManagerService(  762): 	at android.os.Parcel.createException(Parcel.java:3360)
+12-28 22:08:53.548 E/StorageManagerService(  762): 	at android.os.Parcel.readException(Parcel.java:3343)
+12-28 22:08:53.548 E/StorageManagerService(  762): 	at android.os.Parcel.readException(Parcel.java:3287)
+12-28 22:08:53.548 E/StorageManagerService(  762): 	at android.os.IVold$Stub$Proxy.mount(IVold.java:1848)
+12-28 22:08:53.548 E/StorageManagerService(  762): 	at com.android.server.StorageManagerService.mount(StorageManagerService.java:2499)
+12-28 22:08:53.548 E/StorageManagerService(  762): 	at com.android.server.StorageManagerService.-$$Nest$mmount(StorageManagerService.java:0)
+12-28 22:08:53.548 E/StorageManagerService(  762): 	at com.android.server.StorageManagerService$StorageManagerServiceHandler.handleMessage(StorageManagerService.java:816)
+12-28 22:08:53.548 E/StorageManagerService(  762): 	at android.os.Handler.dispatchMessageImpl(Handler.java:142)
+12-28 22:08:53.548 E/StorageManagerService(  762): 	at android.os.Handler.dispatchMessage(Handler.java:126)
+12-28 22:08:53.548 E/StorageManagerService(  762): 	at android.os.Looper.loopOnce(Looper.java:285)
+12-28 22:08:53.548 E/StorageManagerService(  762): 	at android.os.Looper.loop(Looper.java:390)
+12-28 22:08:53.548 E/StorageManagerService(  762): 	at android.os.HandlerThread.run(HandlerThread.java:143)
+12-28 22:08:53.571 I/am_wtf  (  762): [0,762,system_server,-1,StorageManagerService,]
+12-28 22:08:54.235 I/StorageSessionController(  762): Notifying volume state changed for session with id: emulated;0
+12-28 22:08:54.238 I/StorageSessionController(  762): Notifying volume state changed for session with id: emulated;0
+12-28 22:08:54.366 I/StorageSessionController(  762): Notifying volume state changed for session with id: emulated;0
+12-28 22:08:54.924 W/Looper  (  762): Slow dispatch took 148ms android.fg app=system_server main=false group=FOREGROUND h=com.android.server.StorageManagerService$Callbacks c=null m=2
+12-28 22:08:55.629 D/StorageManagerService(  762): Volume emulated;0 broadcasting checking to UserHandle{0}
+12-28 22:08:55.729 W/Looper  (  762): Slow dispatch took 802ms android.fg app=system_server main=false group=FOREGROUND h=com.android.server.StorageManagerService$Callbacks c=null m=1
+12-28 22:08:56.543 I/dvm_lock_sample(  762): [system_server,1,StorageManagerService,787,BroadcastController.java,813,int com.android.server.am.BroadcastController.broadcastIntentWithFeature(android.app.IApplicationThread, java.lang.String, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], java.lang.String[], java.lang.String[], int, android.os.Bundle, boolean, boolean, int),AppStartInfoTracker.java,605,void com.android.server.am.AppStartInfoTracker.addTimestampToStart(com.android.server.am.ProcessRecord, long, int),100]
+12-28 22:08:56.658 D/StorageManagerService(  762): Volume emulated;0 broadcasting unmountable to UserHandle{0}
+12-28 22:09:03.317 D/StorageManagerService(  762): Thinking about reset, mBootCompleted=true, mDaemonConnected=true
+12-28 22:09:03.567 I/StorageSessionController(  762): Started resetting external storage service...
+12-28 22:09:03.568 I/StorageSessionController(  762): Unmounting emulated;0
+12-28 22:09:03.600 W/vold    (  306): emulated;0 unmount requires state mounted
+12-28 22:09:03.880 E/StorageSessionController(  762): Failed to unmount volume: emulated;0
+12-28 22:09:03.880 E/StorageSessionController(  762): android.os.ServiceSpecificException:  (code -16)
+12-28 22:09:03.880 E/StorageSessionController(  762): 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3390)
+12-28 22:09:03.880 E/StorageSessionController(  762): 	at android.os.Parcel.createException(Parcel.java:3360)
+12-28 22:09:03.880 E/StorageSessionController(  762): 	at android.os.Parcel.readException(Parcel.java:3343)
+12-28 22:09:03.880 E/StorageSessionController(  762): 	at android.os.Parcel.readException(Parcel.java:3287)
+12-28 22:09:03.880 E/StorageSessionController(  762): 	at android.os.IVold$Stub$Proxy.unmount(IVold.java:1864)
+12-28 22:09:03.880 E/StorageSessionController(  762): 	at com.android.server.storage.StorageSessionController.onReset(StorageSessionController.java:332)
+12-28 22:09:03.880 E/StorageSessionController(  762): 	at com.android.server.StorageManagerService.resetIfBootedAndConnected(StorageManagerService.java:1177)
+12-28 22:09:03.880 E/StorageSessionController(  762): 	at com.android.server.StorageManagerService.-$$Nest$mresetIfBootedAndConnected(StorageManagerService.java:0)
+12-28 22:09:03.880 E/StorageSessionController(  762): 	at com.android.server.StorageManagerService$StorageManagerServiceHandler.handleMessage(StorageManagerService.java:855)
+12-28 22:09:03.880 E/StorageSessionController(  762): 	at android.os.Handler.dispatchMessageImpl(Handler.java:142)
+12-28 22:09:03.880 E/StorageSessionController(  762): 	at android.os.Handler.dispatchMessage(Handler.java:126)
+12-28 22:09:03.880 E/StorageSessionController(  762): 	at android.os.Looper.loopOnce(Looper.java:285)
+12-28 22:09:03.880 E/StorageSessionController(  762): 	at android.os.Looper.loop(Looper.java:390)
+12-28 22:09:03.880 E/StorageSessionController(  762): 	at android.os.HandlerThread.run(HandlerThread.java:143)
+12-28 22:09:03.964 I/StorageSessionController(  762): Exiting emulated;0
+12-28 22:09:04.091 I/StorageSessionController(  762): Exited emulated;0
+12-28 22:09:04.214 I/StorageSessionController(  762): Finished resetting external storage service
+12-28 22:09:04.374 I/StorageManagerService(  762): Resetting vold...
+12-28 22:09:04.496 I/StorageManagerService(  762): Reset vold
+12-28 22:09:04.768 I/vold    (  306): onUserAdded: 0
+12-28 22:09:04.915 I/vold    (  306): onUserStarted: 0
+12-28 22:09:05.005 W/UserManager(  762): 	at com.android.server.StorageManagerService.onVolumeCreatedLocked(StorageManagerService.java:1711)
+12-28 22:09:05.005 W/UserManager(  762): 	at com.android.server.StorageManagerService.-$$Nest$monVolumeCreatedLocked(StorageManagerService.java:0)
+12-28 22:09:05.005 W/UserManager(  762): 	at com.android.server.StorageManagerService$3.onVolumeCreated(StorageManagerService.java:1592)
+12-28 22:09:05.005 W/UserManager(  762): 	at android.os.IVoldListener$Stub.onTransact(IVoldListener.java:195)
+12-28 22:09:05.185 V/StorageManagerService(  762): Found primary storage at VolumeInfo{emulated;0}:
+12-28 22:09:05.185 V/StorageManagerService(  762):     type=EMULATED diskId=null partGuid= mountFlags=0 mountUserId=0 
+12-28 22:09:05.185 V/StorageManagerService(  762):     state=UNMOUNTED 
+12-28 22:09:05.185 V/StorageManagerService(  762):     fsType=null fsUuid=null fsLabel=null 
+12-28 22:09:05.185 V/StorageManagerService(  762):     path=null internalPath=null 
+12-28 22:09:05.451 I/StorageManagerService(  762): Mounting volume VolumeInfo{emulated;0}:
+12-28 22:09:05.451 I/StorageManagerService(  762):     type=EMULATED diskId=null partGuid= mountFlags=PRIMARY|VISIBLE_FOR_WRITE 
+12-28 22:09:05.451 I/StorageManagerService(  762):     mountUserId=0 state=UNMOUNTED 
+12-28 22:09:05.451 I/StorageManagerService(  762):     fsType=null fsUuid=null fsLabel=null 
+12-28 22:09:05.451 I/StorageManagerService(  762):     path=null internalPath=null 
+12-28 22:09:05.587 I/Watchdog(  762): Pausing of HandlerChecker: monitor thread for reason: #mount might be slow. Pause end time: 1328616
+12-28 22:09:05.598 I/vold    (  306): Mounting emulated fuse volume
+12-28 22:09:05.648 I/vold    (  306): Creating mount directory /mnt/user/0
+12-28 22:09:05.841 I/vold    (  306): Bind mounting /data/media to /mnt/pass_through/0/emulated
+12-28 22:09:05.898 I/StorageSessionController(  762): On volume mount VolumeInfo{emulated;0}:
+12-28 22:09:05.898 I/StorageSessionController(  762):     type=EMULATED diskId=null partGuid= mountFlags=PRIMARY|VISIBLE_FOR_WRITE 
+12-28 22:09:05.898 I/StorageSessionController(  762):     mountUserId=0 state=CHECKING 
+12-28 22:09:05.898 I/StorageSessionController(  762):     fsType=null fsUuid=null fsLabel=null 
+12-28 22:09:05.898 I/StorageSessionController(  762):     path=/storage/emulated internalPath=/data/media 
+12-28 22:09:05.910 W/UserManager(  762): 	at com.android.server.storage.StorageSessionController.getConnectionUserIdForVolume(StorageSessionController.java:89)
+12-28 22:09:05.910 W/UserManager(  762): 	at com.android.server.storage.StorageSessionController.onVolumeMount(StorageSessionController.java:123)
+12-28 22:09:05.910 W/UserManager(  762): 	at com.android.server.StorageManagerService$8.onVolumeChecking(StorageManagerService.java:2510)
+12-28 22:09:05.910 W/UserManager(  762): 	at android.os.IVoldMountCallback$Stub.onTransact(IVoldMountCallback.java:89)
+12-28 22:09:05.910 W/UserManager(  762): 	at android.os.IVold$Stub$Proxy.mount(IVold.java:1847)
+12-28 22:09:05.910 W/UserManager(  762): 	at com.android.server.StorageManagerService.mount(StorageManagerService.java:2499)
+12-28 22:09:05.910 W/UserManager(  762): 	at com.android.server.StorageManagerService.-$$Nest$mmount(StorageManagerService.java:0)
+12-28 22:09:05.910 W/UserManager(  762): 	at com.android.server.StorageManagerService$StorageManagerServiceHandler.handleMessage(StorageManagerService.java:816)
+12-28 22:09:05.933 I/StorageSessionController(  762): Creating connection for user: 0
+12-28 22:09:05.969 I/StorageSessionController(  762): Creating and starting session with id: emulated;0
+12-28 22:09:34.807 W/libbinder.Binder(  762): Binder transaction to android.os.IVoldMountCallback, function: UNKNOWN_FUNCTION_NAME, code: 1, took 28940ms. Data bytes: 168 Reply bytes: 8 Flags: 16
+12-28 22:09:34.860 I/vold    (  306): fuse-bpf is enabled because /sys/fs/fuse/features/fuse_bpf reads 'supported'
+12-28 22:09:34.861 I/vold    (  306): Setting ro.fuse.bpf.is_running to true
+12-28 22:09:34.885 I/vold    (  306): Configuring read_ahead of /mnt/user/0/emulated fuse filesystem to 256kb
+12-28 22:09:34.907 I/vold    (  306): Writing 256 to /sys/class/bdi/0:43/read_ahead_kb
+12-28 22:09:34.907 I/vold    (  306): Configuring max_ratio of /mnt/user/0/emulated fuse filesystem to 40
+12-28 22:09:34.908 I/vold    (  306): Writing 40 to /sys/class/bdi/0:43/max_ratio
+12-28 22:09:34.910 W/libbinder.Binder(  306): Binder transaction to android.os.IVold, function: mount, code: 15, took 29320ms. Data bytes: 116 Reply bytes: 4 Flags: 50
+12-28 22:09:34.927 I/StorageManagerService(  762): Mounted volume VolumeInfo{emulated;0}:
+12-28 22:09:34.927 I/StorageManagerService(  762):     type=EMULATED diskId=null partGuid= mountFlags=PRIMARY|VISIBLE_FOR_WRITE 
+12-28 22:09:34.927 I/StorageManagerService(  762):     mountUserId=0 state=CHECKING 
+12-28 22:09:34.927 I/StorageManagerService(  762):     fsType=null fsUuid=null fsLabel=null 
+12-28 22:09:34.927 I/StorageManagerService(  762):     path=/storage/emulated internalPath=/data/media 
+12-28 22:09:34.929 I/StorageSessionController(  762): Notifying volume state changed for session with id: emulated;0
+12-28 22:09:37.087 V/MediaStore( 2733): Examining volume emulated;0 with name external_primary and state mounted
+12-28 22:09:37.705 I/dvm_lock_sample(  762): [system_server,1,StorageManagerService,233,AssetManager.java,1713,void android.content.res.AssetManager.setOverlayConstraints(int, int),-,961,int android.content.res.AssetManager.getResourceIdentifier(java.lang.String, java.lang.String, java.lang.String),46]
+12-28 22:09:37.752 I/StorageSessionController(  762): Notifying volume state changed for session with id: emulated;0
+12-28 22:09:38.909 V/MediaStore( 2733): Examining volume emulated;0 with name external_primary and state mounted
+12-28 22:09:38.946 I/StorageSessionController(  762): Notifying volume state changed for session with id: emulated;0
+12-28 22:09:42.565 E/StorageManagerService(  762): Failed to notify volume state changed to the Storage Service
+12-28 22:09:42.565 E/StorageManagerService(  762): com.android.server.storage.StorageSessionController$ExternalStorageServiceException: Failed to notify volume state changed for vol : StorageVolume: Internal shared storage
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at com.android.server.storage.StorageUserConnection$ActiveConnection.notifyVolumeStateChanged(StorageUserConnection.java:453)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at com.android.server.storage.StorageUserConnection.notifyVolumeStateChanged(StorageUserConnection.java:137)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at com.android.server.storage.StorageSessionController.notifyVolumeStateChanged(StorageSessionController.java:165)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at com.android.server.StorageManagerService.onVolumeStateChangedAsync(StorageManagerService.java:1894)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at com.android.server.StorageManagerService.-$$Nest$monVolumeStateChangedAsync(StorageManagerService.java:0)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at com.android.server.StorageManagerService$StorageManagerServiceHandler.handleMessage(StorageManagerService.java:874)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at android.os.Handler.dispatchMessageImpl(Handler.java:142)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at android.os.Handler.dispatchMessage(Handler.java:126)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at android.os.Looper.loopOnce(Looper.java:285)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at android.os.Looper.loop(Looper.java:390)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at android.os.HandlerThread.run(HandlerThread.java:143)
+12-28 22:09:42.565 E/StorageManagerService(  762): Caused by: java.util.concurrent.ExecutionException: java.util.concurrent.CancellationException
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at java.util.concurrent.CompletableFuture.reportGet(CompletableFuture.java:372)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at java.util.concurrent.CompletableFuture.get(CompletableFuture.java:2072)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at com.android.server.storage.StorageUserConnection$ActiveConnection.waitForAsync(StorageUserConnection.java:404)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at com.android.server.storage.StorageUserConnection$ActiveConnection.waitForAsyncVoid(StorageUserConnection.java:370)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at com.android.server.storage.StorageUserConnection$ActiveConnection.notifyVolumeStateChanged(StorageUserConnection.java:446)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	... 10 more
+12-28 22:09:42.565 E/StorageManagerService(  762): Caused by: java.util.concurrent.CancellationException
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at java.util.concurrent.CompletableFuture.cancel(CompletableFuture.java:2498)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at com.android.server.storage.StorageUserConnection$ActiveConnection.close(StorageUserConnection.java:326)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at com.android.server.storage.StorageUserConnection$ActiveConnection$1.handleDisconnection(StorageUserConnection.java:543)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at com.android.server.storage.StorageUserConnection$ActiveConnection$1.onServiceDisconnected(StorageUserConnection.java:515)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at android.app.LoadedApk$ServiceDispatcher.doDeath(LoadedApk.java:2448)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at android.app.LoadedApk$ServiceDispatcher$RunConnection.run(LoadedApk.java:2466)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at android.os.Handler.handleCallback(Handler.java:1080)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	at android.os.Handler.dispatchMessageImpl(Handler.java:135)
+12-28 22:09:42.565 E/StorageManagerService(  762): 	... 4 more
+12-28 22:09:45.418 I/dvm_lock_sample(  762): [system_server,1,StorageManagerService,2496,BroadcastController.java,813,int com.android.server.am.BroadcastController.broadcastIntentWithFeature(android.app.IApplicationThread, java.lang.String, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], java.lang.String[], java.lang.String[], int, android.os.Bundle, boolean, boolean, int),,0,null,100]
+12-28 22:09:45.614 D/StorageManagerService(  762): Volume emulated;0 broadcasting checking to UserHandle{0}
+12-28 22:09:46.025 D/StorageManagerService(  762): Volume emulated;0 broadcasting mounted to UserHandle{0}
+12-28 22:09:47.035 I/dvm_lock_sample(  762): [system_server,1,StorageManagerService,749,BroadcastController.java,813,int com.android.server.am.BroadcastController.broadcastIntentWithFeature(android.app.IApplicationThread, java.lang.String, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], java.lang.String[], java.lang.String[], int, android.os.Bundle, boolean, boolean, int),,0,null,100]
+12-28 22:09:47.220 D/StorageManagerService(  762): Thinking about reset, mBootCompleted=true, mDaemonConnected=true
+12-28 22:09:47.221 I/StorageSessionController(  762): Started resetting external storage service...
+12-28 22:09:47.222 I/StorageSessionController(  762): Unmounting emulated;0
+12-28 22:09:47.988 I/dvm_lock_sample(  762): [system_server,1,StorageManagerService,599,ActivityThread.java,2238,int android.app.ActivityThread$ApplicationThread.getProcessState(),-,2239,int android.app.ActivityThread$ApplicationThread.getProcessState(),100]
+12-28 22:09:48.049 I/vold    (  306): fuse-bpf is enabled because of property ro.fuse.bpf.is_running
+12-28 22:09:48.049 I/vold    (  306): Unmounting fuse paths
+12-28 22:09:48.049 I/vold    (  306): Unmounting fuse path /mnt/user/0/emulated
+12-28 22:09:48.278 I/vold    (  306): Unmounting fuse path /mnt/pass_through/0/emulated
+12-28 22:09:48.332 I/StorageSessionController(  762): Unmounted emulated;0
+12-28 22:09:48.333 I/StorageSessionController(  762): Exiting emulated;0
+12-28 22:09:48.349 I/StorageSessionController(  762): Exited emulated;0
+12-28 22:09:48.360 I/StorageSessionController(  762): Finished resetting external storage service
+12-28 22:09:48.362 I/StorageManagerService(  762): Resetting vold...
+12-28 22:09:48.401 I/StorageManagerService(  762): Reset vold
+12-28 22:09:48.437 I/vold    (  306): onUserAdded: 0
+12-28 22:09:48.442 I/vold    (  306): onUserStarted: 0
+12-28 22:09:48.609 W/UserManager(  762): 	at com.android.server.StorageManagerService.onVolumeCreatedLocked(StorageManagerService.java:1711)
+12-28 22:09:48.609 W/UserManager(  762): 	at com.android.server.StorageManagerService.-$$Nest$monVolumeCreatedLocked(StorageManagerService.java:0)
+12-28 22:09:48.609 W/UserManager(  762): 	at com.android.server.StorageManagerService$3.onVolumeCreated(StorageManagerService.java:1592)
+12-28 22:09:48.609 W/UserManager(  762): 	at android.os.IVoldListener$Stub.onTransact(IVoldListener.java:195)
+12-28 22:09:48.727 V/StorageManagerService(  762): Found primary storage at VolumeInfo{emulated;0}:
+12-28 22:09:48.727 V/StorageManagerService(  762):     type=EMULATED diskId=null partGuid= mountFlags=0 mountUserId=0 
+12-28 22:09:48.727 V/StorageManagerService(  762):     state=UNMOUNTED 
+12-28 22:09:48.727 V/StorageManagerService(  762):     fsType=null fsUuid=null fsLabel=null 
+12-28 22:09:48.727 V/StorageManagerService(  762):     path=null internalPath=null 
+12-28 22:09:48.740 I/StorageManagerService(  762): Mounting volume VolumeInfo{emulated;0}:
+12-28 22:09:48.740 I/StorageManagerService(  762):     type=EMULATED diskId=null partGuid= mountFlags=PRIMARY|VISIBLE_FOR_WRITE 
+12-28 22:09:48.740 I/StorageManagerService(  762):     mountUserId=0 state=UNMOUNTED 
+12-28 22:09:48.740 I/StorageManagerService(  762):     fsType=null fsUuid=null fsLabel=null 
+12-28 22:09:48.740 I/StorageManagerService(  762):     path=null internalPath=null 
+12-28 22:09:48.740 I/Watchdog(  762): Pausing of HandlerChecker: monitor thread for reason: #mount might be slow. Pause end time: 1371769
+12-28 22:09:48.742 I/vold    (  306): Mounting emulated fuse volume
+12-28 22:09:48.765 I/vold    (  306): Creating mount directory /mnt/user/0
+12-28 22:09:48.829 I/vold    (  306): Bind mounting /data/media to /mnt/pass_through/0/emulated
+12-28 22:09:48.837 I/StorageSessionController(  762): On volume mount VolumeInfo{emulated;0}:
+12-28 22:09:48.837 I/StorageSessionController(  762):     type=EMULATED diskId=null partGuid= mountFlags=PRIMARY|VISIBLE_FOR_WRITE 
+12-28 22:09:48.837 I/StorageSessionController(  762):     mountUserId=0 state=CHECKING 
+12-28 22:09:48.837 I/StorageSessionController(  762):     fsType=null fsUuid=null fsLabel=null 
+12-28 22:09:48.837 I/StorageSessionController(  762):     path=/storage/emulated internalPath=/data/media 
+12-28 22:09:49.113 W/UserManager(  762): 	at com.android.server.storage.StorageSessionController.getConnectionUserIdForVolume(StorageSessionController.java:89)
+12-28 22:09:49.113 W/UserManager(  762): 	at com.android.server.storage.StorageSessionController.onVolumeMount(StorageSessionController.java:123)
+12-28 22:09:49.113 W/UserManager(  762): 	at com.android.server.StorageManagerService$8.onVolumeChecking(StorageManagerService.java:2510)
+12-28 22:09:49.113 W/UserManager(  762): 	at android.os.IVoldMountCallback$Stub.onTransact(IVoldMountCallback.java:89)
+12-28 22:09:49.113 W/UserManager(  762): 	at android.os.IVold$Stub$Proxy.mount(IVold.java:1847)
+12-28 22:09:49.113 W/UserManager(  762): 	at com.android.server.StorageManagerService.mount(StorageManagerService.java:2499)
+12-28 22:09:49.113 W/UserManager(  762): 	at com.android.server.StorageManagerService.-$$Nest$mmount(StorageManagerService.java:0)
+12-28 22:09:49.113 W/UserManager(  762): 	at com.android.server.StorageManagerService$StorageManagerServiceHandler.handleMessage(StorageManagerService.java:816)
+12-28 22:09:49.114 I/StorageSessionController(  762): Creating connection for user: 0
+12-28 22:09:49.467 I/StorageSessionController(  762): Creating and starting session with id: emulated;0
+12-28 22:09:50.259 I/dvm_lock_sample(  762): [system_server,1,StorageManagerService,297,ActivityManagerService.java,15525,int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.String, int),ProcessErrorStateRecord.java,804,void com.android.server.am.ProcessErrorStateRecord.appNotResponding(java.lang.String, android.content.pm.ApplicationInfo, java.lang.String, com.android.server.wm.WindowProcessController, boolean, com.android.internal.os.TimeoutRecord, java.util.concurrent.ExecutorService, boolean, boolean, java.util.concurrent.Future),59]
+12-28 22:09:52.696 W/system_server(  762): Long monitor contention with owner StorageManagerService (1257) at int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.String, int)(ActivityManagerService.java:15526) waiters=4 in android.content.Intent com.android.server.am.BroadcastController.registerReceiverWithFeatureTraced(android.app.IApplicationThread, java.lang.String, java.lang.String, java.lang.String, android.content.IIntentReceiver, android.content.IntentFilter, java.lang.String, int, int) for 2.400s
+12-28 22:09:52.699 W/system_server(  762): Long monitor contention with owner StorageManagerService (1257) at int com.android.server.am.ActivityManagerService.bindServiceInstance(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, long, java.lang.String, boolean, int, java.lang.String, android.app.IApplicationThread, java.lang.String, int)(ActivityManagerService.java:15526) waiters=5 in void com.android.server.am.ProcessRecord.setRunningRemoteAnimation(boolean) for 1.923s
+12-28 22:10:47.593 I/adbd    (  539): adbd service requested 'shell,v2,raw:dumpsys mount'
+12-28 22:10:54.428 E/StorageManagerService(  762): Failed to mount volume VolumeInfo{emulated;0}:
+12-28 22:10:54.428 E/StorageManagerService(  762):     type=EMULATED diskId=null partGuid= mountFlags=PRIMARY|VISIBLE_FOR_WRITE 
+12-28 22:10:54.428 E/StorageManagerService(  762):     mountUserId=0 state=CHECKING 
+12-28 22:10:54.428 E/StorageManagerService(  762):     fsType=null fsUuid=null fsLabel=null 
+12-28 22:10:54.428 E/StorageManagerService(  762):     path=/storage/emulated internalPath=/data/media 
+12-28 22:10:54.428 E/StorageManagerService(  762): 
+12-28 22:10:54.428 E/StorageManagerService(  762): com.android.server.storage.StorageSessionController$ExternalStorageServiceException: Failed to start session: [SessionId: emulated;0. UpperPath: /storage/emulated. LowerPath: /data/media]
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at com.android.server.storage.StorageUserConnection$ActiveConnection.startSession(StorageUserConnection.java:419)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at com.android.server.storage.StorageUserConnection.startSession(StorageUserConnection.java:117)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at com.android.server.storage.StorageSessionController.onVolumeMount(StorageSessionController.java:135)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at com.android.server.StorageManagerService$8.onVolumeChecking(StorageManagerService.java:2510)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at android.os.IVoldMountCallback$Stub.onTransact(IVoldMountCallback.java:89)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at android.os.Binder.execTransactInternal(Binder.java:1347)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at android.os.Binder.execTransact(Binder.java:1301)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at android.os.BinderProxy.transactNative(Native Method)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at android.os.BinderProxy.transact(BinderProxy.java:694)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at android.os.IVold$Stub$Proxy.mount(IVold.java:1847)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at com.android.server.StorageManagerService.mount(StorageManagerService.java:2499)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at com.android.server.StorageManagerService.-$$Nest$mmount(StorageManagerService.java:0)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at com.android.server.StorageManagerService$StorageManagerServiceHandler.handleMessage(StorageManagerService.java:816)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at android.os.Handler.dispatchMessageImpl(Handler.java:142)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at android.os.Handler.dispatchMessage(Handler.java:126)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at android.os.Looper.loopOnce(Looper.java:285)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at android.os.Looper.loop(Looper.java:390)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at android.os.HandlerThread.run(HandlerThread.java:143)
+12-28 22:10:54.428 E/StorageManagerService(  762): Caused by: java.util.concurrent.TimeoutException
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at java.util.concurrent.CompletableFuture.timedGet(CompletableFuture.java:1936)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at java.util.concurrent.CompletableFuture.get(CompletableFuture.java:2071)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at com.android.server.storage.StorageUserConnection$ActiveConnection.waitForAsync(StorageUserConnection.java:404)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at com.android.server.storage.StorageUserConnection$ActiveConnection.waitForAsyncVoid(StorageUserConnection.java:370)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at com.android.server.storage.StorageUserConnection$ActiveConnection.waitForAsyncVoid(StorageUserConnection.java:361)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	at com.android.server.storage.StorageUserConnection$ActiveConnection.startSession(StorageUserConnection.java:415)
+12-28 22:10:54.428 E/StorageManagerService(  762): 	... 17 more
+12-28 22:10:54.947 I/StorageManagerService(  762): Scheduling reset in 10s
+12-28 22:10:54.948 W/libbinder.Binder(  762): Binder transaction to android.os.IVoldMountCallback, function: UNKNOWN_FUNCTION_NAME, code: 1, took 66112ms. Data bytes: 168 Reply bytes: 8 Flags: 16
+12-28 22:10:54.960 I/vold    (  306): fuse_unmounter scope_guard running
+12-28 22:10:54.960 I/vold    (  306): Unmounting fuse paths
+12-28 22:10:54.961 I/vold    (  306): Unmounting fuse path /mnt/user/0/emulated
+12-28 22:10:54.961 I/vold    (  306): Unmounting fuse path /mnt/pass_through/0/emulated

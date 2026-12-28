@@ -1,0 +1,24 @@
+Disks:
+
+Volumes:
+  VolumeInfo{emulated;0}:
+    type=EMULATED diskId=null partGuid= mountFlags=PRIMARY|VISIBLE_FOR_WRITE mountUserId=0 state=CHECKING 
+    fsType=null fsUuid=null fsLabel=null 
+    path=/storage/emulated internalPath=/data/media 
+
+Records:
+
+Primary storage UUID: null
+
+Internal storage (null) total size: 8000000000 (7629 MiB)
+
+CE unlocked users: [0]
+System unlocked users: [0]
+
+mObbMounts:
+
+mObbPathToStateMap:
+
+Media cloud providers: {}
+
+Last maintenance: 2026-12-28 22:01:36
