@@ -1,74 +1,9 @@
-Waiting for emulated user storage to be mounted and writable.
-Required state: emulated;0 mounted and /storage/emulated/0 writable.
+Waiting for /storage/emulated/0 to become writable.
+Required state: directory exists and is writable for three consecutive checks.
 attempt=1 stable_checks=0 writable=0
-
 attempt=2 stable_checks=0 writable=0
-
-attempt=3 stable_checks=0 writable=1
-
-attempt=4 stable_checks=0 writable=1
-
-attempt=5 stable_checks=0 writable=1
-
-attempt=6 stable_checks=0 writable=1
-
-attempt=7 stable_checks=0 writable=1
-
-attempt=8 stable_checks=0 writable=1
-
-attempt=9 stable_checks=0 writable=1
-
-attempt=10 stable_checks=0 writable=1
-
-attempt=11 stable_checks=0 writable=1
-
-attempt=12 stable_checks=0 writable=1
-
-attempt=13 stable_checks=0 writable=1
-
-attempt=14 stable_checks=0 writable=1
-
-attempt=15 stable_checks=0 writable=1
-
-attempt=16 stable_checks=0 writable=1
-
-attempt=17 stable_checks=0 writable=1
-
-attempt=18 stable_checks=0 writable=1
-
-attempt=19 stable_checks=0 writable=1
-
-attempt=20 stable_checks=0 writable=1
-
-attempt=21 stable_checks=0 writable=1
-
-attempt=22 stable_checks=0 writable=1
-
-attempt=23 stable_checks=0 writable=1
-
-attempt=24 stable_checks=0 writable=1
-
-attempt=25 stable_checks=0 writable=1
-
-attempt=26 stable_checks=0 writable=1
-
-attempt=27 stable_checks=0 writable=1
-
-attempt=28 stable_checks=0 writable=1
-
-attempt=29 stable_checks=0 writable=1
-
-attempt=30 stable_checks=0 writable=1
-
-attempt=31 stable_checks=0 writable=1
-
-attempt=32 stable_checks=0 writable=1
-
-attempt=33 stable_checks=0 writable=1
-
-attempt=34 stable_checks=0 writable=1
-
-attempt=35 stable_checks=0 writable=1
-
-attempt=36 stable_checks=0 writable=1
-
+attempt=3 stable_checks=0 writable=0
+attempt=4 stable_checks=1 writable=1
+attempt=5 stable_checks=2 writable=1
+attempt=6 stable_checks=3 writable=1
+Storage readiness passed after 6 checks.
