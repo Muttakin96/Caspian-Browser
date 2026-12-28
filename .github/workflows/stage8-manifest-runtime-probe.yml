@@ -489,29 +489,26 @@ jobs:
           mapfile -t DEVICE_APKS < /tmp/arcane-device-splits/install-paths.txt
 
           # sys.boot_completed can precede vold finishing the emulated user-storage mount.
-          # Require three consecutive mounted and writable checks before package staging.
+          # A successful writable-path check is the package-staging prerequisite; avoid
+          # sm list-volumes because it can block on the same vold service under diagnosis.
           STORAGE_READY=0
           STORAGE_STABLE=0
           STORAGE_REPORT="stage8-output/android-emulator-storage-readiness.txt"
           {
-            echo "Waiting for emulated user storage to be mounted and writable."
-            echo "Required state: emulated;0 mounted and /storage/emulated/0 writable."
+            echo "Waiting for /storage/emulated/0 to become writable."
+            echo "Required state: directory exists and is writable for three consecutive checks."
           } > "$STORAGE_REPORT"
-          for attempt in $(seq 1 48); do
-            VOLUME_STATE="$(timeout 15 adb shell sm list-volumes all 2>&1 | tr -d '\r' || true)"
+          for attempt in $(seq 1 12); do
             USER_STORAGE_WRITABLE=0
-            if timeout 15 adb shell 'test -d /storage/emulated/0 && test -w /storage/emulated/0'; then
+            if timeout 10 adb shell 'test -d /storage/emulated/0 && test -w /storage/emulated/0'; then
               USER_STORAGE_WRITABLE=1
             fi
-            if printf '%s\n' "$VOLUME_STATE" | grep -Eq '^emulated;0[[:space:]]+mounted$' && [ "$USER_STORAGE_WRITABLE" -eq 1 ]; then
+            if [ "$USER_STORAGE_WRITABLE" -eq 1 ]; then
               STORAGE_STABLE=$((STORAGE_STABLE + 1))
             else
               STORAGE_STABLE=0
             fi
-            {
-              echo "attempt=$attempt stable_checks=$STORAGE_STABLE writable=$USER_STORAGE_WRITABLE"
-              printf '%s\n' "$VOLUME_STATE"
-            } >> "$STORAGE_REPORT"
+            echo "attempt=$attempt stable_checks=$STORAGE_STABLE writable=$USER_STORAGE_WRITABLE" >> "$STORAGE_REPORT"
             if [ "$STORAGE_STABLE" -ge 3 ]; then
               STORAGE_READY=1
               break
@@ -519,10 +516,10 @@ jobs:
             sleep 5
           done
           if [ "$STORAGE_READY" -ne 1 ]; then
-            timeout 30 adb shell dumpsys mount > stage8-output/android-emulator-storage-mount-state.txt 2>&1 || true
-            timeout 30 adb shell dumpsys storage > stage8-output/android-emulator-storage-service-state.txt 2>&1 || true
-            timeout 30 adb logcat -d -b all -v time | grep -Ei 'vold|StorageManagerService|StorageSessionController|mount' > stage8-output/android-emulator-storage-log.txt || true
-            echo "Emulated user storage did not reach a stable mounted/writable state; refusing to start APK installation." >&2
+            timeout 20 adb shell dumpsys mount > stage8-output/android-emulator-storage-mount-state.txt 2>&1 || true
+            timeout 20 adb shell dumpsys storage > stage8-output/android-emulator-storage-service-state.txt 2>&1 || true
+            timeout 20 adb logcat -d -b all -v time | grep -Ei 'vold|StorageManagerService|StorageSessionController|mount' > stage8-output/android-emulator-storage-log.txt || true
+            echo "Emulated user storage did not reach a stable writable state; refusing to start APK installation." >&2
             exit 1
           fi
           echo "Storage readiness passed after $attempt checks." | tee -a "$STORAGE_REPORT"
