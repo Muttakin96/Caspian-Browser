@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: arcane-stage8-manifest-runtime-probe
+  group: caspian-stage8-manifest-runtime-probe
   cancel-in-progress: true
 
 jobs:
@@ -195,32 +195,32 @@ jobs:
           print("\n".join(lines))
           PY
           # Keep the optimized release bundle for device-specific APK generation after emulator boot.
-          cp app/build/outputs/bundle/release/app-release.aab /tmp/arcane-release.aab
+          cp app/build/outputs/bundle/release/app-release.aab /tmp/caspian-release.aab
           BUNDLETOOL=/tmp/bundletool-all-1.18.3.jar
           curl -fsSL \
             https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar \
             -o "$BUNDLETOOL"
           echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $BUNDLETOOL" \
             | sha256sum -c -
-          java -jar "$BUNDLETOOL" dump manifest --bundle=/tmp/arcane-release.aab --module=base \
+          java -jar "$BUNDLETOOL" dump manifest --bundle=/tmp/caspian-release.aab --module=base \
             > stage8-output/merged-manifest.xml
 
           # Inventory every ABI directly from the AAB; no universal debug APK is created or installed.
           python3 - <<'PY'
           import pathlib, zipfile
-          aab = pathlib.Path("/tmp/arcane-release.aab")
+          aab = pathlib.Path("/tmp/caspian-release.aab")
           output = pathlib.Path("stage8-output/native-libraries.txt")
           with zipfile.ZipFile(aab) as archive:
               entries = sorted(name for name in archive.namelist()
                                if name.startswith("base/lib/") and name.endswith(".so"))
               output.write_text("\n".join(entries) + ("\n" if entries else ""))
               for name in entries:
-                  target = pathlib.Path("/tmp/arcane-aab-libs") / name.removeprefix("base/lib/")
+                  target = pathlib.Path("/tmp/caspian-aab-libs") / name.removeprefix("base/lib/")
                   target.parent.mkdir(parents=True, exist_ok=True)
                   target.write_bytes(archive.read(name))
           PY
-          find /tmp/arcane-aab-libs -type f -name '*.so' -print0 | while IFS= read -r -d '' library; do
-            echo "### ${library#/tmp/arcane-aab-libs/}"
+          find /tmp/caspian-aab-libs -type f -name '*.so' -print0 | while IFS= read -r -d '' library; do
+            echo "### ${library#/tmp/caspian-aab-libs/}"
             readelf -lW "$library" | awk '$1 == "LOAD" { print "LOAD alignment: " $NF }'
           done > stage8-output/native-elf-load-alignment.txt
           grep -E 'MlKitInitProvider|FirebaseInitProvider|com\.google\.mlkit|com\.google\.firebase' \
@@ -249,7 +249,7 @@ jobs:
           # Keep the AAB and verified bundletool; discard build caches and SDK bulk.
           rm -rf "$HOME/.cargo" "$HOME/.rustup" "$HOME/.gradle" \
             "$ANDROID_NDK_HOME" "$ANDROID_HOME/platforms" \
-            app/build rust/target /tmp/arcane-aab-libs
+            app/build rust/target /tmp/caspian-aab-libs
           df -h "$HOME" | tee stage8-output/android-sdk-disk-after-build-cleanup.txt
 
 
@@ -258,13 +258,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          trap 'cp /tmp/arcane-emulator.log stage8-output/emulator.log 2>/dev/null || true; adb devices -l > stage8-output/emulator-adb-devices.txt 2>&1 || true' EXIT
-          echo "no" | avdmanager create avd --force --name arcane-stage8 \
+          trap 'cp /tmp/caspian-emulator.log stage8-output/emulator.log 2>/dev/null || true; adb devices -l > stage8-output/emulator-adb-devices.txt 2>&1 || true' EXIT
+          echo "no" | avdmanager create avd --force --name caspian-stage8 \
             --package "system-images;android-37.2;google_apis_ps16k;x86_64" \
             --device "pixel_2"
           # API 37+ enforces a 6 GiB minimum userdata image (plus a 1.2x
           # host-space safety factor). Set the actual minimum explicitly.
-          AVD_CONFIG="$HOME/.android/avd/arcane-stage8.avd/config.ini"
+          AVD_CONFIG="$HOME/.android/avd/caspian-stage8.avd/config.ini"
           python3 - "$AVD_CONFIG" <<'PY'
           import pathlib, sys
           path = pathlib.Path(sys.argv[1])
@@ -293,10 +293,10 @@ jobs:
             echo "Hardware acceleration unavailable; explicitly enabling TCG software emulation." \
               | tee stage8-output/android-emulator-acceleration.txt
           fi
-          nohup emulator -avd arcane-stage8 -no-window -no-audio -no-boot-anim \
+          nohup emulator -avd caspian-stage8 -no-window -no-audio -no-boot-anim \
             -gpu swiftshader_indirect -no-snapshot -wipe-data -accel "$ACCEL" \
             -cores 4 -memory 6144 -show-kernel -verbose \
-            > /tmp/arcane-emulator.log 2>&1 &
+            > /tmp/caspian-emulator.log 2>&1 &
           timeout 180 adb wait-for-device
           for attempt in $(seq 1 300); do
             BOOT_COMPLETED="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
@@ -315,7 +315,7 @@ jobs:
             sleep 5
           done
           test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" || {
-            cat /tmp/arcane-emulator.log >&2
+            cat /tmp/caspian-emulator.log >&2
             adb devices -l >&2 || true
             exit 1
           }
@@ -329,7 +329,7 @@ jobs:
         run: |
           set -euo pipefail
           cleanup() {
-            timeout 15 adb shell am force-stop com.revivelabs.arcanebrowser >/dev/null 2>&1 || true
+            timeout 15 adb shell am force-stop com.revivelabs.caspianbrowser >/dev/null 2>&1 || true
             if [ -n "${PROXY_PID:-}" ]; then kill "$PROXY_PID" 2>/dev/null || true; fi
             timeout 15 adb shell settings put global http_proxy :0 >/dev/null 2>&1 || true
           }
@@ -437,28 +437,28 @@ jobs:
           )
           print(json.dumps(spec, indent=2))
           PY
-          keytool -genkeypair -noprompt -keystore /tmp/arcane-probe.keystore \
-            -storepass arcane-stage8-probe -keypass arcane-stage8-probe \
-            -alias arcane-probe -dname "CN=Arcane Stage 8 Probe" \
+          keytool -genkeypair -noprompt -keystore /tmp/caspian-probe.keystore \
+            -storepass caspian-stage8-probe -keypass caspian-stage8-probe \
+            -alias caspian-probe -dname "CN=Caspian Stage 8 Probe" \
             -keyalg RSA -keysize 2048 -validity 2
           probe_cmd build-device-apks 240 java -jar "$BUNDLETOOL" build-apks \
             --device-spec=stage8-output/android-emulator-device-spec.json \
-            --bundle=/tmp/arcane-release.aab \
-            --ks=/tmp/arcane-probe.keystore --ks-pass=pass:arcane-stage8-probe \
-            --ks-key-alias=arcane-probe --key-pass=pass:arcane-stage8-probe \
-            --output=/tmp/arcane-device.apks --overwrite
-          java -jar "$BUNDLETOOL" get-size total --apks=/tmp/arcane-device.apks \
+            --bundle=/tmp/caspian-release.aab \
+            --ks=/tmp/caspian-probe.keystore --ks-pass=pass:caspian-stage8-probe \
+            --ks-key-alias=caspian-probe --key-pass=pass:caspian-stage8-probe \
+            --output=/tmp/caspian-device.apks --overwrite
+          java -jar "$BUNDLETOOL" get-size total --apks=/tmp/caspian-device.apks \
             --device-spec=stage8-output/android-emulator-device-spec.json \
             > stage8-output/release-device-download-size.txt
           python3 - <<'PY'
           import pathlib, zipfile
-          apks = pathlib.Path("/tmp/arcane-device.apks")
+          apks = pathlib.Path("/tmp/caspian-device.apks")
           with zipfile.ZipFile(apks) as archive:
               master = next((name for name in archive.namelist()
                              if name.endswith("base-master.apk")), None)
               if master is None:
                   raise SystemExit("Device APK set does not contain base-master.apk")
-              pathlib.Path("/tmp/arcane-base-master.apk").write_bytes(archive.read(master))
+              pathlib.Path("/tmp/caspian-base-master.apk").write_bytes(archive.read(master))
               split_sizes = [(item.filename, item.file_size, item.compress_size)
                              for item in archive.infolist() if item.filename.endswith(".apk")]
           report = [f"Device-specific APK set archive: {apks.stat().st_size} bytes"]
@@ -468,31 +468,31 @@ jobs:
           print("\n".join(report))
           PY
           apkanalyzer dex packages --defined-only \
-            /tmp/arcane-base-master.apk \
+            /tmp/caspian-base-master.apk \
             | grep -Ei 'com\.google\.mlkit|com\.google\.firebase' \
             > stage8-output/google-dex-package-matches.txt || true
-          mkdir -p /tmp/arcane-device-splits
+          mkdir -p /tmp/caspian-device-splits
           python3 - <<'PY'
           import pathlib, zipfile
-          with zipfile.ZipFile("/tmp/arcane-device.apks") as archive:
+          with zipfile.ZipFile("/tmp/caspian-device.apks") as archive:
               names = sorted(name for name in archive.namelist()
                              if name.startswith("splits/") and name.endswith(".apk"))
               if not names or not any(name.endswith("base-master.apk") for name in names):
                   raise SystemExit("Device APK set is missing its base master APK.")
               paths = []
               for name in names:
-                  target = pathlib.Path("/tmp/arcane-device-splits") / pathlib.Path(name).name
+                  target = pathlib.Path("/tmp/caspian-device-splits") / pathlib.Path(name).name
                   target.write_bytes(archive.read(name))
                   paths.append(str(target))
-          pathlib.Path("/tmp/arcane-device-splits/install-paths.txt").write_text("\n".join(paths) + "\n")
+          pathlib.Path("/tmp/caspian-device-splits/install-paths.txt").write_text("\n".join(paths) + "\n")
           PY
-          mapfile -t DEVICE_APKS < /tmp/arcane-device-splits/install-paths.txt
+          mapfile -t DEVICE_APKS < /tmp/caspian-device-splits/install-paths.txt
 
           # APK staging uses /data/local/tmp, not shared/emulated storage.
           # API 37.2's emulated FUSE mount can time out independently of PackageInstaller;
           # gating installation on /storage/emulated/0 would reject an otherwise usable
           # clean emulator. Check the exact internal staging path instead.
-          STAGING_DIR=/data/local/tmp/arcane-stage8
+          STAGING_DIR=/data/local/tmp/caspian-stage8
           STAGING_READY=0
           STAGING_STABLE=0
           STAGING_REPORT="stage8-output/android-emulator-staging-readiness.txt"
@@ -527,7 +527,7 @@ jobs:
           # Separate raw APK transfer from PackageInstaller session sealing/commit.
           # This identifies whether the previous stall occurred while staging bytes or
           # after all split APKs were already resident on the emulator.
-          STAGING_DIR=/data/local/tmp/arcane-stage8
+          STAGING_DIR=/data/local/tmp/caspian-stage8
           probe_cmd prepare-device-staging 30 adb shell mkdir -p "$STAGING_DIR"
           : > stage8-output/apk-staging-timings.txt
           REMOTE_APKS=()
@@ -608,18 +608,18 @@ jobs:
             || collect_install_failure
           echo "PackageInstaller session committed successfully: $INSTALL_SESSION_ID"
           probe_cmd remove-staged-apks 30 adb shell rm -rf "$STAGING_DIR"
-          probe_cmd clear-app-data 60 adb shell pm clear com.revivelabs.arcanebrowser
+          probe_cmd clear-app-data 60 adb shell pm clear com.revivelabs.caspianbrowser
           probe_cmd clear-logcat 45 adb logcat -c
-          probe_cmd launch-app 90 adb shell monkey -p com.revivelabs.arcanebrowser 1
+          probe_cmd launch-app 90 adb shell monkey -p com.revivelabs.caspianbrowser 1
           echo "PROBE_WAIT first-launch-observation duration=90s"
           sleep 90
           probe_cmd capture-installed-package 60 bash -c \
-            'adb shell dumpsys package com.revivelabs.arcanebrowser > stage8-output/installed-package.txt'
+            'adb shell dumpsys package com.revivelabs.caspianbrowser > stage8-output/installed-package.txt'
           probe_cmd capture-runtime-logcat 60 bash -c \
             'adb logcat -d -v time > stage8-output/runtime-logcat.txt'
-          grep -Ei 'Arcane|Cefrium|MlKit|Firebase|FATAL EXCEPTION|AndroidRuntime' \
+          grep -Ei 'Caspian|Cefrium|MlKit|Firebase|FATAL EXCEPTION|AndroidRuntime' \
             stage8-output/runtime-logcat.txt > stage8-output/filtered-runtime-logcat.txt || true
-          probe_cmd force-stop-app 45 adb shell am force-stop com.revivelabs.arcanebrowser
+          probe_cmd force-stop-app 45 adb shell am force-stop com.revivelabs.caspianbrowser
           kill "$PROXY_PID" 2>/dev/null || true
           probe_cmd reset-proxy 45 adb shell settings put global http_proxy :0
 
@@ -655,7 +655,7 @@ jobs:
             echo
             echo "No TLS payloads were decrypted or retained. This is a single clean-install first launch."
           } > stage8-output/summary.md
-          if [ -f /tmp/arcane-emulator.log ]; then cp /tmp/arcane-emulator.log stage8-output/; fi
+          if [ -f /tmp/caspian-emulator.log ]; then cp /tmp/caspian-emulator.log stage8-output/; fi
 
       - name: Commit Stage 8 evidence without retaining the APK
         if: always()
