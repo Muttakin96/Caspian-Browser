@@ -1,4 +1,4 @@
-//! Asynchronous, profile-correlated HTTP transport primitives for Arcane-owned work.
+//! Asynchronous, profile-correlated HTTP transport primitives for Caspian-owned work.
 //!
 //! This crate deliberately has no cookie jar, credential store, disk cache, or
 //! Android dependency. A caller may supply one URL-scoped Cookie header for a
@@ -6,7 +6,7 @@
 
 use std::time::Duration;
 
-use arcane_core::{CancellationToken, OperationRequest, OperationId, ProfileId};
+use caspian_core::{CancellationToken, OperationRequest, OperationId, ProfileId};
 use bytes::Bytes;
 use reqwest::header::{ACCEPT_ENCODING, COOKIE, IF_RANGE, RANGE, HeaderName, HeaderValue};
 use reqwest::redirect::Policy;
