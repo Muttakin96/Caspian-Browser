@@ -72,3 +72,17 @@ The corrected workflow remains the same bounded Stage 8 probe. It does not lower
 Run [52057864143](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52057864143) completed Kotlin/Rust compilation, debug APK packaging, merged-manifest extraction, and native-object inspection successfully. The clean API 37.2 emulator did not boot: the generated AVD requested a 12 GiB userdata partition while the runner had 4.84 GiB available. Emulator diagnostics reported the exact partition-space failure; the first-launch network step was skipped. Evidence was committed by the workflow. This is an emulator provisioning failure, not an application build failure.
 
 The workflow now sets `disk.dataPartition.size=2G` in the freshly created AVD configuration and records available disk space before emulator launch. The API 37.2 16 KB image, compile SDK, target behavior, and application sources are unchanged. The retry is run [52102593644](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52102593644); it is active at the time of this update. Merged-manifest contents and runtime/network behavior remain unreviewed until the probe completes.
+
+
+## Stage 8 runtime evidence update — 2026-12-30
+
+The earlier static-only evidence boundary has been narrowed by the successful run [#64](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52606615230) against the rebranded Caspian package:
+
+- The optimized release AAB's merged manifest contains both `com.google.mlkit.common.internal.MlKitInitProvider` and `com.google.firebase.provider.FirebaseInitProvider`.
+- The release DEX contains Firebase Messaging classes. This is consistent with the selected full-GMS Cefrium dependency composition; it does not establish that Caspian itself invokes an ML Kit feature API.
+- On first launch, the log records `FirebaseApp initialization unsuccessful` because no default Firebase options were configured. This is an observed provider outcome, not proof that every Firebase/ML Kit component is inactive.
+- Caspian's process started, `MainActivity` was displayed, and Cefrium logged `browser ready`. The filtered runtime log contained no app fatal exception.
+- Run #64 did not navigate to a website. Its HTTPS CONNECT capture was empty because the workflow launched the home screen and waited; it is not evidence that browser networking failed or that no provider traffic can ever occur.
+- Run [#67](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52621957982) adds explicit navigation to `https://example.com` and an HTTPS CONNECT assertion. At this update it is in progress; no navigation/network conclusion is available yet.
+
+**Decision remains unchanged:** retain the selected GMS dependency composition for now. Do not remove ML Kit/Firebase dependencies or disable providers based only on provider presence, static DEX inventory, or the empty no-navigation capture. If runtime navigation and network evidence becomes available, assess the actual destinations and whether a browser feature invokes an ML Kit API separately.
