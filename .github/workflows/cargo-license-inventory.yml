@@ -202,7 +202,7 @@ jobs:
               f"- License/notice files copied: {copied_count}",
               f"- Packages without a matching license/notice file: {len(missing)}",
               "",
-              "The archive preserves exact files found in the locked crate archives. It does not decide which alternative license Arcane elects, prove every crate is linked into the final JNI library, or replace manual review of license obligations.",
+              "The archive preserves exact files found in the locked crate archives. It does not decide which alternative license Caspian elects, prove every crate is linked into the final JNI library, or replace manual review of license obligations.",
               "",
           ]
           if missing:
