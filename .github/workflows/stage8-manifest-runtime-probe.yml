@@ -71,7 +71,7 @@ jobs:
           "$SDKMANAGER" --list --channel=0 > stage8-output/sdkmanager-package-catalog.txt 2>&1
           grep -E 'platforms/android-37|build-tools/37|ndk/29|system-images/android-35|emulator' \
             stage8-output/android-sdk-package-catalog.txt > stage8-output/android-sdk-available-platforms.txt || true
-          grep -E 'platforms;android-37|build-tools;37|ndk;29|system-images;android-37|emulator' \
+          grep -E 'platforms;android-37|build-tools;37|ndk;29|system-images;android-35|emulator' \
             stage8-output/sdkmanager-package-catalog.txt >> stage8-output/android-sdk-available-platforms.txt || true
 
           if ! grep -Fq 'platforms/android-37.2' stage8-output/android-sdk-package-catalog.txt; then
