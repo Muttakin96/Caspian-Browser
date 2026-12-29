@@ -7,10 +7,10 @@
 
 - One Gradle application module (`:app`), organized by responsibility.
 - Kotlin with native Android Views and XML layouts; no Jetpack Compose.
-- Application ID `com.revivelabs.arcanebrowser`, display name `Arcane Browser`, initial version `0.1.0` / code `1`.
+- Application ID `com.revivelabs.caspianbrowser`, display name `Caspian Browser`, initial version `0.1.0` / code `1`.
 - AGP `9.4.0`, Gradle `9.7.1`, JDK `25`, compile/target SDK `37`, min SDK `29`, and Cefrium SDK/plugin `0.24.0`.
 - Cefrium's documented AndroidX runtime dependencies and supported ABIs.
-- Generated Arcane portal artwork is used for the Android adaptive launcher icon.
+- Generated Caspian portal artwork is used for the Android adaptive launcher icon.
 
 ## Rationale
 
@@ -31,7 +31,7 @@ References:
 
 - Cefrium is pre-1.0; keep its types out of app/domain/UI code except within the adapter.
 - JDK 25 is required to read Cefrium's published Java 25 classes. App-owned bytecode initially targets JVM 17.
-- Cefrium 0.24.0 adds unpacked extension support and about 4.7 MB per ABI to the AAR. Arcane does not enable or expose extensions in this update.
+- Cefrium 0.24.0 adds unpacked extension support and about 4.7 MB per ABI to the AAR. Caspian does not enable or expose extensions in this update.
 - The plugin enforces Guava 31+. The published Cefrium 0.24.0 inventory reports Guava 33.7.2-jre; confirm the actual selected graph during Stage 8.
 - Version compatibility and dependency inventory are documentation-verified, not build-verified. No build or test was run.
 - The official Gradle 9.7.1 wrapper scripts/JAR and checksum-pinned distribution properties are committed. Wrapper execution and project build verification remain deferred to Stage 8.
