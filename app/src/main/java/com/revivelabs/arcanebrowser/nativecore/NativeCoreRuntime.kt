@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.nativecore
+package com.revivelabs.caspianbrowser.nativecore
 
 import android.util.Log
 
@@ -17,7 +17,7 @@ internal object NativeCoreRuntime {
             } catch (error: LinkageError) {
                 Log.e(TAG, "Native core library could not be loaded", error)
             }
-        }, "ArcaneNativeInit").apply {
+        }, "CaspianNativeInit").apply {
             isDaemon = true
             start()
         }
