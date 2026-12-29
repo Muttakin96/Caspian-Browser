@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.settings
+package com.revivelabs.caspianbrowser.settings
 
 import android.content.Context
 import android.graphics.Color
@@ -13,7 +13,7 @@ enum class AppearancePalette(
     val surfaceColor: Int,
     val accentColor: Int
 ) {
-    ARCANE_VIOLET("Arcane Violet", Color.rgb(8, 9, 14), Color.rgb(18, 19, 27), Color.rgb(149, 98, 216)),
+    ARCANE_VIOLET("Caspian Violet", Color.rgb(8, 9, 14), Color.rgb(18, 19, 27), Color.rgb(149, 98, 216)),
     MIDNIGHT_BLUE("Midnight Blue", Color.rgb(7, 11, 19), Color.rgb(16, 23, 35), Color.rgb(91, 145, 218)),
     OBSIDIAN("Obsidian", Color.rgb(8, 8, 9), Color.rgb(20, 20, 22), Color.rgb(170, 170, 180));
 
@@ -143,7 +143,7 @@ class BrowserPreferences(context: Context) {
     private fun compactToolbarKey(profileId: String) = "toolbar_compact_$profileId"
 
     private companion object {
-        const val PREFERENCES_FILE = "arcane_preferences"
+        const val PREFERENCES_FILE = "caspian_preferences"
         const val KEY_SEARCH_ENGINE = "search_engine"
         const val KEY_DOWNLOAD_ACCELERATION = "download_acceleration"
         const val DEFAULT_TORRENT_CONNECTIONS = 200
