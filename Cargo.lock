@@ -3,24 +3,24 @@
 version = 4
 
 [[package]]
-name = "arcane-core"
+name = "caspian-core"
 version = "0.1.0"
 
 [[package]]
-name = "arcane-jni"
+name = "caspian-jni"
 version = "0.1.0"
 dependencies = [
- "arcane-core",
- "arcane-net",
+ "caspian-core",
+ "caspian-net",
  "jni",
  "tokio",
 ]
 
 [[package]]
-name = "arcane-net"
+name = "caspian-net"
 version = "0.1.0"
 dependencies = [
- "arcane-core",
+ "caspian-core",
  "bytes",
  "reqwest",
  "tokio",
