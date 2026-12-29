@@ -3,7 +3,7 @@
     android:id="@+id/tab_overview"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/arcane_background"
+    android:background="@color/caspian_background"
     android:orientation="vertical"
     android:paddingStart="18dp"
     android:paddingEnd="18dp"
@@ -22,14 +22,14 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/tabs_title"
-            android:textColor="@color/arcane_text"
+            android:textColor="@color/caspian_text"
             android:textSize="22sp" />
 
         <TextView
             android:id="@+id/tab_overview_count"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/arcane_muted"
+            android:textColor="@color/caspian_muted"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -67,7 +67,7 @@
             android:background="@drawable/bg_address_field"
             android:gravity="center"
             android:text="@string/new_tab"
-            android:textColor="@color/arcane_text"
+            android:textColor="@color/caspian_text"
             android:textSize="13sp" />
 
         <TextView
@@ -79,7 +79,7 @@
             android:background="@drawable/bg_address_field"
             android:gravity="center"
             android:text="@string/new_private_tab"
-            android:textColor="@color/arcane_accent_soft"
+            android:textColor="@color/caspian_accent_soft"
             android:textSize="13sp" />
     </LinearLayout>
 </LinearLayout>
