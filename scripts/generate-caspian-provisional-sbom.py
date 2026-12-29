@@ -148,9 +148,9 @@ def main():
             if key in licmap: cargo[key]=p
     if len(cargo)!=119 or len(licmap)!=119:
         raise ValueError(f"Expected 119 Cargo Android-target packages; lock={len(cargo)}, report={len(licmap)}")
-    root_id="SPDXRef-ArcaneBrowser"
+    root_id="SPDXRef-CaspianBrowser"
     pkgs=[{
-      "name":"Arcane Browser","SPDXID":root_id,"versionInfo":"0.1.0",
+      "name":"Caspian Browser","SPDXID":root_id,"versionInfo":"0.1.0",
       "downloadLocation":"NOASSERTION","filesAnalyzed":False,
       "licenseConcluded":"NOASSERTION","licenseDeclared":"NOASSERTION",
       "copyrightText":"NOASSERTION","primaryPackagePurpose":"APPLICATION",
@@ -212,16 +212,16 @@ def main():
     created=dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00","Z")
     doc={
       "spdxVersion":"SPDX-2.3","dataLicense":"CC0-1.0","SPDXID":"SPDXRef-DOCUMENT",
-      "name":"Arcane Browser provisional dependency inventory",
-      "documentNamespace":f"https://spdx.org/spdxdocs/arcane-browser-provisional-{digest}",
-      "creationInfo":{"creators":["Tool: arcane-provisional-sbom-generator-1.0"],"created":created},
+      "name":"Caspian Browser provisional dependency inventory",
+      "documentNamespace":f"https://spdx.org/spdxdocs/caspian-browser-provisional-{digest}",
+      "creationInfo":{"creators":["Tool: caspian-provisional-sbom-generator-1.0"],"created":created},
       "documentDescribes":[root_id],"packages":pkgs,"relationships":relationships,
       "documentComment":("Provisional metadata inventory only. Does not assert that all listed "
        "dependencies are linked into the final APK/native library, and omits Gradle build plugins "
        "and Android SDK/NDK toolchain packages. See package comments and "
-       "arcane-sbom-validation.md for evidence boundaries.")
+       "caspian-sbom-validation.md for evidence boundaries.")
     }
-    out=root/"docs/reports/arcane-provisional-dependency-inventory.spdx.json"
+    out=root/"docs/reports/caspian-provisional-dependency-inventory.spdx.json"
     out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(json.dumps(doc,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     check=json.loads(out.read_text(encoding="utf-8"))
@@ -233,12 +233,12 @@ def main():
     if any(x.startswith("com.google.android.play:") for x in gradle_names) or "com.google.android.gms:play-services-identity-credentials" in gradle_names:
         raise ValueError("Excluded Google component unexpectedly appears in SBOM")
     validation=[
-      "# Arcane Browser provisional SPDX inventory validation","",
+      "# Caspian Browser provisional SPDX inventory validation","",
       f"- Generated: {created}","- SPDX version: 2.3",
       f"- Source inventory digest: {digest}",
       f"- Gradle release/debug runtime coordinates: {len(gradle)}",
       f"- Cargo Android-target registry package union: {len(cargo)}",
-      f"- Total SPDX package records including Arcane root and Chromium engine: {len(check['packages'])}",
+      f"- Total SPDX package records including Caspian root and Chromium engine: {len(check['packages'])}",
       f"- SPDX relationships: {len(relationships)}",
       "- Duplicate SPDX IDs: 0","- Dangling SPDX relationships: 0",
       "- Cefrium Chromium engine package present: 158.0.8127.108",
@@ -256,9 +256,9 @@ def main():
       "Native static components evidenced by published libtorrent4j ABI ELF symbols, source-path "
       "strings and the pinned upstream build recipe are documented separately. They are not "
       "represented as independently confirmed linked packages because exact object-level "
-      "correlation and final Arcane APK contents have not been verified.","",
+      "correlation and final Caspian APK contents have not been verified.","",
       "No Android/Rust compilation, APK packaging or application tests were run.",""
     ]
-    (root/"docs/reports/arcane-sbom-validation.md").write_text("\n".join(validation),encoding="utf-8")
+    (root/"docs/reports/caspian-sbom-validation.md").write_text("\n".join(validation),encoding="utf-8")
 
 if __name__=="__main__": main()
