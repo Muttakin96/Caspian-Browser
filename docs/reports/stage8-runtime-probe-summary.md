@@ -1,7 +1,5 @@
 ## Stage 8 manifest/runtime probe
 
-### Android SDK command-line tools
-1.1.17205650
 
 ### First-launch HTTPS CONNECT destinations
 
