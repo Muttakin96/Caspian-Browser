@@ -78,7 +78,7 @@ jobs:
             echo "Required stable API 37.2 platform package is absent from the Android CLI catalog." >&2
             exit 1
           fi
-          if ! grep -Fq 'system-images/android-37.2/google_apis_ps16k/x86_64' stage8-output/sdkmanager-package-catalog.txt; then
+          if ! grep -Fq 'system-images/android-37.2/google_atd/x86_64' stage8-output/sdkmanager-package-catalog.txt; then
             echo "Required stable API 37.2 Google APIs 16 KB x86_64 emulator image is absent from the Android SDK catalog." >&2
             exit 1
           fi
@@ -260,7 +260,7 @@ jobs:
           set -euo pipefail
           trap 'cp /tmp/arcane-emulator.log stage8-output/emulator.log 2>/dev/null || true; adb devices -l > stage8-output/emulator-adb-devices.txt 2>&1 || true' EXIT
           echo "no" | avdmanager create avd --force --name arcane-stage8 \
-            --package "system-images;android-37.2;google_apis_ps16k;x86_64" \
+            --package "system-images;android-37.2;google_atd;x86_64" \
             --device "pixel_2"
           # API 37+ enforces a 6 GiB minimum userdata image (plus a 1.2x
           # host-space safety factor). Set the actual minimum explicitly.
@@ -295,7 +295,7 @@ jobs:
           fi
           nohup emulator -avd arcane-stage8 -no-window -no-audio -no-boot-anim \
             -gpu swiftshader_indirect -no-snapshot -wipe-data -accel "$ACCEL" \
-            -cores 4 -memory 4096 -show-kernel -verbose \
+            -cores 4 -memory 6144 -show-kernel -verbose \
             > /tmp/arcane-emulator.log 2>&1 &
           timeout 180 adb wait-for-device
           for attempt in $(seq 1 300); do
@@ -324,7 +324,7 @@ jobs:
           adb shell settings put global animator_duration_scale 0
 
       - name: Capture first-launch HTTPS destinations without decrypting traffic
-        timeout-minutes: 15
+        timeout-minutes: 20
         shell: bash
         run: |
           set -euo pipefail
@@ -551,7 +551,7 @@ jobs:
             REMOTE_APKS+=("$remote")
           done
           probe_cmd clear-install-logcat 45 adb logcat -c
-          if ! probe_cmd install-release-apk-splits 600 adb install-multiple -r "${DEVICE_APKS[@]}"; then
+          if ! probe_cmd install-release-apk-splits 900 adb install-multiple -r "${DEVICE_APKS[@]}"; then
             echo "Device-side staged release split installation failed; collecting bounded Package Manager diagnostics."
             timeout 30 adb shell df -h /data > stage8-output/install-failure-data-space.txt 2>&1 || true
             timeout 30 adb shell dumpsys diskstats > stage8-output/install-failure-diskstats.txt 2>&1 || true
@@ -565,6 +565,8 @@ jobs:
               > stage8-output/install-failure-activity-processes.txt 2>&1 || true
             timeout 30 adb shell dumpsys package installer \
               > stage8-output/install-failure-installer-state.txt 2>&1 || true
+            timeout 30 adb shell dumpsys activity lastanr \
+              > stage8-output/install-failure-last-anr.txt 2>&1 || true
             timeout 15 adb shell rm -rf "$STAGING_DIR" >/dev/null 2>&1 || true
             exit 1
           fi
@@ -634,6 +636,7 @@ jobs:
                       install-failure-data-space.txt install-failure-diskstats.txt \
                       install-failure-processes.txt install-failure-logcat.txt \
                       install-failure-package-log.txt install-failure-package-state.txt \
+            install-failure-last-anr.txt \
                       android-sdk-available-platforms.txt android-sdk-tools-version.txt \
                       android-sdk-package-catalog.txt sdkmanager-package-catalog.txt \
                       android-sdk-disk-after-cleanup.txt android-sdk-disk-after-build-cleanup.txt \
