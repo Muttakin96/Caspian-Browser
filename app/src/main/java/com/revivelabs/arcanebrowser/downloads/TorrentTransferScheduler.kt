@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.downloads
+package com.revivelabs.caspianbrowser.downloads
 
 import android.app.job.JobInfo
 import android.app.job.JobScheduler
