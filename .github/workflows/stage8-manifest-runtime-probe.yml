@@ -551,8 +551,17 @@ jobs:
             REMOTE_APKS+=("$remote")
           done
           probe_cmd clear-install-logcat 45 adb logcat -c
-          if ! probe_cmd install-release-apk-splits 900 adb install-multiple -r "${DEVICE_APKS[@]}"; then
+
+          # The APKs are already on-device and checksum-verified. Do not pass the
+          # host paths to adb install-multiple: that silently transfers the 274 MB
+          # ABI split a second time. Use PackageInstaller's shell session API with
+          # the verified device paths, and time each phase independently.
+          INSTALL_SESSION_ID=""
+          collect_install_failure() {
             echo "Device-side staged release split installation failed; collecting bounded Package Manager diagnostics."
+            if [ -n "$INSTALL_SESSION_ID" ]; then
+              timeout 15 adb shell pm install-abandon "$INSTALL_SESSION_ID" >/dev/null 2>&1 || true
+            fi
             timeout 30 adb shell df -h /data > stage8-output/install-failure-data-space.txt 2>&1 || true
             timeout 30 adb shell dumpsys diskstats > stage8-output/install-failure-diskstats.txt 2>&1 || true
             timeout 30 adb shell ps -A > stage8-output/install-failure-processes.txt 2>&1 || true
@@ -569,7 +578,35 @@ jobs:
               > stage8-output/install-failure-last-anr.txt 2>&1 || true
             timeout 15 adb shell rm -rf "$STAGING_DIR" >/dev/null 2>&1 || true
             exit 1
+          }
+
+          if ! probe_cmd create-install-session 90 bash -c \
+            'adb shell pm install-create -r | tee stage8-output/install-session-create.txt'; then
+            collect_install_failure
           fi
+          INSTALL_SESSION_ID="$(sed -n 's/.*created install session \[\([0-9][0-9]*\)\].*/\1/p' \
+            stage8-output/install-session-create.txt | tail -n 1)"
+          if [ -z "$INSTALL_SESSION_ID" ]; then
+            echo "PackageInstaller did not return a usable session ID." >&2
+            collect_install_failure
+          fi
+          echo "PackageInstaller session created: $INSTALL_SESSION_ID"
+
+          for apk in "${REMOTE_APKS[@]}"; do
+            name="$(basename "$apk")"
+            size="$(stat -c '%s' "$apk")"
+            case "$name" in
+              base-master.apk) split_name=base ;;
+              base-*.apk) split_name="config.${name#base-}"; split_name="${split_name%.apk}" ;;
+              *) echo "Unexpected bundletool split name: $name" >&2; collect_install_failure ;;
+            esac
+            probe_cmd "write-install-session-$name" 300 adb shell pm install-write \
+              -S "$size" "$INSTALL_SESSION_ID" "$split_name" "$apk" || collect_install_failure
+          done
+
+          probe_cmd commit-install-session 300 adb shell pm install-commit "$INSTALL_SESSION_ID" \
+            || collect_install_failure
+          echo "PackageInstaller session committed successfully: $INSTALL_SESSION_ID"
           probe_cmd remove-staged-apks 30 adb shell rm -rf "$STAGING_DIR"
           probe_cmd clear-app-data 60 adb shell pm clear com.revivelabs.arcanebrowser
           probe_cmd clear-logcat 45 adb logcat -c
