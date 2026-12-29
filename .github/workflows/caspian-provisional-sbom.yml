@@ -1,11 +1,11 @@
-name: Arcane provisional SBOM
+name: Caspian provisional SBOM
 
 on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/arcane-provisional-sbom.yml'
-      - 'scripts/generate-arcane-provisional-sbom.py'
+      - '.github/workflows/caspian-provisional-sbom.yml'
+      - 'scripts/generate-caspian-provisional-sbom.py'
       - 'Cargo.lock'
       - 'docs/reports/gradle-release-runtime-dependencies.txt'
       - 'docs/reports/gradle-debug-runtime-dependencies.txt'
@@ -20,7 +20,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: arcane-provisional-sbom-main
+  group: caspian-provisional-sbom-main
   cancel-in-progress: true
 
 jobs:
@@ -35,17 +35,17 @@ jobs:
           fetch-depth: 0
 
       - name: Generate and validate provisional SPDX inventory
-        run: python3 scripts/generate-arcane-provisional-sbom.py --root .
+        run: python3 scripts/generate-caspian-provisional-sbom.py --root .
       - name: Validate SPDX 2.3 document with SPDX Tools
         run: |
           python3 -m pip install --disable-pip-version-check --no-input spdx-tools==0.8.3
-          pyspdxtools --infile docs/reports/arcane-provisional-dependency-inventory.spdx.json --version SPDX-2.3
-          echo "- External SPDX validation: spdx-tools 0.8.3 — passed." >> docs/reports/arcane-sbom-validation.md
+          pyspdxtools --infile docs/reports/caspian-provisional-dependency-inventory.spdx.json --version SPDX-2.3
+          echo "- External SPDX validation: spdx-tools 0.8.3 — passed." >> docs/reports/caspian-sbom-validation.md
 
       - name: Commit generated SBOM and validation report
         run: |
-          git add docs/reports/arcane-provisional-dependency-inventory.spdx.json \
-            docs/reports/arcane-sbom-validation.md
+          git add docs/reports/caspian-provisional-dependency-inventory.spdx.json \
+            docs/reports/caspian-sbom-validation.md
           if git diff --cached --quiet; then
             echo "Provisional SBOM is already current."
             exit 0
