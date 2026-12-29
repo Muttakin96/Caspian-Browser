@@ -5,7 +5,7 @@
 
 ## Context
 
-Arcane has two independent transfer engines. The native Rust HTTP transport now executes eligible GET regular downloads through the Kotlin coordinator; Cefrium remains the fallback for non-GET requests and native failures. libtorrent4j continues to own torrent piece scheduling.
+Caspian has two independent transfer engines. The native Rust HTTP transport now executes eligible GET regular downloads through the Kotlin coordinator; Cefrium remains the fallback for non-GET requests and native failures. libtorrent4j continues to own torrent piece scheduling.
 
 ## Decision
 
@@ -84,7 +84,7 @@ The existing download list now displays native records and routes pause/resume/c
 ## SAF destination write failure handling (2026-12-26)
 
 - User-selected download destinations are obtained through ActivityResultContracts.CreateDocument. Publication uses truncating `wt` mode so retries replace any existing partial bytes.
-- On copy failure, Arcane attempts to truncate the same newly created URI; it does not delete the selected document. The app-owned staging file and remembered destination remain available for retry.
+- On copy failure, Caspian attempts to truncate the same newly created URI; it does not delete the selected document. The app-owned staging file and remembered destination remain available for retry.
 - The display-name preference is intentionally retained after successful destination publication because existing Cefrium download records still use it in the Downloads list.
 - This is source-only. Provider-specific truncate semantics remain a Stage 8 verification item.
 
