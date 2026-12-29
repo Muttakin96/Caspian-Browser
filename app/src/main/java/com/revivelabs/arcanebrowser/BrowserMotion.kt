@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser
+package com.revivelabs.caspianbrowser
 
 import android.animation.ValueAnimator
 import androidx.appcompat.app.AlertDialog
