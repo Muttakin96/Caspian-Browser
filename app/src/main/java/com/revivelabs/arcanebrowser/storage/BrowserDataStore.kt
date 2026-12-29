@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.storage
+package com.revivelabs.caspianbrowser.storage
 
 import android.content.ContentValues
 import android.content.Context
@@ -117,7 +117,7 @@ class BrowserDataStore(context: Context) :
     }
 
     private companion object {
-        const val DATABASE_NAME = "arcane_browser_data.db"
+        const val DATABASE_NAME = "caspian_browser_data.db"
         const val DATABASE_VERSION = 1
         const val MAX_HISTORY = 500
     }
