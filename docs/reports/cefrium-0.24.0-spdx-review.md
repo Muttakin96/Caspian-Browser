@@ -56,11 +56,11 @@ Cefrium's official release page confirms 0.23.0 was published with Chromium 158.
 
 ### Assessment and action
 
-- Keep Arcane pinned to Cefrium 0.24.0. The release page says it is current and that Chromium security fixes are delivered in the next release rather than backported; 0.23.0 carries the older Chromium patch revision.
+- Keep Caspian pinned to Cefrium 0.24.0. The release page says it is current and that Chromium security fixes are delivered in the next release rather than backported; 0.23.0 carries the older Chromium patch revision.
 - Ask Cefrium for either a corrected 0.24.0 SBOM with a new signed checksum manifest/signature, or a patch release (for example 0.24.1) whose signed SBOM passes structural validation. Do not replace the retained original or silently patch its JSON.
 - Request clarification on the contradiction between the SBOM's explicit component omission and the website's claim that the SBOM covers every engine component.
 - Keep the 310-name inventory and NOTICE as supplementary evidence, not as a substitute for a complete machine-readable component inventory.
-- Arcane's provisional SPDX 2.3 dependency-inventory SBOM has been generated and passed SPDX Tools validation. It records the Chromium engine root plus Gradle/Cargo metadata; it does not invent package records for Cefrium's 310 omitted internal components or claim exact native object linkage. It is not a final built-APK SBOM and must not be represented as Cefrium's corrected SBOM.
+- Caspian's provisional SPDX 2.3 dependency-inventory SBOM has been generated and passed SPDX Tools validation. It records the Chromium engine root plus Gradle/Cargo metadata; it does not invent package records for Cefrium's 310 omitted internal components or claim exact native object linkage. It is not a final built-APK SBOM and must not be represented as Cefrium's corrected SBOM.
 - No dependency version, engine, or source files were changed. No build, Rust compilation, Android build or tests were run.
 
 ### Sources checked
@@ -76,9 +76,9 @@ Cefrium's official release page confirms 0.23.0 was published with Chromium 158.
 
 ## Project decision — development is not blocked by the upstream SBOM (2026-12-27)
 
-The Cefrium 0.24.0 SBOM defect is retained as an upstream supply-chain documentation risk, **not a development-entry blocker**. Arcane remains pinned to Cefrium 0.24.0; no engine migration or dependency change is authorized by this finding.
+The Cefrium 0.24.0 SBOM defect is retained as an upstream supply-chain documentation risk, **not a development-entry blocker**. Caspian remains pinned to Cefrium 0.24.0; no engine migration or dependency change is authorized by this finding.
 
-Work on Arcane's features, source, and documentation may continue. The corrected Cefrium SBOM is not required to complete implementation stages. During Stage 8, Arcane must independently generate and validate its own SBOM from the resolved Gradle dependency graph and evidence of actual native linked components. That independent inventory must not be presented as a correction to Cefrium's upstream SBOM. Any components that cannot be identified or reconciled must remain explicitly classified as unknown or requiring vendor confirmation; the project must not claim complete supply-chain coverage while material gaps remain.
+Work on Caspian's features, source, and documentation may continue. The corrected Cefrium SBOM is not required to complete implementation stages. During Stage 8, Caspian must independently generate and validate its own SBOM from the resolved Gradle dependency graph and evidence of actual native linked components. That independent inventory must not be presented as a correction to Cefrium's upstream SBOM. Any components that cannot be identified or reconciled must remain explicitly classified as unknown or requiring vendor confirmation; the project must not claim complete supply-chain coverage while material gaps remain.
 
 The signed upstream SBOM, NOTICE, checksum manifest, and signature remain preserved unchanged. The 310-component inventory and NOTICE remain supplementary evidence. The request for vendor clarification is useful but non-blocking.
 
@@ -93,9 +93,9 @@ Cefrium's current release page identifies 0.24.0 as the current release and Chro
 
 The retained signed 0.24.0 NOTICE contains 327 license sections. These counts are different inventory units: a component may have more than one license/notice section, and the page's component names are not a one-to-one key into the NOTICE. No unsupported one-to-one mapping is inferred. The official page is supplementary name/version evidence; the signed NOTICE remains the actual vendor notice artifact.
 
-The current Cefrium-only Gradle baseline of 140 coordinates is not expected to equal Arcane's 145-coordinate graph: Arcane adds its own direct AndroidX and libtorrent4j dependencies and excludes the five unselected Play Core/Digital Credentials coordinates. The current Arcane graph is separately recorded and resolved.
+The current Cefrium-only Gradle baseline of 140 coordinates is not expected to equal Caspian's 145-coordinate graph: Caspian adds its own direct AndroidX and libtorrent4j dependencies and excludes the five unselected Play Core/Digital Credentials coordinates. The current Caspian graph is separately recorded and resolved.
 
-The provisional Arcane SPDX inventory now records the vendor-declared Chromium engine package (158.0.8127.108) as a distinct package record, with a comment pointing to the defective signed vendor SBOM. It does not fabricate records for the 310 internal components omitted by that SBOM. Those remain a documented vendor-inventory gap, supported by the signed NOTICE and current official component page.
+The provisional Caspian SPDX inventory now records the vendor-declared Chromium engine package (158.0.8127.108) as a distinct package record, with a comment pointing to the defective signed vendor SBOM. It does not fabricate records for the 310 internal components omitted by that SBOM. Those remain a documented vendor-inventory gap, supported by the signed NOTICE and current official component page.
 
 Sources:
 - Cefrium 0.24.0 release page: https://cefrium.com/releases/
