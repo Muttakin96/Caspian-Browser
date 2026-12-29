@@ -3,8 +3,8 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use arcane_core::{CancellationToken, OperationId, OperationRequest, ProfileId};
-use arcane_net::{CancellableBody, HttpMethod, HttpRequestInput, HttpTransport, NetworkError};
+use caspian_core::{CancellationToken, OperationId, OperationRequest, ProfileId};
+use caspian_net::{CancellableBody, HttpMethod, HttpRequestInput, HttpTransport, NetworkError};
 use jni::JNIEnv;
 use jni::objects::{JClass, JString};
 use jni::sys::{JNI_FALSE, JNI_TRUE, jboolean, jbyteArray, jint, jlong, jstring};
@@ -35,7 +35,7 @@ fn runtime() -> Result<&'static Runtime, String> {
             Builder::new_multi_thread()
                 .worker_threads(RUNTIME_WORKERS)
                 .max_blocking_threads(RUNTIME_WORKERS)
-                .thread_name("ArcaneNet")
+                .thread_name("CaspianNet")
                 .enable_all()
                 .build()
                 .map_err(|error| error.to_string())
@@ -256,26 +256,26 @@ fn throw_exception(env: &mut JNIEnv<'_>, class: &str, message: &str) {
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBridge_nativeApiVersion(
+pub extern "system" fn Java_com_revivelabs_caspianbrowser_nativecore_NativeCoreBridge_nativeApiVersion(
     _env: JNIEnv<'_>,
     _class: JClass<'_>,
 ) -> jint {
-    arcane_core::NATIVE_API_VERSION as jint
+    caspian_core::NATIVE_API_VERSION as jint
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBridge_nativeCoreName(
+pub extern "system" fn Java_com_revivelabs_caspianbrowser_nativecore_NativeCoreBridge_nativeCoreName(
     mut env: JNIEnv,
     _class: JClass,
 ) -> jstring {
-    match env.new_string(arcane_core::CORE_NAME) {
+    match env.new_string(caspian_core::CORE_NAME) {
         Ok(value) => value.into_raw(),
         Err(_) => std::ptr::null_mut(),
     }
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBridge_nativeHttpOpen(
+pub extern "system" fn Java_com_revivelabs_caspianbrowser_nativecore_NativeCoreBridge_nativeHttpOpen(
     mut env: JNIEnv,
     _class: JClass,
     profile_id: JString,
@@ -303,7 +303,7 @@ pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBr
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBridge_nativeHttpStatus(
+pub extern "system" fn Java_com_revivelabs_caspianbrowser_nativecore_NativeCoreBridge_nativeHttpStatus(
     mut env: JNIEnv,
     _class: JClass,
     handle: jlong,
@@ -322,7 +322,7 @@ pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBr
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBridge_nativeHttpFinalUrl(
+pub extern "system" fn Java_com_revivelabs_caspianbrowser_nativecore_NativeCoreBridge_nativeHttpFinalUrl(
     mut env: JNIEnv,
     _class: JClass,
     handle: jlong,
@@ -344,7 +344,7 @@ pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBr
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBridge_nativeHttpHeader(
+pub extern "system" fn Java_com_revivelabs_caspianbrowser_nativecore_NativeCoreBridge_nativeHttpHeader(
     mut env: JNIEnv,
     _class: JClass,
     handle: jlong,
@@ -372,7 +372,7 @@ pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBr
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBridge_nativeHttpRead(
+pub extern "system" fn Java_com_revivelabs_caspianbrowser_nativecore_NativeCoreBridge_nativeHttpRead(
     mut env: JNIEnv,
     _class: JClass,
     handle: jlong,
@@ -395,7 +395,7 @@ pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBr
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBridge_nativeHttpCancel(
+pub extern "system" fn Java_com_revivelabs_caspianbrowser_nativecore_NativeCoreBridge_nativeHttpCancel(
     mut env: JNIEnv,
     _class: JClass,
     handle: jlong,
@@ -416,7 +416,7 @@ pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBr
 
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBridge_nativeHttpCancelById(
+pub extern "system" fn Java_com_revivelabs_caspianbrowser_nativecore_NativeCoreBridge_nativeHttpCancelById(
     mut env: JNIEnv,
     _class: JClass,
     profile_id: JString,
@@ -440,7 +440,7 @@ pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBr
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_revivelabs_arcanebrowser_nativecore_NativeCoreBridge_nativeHttpClose(
+pub extern "system" fn Java_com_revivelabs_caspianbrowser_nativecore_NativeCoreBridge_nativeHttpClose(
     _env: JNIEnv,
     _class: JClass,
     handle: jlong,
