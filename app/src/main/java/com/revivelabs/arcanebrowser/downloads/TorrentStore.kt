@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.downloads
+package com.revivelabs.caspianbrowser.downloads
 
 import android.content.Context
 import android.net.Uri
@@ -37,11 +37,11 @@ data class TorrentRecord(
  */
 class TorrentStore(context: Context) {
     private val appContext = context.applicationContext
-    private val preferences = appContext.getSharedPreferences("arcane_torrents", Context.MODE_PRIVATE)
+    private val preferences = appContext.getSharedPreferences("caspian_torrents", Context.MODE_PRIVATE)
     @Volatile private var cachedRecords: List<TorrentRecord>? = null
     private val root = File(
         appContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: appContext.filesDir,
-        ".arcane-torrents"
+        ".caspian-torrents"
     ).apply {
         if (!exists() && !mkdirs()) throw IllegalStateException("Could not create torrent storage")
     }
