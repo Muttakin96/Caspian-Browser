@@ -617,16 +617,27 @@ jobs:
           echo "PROBE_WAIT first-launch-observation duration=90s"
           sleep 90
 
-          # Exercise a real browser navigation. The earlier probe only launched the
-          # home screen, so an empty CONNECT log was not evidence of a network failure.
-          # The address field is centered in the 54dp toolbar row on the 1080x1920 AVD.
+          # Exercise a real browser navigation; the previous probe only launched the home screen.
           probe_cmd focus-address-bar 30 adb shell input tap 500 220
           probe_cmd enter-example-url 30 adb shell input text https://example.com
           probe_cmd submit-example-url 30 adb shell input keyevent 66
           echo "PROBE_WAIT example-domain-navigation duration=45s"
           for attempt in $(seq 1 23); do
-            if grep -Eq ' CONNECT example\\.com 443          grep -Ei 'Caspian|Cefrium|MlKit|Firebase|FATAL EXCEPTION|AndroidRuntime' \
-            stage8-output/runtime-logcat.txt > stage8-output/filtered-runtime-logcat.txt || true
+            if grep -Eq ' CONNECT example\.com 443$' stage8-output/https-destinations.log; then
+              echo "PROBE_SUCCESS example.com HTTPS CONNECT observed after attempt=$attempt"
+              break
+            fi
+            sleep 2
+          done
+          cp stage8-output/https-destinations.log stage8-output/https-destinations-before-cleanup.log
+          probe_cmd capture-browser-navigation-logcat 60 bash -c 'adb logcat -d -v time > stage8-output/browser-navigation-logcat.txt'
+          if ! grep -Eq ' CONNECT example\.com 443$' stage8-output/https-destinations.log; then
+            echo "No HTTPS CONNECT to example.com was observed after explicit browser navigation." >&2
+            exit 1
+          fi
+          probe_cmd capture-installed-package 60 bash -c 'adb shell dumpsys package com.revivelabs.caspianbrowser > stage8-output/installed-package.txt'
+          probe_cmd capture-runtime-logcat 60 bash -c 'adb logcat -d -v time > stage8-output/runtime-logcat.txt'
+          grep -Ei 'Caspian|Cefrium|MlKit|Firebase|FATAL EXCEPTION|AndroidRuntime' stage8-output/runtime-logcat.txt > stage8-output/filtered-runtime-logcat.txt || true
           probe_cmd force-stop-app 45 adb shell am force-stop com.revivelabs.caspianbrowser
           kill "$PROXY_PID" 2>/dev/null || true
           probe_cmd reset-proxy 45 adb shell settings put global http_proxy :0
