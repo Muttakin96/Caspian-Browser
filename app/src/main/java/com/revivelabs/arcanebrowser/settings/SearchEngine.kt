@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.settings
+package com.revivelabs.caspianbrowser.settings
 
 import android.net.Uri
 
