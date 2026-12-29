@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser
+package com.revivelabs.caspianbrowser
 
 import android.graphics.Color
 import android.graphics.Typeface
@@ -18,18 +18,18 @@ import android.text.util.Linkify
 import android.text.method.LinkMovementMethod
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import com.revivelabs.arcanebrowser.engine.api.BrowserCookie
-import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionDecision
-import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionType
-import com.revivelabs.arcanebrowser.engine.api.BrowserSiteData
-import com.revivelabs.arcanebrowser.profiles.BrowserProfile
-import com.revivelabs.arcanebrowser.profiles.BrowserProfileStore
-import com.revivelabs.arcanebrowser.settings.AppearancePalette
-import com.revivelabs.arcanebrowser.settings.BrowserPreferences
-import com.revivelabs.arcanebrowser.settings.DownloadAcceleration
-import com.revivelabs.arcanebrowser.settings.SearchEngine
-import com.revivelabs.arcanebrowser.storage.BrowserDataStore
-import com.revivelabs.arcanebrowser.storage.BrowserPermissionStore
+import com.revivelabs.caspianbrowser.engine.api.BrowserCookie
+import com.revivelabs.caspianbrowser.engine.api.BrowserPermissionDecision
+import com.revivelabs.caspianbrowser.engine.api.BrowserPermissionType
+import com.revivelabs.caspianbrowser.engine.api.BrowserSiteData
+import com.revivelabs.caspianbrowser.profiles.BrowserProfile
+import com.revivelabs.caspianbrowser.profiles.BrowserProfileStore
+import com.revivelabs.caspianbrowser.settings.AppearancePalette
+import com.revivelabs.caspianbrowser.settings.BrowserPreferences
+import com.revivelabs.caspianbrowser.settings.DownloadAcceleration
+import com.revivelabs.caspianbrowser.settings.SearchEngine
+import com.revivelabs.caspianbrowser.storage.BrowserDataStore
+import com.revivelabs.caspianbrowser.storage.BrowserPermissionStore
 import java.util.Date
 
 class SettingsActivity : AppCompatActivity() {
@@ -54,7 +54,7 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val app = application as ArcaneApplication
+        val app = application as CaspianApplication
         preferences = BrowserPreferences(this)
         permissionStore = app.browserPermissionStore
         profileStore = app.profileStore
@@ -323,7 +323,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun deleteProfile(profile: BrowserProfile) {
-        val app = application as ArcaneApplication
+        val app = application as CaspianApplication
         if (app.tabWorkspace.allTabs().any { !it.isPrivate && it.profileId == profile.id } ||
             app.downloadCoordinator.hasUnfinishedDownloads(profile.id)
         ) {
@@ -386,7 +386,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun showSiteData() {
         val profileId = profileStore.selectedProfileId()
-        (application as ArcaneApplication).browserSessions.listSiteData(profileId) { sites ->
+        (application as CaspianApplication).browserSessions.listSiteData(profileId) { sites ->
             if (sites.isEmpty()) {
                 AlertDialog.Builder(this)
                     .setTitle(R.string.site_data)
@@ -430,7 +430,7 @@ class SettingsActivity : AppCompatActivity() {
             .setMessage(getString(R.string.clear_site_data_confirmation, site))
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.clear) { _, _ ->
-                (application as ArcaneApplication).browserSessions.clearSiteData(profileId, site) {
+                (application as CaspianApplication).browserSessions.clearSiteData(profileId, site) {
                     Toast.makeText(this, R.string.site_data_cleared, Toast.LENGTH_SHORT).show()
                     showSiteData()
                 }
@@ -439,7 +439,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun showSiteCookies(profileId: String, site: String) {
-        (application as ArcaneApplication).browserSessions.listCookies(profileId, site) { cookies ->
+        (application as CaspianApplication).browserSessions.listCookies(profileId, site) { cookies ->
             if (cookies.isEmpty()) {
                 AlertDialog.Builder(this)
                     .setTitle(R.string.site_cookies)
@@ -468,7 +468,7 @@ class SettingsActivity : AppCompatActivity() {
                     .setMessage(getString(R.string.remove_cookie_confirmation, cookie.name, site))
                     .setNegativeButton(android.R.string.cancel, null)
                     .setPositiveButton(R.string.remove) { _, _ ->
-                        (application as ArcaneApplication).browserSessions.deleteCookie(
+                        (application as CaspianApplication).browserSessions.deleteCookie(
                             profileId, site, cookie
                         ) { removed ->
                             Toast.makeText(
@@ -703,7 +703,7 @@ class SettingsActivity : AppCompatActivity() {
             .setTitle(R.string.download_acceleration)
             .setSingleChoiceItems(labels, modes.indexOf(preferences.downloadAcceleration())) { dialog, index ->
                 preferences.setDownloadAcceleration(modes[index])
-                (application as ArcaneApplication).torrentEngine.applyDownloadAcceleration()
+                (application as CaspianApplication).torrentEngine.applyDownloadAcceleration()
                 downloadAccelerationValue.text = downloadAccelerationSummary()
                 dialog.dismiss()
             }
