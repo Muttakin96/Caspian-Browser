@@ -1,4 +1,4 @@
-# Arcane Browser Architecture
+# Caspian Browser Architecture
 
 **Status:** Revised Kotlin + Rust + direct-JNI architecture and Stages 1–7 source implementation/audits are substantially complete. Cefrium 0.24.0 remains the selected Chromium integration behind the engine-neutral adapter. Stage 8 consolidated build, runtime, security, compatibility and performance verification has not yet been performed. No builds or tests have been run.
 
@@ -11,7 +11,7 @@
 - Browser-engine APIs stay behind an application-owned adapter.
 - Complete isolation between user-created browser profiles.
 - Minimal modules and abstractions; split components only where ownership, lifecycle, security, or measured performance justifies them.
-- Premium-minimal Arcane identity with refined, responsive, restrained animations. Respect reduced-motion/accessibility settings and avoid expensive continuous effects.
+- Premium-minimal Caspian identity with refined, responsive, restrained animations. Respect reduced-motion/accessibility settings and avoid expensive continuous effects.
 
 ## Technology ownership
 
@@ -22,7 +22,7 @@ Kotlin owns Android entry points, Activities/Services, notifications, permission
 ### Rust core
 
 Rust is a required part of the architecture. It owns platform-independent, performance-sensitive work where it provides a concrete benefit:
-- HTTP/HTTPS networking for Arcane-owned transfer features.
+- HTTP/HTTPS networking for Caspian-owned transfer features.
 - Regular download transfer processing, including optional segmented HTTP Range downloads, bounded concurrency, safe assembly, cancellation, pause/resume coordination, and single-stream fallback.
 - Reusable network utilities and transfer primitives.
 - Media/stream manifest and playlist processing where required by an approved feature.
@@ -33,11 +33,11 @@ Rust must not duplicate stable Android or browser-engine capabilities. Each subs
 ### Initial Rust scaffold
 
 A root Cargo workspace contains three crates:
-- `arcane-core`: platform-independent profile/operation identities, typed errors, cooperative cancellation, request/result/event contracts, progress snapshots, and native API identity constants.
-- `arcane-net`: reusable asynchronous HTTP transport primitives, depending on `arcane-core`; it has no Android dependency, cookie jar, credential store, or response cache.
-- `arcane-jni`: Android shared-library crate (`cdylib`) containing only thin JNI exports and depending on `arcane-core`.
+- `caspian-core`: platform-independent profile/operation identities, typed errors, cooperative cancellation, request/result/event contracts, progress snapshots, and native API identity constants.
+- `caspian-net`: reusable asynchronous HTTP transport primitives, depending on `caspian-core`; it has no Android dependency, cookie jar, credential store, or response cache.
+- `caspian-jni`: Android shared-library crate (`cdylib`) containing only thin JNI exports and depending on `caspian-core`.
 
-The current JNI bootstrap exposes a version and core-name handshake. Kotlin validates both before marking the native core available. The Rust core defines reusable operation request, result, event, progress-snapshot, and cancellation contracts. `arcane-net` now provides a source-level HTTP GET/HEAD transport primitive with HTTP/HTTPS-only URL validation, bounded headers with automatic redirects disabled (Kotlin resolves a bounded redirect chain), a 15-second connect timeout, a 60-second response-header deadline, a 30-second body inactivity timeout, default TLS certificate verification, and asynchronous response streaming. Cancellation is polled at 100-millisecond intervals while awaiting response headers or body chunks, so in-flight async reads can be dropped promptly. The caller supplies the Tokio runtime; this crate does not create or own one. It rejects URL credentials and ordinary caller-supplied Cookie/Authorization headers, stores no cookies or credentials, and exposes no Android APIs. The JNI boundary carries an optional request-scoped Cookie value separately; the Kotlin coordinator uses this transport for eligible HTTP(S) GET browser downloads.
+The current JNI bootstrap exposes a version and core-name handshake. Kotlin validates both before marking the native core available. The Rust core defines reusable operation request, result, event, progress-snapshot, and cancellation contracts. `caspian-net` now provides a source-level HTTP GET/HEAD transport primitive with HTTP/HTTPS-only URL validation, bounded headers with automatic redirects disabled (Kotlin resolves a bounded redirect chain), a 15-second connect timeout, a 60-second response-header deadline, a 30-second body inactivity timeout, default TLS certificate verification, and asynchronous response streaming. Cancellation is polled at 100-millisecond intervals while awaiting response headers or body chunks, so in-flight async reads can be dropped promptly. The caller supplies the Tokio runtime; this crate does not create or own one. It rejects URL credentials and ordinary caller-supplied Cookie/Authorization headers, stores no cookies or credentials, and exposes no Android APIs. The JNI boundary carries an optional request-scoped Cookie value separately; the Kotlin coordinator uses this transport for eligible HTTP(S) GET browser downloads.
 
 ### Browser engine
 
@@ -47,17 +47,17 @@ Cefrium is pre-1.0. Existing adapter assumptions require compile/runtime verific
 
 ### Torrent engine
 
-The current source uses libtorrent4j 2.1.0-39 with Android native artifacts. Preserve it initially behind an Arcane-owned torrent contract. Do not replace it with a Rust torrent engine unless measured evidence demonstrates a material benefit in performance, reliability, package size, maintenance, or profile isolation. Torrent acceleration adjusts peer/connection and piece-transfer concurrency through the torrent engine; it does not reuse HTTP segmentation.
+The current source uses libtorrent4j 2.1.0-39 with Android native artifacts. Preserve it initially behind an Caspian-owned torrent contract. Do not replace it with a Rust torrent engine unless measured evidence demonstrates a material benefit in performance, reliability, package size, maintenance, or profile isolation. Torrent acceleration adjusts peer/connection and piece-transfer concurrency through the torrent engine; it does not reuse HTTP segmentation.
 
 ## Kotlin–Rust boundary
 
-The shared Kotlin–Rust bridge standard is **direct JNI**. This is the same bridge technology already implemented by StreamPortal. Do not introduce UniFFI or a second binding framework in Arcane Browser.
+The shared Kotlin–Rust bridge standard is **direct JNI**. This is the same bridge technology already implemented by StreamPortal. Do not introduce UniFFI or a second binding framework in Caspian Browser.
 
-The Kotlin bridge lives in `com.revivelabs.arcanebrowser.nativecore.NativeCoreBridge`. It loads `arcane_jni` once and declares static native methods for API version and core identity. The matching Rust exports use the JNI-mangled class/method names. `NativeCoreRuntime` performs the compatibility handshake on a short-lived background thread during Application startup; it does not block the main thread. A failed load or incompatible API is logged and leaves native availability false, without preventing the existing browser shell from starting.
+The Kotlin bridge lives in `com.revivelabs.caspianbrowser.nativecore.NativeCoreBridge`. It loads `caspian_jni` once and declares static native methods for API version and core identity. The matching Rust exports use the JNI-mangled class/method names. `NativeCoreRuntime` performs the compatibility handshake on a short-lived background thread during Application startup; it does not block the main thread. A failed load or incompatible API is logged and leaves native availability false, without preventing the existing browser shell from starting.
 
 Gradle's `:app:preBuild` depends on `:app:buildRustAndroid`. That task invokes pinned cargo-ndk 3.5.4 for arm64-v8a, armeabi-v7a, and x86_64, writing shared libraries into the app's generated `src/main/jniLibs` directory for Android packaging. The Rust compiler is pinned by `rust-toolchain.toml`; the Android NDK remains an installed SDK prerequisite. Generated libraries are not committed.
 
-The native resource lifetime is now explicit. The Rust JNI layer lazily creates one process-wide Tokio runtime (two workers) and one reusable HTTP transport through OnceLock; they are intentionally process-lifetime resources, not Activity- or profile-owned resources. Kotlin's ArcaneApplication owns the process-scoped NativeHttpDownloadManager, whose transfer and segment executors have fixed worker/queue bounds and 30-second idle keep-alive. Each opened JNI response has an explicit native handle and deterministic close; profile deletion and private-context teardown close admission, cancel owned operations, and await their drain before clearing owned checkpoints. A failed drain leaves the relevant context blocked/closed. Process termination is handled by Android; normal-profile checkpoints and download history support recovery, while private state remains ephemeral. No artificial Activity shutdown or global native-runtime reset API is added. If a future native subsystem has a shorter lifetime or requires in-process restart, define an explicit owner and shutdown contract before adding it.
+The native resource lifetime is now explicit. The Rust JNI layer lazily creates one process-wide Tokio runtime (two workers) and one reusable HTTP transport through OnceLock; they are intentionally process-lifetime resources, not Activity- or profile-owned resources. Kotlin's CaspianApplication owns the process-scoped NativeHttpDownloadManager, whose transfer and segment executors have fixed worker/queue bounds and 30-second idle keep-alive. Each opened JNI response has an explicit native handle and deterministic close; profile deletion and private-context teardown close admission, cancel owned operations, and await their drain before clearing owned checkpoints. A failed drain leaves the relevant context blocked/closed. Process termination is handled by Android; normal-profile checkpoints and download history support recovery, while private state remains ephemeral. No artificial Activity shutdown or global native-runtime reset API is added. If a future native subsystem has a shorter lifetime or requires in-process restart, define an explicit owner and shutdown contract before adding it.
 
 Operation contract:
 - Every profile-scoped request carries explicit ProfileId and OperationId in an OperationRequest; it also carries its input and a shared cancellation token.
@@ -73,7 +73,7 @@ Boundary requirements for subsequent native APIs:
 - No callbacks into destroyed Activities, unbounded queues, busy polling, or per-chunk UI callbacks.
 - Bound worker counts, pending work, buffers, and concurrent transfers per subsystem. Select numeric limits from workload/device measurements rather than adding a generic worker pool or arbitrary global limit now.
 - Stable app-level error categories; native implementation errors do not leak into UI.
-- The `arcane-net` transport uses Rustls with its default trust roots; compatibility with Android user-installed certificates and Android proxy policy remains unverified. The JNI layer lazily creates one process-wide Tokio multi-thread runtime on the first native HTTP request, with two worker threads, and reuses one HTTP client. Response reads have a 30-second body inactivity deadline. Cancellation is available by profile/operation identity while response headers are pending and by native handle after the response opens. This source-level behavior still requires runtime verification. Eligible GET browser downloads use a request-scoped in-memory Cookie header retrieved from the exact originating Cefrium profile; Kotlin resolves redirects explicitly and refreshes URL-scoped cookies for each hop. Rust has no cookie jar or credential store. Basic/Digest authentication, client certificates and Chromium-only auth state are not bridged and remain on Cefrium.
+- The `caspian-net` transport uses Rustls with its default trust roots; compatibility with Android user-installed certificates and Android proxy policy remains unverified. The JNI layer lazily creates one process-wide Tokio multi-thread runtime on the first native HTTP request, with two worker threads, and reuses one HTTP client. Response reads have a 30-second body inactivity deadline. Cancellation is available by profile/operation identity while response headers are pending and by native handle after the response opens. This source-level behavior still requires runtime verification. Eligible GET browser downloads use a request-scoped in-memory Cookie header retrieved from the exact originating Cefrium profile; Kotlin resolves redirects explicitly and refreshes URL-scoped cookies for each hop. Rust has no cookie jar or credential store. Basic/Digest authentication, client certificates and Chromium-only auth state are not bridged and remain on Cefrium.
 - Rust cannot read another profile's storage, credentials, cache, or transfer state through a caller-supplied path.
 - Paths and output destinations are validated by their owning layer.
 
