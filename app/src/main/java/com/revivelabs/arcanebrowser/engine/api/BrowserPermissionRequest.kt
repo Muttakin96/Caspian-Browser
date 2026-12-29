@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.engine.api
+package com.revivelabs.caspianbrowser.engine.api
 
 enum class BrowserPermissionType {
     CAMERA,
