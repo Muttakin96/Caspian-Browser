@@ -604,7 +604,10 @@ jobs:
               -S "$size" "$INSTALL_SESSION_ID" "$split_name" "$apk" || collect_install_failure
           done
 
-          probe_cmd commit-install-session 300 adb shell pm install-commit "$INSTALL_SESSION_ID" \
+          # API 37.2 Google APIs under TCG can heavily contend inside system_server while
+          # PackageManager scans and commits the large native ABI split. Keep this
+          # phase bounded, but allow a longer window than the previous 5-minute cutoff.
+          probe_cmd commit-install-session 900 adb shell pm install-commit "$INSTALL_SESSION_ID" \
             || collect_install_failure
           echo "PackageInstaller session committed successfully: $INSTALL_SESSION_ID"
           probe_cmd remove-staged-apks 30 adb shell rm -rf "$STAGING_DIR"
