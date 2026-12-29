@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.downloads
+package com.revivelabs.caspianbrowser.downloads
 
 import android.content.ContentValues
 import android.content.Context
@@ -44,7 +44,7 @@ class TorrentFilePublisher(context: Context) {
                     .filter(String::isNotBlank)
                     .joinToString("/") { safeSegment(it) }
                 val folder = buildString {
-                    append("Download/Arcane Browser/")
+                    append("Download/Caspian Browser/")
                     append(torrentName)
                     if (relativeDirectory.isNotEmpty()) {
                         append("/")
