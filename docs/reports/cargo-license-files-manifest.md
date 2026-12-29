@@ -697,4 +697,4 @@ No compilation, build or test was run. Files are copied unchanged from the exact
 - License/notice files copied: 210
 - Packages without a matching license/notice file: 0
 
-The archive preserves exact files found in the locked crate archives. It does not decide which alternative license Arcane elects, prove every crate is linked into the final JNI library, or replace manual review of license obligations.
+The archive preserves exact files found in the locked crate archives. It does not decide which alternative license Caspian elects, prove every crate is linked into the final JNI library, or replace manual review of license obligations.
