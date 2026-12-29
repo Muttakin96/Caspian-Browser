@@ -1,5 +1,5 @@
 [package]
-name = "arcane-jni"
+name = "caspian-jni"
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -9,7 +9,7 @@ name = "arcane_jni"
 crate-type = ["cdylib"]
 
 [dependencies]
-arcane-core = { path = "../arcane-core" }
-arcane-net = { path = "../arcane-net" }
+caspian-core = { path = "../caspian-core" }
+caspian-net = { path = "../caspian-net" }
 jni = "=0.21.1"
 tokio = { version = "=1.48.0", default-features = false, features = ["rt-multi-thread", "net", "time"] }
