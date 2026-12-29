@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.nativecore
+package com.revivelabs.caspianbrowser.nativecore
 
 /**
  * Owns one native HTTP response stream. Read on a background thread and always close it.
