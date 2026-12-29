@@ -4,7 +4,7 @@ Updated: 2026-12-29
 
 ## Scope
 
-This report records the evidence and workflow corrections from Stage 8 runs #47, #48, and #49. It is an incremental execution record, not a claim that Stage 8 is complete.
+This report records the evidence and workflow corrections from Stage 8 runs #47, #48, #49, and #50. It is an incremental execution record, not a claim that Stage 8 is complete.
 
 ## Run #47 — evidence
 
@@ -67,3 +67,18 @@ adb install-multiple -r "${DEVICE_APKS[@]}"
 ```
 
 It uses the locally built, bundletool-selected APK split files. The preceding staging and checksum evidence remains useful for verifying the exact split set, while adb handles the package installation through its supported host interface. A new run is required to verify installation and first launch.
+
+
+## Run #50 — Package Manager installation timeout
+
+Workflow run: https://github.com/Muttakin96/Arcane-Browser/actions/runs/52428046329
+
+- Triggered by commit `1f8d725ed59d609b32ca5ac02cfbfc0503f8da0a`.
+- Release AAB build, static manifest/native inspection, API 37.2 emulator boot, internal staging readiness, all four APK transfers, and remote SHA-256 checks passed.
+- The corrected host-side `adb install-multiple -r` command started but did not return within its 600-second probe timeout. The enclosing workflow step also reached its 15-minute limit.
+- The emulator had approximately 4.3 GB free on `/data`; disk capacity was not the immediate constraint. Captured logcat shows sustained Package Manager/system-server lock contention and repeated ANRs in unrelated system apps, including `com.android.phone` and Google services. Package Manager did not provide a definitive install result before timeout.
+- No successful package installation, Arcane first launch, HTTPS destination capture, or browser interaction was established. This is an emulator/system-load timeout, not evidence of an Arcane crash.
+
+## Corrective change after run #50
+
+Commit `6e46c1b1f6f52e24f69ba79534ebe625bdaa8f04` moves the runtime probe from the full Google APIs image to the lean API 37.2 Google ATD x86_64 image, raises emulator memory from 4 GiB to 6 GiB, extends the install probe timeout from 600 to 900 seconds and the enclosing step timeout from 15 to 20 minutes, and captures `dumpsys activity lastanr` when installation fails. The existing static ELF LOAD-alignment inspection remains the explicit 16 KB alignment check; the runtime image change does not remove that evidence. A new run is required to verify installation and first launch.
