@@ -78,7 +78,7 @@ jobs:
             echo "Required stable API 37 platform package is absent from the Android CLI catalog." >&2
             exit 1
           fi
-          if ! grep -Fq 'system-images/android-35/google_apis_ps16k/x86_64' stage8-output/sdkmanager-package-catalog.txt; then
+          if ! grep -Fq 'system-images;android-35;google_apis_ps16k;x86_64' stage8-output/sdkmanager-package-catalog.txt; then
             echo "Required API 35 Google APIs 16 KB x86_64 emulator image is absent from the Android SDK catalog." >&2
             exit 1
           fi
