@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.nativecore
+package com.revivelabs.caspianbrowser.nativecore
 
 import android.util.AtomicFile
 import org.json.JSONArray
