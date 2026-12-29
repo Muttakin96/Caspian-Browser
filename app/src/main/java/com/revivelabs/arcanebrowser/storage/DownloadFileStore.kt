@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.storage
+package com.revivelabs.caspianbrowser.storage
 
 import android.content.ContentValues
 import android.content.Context
@@ -17,7 +17,7 @@ class DownloadFileStore(context: Context) {
     private val preferences: SharedPreferences = appContext.getSharedPreferences("download_destinations", Context.MODE_PRIVATE)
     private val stagingDirectory = File(
         appContext.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: appContext.filesDir,
-        ".arcane-staging"
+        ".caspian-staging"
     ).apply { mkdirs() }
 
     fun stagingPath(suggestedName: String, isPrivate: Boolean = false): String {
@@ -87,7 +87,7 @@ class DownloadFileStore(context: Context) {
             put(MediaStore.MediaColumns.MIME_TYPE, mimeType.ifBlank { "application/octet-stream" })
             put(
                 MediaStore.MediaColumns.RELATIVE_PATH,
-                Environment.DIRECTORY_DOWNLOADS + "/Arcane Browser"
+                Environment.DIRECTORY_DOWNLOADS + "/Caspian Browser"
             )
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
