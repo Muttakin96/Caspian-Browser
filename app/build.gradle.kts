@@ -22,14 +22,14 @@ val verifyCargoNdk = tasks.register<Exec>("verifyCargoNdk") {
     doLast {
         val actualVersion = versionOutput.toString(Charsets.UTF_8.name()).trim()
         check(Regex("""\bcargo-ndk\s+v?3\.5\.4(?:\s|$)""").containsMatchIn(actualVersion)) {
-            "Arcane requires cargo-ndk 3.5.4, but found: ${actualVersion.ifBlank { "no version output" }}"
+            "Caspian requires cargo-ndk 3.5.4, but found: ${actualVersion.ifBlank { "no version output" }}"
         }
     }
 }
 
 val buildRustAndroid = tasks.register<Exec>("buildRustAndroid") {
     group = "build"
-    description = "Build Arcane's Rust JNI library for the configured Android ABIs."
+    description = "Build Caspian's Rust JNI library for the configured Android ABIs."
 
     dependsOn(verifyCargoNdk)
     workingDir(rootProject.projectDir)
@@ -39,7 +39,7 @@ val buildRustAndroid = tasks.register<Exec>("buildRustAndroid") {
         "-t", "armeabi-v7a",
         "-t", "x86_64",
         "-o", rustJniLibsDir.asFile.absolutePath,
-        "build", "--release", "-p", "arcane-jni"
+        "build", "--release", "-p", "caspian-jni"
     )
 
     inputs.files(fileTree(rootProject.projectDir) {
@@ -55,10 +55,10 @@ tasks.named("preBuild").configure {
 }
 
 android {
-    namespace = "com.revivelabs.arcanebrowser"
+    namespace = "com.revivelabs.caspianbrowser"
     compileSdk = 37
     defaultConfig {
-        applicationId = "com.revivelabs.arcanebrowser"
+        applicationId = "com.revivelabs.caspianbrowser"
         minSdk = 29
         targetSdk = 37
         versionCode = 1
