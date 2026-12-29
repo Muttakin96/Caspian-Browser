@@ -1,8 +1,8 @@
-package com.revivelabs.arcanebrowser.storage
+package com.revivelabs.caspianbrowser.storage
 
 import android.content.Context
-import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionDecision
-import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionType
+import com.revivelabs.caspianbrowser.engine.api.BrowserPermissionDecision
+import com.revivelabs.caspianbrowser.engine.api.BrowserPermissionType
 
 /**
  * Stores normal-profile decisions persistently and private decisions only in memory.
@@ -16,7 +16,7 @@ data class StoredBrowserPermission(
 
 class BrowserPermissionStore(context: Context) {
     private val preferences = context.getSharedPreferences(
-        "arcane_site_permissions",
+        "caspian_site_permissions",
         Context.MODE_PRIVATE
     )
     private val privateDecisions = mutableMapOf<String, BrowserPermissionDecision>()
