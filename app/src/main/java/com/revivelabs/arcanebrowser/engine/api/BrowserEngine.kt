@@ -1,7 +1,7 @@
-package com.revivelabs.arcanebrowser.engine.api
+package com.revivelabs.caspianbrowser.engine.api
 
 import android.app.Activity
-import com.revivelabs.arcanebrowser.engine.api.BrowserCookieHeaderProvider
+import com.revivelabs.caspianbrowser.engine.api.BrowserCookieHeaderProvider
 
 /**
  * Application-owned boundary around an embedded browser engine.
