@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.tabs
+package com.revivelabs.caspianbrowser.tabs
 
 data class BrowserTab(
     val id: String,
