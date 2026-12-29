@@ -1,5 +1,5 @@
 name: Stage 8 merged manifest and first-launch probe
-# Re-run after source-verified Kotlin compatibility corrections.
+# Re-run after Caspian Browser identity and package migration.
 
 on:
   push:
