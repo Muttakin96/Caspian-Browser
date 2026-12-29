@@ -1,9 +1,9 @@
-package com.revivelabs.arcanebrowser.nativecore
+package com.revivelabs.caspianbrowser.nativecore
 
 internal class NativeCoreBridge private constructor() {
     companion object {
         private const val EXPECTED_API_VERSION = 2
-        private const val EXPECTED_CORE_NAME = "arcane-core"
+        private const val EXPECTED_CORE_NAME = "caspian-core"
         private const val HTTP_GET = 0
         private const val HTTP_HEAD = 1
 
@@ -11,7 +11,7 @@ internal class NativeCoreBridge private constructor() {
         private var initialized = false
 
         init {
-            System.loadLibrary("arcane_jni")
+            System.loadLibrary("caspian_jni")
         }
 
         @JvmStatic
@@ -56,10 +56,10 @@ internal class NativeCoreBridge private constructor() {
         fun initialize() {
             if (initialized) return
             check(nativeApiVersion() == EXPECTED_API_VERSION) {
-                "Incompatible Arcane native API version"
+                "Incompatible Caspian native API version"
             }
             check(nativeCoreName() == EXPECTED_CORE_NAME) {
-                "Unexpected Arcane native core"
+                "Unexpected Caspian native core"
             }
             initialized = true
         }
