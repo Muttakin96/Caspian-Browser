@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.tabs
+package com.revivelabs.caspianbrowser.tabs
 
 import android.content.Context
 import org.json.JSONArray
@@ -200,7 +200,7 @@ class TabWorkspace(context: Context, private val selectedProfileId: () -> String
     private fun selectedTabOrNull() = tabs.firstOrNull { it.id == selectedId }
 
     private companion object {
-        const val PREFERENCES = "arcane_tab_workspace"
+        const val PREFERENCES = "caspian_tab_workspace"
         const val KEY_TABS = "normal_tabs"
         const val KEY_SELECTED_ID = "selected_normal_tab"
         const val KEY_SPLIT_FIRST = "split_first_tab"
