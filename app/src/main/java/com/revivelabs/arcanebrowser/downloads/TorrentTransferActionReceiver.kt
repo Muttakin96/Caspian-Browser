@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.downloads
+package com.revivelabs.caspianbrowser.downloads
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -12,6 +12,6 @@ class TorrentTransferActionReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val ACTION_PAUSE_ALL = "com.revivelabs.arcanebrowser.action.PAUSE_TORRENTS"
+        const val ACTION_PAUSE_ALL = "com.revivelabs.caspianbrowser.action.PAUSE_TORRENTS"
     }
 }
