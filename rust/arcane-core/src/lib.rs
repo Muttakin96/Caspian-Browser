@@ -1,4 +1,4 @@
-//! Arcane's platform-independent native core.
+//! Caspian's platform-independent native core.
 //!
 //! Android UI, Activities, Context objects, browser Views, and platform lifecycle
 //! remain Kotlin-owned. This crate starts with shared identity, cancellation, and
@@ -19,4 +19,4 @@ pub use operation::{
 pub const NATIVE_API_VERSION: u32 = 2;
 
 /// Stable core identifier used by the JNI compatibility handshake.
-pub const CORE_NAME: &str = "arcane-core";
+pub const CORE_NAME: &str = "caspian-core";
