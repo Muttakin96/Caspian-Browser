@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.downloads
+package com.revivelabs.caspianbrowser.downloads
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -11,8 +11,8 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import androidx.annotation.RequiresApi
-import com.revivelabs.arcanebrowser.ArcaneApplication
-import com.revivelabs.arcanebrowser.R
+import com.revivelabs.caspianbrowser.CaspianApplication
+import com.revivelabs.caspianbrowser.R
 
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 class TorrentTransferJobService : JobService() {
@@ -44,7 +44,7 @@ class TorrentTransferJobService : JobService() {
             JOB_END_NOTIFICATION_POLICY_REMOVE
         )
 
-        val app = application as ArcaneApplication
+        val app = application as CaspianApplication
         engine = app.torrentEngine
         engine?.setListener {
             mainHandler.post {
@@ -115,7 +115,7 @@ class TorrentTransferJobService : JobService() {
     }
 
     companion object {
-        private const val CHANNEL_ID = "arcane_torrent_transfers"
+        private const val CHANNEL_ID = "caspian_torrent_transfers"
         private const val NOTIFICATION_ID = 4102
         private const val INITIAL_CHECK_MS = 2_000L
         private const val CHECK_INTERVAL_MS = 5_000L
