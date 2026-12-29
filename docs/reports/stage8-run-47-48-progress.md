@@ -4,7 +4,7 @@ Updated: 2026-12-29
 
 ## Scope
 
-This report records the evidence and workflow corrections from Stage 8 runs #47 and #48. It is an incremental execution record, not a claim that Stage 8 is complete.
+This report records the evidence and workflow corrections from Stage 8 runs #47, #48, and #49. It is an incremental execution record, not a claim that Stage 8 is complete.
 
 ## Run #47 — evidence
 
@@ -46,3 +46,24 @@ Commit `24acc8a2bf70eccfa180fcf2774fba48e2ef4c22` removes the unrelated emulated
 ## Remaining Stage 8 boundary
 
 A successful workflow run will provide only the evidence covered by this manifest/runtime probe. It does not by itself complete the broader Stage 8 build, ABI, lifecycle, privacy, security, compatibility, performance, or physical-device verification. Record each result and failure before changing implementation.
+
+
+## Run #49 — internal staging passed; install command rejected
+
+Workflow run: https://github.com/Muttakin96/Arcane-Browser/actions/runs/52421083088
+
+- Triggered by commit `24acc8a2bf70eccfa180fcf2774fba48e2ef4c22`.
+- JDK/SDK/NDK/Rust setup, optimized release AAB build, manifest/native inspection, and clean API 37.2 x86_64 emulator boot passed.
+- The corrected internal staging readiness check passed. All four APK splits were pushed to `/data/local/tmp/arcane-stage8` and their device-side SHA-256 values matched the host values.
+- Installation failed immediately with `Unknown command: install-multiple`. The workflow had used `adb shell cmd package install-multiple`; `install-multiple` is an adb host command, not a supported `cmd package` subcommand on this emulator.
+- No APK installation, first launch, HTTPS destination capture, or browser interaction was established. This is a CI command-selection failure, not an observed Arcane runtime failure.
+
+## Corrective change after run #49
+
+Commit `1f8d725ed59d609b32ca5ac02cfbfc0503f8da0a` changes the install invocation to the supported host-side command:
+
+```sh
+adb install-multiple -r "${DEVICE_APKS[@]}"
+```
+
+It uses the locally built, bundletool-selected APK split files. The preceding staging and checksum evidence remains useful for verifying the exact split set, while adb handles the package installation through its supported host interface. A new run is required to verify installation and first launch.
