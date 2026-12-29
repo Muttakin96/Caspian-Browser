@@ -82,3 +82,14 @@ Workflow run: https://github.com/Muttakin96/Arcane-Browser/actions/runs/52428046
 ## Corrective change after run #50
 
 Commit `6e46c1b1f6f52e24f69ba79534ebe625bdaa8f04` moves the runtime probe from the full Google APIs image to the lean API 37.2 Google ATD x86_64 image, raises emulator memory from 4 GiB to 6 GiB, extends the install probe timeout from 600 to 900 seconds and the enclosing step timeout from 15 to 20 minutes, and captures `dumpsys activity lastanr` when installation fails. The existing static ELF LOAD-alignment inspection remains the explicit 16 KB alignment check; the runtime image change does not remove that evidence. A new run is required to verify installation and first launch.
+
+
+## Run #51: AVD image mismatch
+
+- Run: https://github.com/Muttakin96/Arcane-Browser/actions/runs/52444324598
+- Trigger commit: `6e46c1b1f6f52e24f69ba79534ebe625bdaa8f04`.
+- The optimized release AAB build, manifest inspection, native-library inventory, and ELF LOAD-alignment inspection passed.
+- Emulator creation failed immediately. `avdmanager` reported `system-images;android-37.2;google_apis_ps16k;x86_64` as the only valid local system-image path, while the workflow requested `system-images;android-37.2;google_atd;x86_64`.
+- No emulator boot, APK staging, installation, app launch, HTTPS capture, or browser interaction occurred in this run.
+- Root cause: workflow package-name mismatch. The SDK install and local AVD creation steps were using different image IDs. This is a CI configuration failure, not an Arcane runtime failure.
+- Corrected in commit `092d1f85459147e5e4f5f46bfbe2eab2e2ca9220`: catalog validation and AVD creation now both use the installed `google_apis_ps16k` image. Run #52 was queued from that commit at the time this report was updated.
