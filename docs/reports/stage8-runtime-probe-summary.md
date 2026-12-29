@@ -182,11 +182,6 @@ base/lib/x86_64/libdatastore_shared_counter.so
 base/lib/x86_64/libtorrent4j.so
 
 ### Native ELF LOAD alignment
-### x86_64/libarcane_jni.so
-LOAD alignment: 0x4000
-LOAD alignment: 0x4000
-LOAD alignment: 0x4000
-LOAD alignment: 0x4000
 ### x86_64/libcef.so
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
@@ -198,11 +193,27 @@ LOAD alignment: 0x4000
 ### x86_64/libdatastore_shared_counter.so
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
-### arm64-v8a/libarcane_jni.so
+### x86_64/libarcane_jni.so
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
+### armeabi-v7a/libcef.so
+LOAD alignment: 0x1000
+LOAD alignment: 0x1000
+LOAD alignment: 0x1000
+### armeabi-v7a/libtorrent4j.so
+LOAD alignment: 0x1000
+LOAD alignment: 0x1000
+LOAD alignment: 0x1000
+### armeabi-v7a/libdatastore_shared_counter.so
+LOAD alignment: 0x4000
+LOAD alignment: 0x4000
+### armeabi-v7a/libarcane_jni.so
+LOAD alignment: 0x1000
+LOAD alignment: 0x1000
+LOAD alignment: 0x1000
+LOAD alignment: 0x1000
 ### arm64-v8a/libcef.so
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
@@ -215,20 +226,9 @@ LOAD alignment: 0x4000
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
-### armeabi-v7a/libarcane_jni.so
-LOAD alignment: 0x1000
-LOAD alignment: 0x1000
-LOAD alignment: 0x1000
-LOAD alignment: 0x1000
-### armeabi-v7a/libcef.so
-LOAD alignment: 0x1000
-LOAD alignment: 0x1000
-LOAD alignment: 0x1000
-### armeabi-v7a/libtorrent4j.so
-LOAD alignment: 0x1000
-LOAD alignment: 0x1000
-LOAD alignment: 0x1000
-### armeabi-v7a/libdatastore_shared_counter.so
+### arm64-v8a/libarcane_jni.so
+LOAD alignment: 0x4000
+LOAD alignment: 0x4000
 LOAD alignment: 0x4000
 LOAD alignment: 0x4000
 
