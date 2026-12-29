@@ -78,7 +78,7 @@ jobs:
             echo "Required stable API 37.2 platform package is absent from the Android CLI catalog." >&2
             exit 1
           fi
-          if ! grep -Fq 'system-images/android-37.2/google_atd/x86_64' stage8-output/sdkmanager-package-catalog.txt; then
+          if ! grep -Fq 'system-images/android-37.2/google_apis_ps16k/x86_64' stage8-output/sdkmanager-package-catalog.txt; then
             echo "Required stable API 37.2 Google APIs 16 KB x86_64 emulator image is absent from the Android SDK catalog." >&2
             exit 1
           fi
@@ -260,7 +260,7 @@ jobs:
           set -euo pipefail
           trap 'cp /tmp/arcane-emulator.log stage8-output/emulator.log 2>/dev/null || true; adb devices -l > stage8-output/emulator-adb-devices.txt 2>&1 || true' EXIT
           echo "no" | avdmanager create avd --force --name arcane-stage8 \
-            --package "system-images;android-37.2;google_atd;x86_64" \
+            --package "system-images;android-37.2;google_apis_ps16k;x86_64" \
             --device "pixel_2"
           # API 37+ enforces a 6 GiB minimum userdata image (plus a 1.2x
           # host-space safety factor). Set the actual minimum explicitly.
