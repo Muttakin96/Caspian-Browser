@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.engine.cefrium
+package com.revivelabs.caspianbrowser.engine.cefrium
 
 import android.app.Activity
 import android.view.View
@@ -13,13 +13,13 @@ import com.cefrium.CefriumNavigationClient
 import com.cefrium.CefriumPermission
 import com.cefrium.CefriumPermissionRequest
 import com.cefrium.CefriumProfile
-import com.revivelabs.arcanebrowser.engine.api.BrowserCookieHeaderProvider
-import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
-import com.revivelabs.arcanebrowser.engine.api.BrowserNavigationState
-import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionRequest
-import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionType
-import com.revivelabs.arcanebrowser.engine.api.BrowserSession
-import com.revivelabs.arcanebrowser.engine.api.BrowserSessionListener
+import com.revivelabs.caspianbrowser.engine.api.BrowserCookieHeaderProvider
+import com.revivelabs.caspianbrowser.engine.api.BrowserDownloadRequest
+import com.revivelabs.caspianbrowser.engine.api.BrowserNavigationState
+import com.revivelabs.caspianbrowser.engine.api.BrowserPermissionRequest
+import com.revivelabs.caspianbrowser.engine.api.BrowserPermissionType
+import com.revivelabs.caspianbrowser.engine.api.BrowserSession
+import com.revivelabs.caspianbrowser.engine.api.BrowserSessionListener
 import java.lang.ref.WeakReference
 import java.util.IdentityHashMap
 
