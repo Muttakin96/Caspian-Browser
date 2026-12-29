@@ -1,8 +1,8 @@
 # Arcane Browser provisional SPDX inventory validation
 
-- Generated: 2026-12-27T00:59:14Z
+- Generated: 2026-12-29T07:11:21Z
 - SPDX version: 2.3
-- Source inventory digest: 36e19d7fb28acc7f6c97916c38b215c024d0a05dd5fea94c3441c95fabe5b8b6
+- Source inventory digest: ebb3aa6e26f48f37c077d1326a1f385161ec2d36190b6f4c71def126cfdc9611
 - Gradle release/debug runtime coordinates: 145
 - Cargo Android-target registry package union: 119
 - Total SPDX package records including Arcane root and Chromium engine: 266
