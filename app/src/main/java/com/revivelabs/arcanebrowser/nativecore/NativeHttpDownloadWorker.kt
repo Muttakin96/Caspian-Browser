@@ -1,6 +1,6 @@
-package com.revivelabs.arcanebrowser.nativecore
+package com.revivelabs.caspianbrowser.nativecore
 
-import com.revivelabs.arcanebrowser.engine.api.BrowserCookieHeaderProvider
+import com.revivelabs.caspianbrowser.engine.api.BrowserCookieHeaderProvider
 import java.io.File
 import java.io.FileOutputStream
 import java.io.RandomAccessFile
