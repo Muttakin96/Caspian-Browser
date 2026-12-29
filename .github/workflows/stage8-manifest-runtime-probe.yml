@@ -488,41 +488,42 @@ jobs:
           PY
           mapfile -t DEVICE_APKS < /tmp/arcane-device-splits/install-paths.txt
 
-          # sys.boot_completed can precede vold finishing the emulated user-storage mount.
-          # A successful writable-path check is the package-staging prerequisite; avoid
-          # sm list-volumes because it can block on the same vold service under diagnosis.
-          STORAGE_READY=0
-          STORAGE_STABLE=0
-          STORAGE_REPORT="stage8-output/android-emulator-storage-readiness.txt"
+          # APK staging uses /data/local/tmp, not shared/emulated storage.
+          # API 37.2's emulated FUSE mount can time out independently of PackageInstaller;
+          # gating installation on /storage/emulated/0 would reject an otherwise usable
+          # clean emulator. Check the exact internal staging path instead.
+          STAGING_DIR=/data/local/tmp/arcane-stage8
+          STAGING_READY=0
+          STAGING_STABLE=0
+          STAGING_REPORT="stage8-output/android-emulator-staging-readiness.txt"
           {
-            echo "Waiting for /storage/emulated/0 to become writable."
+            echo "Waiting for $STAGING_DIR to become writable."
             echo "Required state: directory exists and is writable for three consecutive checks."
-          } > "$STORAGE_REPORT"
+          } > "$STAGING_REPORT"
           for attempt in $(seq 1 12); do
-            USER_STORAGE_WRITABLE=0
-            if timeout 10 adb shell 'test -d /storage/emulated/0 && test -w /storage/emulated/0'; then
-              USER_STORAGE_WRITABLE=1
+            STAGING_WRITABLE=0
+            if timeout 10 adb shell 'test -d /data/local/tmp && test -w /data/local/tmp'; then
+              STAGING_WRITABLE=1
             fi
-            if [ "$USER_STORAGE_WRITABLE" -eq 1 ]; then
-              STORAGE_STABLE=$((STORAGE_STABLE + 1))
+            if [ "$STAGING_WRITABLE" -eq 1 ]; then
+              STAGING_STABLE=$((STAGING_STABLE + 1))
             else
-              STORAGE_STABLE=0
+              STAGING_STABLE=0
             fi
-            echo "attempt=$attempt stable_checks=$STORAGE_STABLE writable=$USER_STORAGE_WRITABLE" >> "$STORAGE_REPORT"
-            if [ "$STORAGE_STABLE" -ge 3 ]; then
-              STORAGE_READY=1
+            echo "attempt=$attempt stable_checks=$STAGING_STABLE writable=$STAGING_WRITABLE" >> "$STAGING_REPORT"
+            if [ "$STAGING_STABLE" -ge 3 ]; then
+              STAGING_READY=1
               break
             fi
             sleep 5
           done
-          if [ "$STORAGE_READY" -ne 1 ]; then
-            timeout 20 adb shell dumpsys mount > stage8-output/android-emulator-storage-mount-state.txt 2>&1 || true
-            timeout 20 adb shell dumpsys storage > stage8-output/android-emulator-storage-service-state.txt 2>&1 || true
-            timeout 20 adb logcat -d -b all -v time | grep -Ei 'vold|StorageManagerService|StorageSessionController|mount' > stage8-output/android-emulator-storage-log.txt || true
-            echo "Emulated user storage did not reach a stable writable state; refusing to start APK installation." >&2
+          if [ "$STAGING_READY" -ne 1 ]; then
+            timeout 20 adb shell df -h /data > stage8-output/android-emulator-staging-disk-state.txt 2>&1 || true
+            timeout 20 adb shell mount > stage8-output/android-emulator-staging-mount-state.txt 2>&1 || true
+            echo "Internal APK staging path did not reach a stable writable state; refusing to start APK installation." >&2
             exit 1
           fi
-          echo "Storage readiness passed after $attempt checks." | tee -a "$STORAGE_REPORT"
+          echo "Internal staging readiness passed after $attempt checks." | tee -a "$STAGING_REPORT"
           # Separate raw APK transfer from PackageInstaller session sealing/commit.
           # This identifies whether the previous stall occurred while staging bytes or
           # after all split APKs were already resident on the emulator.
