@@ -1,6 +1,6 @@
 ## 2026-12-28 — Release AAB verification and device-specific runtime probe
 
-- Stage 8 run [52165658627](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52165658627) built the optimized release AAB successfully with R8 minification and resource shrinking enabled.
+- Stage 8 run [52165658627](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52165658627) built the optimized release AAB successfully with R8 minification and resource shrinking enabled.
 - The AAB is 308,238,887 bytes. Compressed native-library entries are 103,150,548 bytes for arm64-v8a, 71,107,904 bytes for armeabi-v7a, and 113,468,833 bytes for x86_64; these are AAB ZIP entry totals, not exact Play download sizes.
 - The same run's runtime probe did not reach app launch: installing the 765,366,963-byte universal debug APK timed out after 240 seconds. Emulator boot and proxy setup succeeded. This is an install-path timeout, not evidence of a browser crash.
 - R8 emitted four Cefrium identifier-name warnings for optional XR, on-demand, stack-unwinder, and DevUI class-name targets. No broad keep rule or warning suppression was added; the revised workflow now records whether those targets appear in the release mapping, with results pending.
@@ -12,7 +12,7 @@
 - Added a narrow R8 keep rule for classes containing JNI native methods so Rust-registered entry points retain their names and descriptors.
 - Explicitly enabled ABI splits for Android App Bundles so Play delivery can select the device ABI while preserving arm64-v8a, armeabi-v7a, and x86_64 support.
 - No browser features, Cefrium components, dependencies, or supported ABIs were removed.
-- Release AAB generation passed in Stage 8 run [52165658627](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52165658627); release size evidence is recorded in `docs/reports/stage8-release-aab-size.txt`.
+- Release AAB generation passed in Stage 8 run [52165658627](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52165658627); release size evidence is recorded in `docs/reports/stage8-release-aab-size.txt`.
 
 ## 2026-12-27 — Google AAR notice-catalog provenance scan
 
@@ -23,7 +23,7 @@
 
 ## 2026-12-27 — ML Kit runtime applicability static pass
 
-- Inspected Arcane's source manifest, application startup and selected full-GMS dependency configuration. No direct ML Kit/Firebase API initialization or provider declaration exists in app source.
+- Inspected Caspian's source manifest, application startup and selected full-GMS dependency configuration. No direct ML Kit/Firebase API initialization or provider declaration exists in app source.
 - Confirmed Cefrium's component inventory says the full-GMS build includes startup providers that the no-GMS variant removes, while GenAI Prompt remains disabled in Cefrium builds.
 - Recorded Google's ML Kit privacy terms: API input/output is processed on-device; APIs may still contact Google for updates/compatibility and send performance/utilization metrics. Provider startup alone does not prove API use or metrics transmission.
 - Added `docs/reports/mlkit-runtime-applicability.md`. Merged-manifest confirmation and controlled runtime network observation remain open; no dependency or source changes, builds or tests were performed.
@@ -38,14 +38,14 @@
 
 ## 2026-12-27 — Refine embedded Android notice archive
 
-- Targeted refresh workflow [52032918310](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52032918310) re-inspected the 134 resolved non-Cefrium JAR/AAR artifacts without rerunning Gradle dependency resolution.
+- Targeted refresh workflow [52032918310](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52032918310) re-inspected the 134 resolved non-Cefrium JAR/AAR artifacts without rerunning Gradle dependency resolution.
 - Retained 36 non-empty notice/license files and skipped 9 empty candidate files; the generated report now lists every archive path and SHA-256. The 36 files have 21 distinct content hashes.
 - The archive remains a discovery/retention aid, not proof of complete notice coverage or a substitute for manual text review.
 
 ## 2026-12-27 — Verify pruned Gradle checksum metadata
 
 - Added a dedicated metadata-only workflow to resolve release and debug runtime graphs against the pruned gradle/verification-metadata.xml.
-- Workflow run [52032233480](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52032233480) passed for both configurations.
+- Workflow run [52032233480](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52032233480) passed for both configurations.
 - All five selected GMS integrations remain resolved; Play Core and Digital Credentials remain absent.
 - No dependency locks or verification metadata were regenerated in this validation workflow; no compilation, Rust build, APK packaging or tests were invoked.
 
@@ -65,13 +65,13 @@
 - No additional GMS dependencies were excluded; all five selected browser capabilities remain intact.
 - No build, compilation, APK packaging or application tests were run.
 
-## 2026-12-27 — Generate and validate Arcane provisional SPDX inventory
+## 2026-12-27 — Generate and validate Caspian provisional SPDX inventory
 
-- Added a metadata-only generator and GitHub Actions workflow for Arcane's provisional SPDX 2.3 dependency inventory.
-- The generated document records 145 selected Gradle release/debug runtime coordinates and 119 Cargo Android-target registry packages: 266 package records including Arcane and the Chromium engine, with 265 DESCRIBES relationships.
+- Added a metadata-only generator and GitHub Actions workflow for Caspian's provisional SPDX 2.3 dependency inventory.
+- The generated document records 145 selected Gradle release/debug runtime coordinates and 119 Cargo Android-target registry packages: 266 package records including Caspian and the Chromium engine, with 265 DESCRIBES relationships.
 - Internal checks found no duplicate SPDX IDs or dangling relationships; all five selected GMS integrations are present and Play Core/Digital Credentials are absent.
 - The document passed SPDX Tools 0.8.3 validation. Package comments retain POM/Cargo provenance; license conclusions remain NOASSERTION.
-- This is not a final built-APK SBOM: Cargo metadata may include build/procedural-macro dependencies, and native static components are described separately because exact object-level correlation and Arcane APK contents are unverified.
+- This is not a final built-APK SBOM: Cargo metadata may include build/procedural-macro dependencies, and native static components are described separately because exact object-level correlation and Caspian APK contents are unverified.
 - Added a consolidated native component evidence report. Pruned five excluded Play Core/Digital Credentials entries from Gradle SHA-256 verification metadata.
 - No Android/Rust compilation, APK packaging or application tests were run.
 
@@ -92,7 +92,7 @@
 ## 2026-12-27 — Select Cefrium GMS browser capabilities
 
 - Chose to retain WebOTP, Cast/Presentation API, Web Push via FCM, Barcode Detection, and fused Geolocation; the no-Google composition would disable these selected capabilities or require a replacement push transport.
-- Digital Credentials is not selected. Play Core app-update, review, and feature-delivery are not selected; Cefrium documents app-update/review as unused and feature-delivery as unnecessary for Arcane's non-dynamic-feature architecture.
+- Digital Credentials is not selected. Play Core app-update, review, and feature-delivery are not selected; Cefrium documents app-update/review as unused and feature-delivery as unnecessary for Caspian's non-dynamic-feature architecture.
 - No dependency exclusions have been applied. Play Core and Digital Credentials removal remain subject to dependency-path and runtime/class-loading verification.
 - Completed embedded runtime artifact notice extraction: 139 JAR/AAR artifacts inspected and 54 embedded license/notice text files extracted. The generated report and archive are committed; this is discovery evidence, not a complete legal reconciliation.
 
@@ -102,7 +102,7 @@
 - Changed license metadata extraction to retrieve the resolved component POMs from the configured Cefrium, Google Maven, and Maven Central repositories when not present in the local Gradle artifact cache. The report records POM source/retrieval results and explicitly treats declarations as metadata, not legal conclusions.
 - Fixed the workflow's report staging and Git push race handling. It rebases immediately before pushing and retries bounded non-fast-forward races.
 - Added a 20-minute job timeout and cancellation of superseded inventory runs to prevent stale jobs blocking newer runs.
-- Current validation run [52024632645](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52024632645) is still in progress. No Android/Rust build, APK packaging, or tests are invoked.
+- Current validation run [52024632645](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52024632645) is still in progress. No Android/Rust build, APK packaging, or tests are invoked.
 
 ## 2026-12-27 — Bound Cast/MediaRouter source-use review
 
@@ -121,7 +121,7 @@
 
 ## 2026-12-27 — Resolve and lock Gradle runtime dependencies
 
-- Fixed the dependency-inventory workflow's Kotlin DSL issue and completed workflow run [52021646407](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52021646407).
+- Fixed the dependency-inventory workflow's Kotlin DSL issue and completed workflow run [52021646407](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52021646407).
 - Generated release/debug runtime dependency reports, `app/gradle.lockfile`, and SHA-256 `gradle/verification-metadata.xml`.
 - Recorded the 150 selected external runtime coordinates (excluding constraint-only rows), 273 lock entries, 415 verification components, and 718 artifact hashes in `docs/reports/gradle-dependency-inventory.md`.
 - Flagged Cefrium GMS transitive dependencies, the MediaRouter beta selection, signature-verification policy, and transitive license reconciliation for bounded follow-up.
@@ -138,8 +138,8 @@
 
 - Added a separate GitHub Actions verification workflow that downloads the expanded pre-release assets, checks the packaged SHA256SUMS file, and compares the downloaded archive bytes with GitHub's server-reported asset digest.
 - The first run exposed only a checksum path-prefix mismatch; the verifier was corrected to preserve the archive's packaged `dist/` path.
-- Verification passed in run [52004731847](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52004731847). The downloaded archive passed SHA-256 verification, matched GitHub's digest `sha256:2d236f7fe7dba9fe4c0455736d3586e9557385b447046900886eafaacb0f1dd9`, and passed checks for the Android build scripts/configuration, recursive submodule paths and pinned source manifest.
-- This verifies the published release bytes and expected source-tree structure, not correspondence with the exact shipped native binary. Exact source/binary reconciliation remains open. The candidate is hosted in the private Arcane Browser repository and is not recipient-accessible; the final source archive must be published at a recipient-accessible location with the APK.
+- Verification passed in run [52004731847](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52004731847). The downloaded archive passed SHA-256 verification, matched GitHub's digest `sha256:2d236f7fe7dba9fe4c0455736d3586e9557385b447046900886eafaacb0f1dd9`, and passed checks for the Android build scripts/configuration, recursive submodule paths and pinned source manifest.
+- This verifies the published release bytes and expected source-tree structure, not correspondence with the exact shipped native binary. Exact source/binary reconciliation remains open. The candidate is hosted in the private Caspian Browser repository and is not recipient-accessible; the final source archive must be published at a recipient-accessible location with the APK.
 
 ## 2026-12-27 — Recheck Cefrium 0.24.0 SBOM status
 
@@ -151,13 +151,13 @@
 
 - Rechecked Cefrium's current codec policy: the standard SDK includes H.264/AAC, the `-libre` variant contains royalty-free codecs only, and Cefrium states the redistributor carries its own patent responsibility for added codecs.
 - Rechecked Via Licensing's current AVC/H.264 and AAC program pages. H.264 lists media-player software and mobile devices; AAC says developers/manufacturers of end-user encoder/decoder products need a license, while bitstream distribution is a separate activity.
-- Updated `docs/THIRD_PARTY_NOTICES.md` to require a written rights determination for Arcane's exact app/distribution model and territories. No codec dependency was changed; this is research, not legal clearance.
+- Updated `docs/THIRD_PARTY_NOTICES.md` to require a written rights determination for Caspian's exact app/distribution model and territories. No codec dependency was changed; this is research, not legal clearance.
 
 ## 2026-12-27 — Expand MPL source candidate to include native build inputs
 
 - Source review found the first candidate contained libdatachannel and recursive submodules but omitted the parent libtorrent4j 2.1.0-39 build repository, including its Android Dockerfile/scripts, Boost.Build Jamfiles and ABI build configuration.
 - Expanded `.github/workflows/package-mpl-corresponding-source.yml` to pin libtorrent4j `da7d2403f06a0939bc2c51a88e67a6c4a85512ef`, libtorrent `24a3adf35d3e689bde700371337aad61b160bafa`, libdatachannel `a4d3211da33bc1114ae50d2dd12f4186b67aaba4`, and libjuice `5948a4162d37bc213d6051b67ee2876ccc5a99a6`; package the full recursive source/build tree; and assert the key Android build inputs are present.
-- The expanded workflow completed successfully in run [52003501708](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52003501708), publishing [expanded candidate release](https://github.com/Muttakin96/Arcane-Browser/releases/tag/mpl-source-candidate-34a7f1d297e7). GitHub reports archive asset digest `sha256:2d236f7fe7dba9fe4c0455736d3586e9557385b447046900886eafaacb0f1dd9` (74,064,348 bytes); independent download/checksum verification remains pending.
+- The expanded workflow completed successfully in run [52003501708](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52003501708), publishing [expanded candidate release](https://github.com/Muttakin96/Caspian-Browser/releases/tag/mpl-source-candidate-34a7f1d297e7). GitHub reports archive asset digest `sha256:2d236f7fe7dba9fe4c0455736d3586e9557385b447046900886eafaacb0f1dd9` (74,064,348 bytes); independent download/checksum verification remains pending.
 - The earlier libdatachannel-only candidate is superseded and must not be used as final corresponding source.
 - Added `docs/reports/mpl-source-build-input-audit.md` recording exact upstream commits, recursive submodule pins, Android build scripts and configuration evidence.
 - Updated the MPL delivery procedure, third-party notice checkpoint and Stage 0 roadmap. No Gradle/Rust/Android build or tests were run.
@@ -165,9 +165,9 @@
 ## 2026-12-27 — Publish MPL source candidates as GitHub pre-releases
 
 - Replaced the temporary Actions artifact upload with a GitHub pre-release containing the pinned libdatachannel/libjuice source archive and SHA-256 file as durable release assets.
-- Each candidate release is tagged to the exact Arcane Browser workflow commit; reruns for the same commit replace the two assets, while different commits receive separate candidate tags.
+- Each candidate release is tagged to the exact Caspian Browser workflow commit; reruns for the same commit replace the two assets, while different commits receive separate candidate tags.
 - Release notes explicitly state that the archive is not yet reconciled with the exact shipped native binary and must not be treated as final MPL corresponding-source delivery.
-- Successfully executed run [51997904341](https://github.com/Muttakin96/Arcane-Browser/actions/runs/51997904341), publishing [candidate release](https://github.com/Muttakin96/Arcane-Browser/releases/tag/mpl-source-candidate-51ed8bde37b7) with both assets. GitHub reports archive digest `sha256:9858c4d35a67da30ff93f56ad5f71e9d02492bbe37fdd1cee8bb02bac7732465`; independent download/checksum verification remains pending.
+- Successfully executed run [51997904341](https://github.com/Muttakin96/Caspian-Browser/actions/runs/51997904341), publishing [candidate release](https://github.com/Muttakin96/Caspian-Browser/releases/tag/mpl-source-candidate-51ed8bde37b7) with both assets. GitHub reports archive digest `sha256:9858c4d35a67da30ff93f56ad5f71e9d02492bbe37fdd1cee8bb02bac7732465`; independent download/checksum verification remains pending.
 - Updated the source-delivery procedure, third-party notice checkpoint and Stage 0 roadmap. Exact binary/source reconciliation remains open. No Gradle/Rust/Android build or tests were run.
 
 ## 2026-12-27 — MPL corresponding-source package candidate
@@ -365,7 +365,7 @@
 
 ## 2026-12-24 — Initial Rust HTTP transport
 
-- Added the `arcane-net` crate with reusable profile/operation-correlated HTTP GET/HEAD execution.
+- Added the `caspian-net` crate with reusable profile/operation-correlated HTTP GET/HEAD execution.
 - Added HTTP/HTTPS-only URL validation, rejection of URL credentials and Cookie/Authorization request headers, bounded request headers and redirects, and a 15-second connect timeout.
 - Kept TLS certificate verification enabled through Reqwest/Rustls defaults; no cookie jar, credential store, response cache, Android API, downloader, or JNI operation entry point was added.
 - Response bodies originally used blocking reads; this was superseded by the cancellable asynchronous streaming implementation above.
@@ -382,10 +382,10 @@
 
 ## 2026-12-24 — Direct JNI bootstrap
 
-- Added a separate `arcane-jni` Rust `cdylib` crate depending on the platform-independent `arcane-core` crate.
+- Added a separate `caspian-jni` Rust `cdylib` crate depending on the platform-independent `caspian-core` crate.
 - Added a minimal JNI compatibility handshake exposing the native API version and core identifier.
 - Added the matching Kotlin `NativeCoreBridge` and asynchronous `NativeCoreRuntime` startup check.
-- Connected native initialization to `ArcaneApplication` using a short-lived background thread; existing browser startup remains independent of native availability.
+- Connected native initialization to `CaspianApplication` using a short-lived background thread; existing browser startup remains independent of native availability.
 - Pinned the Rust toolchain and cargo-ndk version; added Gradle integration to build and package arm64-v8a, armeabi-v7a, and x86_64 shared libraries.
 - Added generated native output and Cargo build artifacts to Git ignore rules.
 - Updated architecture, roadmap, and build prerequisites. This is source-level integration only; no builds or tests were run.
@@ -400,7 +400,7 @@
 - Recorded one shared tab collection for normal and split-window browsing.
 - Added the shared Download Acceleration plan: HTTP Range segmentation with safe single-stream fallback for regular downloads, and independent torrent peer/connection/piece concurrency tuning.
 - Deferred Tor completely for this implementation pass: no Arti, Orbot, bundled daemon, settings, or routing code.
-- Added a root Cargo workspace and minimal rust/arcane-core crate with validated profile/operation IDs, typed errors, and cooperative cancellation. This is a pure-Rust foundation only; Android binding and native build integration are pending.
+- Added a root Cargo workspace and minimal rust/caspian-core crate with validated profile/operation IDs, typed errors, and cooperative cancellation. This is a pure-Rust foundation only; Android binding and native build integration are pending.
 - Existing Kotlin/Cefrium/libtorrent4j source is now an audit/reuse candidate, not automatically accepted as compliant with the revised architecture.
 - No builds or tests were run.
 
@@ -481,16 +481,16 @@
 ## 2026-12-27 — Refresh provisional SBOM after embedded-notice recovery
 
 - Re-ran the metadata-only embedded-notice scan with bounded retries after Maven Central intermittently failed to serve `androidx.dynamicanimation:1.1.0`; the final report retains all 36 non-empty notice files across 134 inspected JAR/AAR artifacts.
-- Regenerated Arcane's provisional SPDX 2.3 inventory from the refreshed source metadata. The 266-package / 265-relationship document passed internal consistency checks and external `spdx-tools==0.8.3` validation. Source digest: `36e19d7fb28acc7f6c97916c38b215c024d0a05dd5fea94c3441c95fabe5b8b6`.
+- Regenerated Caspian's provisional SPDX 2.3 inventory from the refreshed source metadata. The 266-package / 265-relationship document passed internal consistency checks and external `spdx-tools==0.8.3` validation. Source digest: `36e19d7fb28acc7f6c97916c38b215c024d0a05dd5fea94c3441c95fabe5b8b6`.
 - This remains a provisional dependency inventory, not a final built-APK SBOM or legal conclusion. Manual review of all 36 notice texts and native/engine component reconciliation remain open. No Android/Rust compilation, tests or APK packaging were run.
 
 
 ## 2026-12-27 — Cefrium SBOM disposition and Stage 0 blocker correction
 
 - Sent the previously reviewed inquiry to `cefrium@proton.me`, asking about the undefined SPDX package references, intentionally omitted third-party package records, availability of a corrected signed artifact, and the authoritative relationship between the signed release and the separate 310-component inventory.
-- Recorded the decision in `docs/reports/cefrium-0.24.0-spdx-review.md`: keep the authentic upstream artifacts unchanged; track the defective/incomplete SBOM as a supply-chain documentation risk, not a development-entry blocker. Arcane work does not wait for Cefrium's reply.
-- Updated the roadmap and third-party notices accordingly. During Stage 8, generate and validate Arcane's own SBOM from the resolved Gradle graph and actual native-linkage evidence; do not represent it as a corrected Cefrium SBOM.
-- Clarified that exact MPL shipped-binary/source correspondence and recipient-accessible source publication are conditional release tasks if an APK is distributed. Arcane is currently personal-use only, so this does not block ongoing implementation. Applicable license and notice obligations remain tracked.
+- Recorded the decision in `docs/reports/cefrium-0.24.0-spdx-review.md`: keep the authentic upstream artifacts unchanged; track the defective/incomplete SBOM as a supply-chain documentation risk, not a development-entry blocker. Caspian work does not wait for Cefrium's reply.
+- Updated the roadmap and third-party notices accordingly. During Stage 8, generate and validate Caspian's own SBOM from the resolved Gradle graph and actual native-linkage evidence; do not represent it as a corrected Cefrium SBOM.
+- Clarified that exact MPL shipped-binary/source correspondence and recipient-accessible source publication are conditional release tasks if an APK is distributed. Caspian is currently personal-use only, so this does not block ongoing implementation. Applicable license and notice obligations remain tracked.
 - No engine, dependency, source implementation, or build configuration was changed. No Gradle invocation, build, Rust compilation, Android build or test was run.
 
 
@@ -498,20 +498,20 @@
 
 - Confirmed Stages 1–7 bounded source audits are complete; remaining functional, lifecycle, security, compatibility and performance checks require Stage 8 runtime evidence.
 - Enabled Gradle dependency locking for the app and added `.github/workflows/gradle-dependency-inventory.yml`. The workflow resolves release/debug runtime graphs, writes dependency locks and SHA-256 verification metadata, and commits the reports without compiling Android or Rust code.
-- First workflow run is queued: [52020582979](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52020582979). No Android build, Rust compilation, APK packaging or device test has been run.
+- First workflow run is queued: [52020582979](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52020582979). No Android build, Rust compilation, APK packaging or device test has been run.
 - Moved the broader motion-polish review into the Stage 8 device/UI pass so changes are based on observed behavior rather than speculative animation.
 
 
 ## 2026-12-27 — Correct Gradle dependency catalog accessor
 
-- Inspected failed Stage 8 dependency-inventory run [52020919344](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52020919344). Gradle reached project configuration but failed because `libs.findLibrary(...)` is not a generated version-catalog accessor; the x86_64 alias is exposed as `libs.libtorrent4j.android.x86_64`.
+- Inspected failed Stage 8 dependency-inventory run [52020919344](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52020919344). Gradle reached project configuration but failed because `libs.findLibrary(...)` is not a generated version-catalog accessor; the x86_64 alias is exposed as `libs.libtorrent4j.android.x86_64`.
 - Replaced the invalid lookup with the generated typed accessor in `app/build.gradle.kts` (commit `ac7241e9e90c264c2d951d22a16b59cbebe0b4f2`). The workflow is configured to rerun on this path; dependency graph and metadata generation remain unverified pending that run.
 - This is dependency-resolution/configuration work only. No Rust compilation, Android build, APK packaging or device test was performed.
 
 
 ## 2026-12-27 — Gradle runtime license metadata extraction
 
-- Completed POM license-metadata extraction for all 150 selected external release/debug runtime coordinates in workflow run [52024632645](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52024632645).
+- Completed POM license-metadata extraction for all 150 selected external release/debug runtime coordinates in workflow run [52024632645](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52024632645).
 - 145 coordinates contain a POM license declaration; five have no declaration and are explicitly listed for package-specific license-text verification. Google ML Kit Terms of Service and Android SDK License metadata are tracked separately from open-source license grants.
 - Recorded the results and remaining reconciliation work in `docs/reports/gradle-runtime-license-inventory.md` and `docs/reports/gradle-dependency-inventory.md`.
 - This was metadata-only. No dependency changes, Android/Rust compilation, APK packaging or tests were performed.
@@ -526,7 +526,7 @@
 
 ## 2026-12-27 — Trace Cast-driven MediaRouter beta selection
 
-- Completed metadata-only `dependencyInsight` reports for MediaRouter and Play Services Cast in workflow run [52025387432](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52025387432).
+- Completed metadata-only `dependencyInsight` reports for MediaRouter and Play Services Cast in workflow run [52025387432](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52025387432).
 - Confirmed `cefrium-gms` brings Cast Framework 22.2.0, which requests MediaRouter 1.8.0-beta01; the beta wins over Cefrium core's 1.7.0 request and is pinned by dependency locking.
 - Preserved the current dependency composition. No forced version, exclusion, or GMS/no-Google product decision was made.
 
