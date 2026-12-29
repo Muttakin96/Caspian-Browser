@@ -1,2 +1,2 @@
-Filesystem      Size  Used Avail Use% Mounted on
-/dev/root        72G   58G   15G  80% /
+Filesystem            Size  Used Avail Use% Mounted on
+/dev/mapper/cow-root   72G   54G   18G  76% /

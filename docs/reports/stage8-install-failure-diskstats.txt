@@ -1,7 +1,7 @@
-Latency: 111ms [512B Data Write]
+Latency: 75ms [512B Data Write]
 Recent Disk Write Speed data unavailable
-Data-Free: 4898192K / 6082144K total = 80% free
-Cache-Free: 4898192K / 6082144K total = 80% free
+Data-Free: 4902304K / 6082144K total = 80% free
+Cache-Free: 4902304K / 6082144K total = 80% free
 System-Free: 49208K / 1374568K total = 3% free
 Metadata-Free: 9548K / 11248K total = 84% free
 File-based Encryption: true

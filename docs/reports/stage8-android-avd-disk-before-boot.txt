@@ -1,2 +1,2 @@
-Filesystem     1024-blocks     Used Available Capacity Mounted on
-/dev/root         75076664 59896496  15163784      80% /
+Filesystem           1024-blocks     Used Available Capacity Mounted on
+/dev/mapper/cow-root    75076664 56323604  18736676      76% /

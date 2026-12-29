@@ -2,54 +2,44 @@ poll=12
 sys.boot_completed=
 
 
-160.97 182.72
+138.56 152.39
 poll=24
 sys.boot_completed=
 
 
-233.88 279.35
+208.61 290.31
 poll=36
 sys.boot_completed=
 
 
-305.62 461.09
+277.98 470.58
 poll=48
 sys.boot_completed=
 
 
-376.72 644.40
+362.22 526.50
 poll=60
 sys.boot_completed=
 
 
-459.24 745.61
+466.85 527.24
 poll=72
 sys.boot_completed=
 
 
-563.27 746.49
+555.13 534.68
 poll=84
 sys.boot_completed=
 
 
-683.97 746.83
+634.48 556.26
 poll=96
 sys.boot_completed=
 
 
-773.09 756.91
+712.47 570.36
 poll=108
 sys.boot_completed=
 
 
-856.84 772.66
-poll=120
-sys.boot_completed=
-
-
-937.71 799.56
-poll=132
-sys.boot_completed=
-
-
-1033.20 804.31
+803.83 576.30
