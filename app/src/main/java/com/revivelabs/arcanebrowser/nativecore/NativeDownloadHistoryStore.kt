@@ -1,8 +1,8 @@
-package com.revivelabs.arcanebrowser.nativecore
+package com.revivelabs.caspianbrowser.nativecore
 
 import android.content.Context
 import android.util.AtomicFile
-import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRecord
+import com.revivelabs.caspianbrowser.engine.api.BrowserDownloadRecord
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
