@@ -2,7 +2,7 @@
 
 ## Scope
 
-This report correlates the exact published libtorrent4j Android ABI JARs with the pinned upstream Android build recipe and retained license/source evidence. It does not claim an exact object-file map or that these third-party binaries have already been packaged into an Arcane APK.
+This report correlates the exact published libtorrent4j Android ABI JARs with the pinned upstream Android build recipe and retained license/source evidence. It does not claim an exact object-file map or that these third-party binaries have already been packaged into an Caspian APK.
 
 Primary binary evidence: [libtorrent4j 2.1.0-39 ABI inspection](libtorrent4j-2.1.0-39-abi-inspection.md). The three Maven Central ABI JARs contain `libtorrent4j.so`; the report records JAR/ELF SHA-256 values, build IDs, architectures and ELF dynamic dependencies. The shared libraries are not stripped and dynamically depend only on Android system libraries `libdl.so`, `libm.so` and `libc.so`.
 
@@ -42,10 +42,10 @@ The Python binding Boost notice and Apple APSL/BSD notice for `include/libtorren
 - Boost: 1.90.0
 - Android NDK: r29
 
-The expanded corresponding-source candidate includes the parent libtorrent4j Android Docker/build scripts, Jamfiles, ABI configurations and recursive source submodules. It passed independent archive checksum and structure verification. The candidate release is in a private repository and is not recipient-accessible. No Arcane APK has been built, so exact shipped-binary correspondence and final source delivery remain open.
+The expanded corresponding-source candidate includes the parent libtorrent4j Android Docker/build scripts, Jamfiles, ABI configurations and recursive source submodules. It passed independent archive checksum and structure verification. The candidate release is in a private repository and is not recipient-accessible. No Caspian APK has been built, so exact shipped-binary correspondence and final source delivery remain open.
 
 ## Conclusion and limits
 
-The ABI evidence supports a conservative native component inventory centered on libtorrent, Boost, OpenSSL, libdatachannel, libjuice and usrsctp, with try_signal/plog retained as build-input candidates. It does not establish every object file, precise MPL-covered binary boundary, or final APK contents. The provisional Arcane SPDX inventory therefore references this report rather than representing every candidate as a separately confirmed linked package.
+The ABI evidence supports a conservative native component inventory centered on libtorrent, Boost, OpenSSL, libdatachannel, libjuice and usrsctp, with try_signal/plog retained as build-input candidates. It does not establish every object file, precise MPL-covered binary boundary, or final APK contents. The provisional Caspian SPDX inventory therefore references this report rather than representing every candidate as a separately confirmed linked package.
 
 No Android/Rust compilation, APK packaging or application tests were run for this review.
