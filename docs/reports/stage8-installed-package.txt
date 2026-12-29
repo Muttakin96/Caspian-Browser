@@ -1,0 +1,264 @@
+Activity Resolver Table:
+  Full MIME Types:
+      application/x-bittorrent:
+        e9bfa85 com.revivelabs.caspianbrowser/.MainActivity filter a36f3e8
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          StaticType: "application/x-bittorrent"
+        e9bfa85 com.revivelabs.caspianbrowser/.MainActivity filter 526ba01
+          Action: "android.intent.action.SEND"
+          Category: "android.intent.category.DEFAULT"
+          StaticType: "application/x-bittorrent"
+
+  Base MIME Types:
+      application:
+        e9bfa85 com.revivelabs.caspianbrowser/.MainActivity filter a36f3e8
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          StaticType: "application/x-bittorrent"
+        e9bfa85 com.revivelabs.caspianbrowser/.MainActivity filter 526ba01
+          Action: "android.intent.action.SEND"
+          Category: "android.intent.category.DEFAULT"
+          StaticType: "application/x-bittorrent"
+
+  Schemes:
+      magnet:
+        e9bfa85 com.revivelabs.caspianbrowser/.MainActivity filter 8b3d90b
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          Scheme: "magnet"
+
+  Non-Data Actions:
+      android.intent.action.MAIN:
+        e9bfa85 com.revivelabs.caspianbrowser/.MainActivity filter 69c60da
+          Action: "android.intent.action.MAIN"
+          Category: "android.intent.category.LAUNCHER"
+
+  MIME Typed Actions:
+      android.intent.action.SEND:
+        e9bfa85 com.revivelabs.caspianbrowser/.MainActivity filter 526ba01
+          Action: "android.intent.action.SEND"
+          Category: "android.intent.category.DEFAULT"
+          StaticType: "application/x-bittorrent"
+      android.intent.action.VIEW:
+        e9bfa85 com.revivelabs.caspianbrowser/.MainActivity filter a36f3e8
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Category: "android.intent.category.BROWSABLE"
+          StaticType: "application/x-bittorrent"
+
+Receiver Resolver Table:
+  Non-Data Actions:
+      androidx.profileinstaller.action.SAVE_PROFILE:
+        e7b6694 com.revivelabs.caspianbrowser/androidx.profileinstaller.ProfileInstallReceiver filter 9dc5e83
+          Action: "androidx.profileinstaller.action.SAVE_PROFILE"
+      androidx.profileinstaller.action.INSTALL_PROFILE:
+        e7b6694 com.revivelabs.caspianbrowser/androidx.profileinstaller.ProfileInstallReceiver filter e43f53d
+          Action: "androidx.profileinstaller.action.INSTALL_PROFILE"
+      com.google.android.c2dm.intent.RECEIVE:
+        befb0a6 com.revivelabs.caspianbrowser/com.google.firebase.iid.FirebaseInstanceIdReceiver filter 344fae7
+          Action: "com.google.android.c2dm.intent.RECEIVE"
+      androidx.profileinstaller.action.SKIP_FILE:
+        e7b6694 com.revivelabs.caspianbrowser/androidx.profileinstaller.ProfileInstallReceiver filter 1d63132
+          Action: "androidx.profileinstaller.action.SKIP_FILE"
+      androidx.profileinstaller.action.BENCHMARK_OPERATION:
+        e7b6694 com.revivelabs.caspianbrowser/androidx.profileinstaller.ProfileInstallReceiver filter 3f25800
+          Action: "androidx.profileinstaller.action.BENCHMARK_OPERATION"
+
+Service Resolver Table:
+  Non-Data Actions:
+      com.google.firebase.MESSAGING_EVENT:
+        4ffa839 com.revivelabs.caspianbrowser/com.cefrium.CefriumPushService filter b322e7e
+          Action: "com.google.firebase.MESSAGING_EVENT"
+        1fc5fdf com.revivelabs.caspianbrowser/com.google.firebase.messaging.FirebaseMessagingService filter 324f42c
+          Action: "com.google.firebase.MESSAGING_EVENT"
+          mPriority=-500, mOrder=0, mHasStaticPartialTypes=false, mHasDynamicPartialTypes=false
+
+Domain verification status:
+
+Permissions:
+  Permission [com.revivelabs.caspianbrowser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION] (64500b7):
+    sourcePackage=com.revivelabs.caspianbrowser
+    uid=10207 gids=[] type=0 prot=signature
+    perm=PermissionInfo{6234024 com.revivelabs.caspianbrowser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION}
+    flags=0x0
+
+Registered ContentProviders:
+  com.revivelabs.caspianbrowser/androidx.startup.InitializationProvider:
+    Provider{a65778d com.revivelabs.caspianbrowser/androidx.startup.InitializationProvider}
+  com.revivelabs.caspianbrowser/com.cefrium.CefriumInitProvider:
+    Provider{baf0d42 com.revivelabs.caspianbrowser/com.cefrium.CefriumInitProvider}
+  com.revivelabs.caspianbrowser/com.cefrium.CefriumFileProvider:
+    Provider{29ef153 com.revivelabs.caspianbrowser/com.cefrium.CefriumFileProvider}
+  com.revivelabs.caspianbrowser/com.google.mlkit.common.internal.MlKitInitProvider:
+    Provider{4663a90 com.revivelabs.caspianbrowser/com.google.mlkit.common.internal.MlKitInitProvider}
+  com.revivelabs.caspianbrowser/com.google.firebase.provider.FirebaseInitProvider:
+    Provider{beff89 com.revivelabs.caspianbrowser/com.google.firebase.provider.FirebaseInitProvider}
+
+ContentProvider Authorities:
+  [com.revivelabs.caspianbrowser.firebaseinitprovider]:
+    Provider{beff89 com.revivelabs.caspianbrowser/com.google.firebase.provider.FirebaseInitProvider}
+      applicationInfo=ApplicationInfo{24bb8e com.revivelabs.caspianbrowser}
+  [com.revivelabs.caspianbrowser.mlkitinitprovider]:
+    Provider{4663a90 com.revivelabs.caspianbrowser/com.google.mlkit.common.internal.MlKitInitProvider}
+      applicationInfo=ApplicationInfo{e9d4faf com.revivelabs.caspianbrowser}
+  [com.revivelabs.caspianbrowser.androidx-startup]:
+    Provider{a65778d com.revivelabs.caspianbrowser/androidx.startup.InitializationProvider}
+      applicationInfo=ApplicationInfo{79c6fbc com.revivelabs.caspianbrowser}
+  [com.revivelabs.caspianbrowser.cefriuminit]:
+    Provider{baf0d42 com.revivelabs.caspianbrowser/com.cefrium.CefriumInitProvider}
+      applicationInfo=ApplicationInfo{f0f0b45 com.revivelabs.caspianbrowser}
+  [com.revivelabs.caspianbrowser.cefrium.fileprovider]:
+    Provider{29ef153 com.revivelabs.caspianbrowser/com.cefrium.CefriumFileProvider}
+      applicationInfo=ApplicationInfo{b35029a com.revivelabs.caspianbrowser}
+
+Key Set Manager:
+  [com.revivelabs.caspianbrowser]
+      Signing KeySets: 59
+
+Packages:
+  Package [com.revivelabs.caspianbrowser] (69a16c1):
+    appId=10207
+    pkg=Package{cd0ae66 com.revivelabs.caspianbrowser}
+    codePath=/data/app/~~GmvYaz2B3R3CbL3MU53Zow==/com.revivelabs.caspianbrowser-6jpOq_FeH3ZwiZrBhzrduQ==
+    resourcePath=/data/app/~~GmvYaz2B3R3CbL3MU53Zow==/com.revivelabs.caspianbrowser-6jpOq_FeH3ZwiZrBhzrduQ==
+    legacyNativeLibraryDir=/data/app/~~GmvYaz2B3R3CbL3MU53Zow==/com.revivelabs.caspianbrowser-6jpOq_FeH3ZwiZrBhzrduQ==/lib
+    extractNativeLibs=false
+    primaryCpuAbi=x86_64
+    secondaryCpuAbi=null
+    cpuAbiOverride=null
+    versionCode=1 minSdk=32 targetSdk=37
+    minExtensionVersions=[]
+    versionName=0.1.0
+    hiddenApiEnforcementPolicy=2
+    usesNonSdkApi=false
+    splits=[base, config.en, config.x86_64, config.xxhdpi]
+    apkSigningVersion=3
+    flags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+    privateFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE PARTIALLY_DIRECT_BOOT_AWARE PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    forceQueryable=false
+    queriesPackages=[com.google.android.gms.policy_cast_dynamite, com.google.android.aicore]
+    queriesIntents=[Intent { act=android.intent.action.VIEW }, Intent { act=android.intent.action.DIAL }, Intent { act=android.intent.action.SENDTO dat=mailto:xx }, Intent { act=android.intent.action.SEND }]
+    scannedAsStoppedSystemApp=false
+    supportsScreens=[small, medium, large, xlarge, resizeable, anyDensity]
+    timeStamp=2026-12-29 21:15:14
+    lastUpdateTime=2026-12-29 21:16:32
+    installerPackageName=null
+    installerPackageUid=-1
+    initiatingPackageName=com.android.shell
+    originatingPackageName=null
+    packageSource=1
+    appMetadataFilePath=null
+    appMetadataSource=0
+    signatures=PackageSignatures{2e185a7 version:3, signatures:[922171b6], past signatures:[]}
+    installPermissionsFixed=false
+    pkgFlags=[ HAS_CODE ALLOW_CLEAR_USER_DATA ]
+    privatePkgFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE PARTIALLY_DIRECT_BOOT_AWARE PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    apexModuleName=null
+    declared permissions:
+      com.revivelabs.caspianbrowser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: prot=signature
+    requested permissions:
+      android.permission.POST_NOTIFICATIONS
+      com.google.android.c2dm.permission.RECEIVE
+      android.permission.ACCESS_FINE_LOCATION
+      android.permission.NFC
+      android.permission.FOREGROUND_SERVICE
+      android.permission.INTERNET
+      android.permission.READ_EXTERNAL_STORAGE
+      android.permission.ACCESS_COARSE_LOCATION
+      android.permission.READ_PHONE_STATE
+      com.google.android.apps.aicore.service.BIND_SERVICE
+      android.permission.FOREGROUND_SERVICE_DATA_SYNC
+      android.permission.ACCESS_NETWORK_STATE
+      android.permission.RUN_USER_INITIATED_JOBS
+      android.permission.CAMERA
+      android.permission.CREDENTIAL_MANAGER_SET_ORIGIN
+      android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK
+      android.permission.WRITE_EXTERNAL_STORAGE
+      com.revivelabs.caspianbrowser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+      android.permission.RECORD_AUDIO
+      android.permission.WAKE_LOCK
+      android.permission.CREDENTIAL_MANAGER_QUERY_CANDIDATE_CREDENTIALS
+    install permissions:
+      com.google.android.c2dm.permission.RECEIVE: granted=true
+      android.permission.NFC: granted=true
+      android.permission.FOREGROUND_SERVICE: granted=true
+      android.permission.INTERNET: granted=true
+      android.permission.FOREGROUND_SERVICE_DATA_SYNC: granted=true
+      android.permission.ACCESS_NETWORK_STATE: granted=true
+      android.permission.RUN_USER_INITIATED_JOBS: granted=true
+      android.permission.CREDENTIAL_MANAGER_SET_ORIGIN: granted=true
+      android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK: granted=true
+      com.revivelabs.caspianbrowser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: granted=true
+      android.permission.WAKE_LOCK: granted=true
+      android.permission.CREDENTIAL_MANAGER_QUERY_CANDIDATE_CREDENTIALS: granted=true
+    User 0: ceDataInode=352808 deDataInode=57771 installed=true hidden=false suspended=false distractionFlags=0 stopped=false notLaunched=false enabled=0 instant=false virtual=false quarantined=false
+      installReason=0
+      dataDir=/data/user/0/com.revivelabs.caspianbrowser
+      firstInstallTime=2026-12-29 21:16:32
+      uninstallReason=0
+      overlay paths:
+        /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
+        /data/resource-cache/com.android.systemui-neutral-mbKx.frro
+        /data/resource-cache/com.android.systemui-accent-QcW3.frro
+        /data/resource-cache/com.android.systemui-dynamic-DTzT.frro
+      legacy overlay paths:
+        /product/overlay/NavigationBarModeGestural/NavigationBarModeGesturalOverlay.apk
+      gids=[3003]
+      runtime permissions:
+        android.permission.POST_NOTIFICATIONS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.ACCESS_FINE_LOCATION: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.READ_EXTERNAL_STORAGE: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+        android.permission.ACCESS_COARSE_LOCATION: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.READ_PHONE_STATE: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.CAMERA: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+        android.permission.WRITE_EXTERNAL_STORAGE: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+        android.permission.RECORD_AUDIO: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+
+Queries:
+  system apps queryable: false
+  queries via forceQueryable:
+  queries via package name:
+  queries via component:
+    com.google.android.as:
+      com.revivelabs.caspianbrowser
+    com.google.android.settings.intelligence:
+      com.revivelabs.caspianbrowser
+    com.google.android.apps.messaging:
+      com.revivelabs.caspianbrowser
+    com.google.android.apps.maps:
+      com.revivelabs.caspianbrowser
+    com.google.android.apps.docs:
+      com.revivelabs.caspianbrowser
+    com.google.android.gm:
+      com.revivelabs.caspianbrowser
+    com.revivelabs.caspianbrowser:
+      com.google.android.as.oss
+      com.google.android.dialer
+      com.google.android.googlequicksearchbox
+      com.google.android.apps.maps
+      com.google.android.apps.docs
+      com.google.android.apps.photos
+      com.google.android.gm
+      com.android.cts.priv.ctsshim
+      com.android.cts.ctsshim
+  queryable via interaction:
+    User 0:
+      [com.android.inputdevices,com.android.settings,android,com.android.localtransport,com.android.keychain,com.android.DeviceAsWebcam,com.android.location.fused,com.android.dynsystem,com.android.emulator.multidisplay,com.android.server.telecom,com.android.providers.settings]:
+        com.revivelabs.caspianbrowser
+      [com.google.android.gsf,com.google.android.gms]:
+        com.revivelabs.caspianbrowser
+  queryable via uses-library:
+
+Dexopt state:
+  [com.revivelabs.caspianbrowser]
+    path: /data/app/~~GmvYaz2B3R3CbL3MU53Zow==/com.revivelabs.caspianbrowser-6jpOq_FeH3ZwiZrBhzrduQ==/base.apk
+      x86_64: [status=verify] [reason=install] [primary-abi]
+        [location is /data/app/~~GmvYaz2B3R3CbL3MU53Zow==/com.revivelabs.caspianbrowser-6jpOq_FeH3ZwiZrBhzrduQ==/oat/x86_64/base.odex]
+
+Compiler stats:
+  [com.revivelabs.caspianbrowser]
+     base.apk - 53551
