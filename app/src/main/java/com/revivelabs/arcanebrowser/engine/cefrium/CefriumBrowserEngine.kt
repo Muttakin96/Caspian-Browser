@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.engine.cefrium
+package com.revivelabs.caspianbrowser.engine.cefrium
 
 import android.app.Activity
 import android.net.Uri
@@ -6,20 +6,20 @@ import android.os.Handler
 import android.os.Looper
 import com.cefrium.CefriumBrowser
 import com.cefrium.CefriumProfile
-import com.revivelabs.arcanebrowser.settings.BrowserPreferences
-import com.revivelabs.arcanebrowser.settings.PrivateContentProtectionState
+import com.revivelabs.caspianbrowser.settings.BrowserPreferences
+import com.revivelabs.caspianbrowser.settings.PrivateContentProtectionState
 import com.cefrium.CefriumCookie
-import com.revivelabs.arcanebrowser.engine.api.BrowserCookie
-import com.revivelabs.arcanebrowser.engine.api.BrowserCookieHeaderProvider
-import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadAction
-import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadObserver
-import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRecord
-import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadSubscription
-import com.revivelabs.arcanebrowser.engine.api.BrowserEngine
-import com.revivelabs.arcanebrowser.engine.api.BrowserSession
-import com.revivelabs.arcanebrowser.engine.api.BrowserSessionConfiguration
-import com.revivelabs.arcanebrowser.engine.api.BrowserSessionListener
-import com.revivelabs.arcanebrowser.engine.api.BrowserSiteData
+import com.revivelabs.caspianbrowser.engine.api.BrowserCookie
+import com.revivelabs.caspianbrowser.engine.api.BrowserCookieHeaderProvider
+import com.revivelabs.caspianbrowser.engine.api.BrowserDownloadAction
+import com.revivelabs.caspianbrowser.engine.api.BrowserDownloadObserver
+import com.revivelabs.caspianbrowser.engine.api.BrowserDownloadRecord
+import com.revivelabs.caspianbrowser.engine.api.BrowserDownloadSubscription
+import com.revivelabs.caspianbrowser.engine.api.BrowserEngine
+import com.revivelabs.caspianbrowser.engine.api.BrowserSession
+import com.revivelabs.caspianbrowser.engine.api.BrowserSessionConfiguration
+import com.revivelabs.caspianbrowser.engine.api.BrowserSessionListener
+import com.revivelabs.caspianbrowser.engine.api.BrowserSiteData
 
 /** Cefrium implementation kept behind the app-owned engine contract. */
 class CefriumBrowserEngine(
