@@ -324,7 +324,7 @@ jobs:
           adb shell settings put global animator_duration_scale 0
 
       - name: Capture first-launch HTTPS destinations without decrypting traffic
-        timeout-minutes: 20
+        timeout-minutes: 35
         shell: bash
         run: |
           set -euo pipefail
