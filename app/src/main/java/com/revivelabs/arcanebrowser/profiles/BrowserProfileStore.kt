@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.profiles
+package com.revivelabs.caspianbrowser.profiles
 
 import android.content.Context
 import org.json.JSONArray
@@ -11,7 +11,7 @@ data class BrowserProfile(
     val isDefault: Boolean = false
 )
 
-/** Owns Arcane profile labels and the profile inherited by newly created normal tabs. */
+/** Owns Caspian profile labels and the profile inherited by newly created normal tabs. */
 class BrowserProfileStore(context: Context) {
     private val preferences = context.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE)
 
@@ -87,7 +87,7 @@ class BrowserProfileStore(context: Context) {
         id.matches(Regex("[A-Za-z0-9_-]{1,64}")) && id != "null"
 
     private companion object {
-        const val FILE_NAME = "arcane_profiles"
+        const val FILE_NAME = "caspian_profiles"
         const val KEY_PROFILES = "profiles"
         const val KEY_SELECTED = "selected_profile"
         const val DEFAULT_ID = "default"
