@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.engine.api
+package com.revivelabs.caspianbrowser.engine.api
 
 /** Cookie metadata exposed to browser settings; the secret value is deliberately omitted. */
 data class BrowserCookie(
