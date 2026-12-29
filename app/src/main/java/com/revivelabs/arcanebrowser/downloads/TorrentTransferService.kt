@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.downloads
+package com.revivelabs.caspianbrowser.downloads
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -12,8 +12,8 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Build
 import androidx.annotation.RequiresApi
-import com.revivelabs.arcanebrowser.ArcaneApplication
-import com.revivelabs.arcanebrowser.R
+import com.revivelabs.caspianbrowser.CaspianApplication
+import com.revivelabs.caspianbrowser.R
 
 class TorrentTransferService : Service() {
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -39,7 +39,7 @@ class TorrentTransferService : Service() {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
         )
 
-        val app = application as ArcaneApplication
+        val app = application as CaspianApplication
         engine = app.torrentEngine
         engine?.setListener {
             mainHandler.post {
@@ -107,7 +107,7 @@ class TorrentTransferService : Service() {
     }
 
     companion object {
-        private const val CHANNEL_ID = "arcane_torrent_transfers"
+        private const val CHANNEL_ID = "caspian_torrent_transfers"
         private const val NOTIFICATION_ID = 4102
         private const val INITIAL_CHECK_MS = 2_000L
         private const val CHECK_INTERVAL_MS = 5_000L
