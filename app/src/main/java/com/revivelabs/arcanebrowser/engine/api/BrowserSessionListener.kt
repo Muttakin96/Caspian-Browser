@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.engine.api
+package com.revivelabs.caspianbrowser.engine.api
 
 interface BrowserSessionListener {
     fun onRendererTerminated(status: String, errorCode: Int) {}
