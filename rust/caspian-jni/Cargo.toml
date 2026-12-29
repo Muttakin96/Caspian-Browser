@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 [lib]
-name = "arcane_jni"
+name = "caspian_jni"
 crate-type = ["cdylib"]
 
 [dependencies]
