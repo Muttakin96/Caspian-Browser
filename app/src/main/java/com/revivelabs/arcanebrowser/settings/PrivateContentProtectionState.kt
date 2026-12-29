@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.settings
+package com.revivelabs.caspianbrowser.settings
 
 /** In-memory exceptions shared only by the current incognito session. */
 class PrivateContentProtectionState {
