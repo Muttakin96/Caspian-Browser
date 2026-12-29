@@ -1,26 +1,26 @@
-package com.revivelabs.arcanebrowser
+package com.revivelabs.caspianbrowser
 
 import android.app.Application
 import android.content.ComponentCallbacks2
 import com.cefrium.Cefrium
-import com.revivelabs.arcanebrowser.engine.BrowserSessionManager
-import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
-import com.revivelabs.arcanebrowser.engine.cefrium.CefriumBrowserEngine
-import com.revivelabs.arcanebrowser.downloads.BrowserDownloadCoordinator
-import com.revivelabs.arcanebrowser.downloads.TorrentEngine
-import com.revivelabs.arcanebrowser.downloads.TorrentStore
-import com.revivelabs.arcanebrowser.downloads.TorrentFilePublisher
-import com.revivelabs.arcanebrowser.nativecore.NativeCoreRuntime
-import com.revivelabs.arcanebrowser.nativecore.NativeHttpDownloadManager
-import com.revivelabs.arcanebrowser.tabs.TabWorkspace
-import com.revivelabs.arcanebrowser.profiles.BrowserProfileStore
-import com.revivelabs.arcanebrowser.storage.BrowserPermissionStore
-import com.revivelabs.arcanebrowser.settings.BrowserPreferences
-import com.revivelabs.arcanebrowser.settings.PrivateContentProtectionState
+import com.revivelabs.caspianbrowser.engine.BrowserSessionManager
+import com.revivelabs.caspianbrowser.engine.api.BrowserDownloadRequest
+import com.revivelabs.caspianbrowser.engine.cefrium.CefriumBrowserEngine
+import com.revivelabs.caspianbrowser.downloads.BrowserDownloadCoordinator
+import com.revivelabs.caspianbrowser.downloads.TorrentEngine
+import com.revivelabs.caspianbrowser.downloads.TorrentStore
+import com.revivelabs.caspianbrowser.downloads.TorrentFilePublisher
+import com.revivelabs.caspianbrowser.nativecore.NativeCoreRuntime
+import com.revivelabs.caspianbrowser.nativecore.NativeHttpDownloadManager
+import com.revivelabs.caspianbrowser.tabs.TabWorkspace
+import com.revivelabs.caspianbrowser.profiles.BrowserProfileStore
+import com.revivelabs.caspianbrowser.storage.BrowserPermissionStore
+import com.revivelabs.caspianbrowser.settings.BrowserPreferences
+import com.revivelabs.caspianbrowser.settings.PrivateContentProtectionState
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
-class ArcaneApplication : Application() {
+class CaspianApplication : Application() {
     private val torrentEngineDelegate = lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         TorrentEngine(torrentStore, browserPreferences, torrentFilePublisher)
     }
@@ -44,7 +44,7 @@ class ArcaneApplication : Application() {
 
     val downloadExecutor: ExecutorService by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         Executors.newSingleThreadExecutor { runnable ->
-            Thread(runnable, "ArcaneDownloadPublisher").apply { isDaemon = true }
+            Thread(runnable, "CaspianDownloadPublisher").apply { isDaemon = true }
         }
     }
 
