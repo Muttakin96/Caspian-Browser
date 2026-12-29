@@ -14,5 +14,5 @@ dependencyResolutionManagement {
         maven(url = "https://maven.cefrium.com") { content { includeGroup("com.cefrium") } }
     }
 }
-rootProject.name = "ArcaneBrowser"
+rootProject.name = "CaspianBrowser"
 include(":app")
