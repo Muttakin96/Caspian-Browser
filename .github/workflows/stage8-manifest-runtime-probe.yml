@@ -617,7 +617,7 @@ jobs:
           echo "PROBE_WAIT first-launch-observation duration=90s"
           sleep 90
 
-          # Exercise a real browser navigation; the previous probe only launched the home screen.
+          # Navigate to a real page; launching the home screen alone does not test networking.
           probe_cmd focus-address-bar 30 adb shell input tap 500 220
           probe_cmd enter-example-url 30 adb shell input text https://example.com
           probe_cmd submit-example-url 30 adb shell input keyevent 66
@@ -673,8 +673,7 @@ jobs:
             cat stage8-output/https-destinations.log 2>/dev/null || true
             echo
             echo "### Browser navigation log"
-            grep -Ei 'Caspian|Cefrium|example\\.com|FATAL EXCEPTION|AndroidRuntime' \
-              stage8-output/browser-navigation-logcat.txt 2>/dev/null || true
+            grep -Ei 'Caspian|Cefrium|example\.com|FATAL EXCEPTION|AndroidRuntime' stage8-output/browser-navigation-logcat.txt 2>/dev/null || true
             echo
             echo "No TLS payloads were decrypted or retained. The probe explicitly navigates to https://example.com."
           } > stage8-output/summary.md
@@ -689,193 +688,8 @@ jobs:
           cp stage8-output/summary.md docs/reports/stage8-runtime-probe-summary.md
           for file in merged-manifest.xml google-provider-manifest-matches.txt \
                       google-dex-package-matches.txt native-libraries.txt native-elf-load-alignment.txt \
-                      https-destinations.log https-destinations-before-cleanup.log \
-                      browser-navigation-logcat.txt filtered-runtime-logcat.txt installed-package.txt \
-                      emulator.log emulator-adb-devices.txt \
-                      r8-cefrium-identifier-mapping.txt release-device-download-size.txt \
-                      release-device-apk-size.txt android-emulator-device-spec.json \
-                      install-failure-data-space.txt install-failure-diskstats.txt \
-                      install-failure-processes.txt install-failure-logcat.txt \
-                      install-failure-package-log.txt install-failure-package-state.txt \
-            install-failure-last-anr.txt \
-                      android-sdk-available-platforms.txt android-sdk-tools-version.txt \
-                      android-sdk-package-catalog.txt sdkmanager-package-catalog.txt \
-                      android-sdk-disk-after-cleanup.txt android-sdk-disk-after-build-cleanup.txt \
-                      android-avd-data-partition-config.txt android-avd-disk-before-boot.txt \
-                      android-emulator-acceleration.txt android-emulator-boot-progress.txt \
-                      android-emulator-storage-readiness.txt android-emulator-storage-mount-state.txt \
-                      android-emulator-storage-service-state.txt android-emulator-storage-log.txt \
-                      gradle-verification-delta.txt kotlin-compiler-diagnostics.txt release-aab-size.txt; do
-            if [ -f "stage8-output/$file" ]; then
-              cp "stage8-output/$file" "docs/reports/stage8-$file"
-            fi
-          done
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/reports/stage8-*
-          if [ -f stage8-output/verified-gradle-verification-metadata.xml ]; then
-            cp stage8-output/verified-gradle-verification-metadata.xml gradle/verification-metadata.xml
-            git add gradle/verification-metadata.xml
-          fi
-          if git diff --cached --quiet; then
-            echo "No Stage 8 evidence files were produced."
-            exit 0
-          fi
-          git commit -m "docs: record Stage 8 manifest and runtime evidence"
-          git fetch origin main
-          git -c rebase.autoStash=true rebase origin/main
-          git push origin HEAD:main
- stage8-output/https-destinations.log; then
-              echo "PROBE_SUCCESS example.com HTTPS CONNECT observed after attempt=$attempt"
-              break
-            fi
-            sleep 2
-          done
-          cp stage8-output/https-destinations.log stage8-output/https-destinations-before-cleanup.log
-          probe_cmd capture-browser-navigation-logcat 60 bash -c \
-            'adb logcat -d -v time > stage8-output/browser-navigation-logcat.txt'
-          if ! grep -Eq ' CONNECT example\\.com 443          grep -Ei 'Caspian|Cefrium|MlKit|Firebase|FATAL EXCEPTION|AndroidRuntime' \
-            stage8-output/runtime-logcat.txt > stage8-output/filtered-runtime-logcat.txt || true
-          probe_cmd force-stop-app 45 adb shell am force-stop com.revivelabs.caspianbrowser
-          kill "$PROXY_PID" 2>/dev/null || true
-          probe_cmd reset-proxy 45 adb shell settings put global http_proxy :0
-
-      - name: Record concise probe summary
-        if: always()
-        shell: bash
-        run: |
-          mkdir -p stage8-output
-          {
-            echo "## Stage 8 manifest/runtime probe"
-            echo
-            if [ -f stage8-output/android-sdk-tools-version.txt ]; then
-              echo "### Android SDK command-line tools"
-              cat stage8-output/android-sdk-tools-version.txt
-            fi
-            if [ -f stage8-output/merged-manifest.xml ]; then
-              echo
-              echo "### Merged manifest providers"
-              grep -E 'MlKitInitProvider|FirebaseInitProvider' stage8-output/merged-manifest.xml || true
-              echo
-              echo "### Google SDK packages present in DEX"
-              cat stage8-output/google-dex-package-matches.txt 2>/dev/null || true
-              echo
-              echo "### Native libraries"
-              cat stage8-output/native-libraries.txt 2>/dev/null || true
-              echo
-              echo "### Native ELF LOAD alignment"
-              cat stage8-output/native-elf-load-alignment.txt 2>/dev/null || true
-            fi
-            echo
-            echo "### First-launch HTTPS CONNECT destinations"
-            cat stage8-output/https-destinations.log 2>/dev/null || true
-            echo
-            echo "No TLS payloads were decrypted or retained. This is a single clean-install first launch."
-          } > stage8-output/summary.md
-          if [ -f /tmp/caspian-emulator.log ]; then cp /tmp/caspian-emulator.log stage8-output/; fi
-
-      - name: Commit Stage 8 evidence without retaining the APK
-        if: always()
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p docs/reports
-          cp stage8-output/summary.md docs/reports/stage8-runtime-probe-summary.md
-          for file in merged-manifest.xml google-provider-manifest-matches.txt \
-                      google-dex-package-matches.txt native-libraries.txt native-elf-load-alignment.txt \
-                      https-destinations.log filtered-runtime-logcat.txt installed-package.txt \
-                      emulator.log emulator-adb-devices.txt \
-                      r8-cefrium-identifier-mapping.txt release-device-download-size.txt \
-                      release-device-apk-size.txt android-emulator-device-spec.json \
-                      install-failure-data-space.txt install-failure-diskstats.txt \
-                      install-failure-processes.txt install-failure-logcat.txt \
-                      install-failure-package-log.txt install-failure-package-state.txt \
-            install-failure-last-anr.txt \
-                      android-sdk-available-platforms.txt android-sdk-tools-version.txt \
-                      android-sdk-package-catalog.txt sdkmanager-package-catalog.txt \
-                      android-sdk-disk-after-cleanup.txt android-sdk-disk-after-build-cleanup.txt \
-                      android-avd-data-partition-config.txt android-avd-disk-before-boot.txt \
-                      android-emulator-acceleration.txt android-emulator-boot-progress.txt \
-                      android-emulator-storage-readiness.txt android-emulator-storage-mount-state.txt \
-                      android-emulator-storage-service-state.txt android-emulator-storage-log.txt \
-                      gradle-verification-delta.txt kotlin-compiler-diagnostics.txt release-aab-size.txt; do
-            if [ -f "stage8-output/$file" ]; then
-              cp "stage8-output/$file" "docs/reports/stage8-$file"
-            fi
-          done
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/reports/stage8-*
-          if [ -f stage8-output/verified-gradle-verification-metadata.xml ]; then
-            cp stage8-output/verified-gradle-verification-metadata.xml gradle/verification-metadata.xml
-            git add gradle/verification-metadata.xml
-          fi
-          if git diff --cached --quiet; then
-            echo "No Stage 8 evidence files were produced."
-            exit 0
-          fi
-          git commit -m "docs: record Stage 8 manifest and runtime evidence"
-          git fetch origin main
-          git -c rebase.autoStash=true rebase origin/main
-          git push origin HEAD:main
- stage8-output/https-destinations.log; then
-            echo "No HTTPS CONNECT to example.com was observed after an explicit browser navigation." >&2
-            exit 1
-          fi
-          probe_cmd capture-installed-package 60 bash -c \
-            'adb shell dumpsys package com.revivelabs.caspianbrowser > stage8-output/installed-package.txt'
-          probe_cmd capture-runtime-logcat 60 bash -c \
-            'adb logcat -d -v time > stage8-output/runtime-logcat.txt'
-          grep -Ei 'Caspian|Cefrium|MlKit|Firebase|FATAL EXCEPTION|AndroidRuntime' \
-            stage8-output/runtime-logcat.txt > stage8-output/filtered-runtime-logcat.txt || true
-          probe_cmd force-stop-app 45 adb shell am force-stop com.revivelabs.caspianbrowser
-          kill "$PROXY_PID" 2>/dev/null || true
-          probe_cmd reset-proxy 45 adb shell settings put global http_proxy :0
-
-      - name: Record concise probe summary
-        if: always()
-        shell: bash
-        run: |
-          mkdir -p stage8-output
-          {
-            echo "## Stage 8 manifest/runtime probe"
-            echo
-            if [ -f stage8-output/android-sdk-tools-version.txt ]; then
-              echo "### Android SDK command-line tools"
-              cat stage8-output/android-sdk-tools-version.txt
-            fi
-            if [ -f stage8-output/merged-manifest.xml ]; then
-              echo
-              echo "### Merged manifest providers"
-              grep -E 'MlKitInitProvider|FirebaseInitProvider' stage8-output/merged-manifest.xml || true
-              echo
-              echo "### Google SDK packages present in DEX"
-              cat stage8-output/google-dex-package-matches.txt 2>/dev/null || true
-              echo
-              echo "### Native libraries"
-              cat stage8-output/native-libraries.txt 2>/dev/null || true
-              echo
-              echo "### Native ELF LOAD alignment"
-              cat stage8-output/native-elf-load-alignment.txt 2>/dev/null || true
-            fi
-            echo
-            echo "### First-launch HTTPS CONNECT destinations"
-            cat stage8-output/https-destinations.log 2>/dev/null || true
-            echo
-            echo "No TLS payloads were decrypted or retained. This is a single clean-install first launch."
-          } > stage8-output/summary.md
-          if [ -f /tmp/caspian-emulator.log ]; then cp /tmp/caspian-emulator.log stage8-output/; fi
-
-      - name: Commit Stage 8 evidence without retaining the APK
-        if: always()
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p docs/reports
-          cp stage8-output/summary.md docs/reports/stage8-runtime-probe-summary.md
-          for file in merged-manifest.xml google-provider-manifest-matches.txt \
-                      google-dex-package-matches.txt native-libraries.txt native-elf-load-alignment.txt \
-                      https-destinations.log filtered-runtime-logcat.txt installed-package.txt \
+                      https-destinations.log https-destinations-before-cleanup.log browser-navigation-logcat.txt \
+                      filtered-runtime-logcat.txt installed-package.txt \
                       emulator.log emulator-adb-devices.txt \
                       r8-cefrium-identifier-mapping.txt release-device-download-size.txt \
                       release-device-apk-size.txt android-emulator-device-spec.json \
