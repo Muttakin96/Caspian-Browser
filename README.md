@@ -1,14 +1,14 @@
-# Arcane Browser
+# Caspian Browser
 
 An Android-first browser focused on performance, flexibility, profile isolation, customization, and privacy.
 
 ## Current architecture
 
 - **Android application:** Kotlin with native Android Views/XML. Jetpack Compose is excluded.
-- **Native core:** Rust owns performance-sensitive networking, regular HTTP/HTTPS download processing, and reusable network utilities. Add Rust media/stream/playlist processing only when a distinct Arcane-owned feature requires it; ordinary HTML5 playback and media sessions remain inside Chromium/Cefrium.
+- **Native core:** Rust owns performance-sensitive networking, regular HTTP/HTTPS download processing, and reusable network utilities. Add Rust media/stream/playlist processing only when a distinct Caspian-owned feature requires it; ordinary HTML5 playback and media sessions remain inside Chromium/Cefrium.
 - **Kotlin–Rust bridge:** Direct JNI, standardized with StreamPortal; UniFFI is not used.
 - **Browser engine:** Cefrium 0.24.0 is pinned behind an engine-neutral adapter. It embeds Chromium 158.0.8127.108 and is the current upstream release (2026-12-24). This paired SDK/plugin update retains the existing adapter and browser ownership boundaries. Cefrium 0.24.0 adds private-CA trust, isolated-world JavaScript and unpacked Manifest V3 extensions; extension support adds about 4.7 MB per ABI. Its plugin rejects dependency graphs resolving Guava below 31; Cefrium's published 0.24.0 dependency inventory lists Guava 33.7.2-jre. The project's direct dependency catalog does not declare Guava separately. Actual resolved Gradle graph, artifact resolution, adapter compilation and package-size impact remain unverified because builds are deferred to Stage 8.
-- **Torrent engine:** Existing libtorrent4j 2.1.0-39 implementation remains the initial candidate behind an Arcane-owned contract; replacement requires measured evidence.
+- **Torrent engine:** Existing libtorrent4j 2.1.0-39 implementation remains the initial candidate behind an Caspian-owned contract; replacement requires measured evidence.
 - **Profiles:** Strict isolation across browser storage, preferences, network requests, transfers, and Rust-owned temporary state.
 - **Tabs:** One shared tab collection for normal and split-window browsing.
 - **Downloads:** One shared Download Acceleration setting controls HTTP Range segmentation and torrent peer/connection concurrency separately.
@@ -21,7 +21,7 @@ The Android baseline is JDK 25, Gradle 9.7.1, AGP 9.4.0, compile/target SDK 37, 
 
 ## Reset and native integration status
 
-Stages 1–7 source implementation and bounded audits are substantially complete; final build/runtime verification is reserved for Stage 8. The root Cargo workspace contains a platform-independent `arcane-core` crate, an `arcane-net` HTTP transport crate, and a separate `arcane-jni` Android bridge crate. Kotlin loads the JNI library through one bridge class; the application performs a version/name compatibility handshake on a short-lived background thread.
+Stages 1–7 source implementation and bounded audits are substantially complete; final build/runtime verification is reserved for Stage 8. The root Cargo workspace contains a platform-independent `caspian-core` crate, an `caspian-net` HTTP transport crate, and a separate `caspian-jni` Android bridge crate. Kotlin loads the JNI library through one bridge class; the application performs a version/name compatibility handshake on a short-lived background thread.
 
 Gradle invokes pinned `cargo-ndk` for arm64-v8a, armeabi-v7a, and x86_64 and packages the generated libraries from the app's `jniLibs` directory. The JNI surface exposes HTTP response streaming, status/final-URL metadata, cancellation, and explicit handle close. A single two-worker Tokio runtime and reusable HTTP client are initialized lazily on the first native HTTP request; loading the library or performing the startup handshake does not start Tokio workers. Kotlin owns the response handle through an `AutoCloseable` wrapper. The native HTTP path is now connected to Cefrium download callbacks for eligible HTTP(S) GET requests. Kotlin retains destination consent, profile-scoped records, staging, publishing and lifecycle; POST/non-GET requests and native failures remain on the Cefrium fallback path. Request-scoped URL-matched cookies are obtained from the originating Cefrium profile in memory only, redirects are resolved explicitly, and Rust has no cookie jar or credential store. Single-stream and segmented workers support validator-safe pause/resume with atomic normal-profile checkpoints; completed native-download history is persisted per record, while private records/checkpoints remain memory-only. This is source-level integration only: no build, ABI packaging, or device verification has been run. Android trust-store/proxy integration and Stage 8 runtime/security/performance verification remain open.
 
