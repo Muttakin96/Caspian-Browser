@@ -1,8 +1,8 @@
-package com.revivelabs.arcanebrowser.nativecore
+package com.revivelabs.caspianbrowser.nativecore
 
-import com.revivelabs.arcanebrowser.engine.api.BrowserCookieHeaderProvider
-import com.revivelabs.arcanebrowser.settings.BrowserPreferences
-import com.revivelabs.arcanebrowser.settings.DownloadAcceleration
+import com.revivelabs.caspianbrowser.engine.api.BrowserCookieHeaderProvider
+import com.revivelabs.caspianbrowser.settings.BrowserPreferences
+import com.revivelabs.caspianbrowser.settings.DownloadAcceleration
 import java.io.File
 import java.util.concurrent.ExecutorService
 
