@@ -1,8 +1,8 @@
-package com.revivelabs.arcanebrowser.nativecore
+package com.revivelabs.caspianbrowser.nativecore
 
 import android.content.Context
-import com.revivelabs.arcanebrowser.engine.api.BrowserCookieHeaderProvider
-import com.revivelabs.arcanebrowser.settings.BrowserPreferences
+import com.revivelabs.caspianbrowser.engine.api.BrowserCookieHeaderProvider
+import com.revivelabs.caspianbrowser.settings.BrowserPreferences
 import java.io.File
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.ConcurrentHashMap
@@ -30,7 +30,7 @@ internal class NativeHttpDownloadManager(
         30L,
         TimeUnit.SECONDS,
         ArrayBlockingQueue(SEGMENT_QUEUE_CAPACITY),
-        { task -> Thread(task, "ArcaneHttpSegment").apply { isDaemon = true } },
+        { task -> Thread(task, "CaspianHttpSegment").apply { isDaemon = true } },
         ThreadPoolExecutor.AbortPolicy()
     )
     private val transferExecutor = ThreadPoolExecutor(
@@ -39,7 +39,7 @@ internal class NativeHttpDownloadManager(
         30L,
         TimeUnit.SECONDS,
         ArrayBlockingQueue(TRANSFER_QUEUE_CAPACITY),
-        { task -> Thread(task, "ArcaneHttpDownload").apply { isDaemon = true } },
+        { task -> Thread(task, "CaspianHttpDownload").apply { isDaemon = true } },
         ThreadPoolExecutor.AbortPolicy()
     )
     private val runner = NativeHttpDownloadRunner(
