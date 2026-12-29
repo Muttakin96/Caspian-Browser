@@ -594,7 +594,7 @@ jobs:
 
           for apk in "${REMOTE_APKS[@]}"; do
             name="$(basename "$apk")"
-            size="$(stat -c '%s' "$apk")"
+            size="$(adb shell stat -c '%s' "$apk" | tr -d '\r')"
             case "$name" in
               base-master.apk) split_name=base ;;
               base-*.apk) split_name="config.${name#base-}"; split_name="${split_name%.apk}" ;;
@@ -699,5 +699,5 @@ jobs:
           fi
           git commit -m "docs: record Stage 8 manifest and runtime evidence"
           git fetch origin main
-          git rebase origin/main
+          git -c rebase.autoStash=true rebase origin/main
           git push origin HEAD:main
