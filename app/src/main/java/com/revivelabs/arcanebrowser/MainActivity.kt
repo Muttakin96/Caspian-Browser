@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser
+package com.revivelabs.caspianbrowser
 
 import android.graphics.Color
 import android.net.Uri
@@ -28,24 +28,24 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.Lifecycle
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import com.revivelabs.arcanebrowser.engine.BrowserSessionManager
-import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadAction
-import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRecord
-import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
-import com.revivelabs.arcanebrowser.downloads.BrowserDownloadCoordinator
-import com.revivelabs.arcanebrowser.downloads.TorrentTransferScheduler
-import com.revivelabs.arcanebrowser.engine.api.BrowserNavigationState
-import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionDecision
-import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionRequest
-import com.revivelabs.arcanebrowser.engine.api.BrowserPermissionType
-import com.revivelabs.arcanebrowser.engine.api.BrowserSession
-import com.revivelabs.arcanebrowser.engine.api.BrowserSessionListener
-import com.revivelabs.arcanebrowser.tabs.BrowserTab
-import com.revivelabs.arcanebrowser.tabs.TabWorkspace
-import com.revivelabs.arcanebrowser.settings.BrowserPreferences
-import com.revivelabs.arcanebrowser.storage.BrowserDataStore
-import com.revivelabs.arcanebrowser.storage.BrowserPermissionStore
-import com.revivelabs.arcanebrowser.storage.SavedPage
+import com.revivelabs.caspianbrowser.engine.BrowserSessionManager
+import com.revivelabs.caspianbrowser.engine.api.BrowserDownloadAction
+import com.revivelabs.caspianbrowser.engine.api.BrowserDownloadRecord
+import com.revivelabs.caspianbrowser.engine.api.BrowserDownloadRequest
+import com.revivelabs.caspianbrowser.downloads.BrowserDownloadCoordinator
+import com.revivelabs.caspianbrowser.downloads.TorrentTransferScheduler
+import com.revivelabs.caspianbrowser.engine.api.BrowserNavigationState
+import com.revivelabs.caspianbrowser.engine.api.BrowserPermissionDecision
+import com.revivelabs.caspianbrowser.engine.api.BrowserPermissionRequest
+import com.revivelabs.caspianbrowser.engine.api.BrowserPermissionType
+import com.revivelabs.caspianbrowser.engine.api.BrowserSession
+import com.revivelabs.caspianbrowser.engine.api.BrowserSessionListener
+import com.revivelabs.caspianbrowser.tabs.BrowserTab
+import com.revivelabs.caspianbrowser.tabs.TabWorkspace
+import com.revivelabs.caspianbrowser.settings.BrowserPreferences
+import com.revivelabs.caspianbrowser.storage.BrowserDataStore
+import com.revivelabs.caspianbrowser.storage.BrowserPermissionStore
+import com.revivelabs.caspianbrowser.storage.SavedPage
 
 class MainActivity : AppCompatActivity() {
     private lateinit var workspace: TabWorkspace
@@ -59,7 +59,7 @@ class MainActivity : AppCompatActivity() {
     private var pendingDownloadDialog: AlertDialog? = null
     private val chooseDownloadDestination =
         registerForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { uri ->
-            val app = application as ArcaneApplication
+            val app = application as CaspianApplication
             val request = app.pendingDownloadRequest
             app.pendingDownloadRequest = null
             app.isPickingDownloadDestination = false
@@ -76,7 +76,7 @@ class MainActivity : AppCompatActivity() {
         }
     private val chooseTorrentDestination =
         registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-            val app = application as ArcaneApplication
+            val app = application as CaspianApplication
             val torrentId = app.pendingTorrentDestinationId
             app.pendingTorrentDestinationId = null
             if (uri != null && torrentId != null) {
@@ -125,7 +125,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        val app = application as ArcaneApplication
+        val app = application as CaspianApplication
         workspace = app.tabWorkspace
         sessions = app.browserSessions
         preferences = BrowserPreferences(this)
@@ -150,7 +150,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.menu_button).setOnClickListener { showBrowserMenu(it) }
         findViewById<View>(R.id.new_tab_button).setOnClickListener {
             if (workspace.splitTabIds() != null || isSplitRendered) exitSplitView()
-            workspace.createTab(isPrivate = false, profileId = (application as ArcaneApplication).profileStore.selectedProfileId())
+            workspace.createTab(isPrivate = false, profileId = (application as CaspianApplication).profileStore.selectedProfileId())
             showBrowser()
         }
         findViewById<View>(R.id.new_private_tab_button).setOnClickListener {
@@ -213,7 +213,7 @@ class MainActivity : AppCompatActivity() {
         if (::sessions.isInitialized) sessions.onHostResume()
         if (::workspace.isInitialized) applyProfileCustomization()
         if (::workspace.isInitialized && activeSession != null) applyContentProtectionPreferences()
-        val app = application as ArcaneApplication
+        val app = application as CaspianApplication
         if (app.torrentStore.records().any {
                 it.state in setOf("QUEUED", "ADDING", "DOWNLOADING") ||
                     (it.state in setOf("SEEDING", "FINISHED") && preferences.torrentSeedingEnabled())
@@ -224,13 +224,13 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         if (::sessions.isInitialized) sessions.onHostPause()
-        (application as ArcaneApplication).saveTorrentResumeDataIfStarted()
+        (application as CaspianApplication).saveTorrentResumeDataIfStarted()
         super.onPause()
     }
 
     override fun onDestroy() {
         if (isFinishing) {
-            val app = application as ArcaneApplication
+            val app = application as CaspianApplication
             app.pendingDownloadRequest?.cancel()
             app.pendingDownloadRequest = null
             app.isPickingDownloadDestination = false
@@ -239,7 +239,7 @@ class MainActivity : AppCompatActivity() {
             if (isChangingConfigurations) {
                 sessions.detachFromHost()
             } else if (isFinishing) {
-                val app = application as ArcaneApplication
+                val app = application as CaspianApplication
                 val privateDrained = !app.isDownloadCoordinatorInitialized() ||
                     app.downloadCoordinator.setPrivateContextActive(false)
                 if (privateDrained) sessions.closeAll() else sessions.detachFromHost()
@@ -248,7 +248,7 @@ class MainActivity : AppCompatActivity() {
         }
         permissionDialogs.values.forEach(AlertDialog::dismiss)
         permissionDialogs.clear()
-        if (isFinishing) (application as ArcaneApplication).privateContentProtection.clear()
+        if (isFinishing) (application as CaspianApplication).privateContentProtection.clear()
         if (isFinishing && ::permissionStore.isInitialized) permissionStore.clearPrivateDecisions()
         if (::dataStore.isInitialized) dataStore.close()
         super.onDestroy()
@@ -256,7 +256,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun synchronizePrivateContext() {
         val hasPrivateTabs = workspace.allTabs().any(BrowserTab::isPrivate)
-        val app = application as ArcaneApplication
+        val app = application as CaspianApplication
         val coordinator = if (app.isDownloadCoordinatorInitialized()) {
             app.downloadCoordinator
         } else null
@@ -563,11 +563,11 @@ class MainActivity : AppCompatActivity() {
     private fun closeOtherTabs(keepTab: BrowserTab) {
         val removeTabs = workspace.allTabs().filter { it.id != keepTab.id }
         dismissPermissionDialogsForTabs(removeTabs.mapTo(mutableSetOf()) { it.id })
-        val pending = (application as ArcaneApplication).pendingDownloadRequest
+        val pending = (application as CaspianApplication).pendingDownloadRequest
         if (pending != null && removeTabs.any { it.id == pending.tabId }) {
             pending.cancel()
-            (application as ArcaneApplication).pendingDownloadRequest = null
-            (application as ArcaneApplication).isPickingDownloadDestination = false
+            (application as CaspianApplication).pendingDownloadRequest = null
+            (application as CaspianApplication).isPickingDownloadDestination = false
             pendingDownloadDialog?.dismiss()
         }
         removeTabs.forEach { tab ->
@@ -745,7 +745,7 @@ class MainActivity : AppCompatActivity() {
             val site = runCatching { Uri.parse(tab.url.orEmpty()).host?.lowercase() }.getOrNull()
             if (!site.isNullOrBlank()) {
                 if (tab.isPrivate) {
-                    val app = application as ArcaneApplication
+                    val app = application as CaspianApplication
                     val exceptions = app.privateContentProtection.sites()
                     val isException = site in exceptions
                     menu.add(if (isException) R.string.enable_protection_for_site else R.string.disable_protection_for_site)
@@ -843,7 +843,7 @@ class MainActivity : AppCompatActivity() {
 
 
     private fun clearPrivateSession() {
-        val app = application as ArcaneApplication
+        val app = application as CaspianApplication
         val privateTabIds = workspace.allTabs()
             .filter(BrowserTab::isPrivate)
             .map(BrowserTab::id)
@@ -885,7 +885,7 @@ class MainActivity : AppCompatActivity() {
     private fun applyContentProtection(tab: BrowserTab, session: BrowserSession) {
         if (tab.isPrivate) {
             session.setContentProtectionEnabled(true)
-            session.setContentProtectionExceptions((application as ArcaneApplication).privateContentProtection.sites())
+            session.setContentProtectionExceptions((application as CaspianApplication).privateContentProtection.sites())
         } else {
             val profileId = tab.profileId ?: "default"
             session.setContentProtectionEnabled(preferences.adBlockingEnabled(profileId))
@@ -894,7 +894,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleDownloadRequest(request: BrowserDownloadRequest) {
-        val app = application as ArcaneApplication
+        val app = application as CaspianApplication
         if (app.pendingDownloadRequest != null) {
             request.cancel()
             Toast.makeText(this, R.string.download_destination_busy, Toast.LENGTH_SHORT).show()
@@ -905,13 +905,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showDownloadDestinationDialog(request: BrowserDownloadRequest) {
-        val app = application as ArcaneApplication
+        val app = application as CaspianApplication
         val dialog = AlertDialog.Builder(this)
             .setTitle(R.string.download_title)
             .setMessage(request.suggestedName)
             .setItems(
                 arrayOf(
-                    getString(R.string.download_to_arcane_downloads),
+                    getString(R.string.download_to_caspian_downloads),
                     getString(R.string.download_choose_location)
                 )
             ) { _, choice ->
@@ -1004,7 +1004,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun addTorrentMagnet(uri: String) {
         if (rejectPrivateTorrentAction()) return
-        (application as ArcaneApplication).torrentEngine.addMagnet(uri) { record ->
+        (application as CaspianApplication).torrentEngine.addMagnet(uri) { record ->
             runOnUiThread {
                 if (record == null || record.state == "ERROR") {
                     Toast.makeText(this, R.string.torrent_import_failed, Toast.LENGTH_SHORT).show()
@@ -1024,7 +1024,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun importTorrentFile(uri: Uri) {
         if (rejectPrivateTorrentAction()) return
-        (application as ArcaneApplication).torrentEngine.importTorrentFile(uri, null) { record ->
+        (application as CaspianApplication).torrentEngine.importTorrentFile(uri, null) { record ->
             runOnUiThread {
                 if (record == null || record.state == "ERROR") {
                     Toast.makeText(this, R.string.torrent_import_failed, Toast.LENGTH_SHORT).show()
@@ -1044,7 +1044,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showDownloadList() {
         val records = downloadCoordinator.records()
-        val app = application as ArcaneApplication
+        val app = application as CaspianApplication
         val torrents = app.torrentStore.records()
         if (records.isEmpty() && torrents.isEmpty()) {
             AlertDialog.Builder(this)
@@ -1092,8 +1092,8 @@ class MainActivity : AppCompatActivity() {
             .showWithMotion()
     }
 
-    private fun showTorrentActions(record: com.revivelabs.arcanebrowser.downloads.TorrentRecord) {
-        val app = application as ArcaneApplication
+    private fun showTorrentActions(record: com.revivelabs.caspianbrowser.downloads.TorrentRecord) {
+        val app = application as CaspianApplication
         val actions = mutableListOf<Pair<String, () -> Unit>>()
         if (record.state in setOf("ADDING", "QUEUED", "DOWNLOADING", "SEEDING", "FINISHED")) {
             actions += getString(R.string.torrent_pause) to { app.torrentEngine.pause(record.id) }
@@ -1324,7 +1324,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun closeTab(tab: BrowserTab) {
         dismissPermissionDialogsForTabs(setOf(tab.id))
-        val app = application as ArcaneApplication
+        val app = application as CaspianApplication
         if (app.pendingDownloadRequest?.tabId == tab.id) {
             app.pendingDownloadRequest?.cancel()
             app.pendingDownloadRequest = null
