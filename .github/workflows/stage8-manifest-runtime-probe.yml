@@ -36,7 +36,7 @@ jobs:
           distribution: temurin
           java-version: '25'
 
-      - name: Install current Android SDK, NDK and API 37.2 emulator
+      - name: Install current Android SDK, NDK and API 35 16 KB emulator
         shell: bash
         run: |
           set -euo pipefail
@@ -69,17 +69,17 @@ jobs:
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           test -x "$SDKMANAGER"
           "$SDKMANAGER" --list --channel=0 > stage8-output/sdkmanager-package-catalog.txt 2>&1
-          grep -E 'platforms/android-37|build-tools/37|ndk/29|system-images/android-37|emulator' \
+          grep -E 'platforms/android-37|build-tools/37|ndk/29|system-images/android-35|emulator' \
             stage8-output/android-sdk-package-catalog.txt > stage8-output/android-sdk-available-platforms.txt || true
           grep -E 'platforms;android-37|build-tools;37|ndk;29|system-images;android-37|emulator' \
             stage8-output/sdkmanager-package-catalog.txt >> stage8-output/android-sdk-available-platforms.txt || true
 
           if ! grep -Fq 'platforms/android-37.2' stage8-output/android-sdk-package-catalog.txt; then
-            echo "Required stable API 37.2 platform package is absent from the Android CLI catalog." >&2
+            echo "Required stable API 37 platform package is absent from the Android CLI catalog." >&2
             exit 1
           fi
-          if ! grep -Fq 'system-images/android-37.2/google_apis_ps16k/x86_64' stage8-output/sdkmanager-package-catalog.txt; then
-            echo "Required stable API 37.2 Google APIs 16 KB x86_64 emulator image is absent from the Android SDK catalog." >&2
+          if ! grep -Fq 'system-images/android-35/google_apis_16k/x86_64' stage8-output/sdkmanager-package-catalog.txt; then
+            echo "Required API 35 Google APIs 16 KB x86_64 emulator image is absent from the Android SDK catalog." >&2
             exit 1
           fi
 
@@ -89,7 +89,7 @@ jobs:
           yes | "$ANDROID_CLI" sdk install build-tools/37.0.0
           yes | "$ANDROID_CLI" sdk install ndk/29.0.13113456
           yes | "$ANDROID_CLI" sdk install emulator
-          yes | "$ANDROID_CLI" sdk install system-images/android-37.2/google_apis_ps16k/x86_64
+          yes | "$ANDROID_CLI" sdk install system-images/android-35/google_apis_16k/x86_64
           set -o pipefail
 
       - name: Install pinned Rust toolchain and cargo-ndk
@@ -253,17 +253,17 @@ jobs:
           df -h "$HOME" | tee stage8-output/android-sdk-disk-after-build-cleanup.txt
 
 
-      - name: Create clean API 37.2 Android emulator
+      - name: Create clean API 35 16 KB Android emulator
         timeout-minutes: 30
         shell: bash
         run: |
           set -euo pipefail
           trap 'cp /tmp/caspian-emulator.log stage8-output/emulator.log 2>/dev/null || true; adb devices -l > stage8-output/emulator-adb-devices.txt 2>&1 || true' EXIT
           echo "no" | avdmanager create avd --force --name caspian-stage8 \
-            --package "system-images;android-37.2;google_apis_ps16k;x86_64" \
+            --package "system-images;android-35;google_apis_16k;x86_64" \
             --device "pixel_2"
-          # API 37+ enforces a 6 GiB minimum userdata image (plus a 1.2x
-          # host-space safety factor). Set the actual minimum explicitly.
+          # Keep the same 6 GiB userdata capacity while changing the API/image generation.
+          # This isolates the emulator platform variable without changing staging space.
           AVD_CONFIG="$HOME/.android/avd/caspian-stage8.avd/config.ini"
           python3 - "$AVD_CONFIG" <<'PY'
           import pathlib, sys
@@ -604,9 +604,9 @@ jobs:
               -S "$size" "$INSTALL_SESSION_ID" "$split_name" "$apk" || collect_install_failure
           done
 
-          # API 37.2 Google APIs under TCG can heavily contend inside system_server while
-          # PackageManager scans and commits the large native ABI split. Keep this
-          # phase bounded, but allow a longer window than the previous 5-minute cutoff.
+          # The previous API 37.2 Google APIs image under TCG stalled inside system_server
+          # while PackageManager committed the large native ABI split. This API 35
+          # 16 KB image run tests whether that emulator-generation variable matters.
           probe_cmd commit-install-session 900 adb shell pm install-commit "$INSTALL_SESSION_ID" \
             || collect_install_failure
           echo "PackageInstaller session committed successfully: $INSTALL_SESSION_ID"
