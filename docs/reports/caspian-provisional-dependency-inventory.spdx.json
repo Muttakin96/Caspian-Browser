@@ -1,27 +1,27 @@
 {
   "SPDXID": "SPDXRef-DOCUMENT",
   "creationInfo": {
-    "created": "2026-12-29T07:11:21Z",
+    "created": "2026-12-29T07:26:52Z",
     "creators": [
-      "Tool: arcane-provisional-sbom-generator-1.0"
+      "Tool: caspian-provisional-sbom-generator-1.0"
     ]
   },
   "dataLicense": "CC0-1.0",
-  "documentComment": "Provisional metadata inventory only. Does not assert that all listed dependencies are linked into the final APK/native library, and omits Gradle build plugins and Android SDK/NDK toolchain packages. See package comments and arcane-sbom-validation.md for evidence boundaries.",
+  "documentComment": "Provisional metadata inventory only. Does not assert that all listed dependencies are linked into the final APK/native library, and omits Gradle build plugins and Android SDK/NDK toolchain packages. See package comments and caspian-sbom-validation.md for evidence boundaries.",
   "documentDescribes": [
-    "SPDXRef-ArcaneBrowser"
+    "SPDXRef-CaspianBrowser"
   ],
-  "documentNamespace": "https://spdx.org/spdxdocs/arcane-browser-provisional-ebb3aa6e26f48f37c077d1326a1f385161ec2d36190b6f4c71def126cfdc9611",
-  "name": "Arcane Browser provisional dependency inventory",
+  "documentNamespace": "https://spdx.org/spdxdocs/caspian-browser-provisional-ebb3aa6e26f48f37c077d1326a1f385161ec2d36190b6f4c71def126cfdc9611",
+  "name": "Caspian Browser provisional dependency inventory",
   "packages": [
     {
-      "SPDXID": "SPDXRef-ArcaneBrowser",
+      "SPDXID": "SPDXRef-CaspianBrowser",
       "copyrightText": "NOASSERTION",
       "downloadLocation": "NOASSERTION",
       "filesAnalyzed": false,
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "NOASSERTION",
-      "name": "Arcane Browser",
+      "name": "Caspian Browser",
       "packageComment": "PROVISIONAL DEPENDENCY-INVENTORY SBOM, NOT A FINAL BUILT-APK SBOM. Includes the selected Gradle release/debug runtime coordinate union, Android-target-filtered Cargo registry package union, and Chromium engine root named by Cefrium 0.24.0 signed SPDX. It does not inventory Gradle plugin/buildscript dependencies or Android SDK/NDK toolchain packages. The signed vendor SPDX is defective and omits its 310 internal third-party components; this document records the engine root only and does not fabricate the missing package records. Cargo entries can include build/procedural-macro dependencies and do not prove final native linkage. Static native component evidence is documented in docs/reports/libtorrent4j-2.1.0-39-abi-inspection.md and docs/THIRD_PARTY_NOTICES.md; exact object-level mapping and final APK contents remain unverified. This inventory is not legal clearance.",
       "primaryPackagePurpose": "APPLICATION",
       "versionInfo": "0.1.0"
@@ -6584,1327 +6584,1327 @@
     {
       "relatedSpdxElement": "SPDXRef-Vendor-c144affc9ba6690ff9a8",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-b0567726072e9b216932",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-d05e48bdd8219c0319ef",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-bb0f016a39ffd774d630",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-d183353a663ac5c4e18c",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-9f6d363bc86f75b5d7aa",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-cd4a252deb8aea20e9c7",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-9a2f41eec63628956ab8",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-91ee54d2c9e821dacfcf",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-401894268a2f20df0e8a",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-d4c83614f84a6bf11f7f",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-2372400417b4eded046d",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-beaf5091ab8307664f70",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-447093e9cbd516fd4baf",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-b994d89cbf3b1fdbb0eb",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-7707ae34e04c2f158677",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-36773052b66ad6649456",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-2b5ef21eabb4a0c951f3",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-9a5c49af2af571c98316",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-7190db02db083b8e712b",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-6f581ea91c71794b52c1",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-472aa3ac0f60b6c86ec0",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-dfa51ff319b704e098d0",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-11c4525a25d37688fc30",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-9560f49db5a570682102",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-0e0b2920e889bfa5f484",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-9c2a4df4e36682dab6e5",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-939fac38a62013029db1",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-e26937a65cc1f2f18b76",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-90b7e3a42606b8eaac28",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-f0600d8416d53120c9ad",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-31e4b2bffc19bd6db926",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-e02c83778a60d2ae837a",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-f9b4a7e5a4555c3e239d",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-a5ff8bc204c9fddbe3e8",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-481a80bd6798f86730da",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-0818c176e3004f06b7f6",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-6b8ff1da57bc9ec33092",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-b90af7c95e2ce4bba52d",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-3b83eeee8b908fc5bef6",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-6849ec4379f7fb76e7b5",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-4bd745e38ce6804af43b",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-a29200bbbce5a2011599",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-1217170cf12412e0cd8a",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-f9793f5f758c800b3624",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-9faa98c4b9bbda796725",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-f001109e7adb1cf2bb58",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-83a961b30cf3430e5d5e",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-b89120cf46cd6891fd6e",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-d07d4eb6e078511182d0",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-3f6415c95df3092c7c25",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-8e13aaf73469a09545d9",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-6d5d4a8d2b3dff54c272",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-fd8cb028aecb78c14cec",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-55e7401760f12a6afdbe",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-d7098e6a7a8887e962a0",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-09a85762c2ef66267052",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-6379027c59c3248e369a",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-9f8bcc886241a76e1161",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-5842de461401ee33c023",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-b0a89c79092373782938",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-86785e162e53d075c8d9",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-1f3770d4389060664d75",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-2007129f3d674f331e33",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-b200918b294e55a6eac5",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-11299c5ee0a87b9c426b",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-89c2ae47e47086ecbcae",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-0b02bc01a73fc8d1c440",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-d895a489a3b4fe82e8f1",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-beb7c3eee314f67ae34d",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-3f924bcfc501468e1711",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-e6e7e17579830e052d92",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-6649d82d954387a3d78d",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-8419c49dcc3e6e64f962",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-e69dd03b7dd82dcc4f0d",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-84460e7141fe152a42fa",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-ed65377be2edda1fde3b",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-533d1efda91b6900bb40",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-78c6fca9c749d32bf19b",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-a6295c6ee9008b73f13f",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-1691dc4cae126182d77a",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-ed3d810c67f21de015f4",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-9356d377976e3fffe3d7",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-28853e58d02c15747713",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-d061e7f99f0bd6dcf8d5",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-63208d02509bb4ec9769",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-aa2d634ae8260707e4fa",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-57b3d099147b9ae01c8c",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-76e561d2699cc814aef5",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-8944f3208861ff7e7b93",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-cebc316f548aadcf2069",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-7b60d5d725f36c75eed8",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-e50cf4c94c3f5f145da3",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-2989c971a38f4880250a",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-b572cecdc5c1bcfa387c",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-c4e27d856f6ae7707ba8",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-89bb91cf92b0580eaf59",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-7d832d326ba45a754710",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-240941b198f25c53e11d",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-e924825647e61c4f46f5",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-08f919b0e7c003f84408",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-4bf2fdd90b3b2bc30228",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-91f45af47de0e1ffc940",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-88eff1db6e5e356f6c05",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-714c171dd7d6a297e891",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-b4b22c1bd28aa7cfeef8",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-ce952532ba23cc8b2056",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-891b105fcd1e1b47fccf",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-9536e58b1a5d1200b958",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-d93552516c8826aae017",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-9c05f500aa27328332ac",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-848530824ca0855b7375",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-9b30993e3f575a08da30",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-0e51e164012faf347ab0",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-531f7c9c436283e7e2dd",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-c6915e528a6f5ae6a577",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-40cd6ca96a61faab4c33",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-fb59010ddceaedeb1e80",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-e1b2067be3e6c9ab8c18",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-10e76a6153d121016f22",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-2ff9b4f46ce22d6386d8",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-94e85a4b4753796e4538",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-498246ba5c586157f3bc",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-48d42dc33e08f7b77813",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-efdd780bff9670c4e8b4",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-8783fb2446bd2db66924",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-2625db31082cebc10485",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-c9ae70f3037959e4e7c1",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-56dd3daab32882a22ce2",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-aecd01dfe746620cd1aa",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-49fa4325f8742222f3b8",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-6f133f3708b5e5b171df",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-f0d8965ea4b8fb199ada",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-3e8256313fd833877886",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-73d1e7d6d091ff69c138",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-2f89fc8dffde60d08ec6",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-6875313c8f24107aab21",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-3a40ca9f20b43be3726e",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-2bb35c8e2b537f6b079d",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-3ff2ae447c6dde7a571d",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-600e73304ab43f9038ed",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-435f49af9841be52d62c",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-677195a8f897e6d975df",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-747260df9529cc46401a",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-fb775e49326db6c9424c",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Maven-a3f685c79f1dc58204e1",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-334274d9f336e0e81dfa",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-6395199a90d1978637c4",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-22f97bafb0ebff736a99",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-05b5d4534312550a0c7a",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-041ea87b9dcf59668e33",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-9544b1e4a5eb8ff107c3",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-e69308fe27e1e900572d",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-8a39ac43135dad05d480",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-cbb3275ee0dddbffaea5",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-169d0a6cdf7829068ff9",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-064973508b35429f25a8",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-abeea79c204390665b7f",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-338830cadd95d6c4c506",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-4e774a87cb81c53e87f2",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-d3e5afa64be65469ea83",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-5e628780ac4862c58548",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-923b5aeae0d4d355c1ab",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-c4841650ae841dc4bee3",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-8b03f25495a8b8f5701b",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-98ae9dd69cecc909de10",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-78bc9e4a941bec79efcb",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-2c3e9f480c281fcaef14",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-8424eb238880f0a74062",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-82195dd4054b65b951cd",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-fb625d7c25034d8720b0",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-d70185939a308a71e76c",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-d387e6ca45a12e4b8b1a",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-7124661c6f52e12226aa",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-ce31ab84f0a1f56151cd",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-3a17594863696bdef870",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-9721acab737d24365546",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-c610c7f3371de54460e4",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-fc8efa73337b65ddf49f",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-ceaf7fd9393bd1dc558d",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-8768cfe00bed4ad737e6",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-983f6811e53f6166a60b",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-b7dddaf4e444b8004f9b",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-9a4c369e09626be7b09c",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-99aa6cf833021a9cd61b",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-9a32a2e1a92ec247428c",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-0e568b5d9c816e148d53",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-c4158b51c52a9c04bcfd",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-6c72768cb8109616a2b1",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-c0eadeb1048fb859ba01",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-6010de0961afd86e4cc1",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-3e29f6d4800eb73aab48",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-7668c442a972bc44430d",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-9e80f0b3f9fdc5ce751d",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-e67cd193fec5a1050204",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-a5222c5b0dd4d9f57e76",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-a8e9c35a46dd956bf148",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-6f996e4e1ec53815d220",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-afa86f5c67dd1310a319",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-dec1076238babf36cf1e",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-2dd2ae012ae740838eb7",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-7efa599196ff8b66dd06",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-351f22b22663f52ea3a8",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-20346abb8845b80f5c37",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-3bd45bd453eeb693533c",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-33e33db4a5455d41f462",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-e098ce8606784ed33678",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-a1d18c2648ea85dfa921",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-979d5fbc9b0605670511",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-3d0297f480b0429816cf",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-024c3bb5d035f58f6429",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-b522e97c2cc969ea6e06",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-1e165fdff7922dc0009b",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-57d0f64defdf4e5f0fa6",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-832e7cc4f5bc5ab7c9d7",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-4a7492b9163f9483412d",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-12ea2ff9fd996cd793fa",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-59c98eae84028319b342",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-1f1d143d3899c3314cf4",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-bcaadb70726f9bda80c2",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-d0c8efe3e4b6011b5f74",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-5829a371c3c6e6ec4125",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-306da009ecbdad6f46c0",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-3ba24c48d1f3cef43ba7",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-c98bed9b5f9e3f3a1f2e",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-3666bc4ef1bcc7616d22",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-c3415189f2f5129a9fc0",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-0da883e49b851e7ba874",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-7f6c090c5f573c00cfe7",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-0c84b1b9ca9440870242",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-62c6ef8d48071648d16a",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-5666f2330d1ae332ee25",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-9324c1bebd37190c7b67",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-dcfc9c4abea0a7d190b6",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-af19aaa1f461017ce2c9",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-e55e0640b6464e3e6f69",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-08a7de1a32eebe4481a2",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-1b684acf04a05aaebb66",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-145f25dee4b7605db06f",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-0e3dbdf63144dae1932c",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-444c51e7a1ddf786ebe7",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-70582ef9ea5e06e3e25a",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-f391d0632237805cf220",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-820106e0748f7bddfe7c",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-be3e52c7a2412cd7c955",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-7100186231ed06fc82e1",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-6cc4216c62f74661ec48",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-d6ce35023709614e774e",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-87118072d560d3975215",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-cdc569fce81ba12de549",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-5c9139cd844751a00a87",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-c2a89931371a2d898a25",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-1cdfa0c513d40177a0e5",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-c3392a4fd301bc84a78a",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-0c7525162dd6841ca7e8",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-59f96a71a710f4c8d06e",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-0389ed9a0de4dd59f003",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-5a96e0ecd68f45b856d5",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-46b28d5ddc7c5061841e",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-15f000de8791598c9760",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-f4de29b1977feb499e55",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-c304d9f7c9dcc305f8a7",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-d84f4a45617de96fbc9e",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-0d027c31144c9c330971",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     },
     {
       "relatedSpdxElement": "SPDXRef-Cargo-88325f99c94e5a64d3f4",
       "relationshipType": "DESCRIBES",
-      "spdxElementId": "SPDXRef-ArcaneBrowser"
+      "spdxElementId": "SPDXRef-CaspianBrowser"
     }
   ],
   "spdxVersion": "SPDX-2.3"
