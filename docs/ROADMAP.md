@@ -1,17 +1,19 @@
 
 
-### Stage 8 ML Kit applicability and authorized verification — 2026-12-28
+### Stage 8 ML Kit applicability and authorized verification — updated 2026-12-30
 
 - [x] Inspect Caspian's source manifest, application startup and selected dependency composition for direct ML Kit initialization/API use.
 - [x] Verify Cefrium's documented full-GMS startup-provider behavior and disabled GenAI Prompt API against its current component inventory.
-- [x] Prepare the bounded merged-manifest/first-launch probe in `.github/workflows/stage8-manifest-runtime-probe.yml`.
-- [x] Correct the SDK package selection to stable API 37.2 (`platforms/android-37.2`) and its current x86_64 Google APIs 16 KB image (`system-images/android-37.2/google_apis_ps16k/x86_64`).
-- [x] Build the optimized release AAB with R8 and resource shrinking in run [52165658627](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52165658627). AAB size: 308,238,887 bytes; per-ABI compressed native entry totals are in `docs/reports/stage8-release-aab-size.txt`.
-- [x] Confirm emulator boot and proxy setup in run [52165658627](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52165658627); the first runtime attempt timed out while installing the 765 MB universal debug APK, before app launch.
-- [x] Replace universal debug installation with a checksum-pinned bundletool workflow that derives and installs the x86_64 device-specific APK set from the optimized release AAB. All three ABIs remain in the release bundle.
-- [ ] Verify the device-specific release split installs, the app launches, and controlled first-launch HTTPS destinations are captured.
-- [ ] Review the four Cefrium R8 identifier-name warnings against the generated release mapping and runtime behavior; no speculative keep rules or warning suppressions.
-- Runtime applicability remains unresolved until the revised probe completes. Do not change `compileSdk`, remove dependencies or disable providers based only on static warnings. See `docs/reports/mlkit-runtime-applicability.md`.
+- [x] Build the optimized release AAB with R8/resource shrinking and inspect the merged manifest/native objects in Stage 8 run [#64](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52606615230). The Gradle build and Rust native compilation completed successfully.
+- [x] Create a clean Android API 35 Google APIs 16 KB x86_64 emulator and generate the device-specific release APK set from the optimized AAB.
+- [x] Transfer all device-specific APK splits with SHA-256 verification and commit the PackageInstaller session successfully in run [#64](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52606615230).
+- [x] Install Caspian, launch `MainActivity`, observe the clean first launch, and confirm Cefrium logged `browser ready`. The filtered runtime log showed no app fatal exception.
+- [x] Capture the four Cefrium R8 identifier-name warning targets against the generated release mapping. None of the four target implementation classes appears as an R8 program class in that mapping; this alone does not prove that optional dynamic-module lookup is safe.
+- [ ] Exercise actual browser navigation to `https://example.com` and verify the HTTPS CONNECT destination. Run [#67](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52621957982) adds this missing test; its result is pending.
+- [ ] Review the four Cefrium R8 identifier-name warnings against the SDK's dynamic-module behavior and runtime evidence. Do not add speculative keep rules or suppress warnings.
+- [ ] Complete broader Stage 8 checks: feature/regression tests, profile/privacy isolation, downloads, security, compatibility, performance, and physical-device verification.
+
+**Evidence boundary:** Run #64 proved optimized AAB build, x86_64 API 35 16 KB emulator installation, app startup, and Cefrium initialization. It did not navigate to a webpage; its empty HTTPS capture is not evidence that networking is broken. Do not change `compileSdk`, remove dependencies, or disable providers based only on static warnings. See `docs/reports/mlkit-runtime-applicability.md` and `docs/reports/stage8-runtime-probe-summary.md`.
 
 # Caspian Browser implementation roadmap
 
