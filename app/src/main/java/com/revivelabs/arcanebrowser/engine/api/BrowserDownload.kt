@@ -1,4 +1,4 @@
-package com.revivelabs.arcanebrowser.engine.api
+package com.revivelabs.caspianbrowser.engine.api
 
 /** Supplies cookies scoped to one URL from the originating browser profile. */
 fun interface BrowserCookieHeaderProvider {
