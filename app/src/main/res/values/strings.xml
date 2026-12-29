@@ -1,5 +1,5 @@
 <resources>
-<string name="app_name">Arcane Browser</string><string name="profile">Profile</string><string name="address_hint">Search or enter address</string><string name="privacy">Privacy and site information</string><string name="home_title">The web, beyond ordinary.</string><string name="home_subtitle">A quieter space to explore. Search for something\nor enter a destination above.</string><string name="back">Back</string><string name="forward">Forward</string><string name="home">Home</string><string name="tabs">Tabs</string><string name="menu">More options</string>
+<string name="app_name">Caspian Browser</string><string name="profile">Profile</string><string name="address_hint">Search or enter address</string><string name="privacy">Privacy and site information</string><string name="home_title">The web, beyond ordinary.</string><string name="home_subtitle">A quieter space to explore. Search for something\nor enter a destination above.</string><string name="back">Back</string><string name="forward">Forward</string><string name="home">Home</string><string name="tabs">Tabs</string><string name="menu">More options</string>
     <string name="tabs_title">Your tabs</string>
     <string name="split_view">Split view</string>
     <string name="exit_split_view">Exit split view</string>
@@ -68,7 +68,7 @@
     <string name="site_data_cleared">Site data cleared.</string>
     <string name="filter_list_credits">Filter list credits</string>
     <string name="filter_list_credits_summary">Sources and licenses for ad and tracker blocking</string>
-    <string name="filter_list_credits_message">Arcane Browser uses the EasyList and EasyPrivacy filter subscriptions for ad and tracker request blocking. The lists are maintained by The EasyList authors (https://easylist.to/).\n\nEasyList and EasyPrivacy are dual-licensed under the GNU General Public License version 3 or later, or the Creative Commons Attribution-ShareAlike 3.0 Unported license or later.\n\nEasyList: https://easylist.to/easylist/easylist.txt\nEasyPrivacy: https://easylist.to/easylist/easyprivacy.txt\nLicense: https://easylist.to/pages/licence.html</string>
+    <string name="filter_list_credits_message">Caspian Browser uses the EasyList and EasyPrivacy filter subscriptions for ad and tracker request blocking. The lists are maintained by The EasyList authors (https://easylist.to/).\n\nEasyList and EasyPrivacy are dual-licensed under the GNU General Public License version 3 or later, or the Creative Commons Attribution-ShareAlike 3.0 Unported license or later.\n\nEasyList: https://easylist.to/easylist/easylist.txt\nEasyPrivacy: https://easylist.to/easylist/easyprivacy.txt\nLicense: https://easylist.to/pages/licence.html</string>
     <string name="view_cookies">View cookies</string>
     <string name="site_cookies">Cookies for this site</string>
     <string name="site_cookies_empty">No cookies are stored for this site host.</string>
@@ -105,7 +105,7 @@
     <string name="permission_other">Other device capability</string>
     <string name="location_access">Location access</string>
     <string name="location_services_disabled">Turn on device location to let websites request your location. Websites will still need individual approval.</string>
-    <string name="location_access_explanation">Allow Arcane to use device location. Websites will still need your separate approval before receiving it.</string>
+    <string name="location_access_explanation">Allow Caspian to use device location. Websites will still need your separate approval before receiving it.</string>
     <string name="location_access_ready">Device location access is ready. Websites will still ask separately.</string>
     <string name="location_access_denied">Device location access was not granted.</string>
     <string name="open_settings">Open settings</string>
@@ -114,7 +114,7 @@
     <string name="renderer_crashed_message">The page is no longer available. Reload it when you are ready.</string>
     <string name="reload_page">Reload page</string>
     <string name="download_title">Download file</string>
-    <string name="download_to_arcane_downloads">Save to Downloads</string>
+    <string name="download_to_caspian_downloads">Save to Downloads</string>
     <string name="download_choose_location">Choose another location</string>
     <string name="download_destination_busy">Finish choosing the previous download destination first.</string>
     <string name="download_started">Download started</string>
@@ -128,14 +128,14 @@
     <string name="torrent_added">Torrent added</string>
     <string name="private_torrent_unavailable">Torrents cannot be added from private tabs.</string>
     <string name="torrent_transfer_channel">Torrent transfers</string>
-    <string name="torrent_transfer_title">Arcane Browser torrent transfer</string>
+    <string name="torrent_transfer_title">Caspian Browser torrent transfer</string>
     <string name="torrent_transfer_message">Your selected torrent transfers are running.</string>
     <string name="torrent_pause_all">Pause all transfers</string>
     <string name="torrent_import_failed">Could not open this torrent file.</string>
     <string name="torrent_pause">Pause torrent</string>
     <string name="torrent_resume">Resume torrent</string>
     <string name="torrent_remove">Remove torrent and downloaded data</string>
-    <string name="torrent_remove_confirmation">Remove this torrent and delete its unfinished or completed data from Arcane storage?</string>
+    <string name="torrent_remove_confirmation">Remove this torrent and delete its unfinished or completed data from Caspian storage?</string>
     <string name="downloads_empty">No downloads yet.</string>
     <string name="download_pause">Pause</string>
     <string name="download_resume">Resume</string>
@@ -158,7 +158,7 @@
     <string name="default_profile_protected">The built-in Default profile cannot be renamed or deleted.</string>
     <string name="profile_delete_failed">The profile could not be deleted. No profile data was removed.</string>
     <string name="profile_deleted">Profile deleted.</string>
-    <string name="profile_delete_deferred">Profile removed from Arcane. Cefrium will finish deleting its data after the next app restart.</string>
+    <string name="profile_delete_deferred">Profile removed from Caspian. Cefrium will finish deleting its data after the next app restart.</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_toolbar">Toolbar</string>
     <string name="customize_profile">Customize profile</string>
