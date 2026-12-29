@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="37" android:compileSdkVersionCodename="17" android:versionCode="1" android:versionName="0.1.0" package="com.revivelabs.arcanebrowser" platformBuildVersionCode="37" platformBuildVersionName="17">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:compileSdkVersion="37" android:compileSdkVersionCodename="17" android:versionCode="1" android:versionName="0.1.0" package="com.revivelabs.caspianbrowser" platformBuildVersionCode="37" platformBuildVersionName="17">
       
   <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="37"/>
       
@@ -74,9 +74,9 @@
     
   <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE"/>
       
-  <permission android:name="com.revivelabs.arcanebrowser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="0x00000002"/>
+  <permission android:name="com.revivelabs.caspianbrowser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" android:protectionLevel="0x00000002"/>
       
-  <uses-permission android:name="com.revivelabs.arcanebrowser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"/>
+  <uses-permission android:name="com.revivelabs.caspianbrowser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"/>
       
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
       
@@ -84,7 +84,7 @@
       
   <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
       
-  <application android:allowBackup="false" android:appComponentFactory="com.cefrium.CefriumAppComponentFactory" android:extractNativeLibs="false" android:icon="@mipmap/ic_launcher" android:label="@string/app_name" android:name="com.revivelabs.arcanebrowser.ArcaneApplication" android:roundIcon="@mipmap/ic_launcher" android:supportsRtl="true" android:theme="@style/Theme.ArcaneBrowser" android:usesCleartextTraffic="false" android:zygotePreloadName="org.chromium.content_public.app.ZygotePreload" android:zygotePreloadNativeLib="libcef.so">
+  <application android:allowBackup="false" android:appComponentFactory="com.cefrium.CefriumAppComponentFactory" android:extractNativeLibs="false" android:icon="@mipmap/ic_launcher" android:label="@string/app_name" android:name="com.revivelabs.caspianbrowser.CaspianApplication" android:roundIcon="@mipmap/ic_launcher" android:supportsRtl="true" android:theme="@style/Theme.CaspianBrowser" android:usesCleartextTraffic="false" android:zygotePreloadName="org.chromium.content_public.app.ZygotePreload" android:zygotePreloadNativeLib="libcef.so">
             
     <meta-data android:name="com.cefrium.JAVALESS_RENDERERS" android:value="true"/>
             
@@ -104,15 +104,15 @@
               
     </service>
             
-    <service android:exported="false" android:name="com.revivelabs.arcanebrowser.downloads.TorrentTransferJobService" android:permission="android.permission.BIND_JOB_SERVICE"/>
+    <service android:exported="false" android:name="com.revivelabs.caspianbrowser.downloads.TorrentTransferJobService" android:permission="android.permission.BIND_JOB_SERVICE"/>
             
-    <receiver android:exported="false" android:name="com.revivelabs.arcanebrowser.downloads.TorrentTransferActionReceiver"/>
+    <receiver android:exported="false" android:name="com.revivelabs.caspianbrowser.downloads.TorrentTransferActionReceiver"/>
             
-    <service android:exported="false" android:foregroundServiceType="0x00000001" android:name="com.revivelabs.arcanebrowser.downloads.TorrentTransferService"/>
+    <service android:exported="false" android:foregroundServiceType="0x00000001" android:name="com.revivelabs.caspianbrowser.downloads.TorrentTransferService"/>
             
-    <activity android:exported="false" android:name="com.revivelabs.arcanebrowser.SettingsActivity"/>
+    <activity android:exported="false" android:name="com.revivelabs.caspianbrowser.SettingsActivity"/>
             
-    <activity android:exported="true" android:launchMode="1" android:name="com.revivelabs.arcanebrowser.MainActivity">
+    <activity android:exported="true" android:launchMode="1" android:name="com.revivelabs.caspianbrowser.MainActivity">
                   
       <intent-filter>
                         
@@ -159,10 +159,10 @@
     </activity>
             
         
-    <provider android:authorities="com.revivelabs.arcanebrowser.cefriuminit" android:exported="false" android:initOrder="100" android:name="com.cefrium.CefriumInitProvider"/>
+    <provider android:authorities="com.revivelabs.caspianbrowser.cefriuminit" android:exported="false" android:initOrder="100" android:name="com.cefrium.CefriumInitProvider"/>
      
         
-    <provider android:authorities="com.revivelabs.arcanebrowser.cefrium.fileprovider" android:exported="false" android:grantUriPermissions="true" android:name="com.cefrium.CefriumFileProvider">
+    <provider android:authorities="com.revivelabs.caspianbrowser.cefrium.fileprovider" android:exported="false" android:grantUriPermissions="true" android:name="com.cefrium.CefriumFileProvider">
                   
       <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/cefrium_file_paths"/>
               
@@ -290,7 +290,7 @@
             
     <service android:exported="false" android:name="com.google.android.gms.cast.framework.ReconnectionService"/>
             
-    <provider android:authorities="com.revivelabs.arcanebrowser.mlkitinitprovider" android:exported="false" android:initOrder="99" android:name="com.google.mlkit.common.internal.MlKitInitProvider"/>
+    <provider android:authorities="com.revivelabs.caspianbrowser.mlkitinitprovider" android:exported="false" android:initOrder="99" android:name="com.google.mlkit.common.internal.MlKitInitProvider"/>
             
     <service android:directBootAware="true" android:exported="false" android:name="com.google.mlkit.common.internal.MlKitComponentDiscoveryService">
                   
@@ -339,9 +339,9 @@
             
     <activity android:exported="false" android:name="com.google.android.gms.common.api.GoogleApiActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
             
-    <provider android:authorities="com.revivelabs.arcanebrowser.firebaseinitprovider" android:directBootAware="true" android:exported="false" android:initOrder="100" android:name="com.google.firebase.provider.FirebaseInitProvider"/>
+    <provider android:authorities="com.revivelabs.caspianbrowser.firebaseinitprovider" android:directBootAware="true" android:exported="false" android:initOrder="100" android:name="com.google.firebase.provider.FirebaseInitProvider"/>
             
-    <provider android:authorities="com.revivelabs.arcanebrowser.androidx-startup" android:exported="false" android:name="androidx.startup.InitializationProvider">
+    <provider android:authorities="com.revivelabs.caspianbrowser.androidx-startup" android:exported="false" android:name="androidx.startup.InitializationProvider">
                   
       <meta-data android:name="androidx.emoji2.text.EmojiCompatInitializer" android:value="androidx.startup"/>
                   

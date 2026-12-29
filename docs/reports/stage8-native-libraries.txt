@@ -1,12 +1,12 @@
-base/lib/arm64-v8a/libarcane_jni.so
+base/lib/arm64-v8a/libcaspian_jni.so
 base/lib/arm64-v8a/libcef.so
 base/lib/arm64-v8a/libdatastore_shared_counter.so
 base/lib/arm64-v8a/libtorrent4j.so
-base/lib/armeabi-v7a/libarcane_jni.so
+base/lib/armeabi-v7a/libcaspian_jni.so
 base/lib/armeabi-v7a/libcef.so
 base/lib/armeabi-v7a/libdatastore_shared_counter.so
 base/lib/armeabi-v7a/libtorrent4j.so
-base/lib/x86_64/libarcane_jni.so
+base/lib/x86_64/libcaspian_jni.so
 base/lib/x86_64/libcef.so
 base/lib/x86_64/libdatastore_shared_counter.so
 base/lib/x86_64/libtorrent4j.so
