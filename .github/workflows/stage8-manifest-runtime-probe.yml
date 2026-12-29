@@ -1,5 +1,5 @@
 name: Stage 8 merged manifest and first-launch probe
-# Re-run after Caspian Browser identity and package migration.
+# Re-run after Caspian Browser identity migration and resource-reference sweep.
 
 on:
   push:
