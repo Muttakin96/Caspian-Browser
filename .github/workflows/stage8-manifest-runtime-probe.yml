@@ -93,6 +93,7 @@ jobs:
           set -o pipefail
 
       - name: Install pinned Rust toolchain and cargo-ndk
+        timeout-minutes: 20
         shell: bash
         run: |
           set -euo pipefail
