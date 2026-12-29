@@ -1,3 +1,12 @@
+## 2026-12-29 — Caspian Browser identity migration
+
+- Renamed the Android application ID and namespace to `com.revivelabs.caspianbrowser`, Kotlin package declarations and source paths to `com.revivelabs.caspianbrowser`, and the Gradle root project to `CaspianBrowser`.
+- Renamed Rust workspace crates and directories to `caspian-core`, `caspian-net`, and `caspian-jni`; updated JNI exported symbols, native library loading, API handshake identity, and Cargo lockfile package names.
+- Replaced the product name across primary UI strings, manifests, resources, workflows, scripts, README, architecture, roadmap, testing, notices, and the visual identity ADR. Old Arcane-named file paths were removed.
+- Provisional Caspian SBOM workflow passed in run [52472811995](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52472811995). The Cargo.lock generation workflow resolved dependencies but its commit step failed in runs [52472774820](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52472774820) and [52473007282](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52473007282); the lockfile itself was updated in Git.
+- Stage 8 identity-migration verification was queued in run [52473085366](https://github.com/Muttakin96/Arcane-Browser/actions/runs/52473085366) at commit `b30907e`; build/runtime outcome is pending.
+- The repository itself remains named `Arcane-Browser` because repository-rename capability is not exposed by the connected GitHub integration. The exact supplied Caspian logo file was not available in the active file runtime, so the launcher artwork has not yet been replaced. No build or device test is claimed for this migration.
+
 ## 2026-12-28 — Release AAB verification and device-specific runtime probe
 
 - Stage 8 run [52165658627](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52165658627) built the optimized release AAB successfully with R8 minification and resource shrinking enabled.
