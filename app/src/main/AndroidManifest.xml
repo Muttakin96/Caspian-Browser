@@ -11,13 +11,13 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.NFC" />
     <application
-        android:name=".ArcaneApplication"
+        android:name=".CaspianApplication"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
-        android:theme="@style/Theme.ArcaneBrowser"
+        android:theme="@style/Theme.CaspianBrowser"
         android:usesCleartextTraffic="false">
         <service
             android:name=".downloads.TorrentTransferJobService"
