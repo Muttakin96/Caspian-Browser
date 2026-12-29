@@ -78,7 +78,7 @@ jobs:
             echo "Required stable API 37 platform package is absent from the Android CLI catalog." >&2
             exit 1
           fi
-          if ! grep -Fq 'system-images/android-35/google_apis_16k/x86_64' stage8-output/sdkmanager-package-catalog.txt; then
+          if ! grep -Fq 'system-images/android-35/google_apis_ps16k/x86_64' stage8-output/sdkmanager-package-catalog.txt; then
             echo "Required API 35 Google APIs 16 KB x86_64 emulator image is absent from the Android SDK catalog." >&2
             exit 1
           fi
@@ -89,7 +89,7 @@ jobs:
           yes | "$ANDROID_CLI" sdk install build-tools/37.0.0
           yes | "$ANDROID_CLI" sdk install ndk/29.0.13113456
           yes | "$ANDROID_CLI" sdk install emulator
-          yes | "$ANDROID_CLI" sdk install system-images/android-35/google_apis_16k/x86_64
+          yes | "$ANDROID_CLI" sdk install system-images/android-35/google_apis_ps16k/x86_64
           set -o pipefail
 
       - name: Install pinned Rust toolchain and cargo-ndk
@@ -260,7 +260,7 @@ jobs:
           set -euo pipefail
           trap 'cp /tmp/caspian-emulator.log stage8-output/emulator.log 2>/dev/null || true; adb devices -l > stage8-output/emulator-adb-devices.txt 2>&1 || true' EXIT
           echo "no" | avdmanager create avd --force --name caspian-stage8 \
-            --package "system-images;android-35;google_apis_16k;x86_64" \
+            --package "system-images;android-35;google_apis_ps16k;x86_64" \
             --device "pixel_2"
           # Keep the same 6 GiB userdata capacity while changing the API/image generation.
           # This isolates the emulator platform variable without changing staging space.
