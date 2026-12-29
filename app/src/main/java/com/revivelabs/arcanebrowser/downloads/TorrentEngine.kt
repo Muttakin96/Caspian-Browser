@@ -1,8 +1,8 @@
-package com.revivelabs.arcanebrowser.downloads
+package com.revivelabs.caspianbrowser.downloads
 
 import android.net.Uri
 import android.os.SystemClock
-import com.revivelabs.arcanebrowser.settings.BrowserPreferences
+import com.revivelabs.caspianbrowser.settings.BrowserPreferences
 import org.libtorrent4j.AddTorrentParams
 import org.libtorrent4j.AlertListener
 import org.libtorrent4j.SessionManager
@@ -48,7 +48,7 @@ class TorrentEngine(
     private val preferences: BrowserPreferences,
     private val publisher: TorrentFilePublisher,
     private val worker: ExecutorService = Executors.newSingleThreadExecutor { task ->
-        Thread(task, "ArcaneTorrentEngine").apply { isDaemon = true }
+        Thread(task, "CaspianTorrentEngine").apply { isDaemon = true }
     }
 ) {
     fun interface Listener {
@@ -67,7 +67,7 @@ class TorrentEngine(
     private val publishingIds = ConcurrentHashMap.newKeySet<String>()
     private val publicationFailedIds = ConcurrentHashMap.newKeySet<String>()
     private val publicationExecutor = Executors.newSingleThreadExecutor { task ->
-        Thread(task, "ArcaneTorrentPublisher").apply { isDaemon = true }
+        Thread(task, "CaspianTorrentPublisher").apply { isDaemon = true }
     }
 
     @Volatile private var started = false
