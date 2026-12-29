@@ -1,20 +1,20 @@
-package com.revivelabs.arcanebrowser.downloads
+package com.revivelabs.caspianbrowser.downloads
 
 import android.content.Context
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
-import com.revivelabs.arcanebrowser.engine.BrowserSessionManager
-import com.revivelabs.arcanebrowser.engine.api.BrowserCookieHeaderProvider
-import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadAction
-import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadObserver
-import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRecord
-import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadRequest
-import com.revivelabs.arcanebrowser.engine.api.BrowserDownloadSubscription
-import com.revivelabs.arcanebrowser.nativecore.NativeDownloadHistoryStore
-import com.revivelabs.arcanebrowser.nativecore.NativeHttpDownloadManager
-import com.revivelabs.arcanebrowser.profiles.BrowserProfileStore
-import com.revivelabs.arcanebrowser.storage.DownloadFileStore
+import com.revivelabs.caspianbrowser.engine.BrowserSessionManager
+import com.revivelabs.caspianbrowser.engine.api.BrowserCookieHeaderProvider
+import com.revivelabs.caspianbrowser.engine.api.BrowserDownloadAction
+import com.revivelabs.caspianbrowser.engine.api.BrowserDownloadObserver
+import com.revivelabs.caspianbrowser.engine.api.BrowserDownloadRecord
+import com.revivelabs.caspianbrowser.engine.api.BrowserDownloadRequest
+import com.revivelabs.caspianbrowser.engine.api.BrowserDownloadSubscription
+import com.revivelabs.caspianbrowser.nativecore.NativeDownloadHistoryStore
+import com.revivelabs.caspianbrowser.nativecore.NativeHttpDownloadManager
+import com.revivelabs.caspianbrowser.profiles.BrowserProfileStore
+import com.revivelabs.caspianbrowser.storage.DownloadFileStore
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.ExecutorService
@@ -344,7 +344,7 @@ class BrowserDownloadCoordinator internal constructor(
 
     private fun handleNativeFinished(
         transfer: NativeTransfer,
-        result: Result<com.revivelabs.arcanebrowser.nativecore.NativeHttpDownloadRunResult>
+        result: Result<com.revivelabs.caspianbrowser.nativecore.NativeHttpDownloadRunResult>
     ) {
         if (nativeTransfers[transfer.operationId] !== transfer) {
             if (result.isSuccess) fileStore.discard(transfer.stagingPath)
