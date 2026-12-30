@@ -112,6 +112,15 @@ jobs:
           rustup default 1.85.1
           cargo install cargo-ndk --version 3.5.4 --locked
 
+      - name: Run Rust dependency advisory audit
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install stable --profile minimal
+          RUSTUP_TOOLCHAIN=stable cargo install cargo-audit --locked
+          RUSTUP_TOOLCHAIN=stable cargo audit --locked
+
       - name: Build optimized release AAB and inspect manifest and native objects
         shell: bash
         run: |
