@@ -1,0 +1,49 @@
+name: Rust safety checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/rust-safety.yml'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust/**'
+  pull_request:
+    paths:
+      - '.github/workflows/rust-safety.yml'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-safety-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Install project-pinned Rust toolchain
+        run: |
+          rustup toolchain install 1.85.1 --profile minimal
+          rustup default 1.85.1
+
+      - name: Run workspace tests
+        run: cargo test --locked --workspace
+
+      - name: Install stable toolchain for cargo-audit
+        run: rustup toolchain install stable --profile minimal
+
+      - name: Install and run cargo-audit
+        env:
+          RUSTUP_TOOLCHAIN: stable
+        run: |
+          cargo install cargo-audit --locked
+          cargo audit --locked
