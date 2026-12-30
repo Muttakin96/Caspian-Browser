@@ -1,4 +1,5 @@
 name: Cargo dependency license inventory
+# Regenerate the target-specific license union whenever the resolved lockfile changes.
 
 on:
   push:
