@@ -56,11 +56,12 @@ class CaspianApplication : Application() {
 
     val privateContentProtection = PrivateContentProtectionState()
 
-    val browserSessions: BrowserSessionManager by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
+    private val browserSessionsDelegate = lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         BrowserSessionManager(CefriumBrowserEngine(browserPreferences, privateContentProtection)) { tabId ->
             tabWorkspace.setNeedsRecovery(tabId, true)
         }
     }
+    val browserSessions: BrowserSessionManager by browserSessionsDelegate
 
     val browserPermissionStore: BrowserPermissionStore by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         BrowserPermissionStore(this)
