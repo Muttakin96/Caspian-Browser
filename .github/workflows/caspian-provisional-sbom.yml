@@ -1,4 +1,5 @@
 name: Caspian provisional SBOM
+# Keep the provisional inventory aligned with the regenerated Cargo lock and Gradle runtime reports.
 
 on:
   push:
