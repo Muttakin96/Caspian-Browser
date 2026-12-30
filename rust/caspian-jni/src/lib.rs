@@ -84,6 +84,14 @@ fn active_operation(handle: jlong) -> Result<Arc<ActiveHttpOperation>, String> {
         .ok_or_else(|| "native operation is no longer active".to_owned())
 }
 
+fn validate_string_length(length: usize, max_units: usize, label: &str) -> Result<(), String> {
+    if length > max_units {
+        Err(format!("{label} exceeds the maximum length"))
+    } else {
+        Ok(())
+    }
+}
+
 fn java_string_limited(
     env: &mut JNIEnv<'_>,
     value: &JString<'_>,
@@ -97,9 +105,7 @@ fn java_string_limited(
         .call_method(value, "length", "()I", &[])
         .and_then(|result| result.i())
         .map_err(|_| format!("invalid {label}"))? as usize;
-    if length > max_units {
-        return Err(format!("{label} exceeds the maximum length"));
-    }
+    validate_string_length(length, max_units, label)?;
     env.get_string(value)
         .map(|value| value.into())
         .map_err(|_| format!("invalid {label}"))
@@ -484,4 +490,19 @@ pub extern "system" fn Java_com_revivelabs_caspianbrowser_nativecore_NativeCoreB
     handle: jlong,
 ) {
     let _ = catch_unwind(AssertUnwindSafe(|| close_http(handle)));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::validate_string_length;
+
+    #[test]
+    fn accepts_string_at_limit() {
+        assert!(validate_string_length(64, 64, "profile ID").is_ok());
+    }
+
+    #[test]
+    fn rejects_string_over_limit() {
+        assert!(validate_string_length(65, 64, "profile ID").is_err());
+    }
 }
