@@ -119,7 +119,7 @@ jobs:
           set -euo pipefail
           rustup toolchain install stable --profile minimal
           RUSTUP_TOOLCHAIN=stable cargo install cargo-audit --locked
-          RUSTUP_TOOLCHAIN=stable cargo audit --locked
+          RUSTUP_TOOLCHAIN=stable cargo audit
 
       - name: Build optimized release AAB and inspect manifest and native objects
         shell: bash
