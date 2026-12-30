@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/stage8-manifest-runtime-probe.yml'
+      - 'app/src/main/java/com/revivelabs/caspianbrowser/CaspianApplication.kt'
+      - 'app/src/main/java/com/revivelabs/caspianbrowser/engine/BrowserSessionManager.kt'
   workflow_dispatch:
 
 permissions:
