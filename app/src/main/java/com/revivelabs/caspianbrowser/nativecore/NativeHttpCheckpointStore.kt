@@ -72,6 +72,10 @@ internal class NativeHttpCheckpointStore(directory: File) {
         if (isPrivate) return privateCheckpoints[key]
         val file = fileFor(key)
         if (!file.exists()) return null
+        if (file.length() !in 1L..MAX_CHECKPOINT_FILE_BYTES) {
+            AtomicFile(file).delete()
+            return null
+        }
         return runCatching {
             decode(AtomicFile(file).openRead().bufferedReader(Charsets.UTF_8).use { it.readText() })
                 .also {
@@ -88,8 +92,10 @@ internal class NativeHttpCheckpointStore(directory: File) {
     fun loadAllNormal(): List<NativeHttpCheckpoint> =
         checkpointDirectory.listFiles { file -> file.isFile && file.extension == "json" }
             .orEmpty()
+            .take(MAX_CHECKPOINT_FILES)
             .mapNotNull { file ->
                 runCatching {
+                    require(file.length() in 1L..MAX_CHECKPOINT_FILE_BYTES)
                     decode(AtomicFile(file).openRead().bufferedReader(Charsets.UTF_8).use { it.readText() })
                         .also {
                             require(!it.isPrivate)
@@ -135,6 +141,7 @@ internal class NativeHttpCheckpointStore(directory: File) {
             require(!checkpoint.validatorValue.trimStart().startsWith("W/", true))
         }
         require(checkpoint.contentUrlsAreSafe())
+        require(checkpoint.completedRanges.size <= MAX_COMPLETED_RANGES)
         var previousEnd = -1L
         checkpoint.completedRanges.forEach { range ->
             require(range.start >= 0L && range.endInclusive >= range.start)
@@ -227,5 +234,8 @@ internal class NativeHttpCheckpointStore(directory: File) {
         const val MODE_SEGMENTED = "segmented"
         const val MIN_SEGMENT_SIZE = 1L * 1024L * 1024L
         const val MAX_SEGMENT_SIZE = 16L * 1024L * 1024L
+        const val MAX_CHECKPOINT_FILE_BYTES = 1024L * 1024L
+        const val MAX_COMPLETED_RANGES = 4096
+        const val MAX_CHECKPOINT_FILES = 512
     }
 }
