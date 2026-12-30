@@ -63,3 +63,20 @@ Scope: static review of live `main` at `b7e4595660fc6e1e9994ad1cb7676c75c259f02b
 - Code changes: none; this task was an audit.
 - Cargo advisory scan, builds, automated tests, fuzzing, merged-manifest sandbox inspection, and device/runtime tests: not performed or not yet verified.
 - Remediation status: planned, not implemented.
+
+
+### Remediation update — 2026-12-30
+
+The following source-level remediations have now been committed to `main`:
+
+- **Patched Rust bytes dependency:** `bytes` is pinned to `1.11.1` in `rust/caspian-net/Cargo.toml` and Cargo.lock, beyond the affected range for RUSTSEC-2026-0007.
+- **JNI pre-copy bounds:** JNI checks Java `String.length()` through the typed JNI method-call API before converting values to Rust `String`. Limits are 64 UTF-16 code units for profile IDs, 128 for operation IDs, 8 KiB for URLs and cookie headers, 256 for Range, 1 KiB for If-Range, and 64 for response-header names. Kotlin applies matching input limits before JNI calls. Rust unit tests cover the exact-boundary and over-limit cases.
+- **Torrent input bounds:** magnet URIs are capped at 8 KiB and must contain a supported `xt=urn:btih:` or `xt=urn:btmh:` exact-topic parameter. Imported torrent metadata is streamed to disk with an 8 MiB maximum; over-limit imports fail and the temporary torrent directory is cleaned up.
+- **Checkpoint bounds:** checkpoint JSON files are capped at 1 MiB before reading, at most 512 checkpoint files are processed per load-all call, and each checkpoint is limited to 4,096 completed ranges before range validation.
+- **CI coverage:** Stage 8 now runs `cargo audit --locked` and is triggered by the affected Rust/JNI, torrent, checkpoint, and Cargo lock files. The Cargo lock-generation workflow was also corrected to regenerate against the latest `main` checkout rather than rebasing with an unstaged generated lockfile.
+
+### Remaining verification and open items
+
+- The source changes are committed, but Rust tests, `cargo audit`, Gradle release build, emulator runtime checks, and device tests remain **unverified** until their current GitHub Actions runs complete and their logs are reviewed.
+- Cefrium remains pinned to 0.24.0. The 0.24.1 update is deferred until Gradle can regenerate and verify the dependency-verification metadata and the resolved native SBOM; changing only the version pins would break the repository's dependency-verification policy.
+- Native renderer sandbox/process isolation and libtorrent4j parser safety remain **unverified** and require merged-manifest/runtime evidence and independent upstream/native review.
