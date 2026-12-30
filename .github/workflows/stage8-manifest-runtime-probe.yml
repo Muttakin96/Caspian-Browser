@@ -525,6 +525,44 @@ jobs:
             exit 1
           fi
           echo "Internal staging readiness passed after $attempt checks." | tee -a "$STAGING_REPORT"
+
+          # A writable /data/local/tmp does not mean Android's emulated primary
+          # storage service is ready. Run #68 showed VolumeInfo{emulated;0}
+          # remaining in CHECKING while PackageInstaller commit stalled and vold
+          # repeatedly reset/mounted FUSE. Do not start installation until Android
+          # reports the emulated volume mounted consistently.
+          VOLUME_REPORT="stage8-output/android-emulator-emulated-volume-readiness.txt"
+          VOLUME_READY=0
+          VOLUME_STABLE=0
+          {
+            echo "Waiting for emulated;0 to report mounted."
+            echo "Required state: mounted for three consecutive checks."
+          } > "$VOLUME_REPORT"
+          for attempt in $(seq 1 36); do
+            VOLUME_STATE="$(timeout 15 adb shell sm list-volumes all 2>&1 | tr -d '\r' || true)"
+            printf '%s\n' "$VOLUME_STATE" > stage8-output/android-emulator-volume-state-latest.txt
+            if printf '%s\n' "$VOLUME_STATE" | grep -Eq '^emulated;0[[:space:]]+mounted([[:space:]]|$)'; then
+              VOLUME_STABLE=$((VOLUME_STABLE + 1))
+            else
+              VOLUME_STABLE=0
+            fi
+            echo "attempt=$attempt stable_checks=$VOLUME_STABLE state=$(printf '%s' "$VOLUME_STATE" | tr '\n' ';')" >> "$VOLUME_REPORT"
+            if [ "$VOLUME_STABLE" -ge 3 ]; then
+              VOLUME_READY=1
+              break
+            fi
+            sleep 10
+          done
+          if [ "$VOLUME_READY" -ne 1 ]; then
+            timeout 30 adb shell dumpsys mount > stage8-output/android-emulator-volume-mount-state.txt 2>&1 || true
+            timeout 45 adb logcat -d -b all -v time > stage8-output/android-emulator-volume-readiness-logcat.txt 2>&1 || true
+            grep -Ei 'StorageManagerService|StorageSessionController|ExternalStorageService|vold|FUSE|emulated;0' \
+              stage8-output/android-emulator-volume-readiness-logcat.txt > stage8-output/android-emulator-volume-readiness-errors.txt || true
+            echo "Android emulated primary storage did not reach mounted state; refusing to start APK installation." >&2
+            exit 1
+          fi
+          echo "Emulated primary storage mounted consistently after $attempt checks." | tee -a "$VOLUME_REPORT"
+
           # Separate raw APK transfer from PackageInstaller session sealing/commit.
           # This identifies whether the previous stall occurred while staging bytes or
           # after all split APKs were already resident on the emulator.
