@@ -94,7 +94,8 @@ fn java_string_limited(
         return Err(format!("{label} is required"));
     }
     let length = env
-        .get_string_length(value)
+        .call_method(value, "length", "()I", &[])
+        .and_then(|result| result.i())
         .map_err(|_| format!("invalid {label}"))? as usize;
     if length > max_units {
         return Err(format!("{label} exceeds the maximum length"));
