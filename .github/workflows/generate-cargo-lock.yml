@@ -49,8 +49,15 @@ jobs:
             echo "Cargo.lock is already up to date."
             exit 0
           fi
+          # The branch may have advanced while this job was resolving crates.
+          # Reset only this ephemeral runner checkout, then regenerate from the latest branch.
           git fetch origin "$TARGET_BRANCH"
-          git rebase "origin/$TARGET_BRANCH"
+          git reset --hard "origin/$TARGET_BRANCH"
+          cargo generate-lockfile --manifest-path Cargo.toml
+          if git diff --quiet -- Cargo.lock; then
+            echo "Cargo.lock is already up to date."
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Cargo.lock
