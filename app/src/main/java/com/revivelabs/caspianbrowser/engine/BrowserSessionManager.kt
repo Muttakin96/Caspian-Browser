@@ -146,6 +146,18 @@ class BrowserSessionManager(
     }
 
 
+    /**
+     * Release inactive page renderers when Android reports memory pressure.
+     * The active tab and the private-context keeper are always preserved.
+     * A closed inactive tab is recreated from its saved tab URL when selected.
+     */
+    fun trimInactiveSessionsForMemoryPressure() {
+        val protectedTabId = activeTabId ?: sessions.keys.lastOrNull()
+        if (sessions.size > 1) {
+            evictToCapacity(1, protectedTabId)
+        }
+    }
+
     fun listSiteData(profileId: String, callback: (List<BrowserSiteData>) -> Unit) =
         engine.listSiteData(profileId, callback)
 
