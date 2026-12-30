@@ -83,7 +83,7 @@ Generated from cargo metadata --locked --format-version 1 --filter-platform. Met
 
 - base64 0.22.1
 - base64 0.23.1
-- bitflags 2.13.2
+- bitflags 2.13.3
 - cc 1.16.0
 - cfg-if 1.0.5
 - chacha20 0.10.2
@@ -111,7 +111,7 @@ Generated from cargo metadata --locked --format-version 1 --filter-platform. Met
 - log 0.4.35
 - once_cell 1.21.4
 - percent-encoding 2.3.2
-- proc-macro2 1.0.109
+- proc-macro2 1.0.113
 - quinn 0.11.12
 - quinn-proto 0.11.19
 - quinn-udp 0.5.16
@@ -128,11 +128,11 @@ Generated from cargo metadata --locked --format-version 1 --filter-platform. Met
 - socket2 0.6.7
 - stable_deref_trait 1.2.1
 - syn 2.0.119
-- syn 3.0.10
+- syn 3.0.12
 - thiserror 1.0.69
-- thiserror 2.0.24
+- thiserror 2.0.27
 - thiserror-impl 1.0.69
-- thiserror-impl 2.0.24
+- thiserror-impl 2.0.27
 - tokio-rustls 0.26.6
 - url 2.5.9
 
@@ -260,7 +260,7 @@ Generated from cargo metadata --locked --format-version 1 --filter-platform. Met
 
 - base64 0.22.1
 - base64 0.23.1
-- bitflags 2.13.2
+- bitflags 2.13.3
 - cc 1.16.0
 - cfg-if 1.0.5
 - chacha20 0.10.2
@@ -288,7 +288,7 @@ Generated from cargo metadata --locked --format-version 1 --filter-platform. Met
 - log 0.4.35
 - once_cell 1.21.4
 - percent-encoding 2.3.2
-- proc-macro2 1.0.109
+- proc-macro2 1.0.113
 - quinn 0.11.12
 - quinn-proto 0.11.19
 - quinn-udp 0.5.16
@@ -305,11 +305,11 @@ Generated from cargo metadata --locked --format-version 1 --filter-platform. Met
 - socket2 0.6.7
 - stable_deref_trait 1.2.1
 - syn 2.0.119
-- syn 3.0.10
+- syn 3.0.12
 - thiserror 1.0.69
-- thiserror 2.0.24
+- thiserror 2.0.27
 - thiserror-impl 1.0.69
-- thiserror-impl 2.0.24
+- thiserror-impl 2.0.27
 - tokio-rustls 0.26.6
 - url 2.5.9
 
@@ -437,7 +437,7 @@ Generated from cargo metadata --locked --format-version 1 --filter-platform. Met
 
 - base64 0.22.1
 - base64 0.23.1
-- bitflags 2.13.2
+- bitflags 2.13.3
 - cc 1.16.0
 - cfg-if 1.0.5
 - chacha20 0.10.2
@@ -466,7 +466,7 @@ Generated from cargo metadata --locked --format-version 1 --filter-platform. Met
 - log 0.4.35
 - once_cell 1.21.4
 - percent-encoding 2.3.2
-- proc-macro2 1.0.109
+- proc-macro2 1.0.113
 - quinn 0.11.12
 - quinn-proto 0.11.19
 - quinn-udp 0.5.16
@@ -483,11 +483,11 @@ Generated from cargo metadata --locked --format-version 1 --filter-platform. Met
 - socket2 0.6.7
 - stable_deref_trait 1.2.1
 - syn 2.0.119
-- syn 3.0.10
+- syn 3.0.12
 - thiserror 1.0.69
-- thiserror 2.0.24
+- thiserror 2.0.27
 - thiserror-impl 1.0.69
-- thiserror-impl 2.0.24
+- thiserror-impl 2.0.27
 - tokio-rustls 0.26.6
 - url 2.5.9
 

@@ -24,7 +24,7 @@ No compilation, build or test was run. Files are copied unchanged from the exact
 - LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
 - LICENSE-MIT — SHA-256: ab499c75a0f0da8e0fe83bf9ba3a27e5c39705310f07107c6c66b69958d2401c
 
-## bitflags 2.13.2
+## bitflags 2.13.3
 
 - Declared license: MIT OR Apache-2.0
 - LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
@@ -328,7 +328,7 @@ No compilation, build or test was run. Files are copied unchanged from the exact
 - Declared license: Unicode-3.0
 - LICENSE — SHA-256: f367c1b8e1aa262435251e442901da4607b4650e0e63a026f5044473ecfb90f2
 
-## proc-macro2 1.0.109
+## proc-macro2 1.0.113
 
 - Declared license: MIT OR Apache-2.0
 - LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
@@ -489,7 +489,7 @@ No compilation, build or test was run. Files are copied unchanged from the exact
 - LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
 - LICENSE-MIT — SHA-256: 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3
 
-## syn 3.0.10
+## syn 3.0.12
 
 - Declared license: MIT OR Apache-2.0
 - LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
@@ -511,7 +511,7 @@ No compilation, build or test was run. Files are copied unchanged from the exact
 - LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
 - LICENSE-MIT — SHA-256: 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3
 
-## thiserror 2.0.24
+## thiserror 2.0.27
 
 - Declared license: MIT OR Apache-2.0
 - LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
@@ -523,7 +523,7 @@ No compilation, build or test was run. Files are copied unchanged from the exact
 - LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
 - LICENSE-MIT — SHA-256: 23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3
 
-## thiserror-impl 2.0.24
+## thiserror-impl 2.0.27
 
 - Declared license: MIT OR Apache-2.0
 - LICENSE-APACHE — SHA-256: 62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a
