@@ -10,7 +10,6 @@ import com.revivelabs.caspianbrowser.downloads.BrowserDownloadCoordinator
 import com.revivelabs.caspianbrowser.downloads.TorrentEngine
 import com.revivelabs.caspianbrowser.downloads.TorrentStore
 import com.revivelabs.caspianbrowser.downloads.TorrentFilePublisher
-import com.revivelabs.caspianbrowser.nativecore.NativeCoreRuntime
 import com.revivelabs.caspianbrowser.nativecore.NativeHttpDownloadManager
 import com.revivelabs.caspianbrowser.tabs.TabWorkspace
 import com.revivelabs.caspianbrowser.profiles.BrowserProfileStore
@@ -28,7 +27,6 @@ class CaspianApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        NativeCoreRuntime.initializeAsync()
         Cefrium.downloadAndLoadEasyList(this) { _, _ ->
             Cefrium.downloadAndLoadAdBlockList(
                 this,
@@ -98,6 +96,9 @@ class CaspianApplication : Application() {
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && browserSessionsDelegate.isInitialized()) {
+            browserSessionsDelegate.value.trimInactiveSessionsForMemoryPressure()
+        }
         if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) saveTorrentResumeDataIfStarted()
     }
 
