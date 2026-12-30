@@ -6,6 +6,12 @@ internal class NativeCoreBridge private constructor() {
         private const val EXPECTED_CORE_NAME = "caspian-core"
         private const val HTTP_GET = 0
         private const val HTTP_HEAD = 1
+        private const val MAX_PROFILE_ID_LENGTH = 64
+        private const val MAX_OPERATION_ID_LENGTH = 128
+        private const val MAX_URL_LENGTH = 8 * 1024
+        private const val MAX_COOKIE_HEADER_LENGTH = 8 * 1024
+        private const val MAX_RANGE_HEADER_LENGTH = 256
+        private const val MAX_IF_RANGE_LENGTH = 1024
 
         @Volatile
         private var initialized = false
@@ -73,6 +79,27 @@ internal class NativeCoreBridge private constructor() {
             rangeHeader: String? = null,
             ifRange: String? = null
         ): NativeHttpResponse {
+            require(profileId.isNotBlank() && profileId.length <= MAX_PROFILE_ID_LENGTH) {
+                "Invalid profile ID length"
+            }
+            require(operationId.isNotBlank() && operationId.length <= MAX_OPERATION_ID_LENGTH) {
+                "Invalid operation ID length"
+            }
+            require(url.isNotBlank() && url.length <= MAX_URL_LENGTH) {
+                "Invalid URL length"
+            }
+            require(cookieHeader == null || cookieHeader.length <= MAX_COOKIE_HEADER_LENGTH) {
+                "Cookie header exceeds the maximum length"
+            }
+            require(rangeHeader == null || rangeHeader.length <= MAX_RANGE_HEADER_LENGTH) {
+                "Range header exceeds the maximum length"
+            }
+            require(ifRange == null || ifRange.length <= MAX_IF_RANGE_LENGTH) {
+                "If-Range header exceeds the maximum length"
+            }
+            require(ifRange == null || rangeHeader != null) {
+                "If-Range requires a Range request"
+            }
             initialize()
             val handle = nativeHttpOpen(
                 profileId,
