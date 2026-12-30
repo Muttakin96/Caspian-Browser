@@ -55,11 +55,11 @@ class TorrentStore(context: Context) {
         val normalized = uri.trim()
         require(normalized.length <= MAX_MAGNET_URI_LENGTH) { "Magnet URI is too long" }
         require(normalized.startsWith("magnet:?", ignoreCase = true)) { "Invalid magnet URI" }
-        require(normalized.substringAfter('?', "").split('&').any {
-            it.startsWith("xt=", ignoreCase = true) &&
-                (it.contains("urn:btih:", ignoreCase = true) ||
-                    it.contains("urn:btmh:", ignoreCase = true))
-        }) { "Magnet URI has no supported exact topic" }
+        val exactTopic = Uri.parse(normalized).getQueryParameter("xt").orEmpty()
+        require(
+            exactTopic.startsWith("urn:btih:", ignoreCase = true) ||
+                exactTopic.startsWith("urn:btmh:", ignoreCase = true)
+        ) { "Magnet URI has no supported exact topic" }
         require(normalized.none { it.isISOControl() }) { "Magnet URI contains invalid characters" }
         val id = UUID.randomUUID().toString()
         val directory = createTorrentDirectory(id)
