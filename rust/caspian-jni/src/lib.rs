@@ -11,6 +11,13 @@ use jni::sys::{JNI_FALSE, JNI_TRUE, jboolean, jbyteArray, jint, jlong, jstring};
 use tokio::runtime::{Builder, Runtime};
 
 const RUNTIME_WORKERS: usize = 2;
+const MAX_PROFILE_ID_UNITS: usize = 64;
+const MAX_OPERATION_ID_UNITS: usize = 128;
+const MAX_URL_UNITS: usize = 8 * 1024;
+const MAX_COOKIE_UNITS: usize = 8 * 1024;
+const MAX_RANGE_UNITS: usize = 256;
+const MAX_IF_RANGE_UNITS: usize = 1024;
+const MAX_HEADER_NAME_UNITS: usize = 64;
 
 static RUNTIME: OnceLock<Result<Runtime, String>> = OnceLock::new();
 static TRANSPORT: OnceLock<Result<HttpTransport, NetworkError>> = OnceLock::new();
@@ -77,10 +84,28 @@ fn active_operation(handle: jlong) -> Result<Arc<ActiveHttpOperation>, String> {
         .ok_or_else(|| "native operation is no longer active".to_owned())
 }
 
-fn java_string(env: &mut JNIEnv<'_>, value: &JString<'_>) -> Result<String, String> {
+fn java_string_limited(
+    env: &mut JNIEnv<'_>,
+    value: &JString<'_>,
+    max_units: usize,
+    label: &str,
+) -> Result<String, String> {
+    if value.is_null() {
+        return Err(format!("{label} is required"));
+    }
+    let length = env
+        .get_string_length(value)
+        .map_err(|_| format!("invalid {label}"))? as usize;
+    if length > max_units {
+        return Err(format!("{label} exceeds the maximum length"));
+    }
     env.get_string(value)
         .map(|value| value.into())
-        .map_err(|_| "invalid string argument".to_owned())
+        .map_err(|_| format!("invalid {label}"))
+}
+
+fn java_string(env: &mut JNIEnv<'_>, value: &JString<'_>) -> Result<String, String> {
+    java_string_limited(env, value, MAX_HEADER_NAME_UNITS, "header name")
 }
 
 fn optional_java_string(
@@ -90,7 +115,7 @@ fn optional_java_string(
     if value.is_null() {
         Ok(None)
     } else {
-        java_string(env, value).map(Some)
+        java_string_limited(env, value, MAX_COOKIE_UNITS, "optional HTTP header").map(Some)
     }
 }
 
@@ -104,14 +129,24 @@ fn open_http(
     if_range_value: &JString<'_>,
     method: jint,
 ) -> Result<jlong, String> {
-    let profile_id = ProfileId::new(java_string(env, profile_value)?)
-        .map_err(|error| error.to_string())?;
-    let operation_id = OperationId::new(java_string(env, operation_value)?)
-        .map_err(|error| error.to_string())?;
-    let url = java_string(env, url_value)?;
+    let profile_id = ProfileId::new(java_string_limited(
+        env, profile_value, MAX_PROFILE_ID_UNITS, "profile ID",
+    )?).map_err(|error| error.to_string())?;
+    let operation_id = OperationId::new(java_string_limited(
+        env, operation_value, MAX_OPERATION_ID_UNITS, "operation ID",
+    )?).map_err(|error| error.to_string())?;
+    let url = java_string_limited(env, url_value, MAX_URL_UNITS, "URL")?;
     let cookie_header = optional_java_string(env, cookie_value)?;
-    let range_header = optional_java_string(env, range_value)?;
-    let if_range = optional_java_string(env, if_range_value)?;
+    let range_header = if range_value.is_null() {
+        None
+    } else {
+        Some(java_string_limited(env, range_value, MAX_RANGE_UNITS, "Range header")?)
+    };
+    let if_range = if if_range_value.is_null() {
+        None
+    } else {
+        Some(java_string_limited(env, if_range_value, MAX_IF_RANGE_UNITS, "If-Range header")?)
+    };
 
     let method = match method {
         0 => HttpMethod::Get,
@@ -224,10 +259,12 @@ fn cancel_http_by_identity(
     operation_value: &JString<'_>,
     env: &mut JNIEnv<'_>,
 ) -> Result<bool, String> {
-    let profile_id = ProfileId::new(java_string(env, profile_value)?)
-        .map_err(|error| error.to_string())?;
-    let operation_id = OperationId::new(java_string(env, operation_value)?)
-        .map_err(|error| error.to_string())?;
+    let profile_id = ProfileId::new(java_string_limited(
+        env, profile_value, MAX_PROFILE_ID_UNITS, "profile ID",
+    )?).map_err(|error| error.to_string())?;
+    let operation_id = OperationId::new(java_string_limited(
+        env, operation_value, MAX_OPERATION_ID_UNITS, "operation ID",
+    )?).map_err(|error| error.to_string())?;
     let registry = cancellations()
         .lock()
         .map_err(|_| "native cancellation registry unavailable".to_owned())?;
