@@ -146,8 +146,14 @@ def main():
         if p.get("source","").startswith("registry+"):
             key=(p["name"],p["version"])
             if key in licmap: cargo[key]=p
-    if len(cargo)!=119 or len(licmap)!=119:
-        raise ValueError(f"Expected 119 Cargo Android-target packages; lock={len(cargo)}, report={len(licmap)}")
+    stale_license_entries=sorted(set(licmap)-set(cargo))
+    if stale_license_entries:
+        raise ValueError(
+            "Cargo license inventory contains package versions absent from Cargo.lock: "
+            + ", ".join(f"{name} {version}" for name,version in stale_license_entries[:8])
+        )
+    if not cargo:
+        raise ValueError("Cargo Android-target license inventory is empty")
     root_id="SPDXRef-CaspianBrowser"
     pkgs=[{
       "name":"Caspian Browser","SPDXID":root_id,"versionInfo":"0.1.0",
