@@ -8,6 +8,12 @@ on:
       - '.github/workflows/stage8-manifest-runtime-probe.yml'
       - 'app/src/main/java/com/revivelabs/caspianbrowser/CaspianApplication.kt'
       - 'app/src/main/java/com/revivelabs/caspianbrowser/engine/BrowserSessionManager.kt'
+      - 'app/src/main/java/com/revivelabs/caspianbrowser/nativecore/NativeCoreBridge.kt'
+      - 'app/src/main/java/com/revivelabs/caspianbrowser/nativecore/NativeHttpCheckpointStore.kt'
+      - 'app/src/main/java/com/revivelabs/caspianbrowser/downloads/TorrentStore.kt'
+      - 'rust/caspian-jni/**'
+      - 'rust/caspian-net/**'
+      - 'Cargo.lock'
   workflow_dispatch:
 
 permissions:
