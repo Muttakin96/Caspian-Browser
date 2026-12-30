@@ -57,7 +57,7 @@ Generated from cargo metadata --locked --format-version 1 --filter-platform. Met
 
 ### MIT
 
-- bytes 1.10.1
+- bytes 1.11.1
 - cfg_aliases 0.2.2
 - combine 4.6.10
 - http-body 1.1.0
@@ -234,7 +234,7 @@ Generated from cargo metadata --locked --format-version 1 --filter-platform. Met
 
 ### MIT
 
-- bytes 1.10.1
+- bytes 1.11.1
 - cfg_aliases 0.2.2
 - combine 4.6.10
 - http-body 1.1.0
@@ -411,7 +411,7 @@ Generated from cargo metadata --locked --format-version 1 --filter-platform. Met
 
 ### MIT
 
-- bytes 1.10.1
+- bytes 1.11.1
 - cfg_aliases 0.2.2
 - combine 4.6.10
 - http-body 1.1.0

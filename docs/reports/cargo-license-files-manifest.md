@@ -30,7 +30,7 @@ No compilation, build or test was run. Files are copied unchanged from the exact
 - LICENSE-APACHE — SHA-256: a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2
 - LICENSE-MIT — SHA-256: 6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb
 
-## bytes 1.10.1
+## bytes 1.11.1
 
 - Declared license: MIT
 - LICENSE — SHA-256: 45f522cacecb1023856e46df79ca625dfc550c94910078bd8aec6e02880b3d42
