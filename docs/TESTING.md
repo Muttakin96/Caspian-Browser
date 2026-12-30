@@ -1,6 +1,6 @@
 # Testing and verification
 
-**Status (2026-12-30):** Stage 8 run [#64](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52606615230) passed the optimized release AAB build, R8/resource shrinking, manifest/native-object inspection, API 35 Google APIs 16 KB x86_64 emulator creation, device-specific split generation and SHA-256-verified transfer, PackageInstaller commit, clean install, app launch, and 90-second first-launch observation. Cefrium logged `browser ready`, and Android logged `Displayed ... MainActivity`; no app fatal exception appeared in the filtered runtime log. The run did **not** navigate to a website, and its HTTPS CONNECT capture was empty, so it did not establish browser page loading or network success. Run [#67](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52621957982) adds explicit navigation to `https://example.com` and an HTTPS CONNECT assertion; it is currently in progress. See the [Stage 8 runtime evidence](reports/stage8-runtime-probe-summary.md).
+**Status (2026-12-30):** Stage 8 run [#64](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52606615230) passed the optimized release AAB build, R8/resource shrinking, manifest/native-object inspection, API 35 Google APIs 16 KB x86_64 emulator creation, device-specific split generation and SHA-256-verified transfer, PackageInstaller commit, clean install, app launch, and 90-second first-launch observation. Cefrium logged `browser ready`, and Android logged `Displayed ... MainActivity`; no app fatal exception appeared in the filtered runtime log. The run did **not** navigate to a website, and its HTTPS CONNECT capture was empty, so it did not establish browser page loading or network success. Run [#67](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52621957982) was cancelled before emulator install when a later workflow update superseded it. Run [#69](https://github.com/Muttakin96/Caspian-Browser/actions/runs/52727538850) adds an emulator primary-storage readiness gate before install, followed by explicit navigation to `https://example.com` and an HTTPS CONNECT assertion; it is currently in progress. See the [Stage 8 runtime evidence](reports/stage8-runtime-probe-summary.md).
 
 ## Verification principles
 
@@ -22,6 +22,14 @@
 - Instrumented tests for navigation, tabs, lifecycle, and permissions.
 - Regression tests for storage, profiles, filtering, downloads, and routing.
 - Manual compatibility and performance checks on agreed devices.
+
+## Performance and memory-pressure checks
+
+- The process no longer initializes the Rust/JNI native core at application startup. Native HTTP operations initialize it on first use through the bridge.
+- When Android reports `TRIM_MEMORY_RUNNING_LOW` or a more severe level, the session manager closes inactive cached browser sessions while preserving the active tab and the hidden private-context keeper. Both visible sessions remain alive in split view.
+- Verify memory trimming with one and two normal tabs, split view, and private browsing. Confirm that returning to an evicted tab restores its saved URL and that the active page remains usable.
+- Capture app and Chromium child-process PSS/RSS before and after memory pressure. This source change is not a measured RAM reduction until device data is collected.
+- Verify first native HTTP download still initializes the Rust bridge successfully. Startup no longer preloads it.
 
 ## Build policy
 
