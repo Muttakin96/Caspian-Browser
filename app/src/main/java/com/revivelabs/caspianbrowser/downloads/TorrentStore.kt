@@ -53,7 +53,14 @@ class TorrentStore(context: Context) {
     @Throws(IOException::class)
     fun addMagnet(uri: String): TorrentRecord {
         val normalized = uri.trim()
+        require(normalized.length <= MAX_MAGNET_URI_LENGTH) { "Magnet URI is too long" }
         require(normalized.startsWith("magnet:?", ignoreCase = true)) { "Invalid magnet URI" }
+        require(normalized.substringAfter('?', "").split('&').any {
+            it.startsWith("xt=", ignoreCase = true) &&
+                (it.contains("urn:btih:", ignoreCase = true) ||
+                    it.contains("urn:btmh:", ignoreCase = true))
+        }) { "Magnet URI has no supported exact topic" }
+        require(normalized.none { it.isISOControl() }) { "Magnet URI contains invalid characters" }
         val id = UUID.randomUUID().toString()
         val directory = createTorrentDirectory(id)
         val payload = createPayloadDirectory(directory)
@@ -94,7 +101,19 @@ class TorrentStore(context: Context) {
             val input = appContext.contentResolver.openInputStream(uri)
                 ?: throw IOException("Could not open torrent file")
             input.use { source ->
-                metadata.outputStream().use { output -> source.copyTo(output) }
+                metadata.outputStream().use { output ->
+                    val buffer = ByteArray(8 * 1024)
+                    var copied = 0L
+                    while (true) {
+                        val count = source.read(buffer)
+                        if (count < 0) break
+                        copied += count
+                        if (copied > MAX_TORRENT_METADATA_BYTES) {
+                            throw IOException("Torrent metadata exceeds the 8 MiB limit")
+                        }
+                        output.write(buffer, 0, count)
+                    }
+                }
             }
             if (metadata.length() == 0L) throw IOException("Torrent file is empty")
         } catch (error: Exception) {
@@ -333,5 +352,7 @@ class TorrentStore(context: Context) {
 
     private companion object {
         const val KEY_RECORDS = "records_json"
+        const val MAX_MAGNET_URI_LENGTH = 8 * 1024
+        const val MAX_TORRENT_METADATA_BYTES = 8L * 1024L * 1024L
     }
 }
