@@ -1,4 +1,5 @@
 name: Rust safety checks
+# Run bounded workspace tests and advisory checks for every Rust change.
 
 on:
   push:
