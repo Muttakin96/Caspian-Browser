@@ -22,3 +22,44 @@ Use this file as supplementary repository-specific security-review guidance.
 - Do not expose credentials, tokens, private browsing data, or unsafe exploit instructions in review comments.
 - If the diff lacks enough context, identify the missing evidence instead of claiming a confirmed vulnerability.
 - An incomplete or failed security review is never a clean result.
+
+
+## Memory-safety boundary audit — 2026-12-30
+
+Scope: static review of live `main` at `b7e4595660fc6e1e9994ad1cb7676c75c259f02b`. Reviewed all tracked Rust source, direct JNI bridge and Kotlin wrapper, native HTTP workers, checkpoint persistence, Cefrium adapters/session lifecycle, torrent storage/engine integration, Android manifest, Gradle dependency locks, and Cargo.lock. This is a source audit, not runtime proof.
+
+### Positive controls observed
+
+- No explicit Rust `unsafe { ... }` blocks were found in tracked Caspian Rust source. JNI exports use the `jni` crate's typed wrappers rather than app-authored raw-pointer dereferencing.
+- The Rust HTTP runtime is bounded to two Tokio worker threads. URL/header validation limits exist, redirects are disabled in the Rust transport and resolved explicitly by Kotlin, and TLS uses Rustls.
+- Native HTTP response handles are closed in `finally` blocks in both single-stream and segmented workers. The bridge removes handles from its operation registry on close. No normal-path handle leak was confirmed in the inspected workers.
+- Cefrium session wrappers keep a weak Activity reference. The session manager's listener proxy can replace Activity-bound delegates with a no-op listener during host detachment, and the live browser-session cache is capped.
+- Kotlin managed memory reduces raw memory-corruption risk, but does not prevent leaks, excessive allocations, resource exhaustion, or bugs inside native dependencies.
+
+### Findings requiring remediation or further proof
+
+1. **High priority — vulnerable direct Rust dependency.** The workspace pins `bytes = =1.10.1` in `rust/caspian-net/Cargo.toml` and Cargo.lock. RustSec RUSTSEC-2026-0007 identifies integer-overflow memory corruption in `BytesMut::reserve`, patched in `bytes >=1.11.1`. Caspian's own transport source uses `Bytes`, not `BytesMut::reserve`, so reachability through current app call paths is not established. Nevertheless, the locked dependency is in the affected range and should be upgraded to at least 1.11.1, then checked with `cargo audit`.
+2. **Medium — JNI string copies are not bounded before allocation.** `java_string()` converts a Java string into a Rust `String` before URL and cookie limits are applied in `caspian-net`. The Rust URL limit is 8 KiB and cookie/header limit is 8 KiB, but those checks happen after the JNI conversion has allocated the copy. Kotlin URL validation has no matching maximum length. Add pre-conversion UTF-16 length checks at the JNI boundary and matching Kotlin input limits.
+3. **Medium — unbounded torrent input reaches native parsing.** `TorrentStore.importTorrentFile()` copies an external content URI into a metadata file without an application-level maximum size. `addMagnet()` checks only the prefix and has no maximum URI length. `TorrentEngine.queueAdd()` passes imported metadata to `TorrentInfo(metadata)`, invoking the native libtorrent4j parser. Add bounded import copying, a torrent metadata size cap, magnet URI length/structure limits, and malformed-input tests. Native parser isolation is not established by inspected app source.
+4. **Low/medium — checkpoint JSON reads are unbounded.** `NativeHttpCheckpointStore.load()` and `loadAllNormal()` read complete checkpoint files into memory before parsing; the completed-range array has no explicit count limit at the decode boundary. These are app-private files, so this is mainly corruption/resource-exhaustion hardening, not a demonstrated remote exploit. Enforce maximum file size and range count before parsing.
+5. **Medium — Cefrium patch is behind current release.** The app pins the Gradle plugin and SDK to 0.24.0. Cefrium 0.24.1 is the current patch release and retains the same Chromium 158.0.8127.108 engine revision, but fixes extension-page crashes and corrects the release SBOM so it enumerates third-party components inside `libcef.so`. Upgrade plugin and SDK together and re-audit the resolved artifact/SBOM. This is a supply-chain visibility and stability gap, not a newer Chromium security revision.
+6. **Unverified — native process isolation.** Cefrium is documented as multi-process, but this source audit did not inspect the final merged manifest or runtime process tree to verify renderer isolation and sandbox restrictions. The libtorrent4j JNI library is another native C++ boundary; its parser and session memory safety are not covered by Caspian's Rust code.
+7. **Unverified — automated safety coverage.** No Rust unit/integration test files or Android `src/test`/`src/androidTest` files were found in the current repository tree. `cargo audit`, Miri, sanitizers, fuzzing, and malformed torrent/JNI input tests were not run as part of this audit. Add a dependency advisory check to CI and focused tests before treating the boundary as verified.
+
+### Dependency spot-check
+
+- `serde_json 1.0.157` is at or above the RustSec fixes for the December 2026 advisories reviewed.
+- `url 2.5.9` is at the RustSec fix for the nested-`blob:` URL stack-overflow advisory.
+- `rustls 0.23.49` and `rustls-webpki 0.103.17` are above the relevant patched versions reviewed.
+- `tokio 1.48.0` is below the separately affected 1.54.0 release for the reported `Interval` race.
+- These are targeted version checks against the current lockfile, not a complete `cargo audit` result. The `bytes 1.10.1` finding remains open.
+- The Android dependency lock pins Cefrium 0.24.0 and libtorrent4j 2.1.0-39. The latter is a native C++ library exposed through SWIG/JNI; its safety must be evaluated independently of Caspian's Rust code.
+
+### Audit status
+
+- Rust source and JNI boundary static review: completed.
+- Kotlin/native integration and resource-lifecycle static review: completed.
+- Targeted RustSec and upstream release spot-check: completed.
+- Code changes: none; this task was an audit.
+- Cargo advisory scan, builds, automated tests, fuzzing, merged-manifest sandbox inspection, and device/runtime tests: not performed or not yet verified.
+- Remediation status: planned, not implemented.
