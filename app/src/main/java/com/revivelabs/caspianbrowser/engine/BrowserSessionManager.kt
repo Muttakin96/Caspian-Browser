@@ -32,6 +32,7 @@ class BrowserSessionManager(
     private val sessions = LinkedHashMap<String, BrowserSession>(4, 0.75f, true)
     private val listeners = mutableMapOf<String, SessionListenerProxy>()
     private var activeTabId: String? = null
+    private var splitTabIds: Set<String> = emptySet()
     private var privateContextKeeper: BrowserSession? = null
 
     init {
@@ -45,6 +46,7 @@ class BrowserSessionManager(
         activity: Activity,
         listener: BrowserSessionListener
     ): BrowserSession {
+        splitTabIds = emptySet()
         if (activeTabId != tab.id) {
             activeTabId?.let(sessions::get)?.detachFromHost()
         }
@@ -98,6 +100,7 @@ class BrowserSessionManager(
         require(maxLiveSessions >= 2) { "The browser session budget cannot support split view" }
 
         val requestedIds = setOf(first.id, second.id)
+        splitTabIds = requestedIds
         activeTabId?.takeIf { it !in requestedIds }?.let { sessions[it]?.detachFromHost() }
         sessions.keys.filter { it !in requestedIds }.toList().forEach(::closeTab)
 
@@ -146,6 +149,23 @@ class BrowserSessionManager(
     }
 
 
+    /**
+     * Release inactive page renderers when Android reports memory pressure.
+     * The active tab and the private-context keeper are always preserved.
+     * A closed inactive tab is recreated from its saved tab URL when selected.
+     */
+    fun trimInactiveSessionsForMemoryPressure() {
+        val protectedIds = splitTabIds.ifEmpty {
+            setOfNotNull(activeTabId ?: sessions.keys.lastOrNull())
+        }
+        while (sessions.size > protectedIds.size) {
+            val eldest = sessions.entries.firstOrNull { it.key !in protectedIds } ?: break
+            sessions.remove(eldest.key)
+            listeners.remove(eldest.key)?.delegate = NO_OP_LISTENER
+            eldest.value.close()
+        }
+    }
+
     fun listSiteData(profileId: String, callback: (List<BrowserSiteData>) -> Unit) =
         engine.listSiteData(profileId, callback)
 
@@ -187,6 +207,7 @@ class BrowserSessionManager(
 
     /** Collapse a two-pane session set before returning to single-tab mode. */
     fun retainOnly(tabId: String) {
+        splitTabIds = emptySet()
         if (tabId !in sessions) {
             sessions.keys.toList().forEach(::closeTab)
             activeTabId = null
@@ -197,6 +218,7 @@ class BrowserSessionManager(
     }
 
     fun closeTab(tabId: String) {
+        splitTabIds = splitTabIds - tabId
         listeners.remove(tabId)?.delegate = NO_OP_LISTENER
         sessions.remove(tabId)?.close()
         if (activeTabId == tabId) activeTabId = null
@@ -224,6 +246,7 @@ class BrowserSessionManager(
         sessions.clear()
         listeners.values.forEach { it.delegate = NO_OP_LISTENER }
         listeners.clear()
+        splitTabIds = emptySet()
         privateContextKeeper?.close()
         privateContextKeeper = null
         activeTabId = null
