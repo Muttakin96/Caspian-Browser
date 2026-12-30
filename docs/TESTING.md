@@ -4,6 +4,10 @@
 
 The startup and memory-pressure source changes are merged into `main` in commit [3058480](https://github.com/Muttakin96/Caspian-Browser/commit/305848008a58508637cb3307af6998aa14420018). They have not yet had a dedicated Gradle build, automated test run, emulator runtime test, or physical-device benchmark after the merge. No measured RAM or performance improvement is claimed.
 
+## Memory-safety remediation verification
+
+The 2026-12-30 boundary-audit remediations are committed to `main`: patched `bytes` dependency, pre-copy JNI/Kotlin string limits, bounded torrent metadata and magnet inputs, bounded checkpoint parsing, and a Rust string-length boundary unit test. Stage 8 now includes `cargo audit --locked` and is triggered by these source paths. These changes are source-complete but remain unverified until the current workflow runs finish. A green release build and emulator probe still do not replace malformed-input tests or physical-device validation. See [SECURITY.md](../SECURITY.md) for the exact limits and remaining native-boundary gaps.
+
 ## Verification principles
 
 - Define expected behavior before implementing a feature.
