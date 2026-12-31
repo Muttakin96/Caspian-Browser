@@ -13,11 +13,11 @@ workflows:
           mapping: |
             ^\.circleci/.* run_stage8 true
             ^\.github/workflows/stage8-manifest-runtime-probe\.yml$ run_stage8 true
-            ^app/src/main/java/com/reviv elabs/caspianbrowser/CaspianApplication\.kt$ run_stage8 true
-            ^app/src/main/java/com/reviv elabs/caspianbrowser/engine/BrowserSessionManager\.kt$ run_stage8 true
-            ^app/src/main/java/com/reviv elabs/caspianbrowser/nativecore/NativeCoreBridge\.kt$ run_stage8 true
-            ^app/src/main/java/com/reviv elabs/caspianbrowser/nativecore/NativeHttpCheckpointStore\.kt$ run_stage8 true
-            ^app/src/main/java/com/reviv elabs/caspianbrowser/downloads/TorrentStore\.kt$ run_stage8 true
+            ^app/src/main/java/com/revivelabs/caspianbrowser/CaspianApplication\.kt$ run_stage8 true
+            ^app/src/main/java/com/revivelabs/caspianbrowser/engine/BrowserSessionManager\.kt$ run_stage8 true
+            ^app/src/main/java/com/revivelabs/caspianbrowser/nativecore/NativeCoreBridge\.kt$ run_stage8 true
+            ^app/src/main/java/com/revivelabs/caspianbrowser/nativecore/NativeHttpCheckpointStore\.kt$ run_stage8 true
+            ^app/src/main/java/com/revivelabs/caspianbrowser/downloads/TorrentStore\.kt$ run_stage8 true
             ^rust/caspian-jni/.* run_stage8 true
             ^rust/caspian-net/.* run_stage8 true
             ^Cargo\.lock$ run_stage8 true
