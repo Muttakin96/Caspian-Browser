@@ -46,3 +46,10 @@ Stage 8 is the authorized verification phase once implementation/source audits a
 The native CircleCI configuration is defined in [`.circleci/config.yml`](../.circleci/config.yml). It runs the Rust workspace tests with the repository-pinned Rust 1.85.1 toolchain and runs `cargo-audit` using stable Rust. Cargo registry and Git dependency data are cached using keys derived from `rust-toolchain.toml` and `Cargo.lock`.
 
 **Migration status (2027-01-01):** The native CircleCI `rust-safety` workflow has completed successfully, as confirmed by the user. The obsolete GitHub Actions-compatible Rust safety workflow has been removed. All other GitHub Actions workflows remain in place and are unaffected by this migration.
+
+## Native CircleCI Stage 8 migration
+
+- The Stage 8 release/runtime probe is configured as a native CircleCI Android machine job on `main`. It retains the optimized release AAB build, dependency-verification metadata integrity check, merged-manifest and native ELF inspection, API 35 Google APIs 16 KB x86_64 emulator, device-specific APK generation, staged split checksums, PackageInstaller diagnostics, first launch, and explicit `https://example.com` navigation through a CONNECT-only proxy. TLS payloads are not decrypted or retained.
+- Stage 8 output is uploaded as CircleCI job artifacts; it does not need GitHub `contents: write` permission or a GitHub token, and it does not commit generated evidence or verification metadata back to the repository.
+- CircleCI uses its Android machine image with nested virtualization and an `xlarge` resource class. The setup configuration path-filters Stage 8 to the existing app/native/lockfile inputs plus `.circleci/**`, while the Rust safety job remains independent and runs on `main` pushes.
+- **Migration status:** configuration committed; first native CircleCI run and its results are pending. The existing GitHub Actions Stage 8 workflow is retained as a fallback until CircleCI completes successfully. A successful configuration commit is not a successful Stage 8 verification run.

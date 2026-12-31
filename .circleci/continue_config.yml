@@ -1,0 +1,786 @@
+version: 2.1
+
+parameters:
+  run_stage8:
+    type: boolean
+    default: false
+
+jobs:
+  rust-safety:
+    docker:
+      - image: cimg/base:current
+    resource_class: small
+    working_directory: ~/project
+    environment:
+      RUSTUP_HOME: /home/circleci/.rustup
+      CARGO_HOME: /home/circleci/.cargo
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - rust-v1-{{ checksum "rust-toolchain.toml" }}-{{ checksum "Cargo.lock" }}
+            - rust-v1-{{ checksum "rust-toolchain.toml" }}-
+      - run:
+          name: Install pinned and stable Rust toolchains
+          command: |
+            if ! command -v rustup >/dev/null 2>&1; then
+              curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile minimal --default-toolchain none
+            fi
+            echo 'export PATH="$CARGO_HOME/bin:$PATH"' >> "$BASH_ENV"
+            source "$BASH_ENV"
+            rustup toolchain install 1.85.1 --profile minimal --component rustfmt
+            rustup toolchain install stable --profile minimal
+      - run:
+          name: Test Rust workspace
+          command: cargo +1.85.1 test --locked --workspace
+      - run:
+          name: Install cargo-audit and audit dependencies
+          command: |
+            cargo +stable install cargo-audit --locked
+            cargo +stable audit
+      - save_cache:
+          key: rust-v1-{{ checksum "rust-toolchain.toml" }}-{{ checksum "Cargo.lock" }}
+          paths:
+            - /home/circleci/.cargo/registry
+            - /home/circleci/.cargo/git
+
+  stage8-release-runtime-probe:
+    machine:
+      image: android:default
+    resource_class: xlarge
+    working_directory: ~/project
+    environment:
+      ANDROID_HOME: /home/circleci/android-sdk
+      ANDROID_SDK_ROOT: /home/circleci/android-sdk
+      ANDROID_NDK_HOME: /home/circleci/android-sdk/ndk/29.0.13113456
+      ANDROID_NDK_ROOT: /home/circleci/android-sdk/ndk/29.0.13113456
+      RUSTUP_HOME: /home/circleci/.rustup
+      CARGO_HOME: /home/circleci/.cargo
+    steps:
+      - checkout
+      - run:
+          name: Select JDK 25
+          no_output_timeout: 10m
+          command: |
+            set -euo pipefail
+            mkdir -p stage8-output
+            if [ -x /usr/lib/jvm/java-25-openjdk-amd64/bin/java ]; then
+              JDK_HOME=/usr/lib/jvm/java-25-openjdk-amd64
+            else
+              JDK_ARCHIVE=/tmp/caspian-temurin-25.tar.gz
+              curl -fsSL --retry 3 'https://api.adoptium.net/v3/binary/latest/25/ga/linux/x64/jdk/hotspot/normal/eclipse' -o "$JDK_ARCHIVE"
+              sudo mkdir -p /opt/caspian-jdk25
+              sudo tar -xzf "$JDK_ARCHIVE" --strip-components=1 -C /opt/caspian-jdk25
+              JDK_HOME=/opt/caspian-jdk25
+            fi
+            echo "export JAVA_HOME=$JDK_HOME" >> "$BASH_ENV"
+            echo 'export PATH="$JAVA_HOME/bin:$PATH"' >> "$BASH_ENV"
+            export JAVA_HOME="$JDK_HOME"
+            export PATH="$JAVA_HOME/bin:$PATH"
+            java --version | tee stage8-output/java-version.txt
+      - run:
+          name: Install current Android SDK, NDK and API 35 16 KB emulator
+          command: |
+            set -euo pipefail
+            mkdir -p stage8-output
+            SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print | sort -V | tail -n 1)"
+            test -n "$SDKMANAGER"
+            
+            # Reclaim the runner's limited disk space; every removed SDK package is reinstalled below.
+            rm -rf "$ANDROID_HOME/ndk" "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms" \
+              "$ANDROID_HOME/system-images" "$ANDROID_HOME/emulator" "$ANDROID_HOME/cmake" \
+              "$ANDROID_HOME/extras" "$ANDROID_HOME/sources" "$ANDROID_HOME/platform-tools"
+            df -h "$ANDROID_HOME" | tee stage8-output/android-sdk-disk-after-cleanup.txt
+            
+            # Refresh command-line tools; the current Android CLI uses slash-separated package IDs.
+            "$SDKMANAGER" --install "cmdline-tools;latest"
+            LATEST_TOOLS="$(find "$ANDROID_HOME/cmdline-tools" -mindepth 1 -maxdepth 1 -type d -name 'latest*' -print | sort -V | tail -n 1)"
+            test -n "$LATEST_TOOLS"
+            if [ "$LATEST_TOOLS" != "$ANDROID_HOME/cmdline-tools/latest" ]; then
+              rm -rf "$ANDROID_HOME/cmdline-tools/latest"
+              mv "$LATEST_TOOLS" "$ANDROID_HOME/cmdline-tools/latest"
+            fi
+            find "$ANDROID_HOME/cmdline-tools" -mindepth 1 -maxdepth 1 -type d ! -name latest -exec rm -rf {} +
+            
+            ANDROID_CLI="$ANDROID_HOME/cmdline-tools/latest/bin/android"
+            test -x "$ANDROID_CLI"
+            export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+            echo "export PATH=\"$PATH\"" >> "$BASH_ENV"
+            "$ANDROID_CLI" --version | tee stage8-output/android-sdk-tools-version.txt
+            "$ANDROID_CLI" sdk list --all > stage8-output/android-sdk-package-catalog.txt
+            SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+            test -x "$SDKMANAGER"
+            "$SDKMANAGER" --list --channel=0 > stage8-output/sdkmanager-package-catalog.txt 2>&1
+            grep -E 'platforms/android-37|build-tools/37|ndk/29|system-images/android-35|emulator' \
+              stage8-output/android-sdk-package-catalog.txt > stage8-output/android-sdk-available-platforms.txt || true
+            grep -E 'platforms;android-37|build-tools;37|ndk;29|system-images;android-35|emulator' \
+              stage8-output/sdkmanager-package-catalog.txt >> stage8-output/android-sdk-available-platforms.txt || true
+            
+            if ! grep -Fq 'platforms/android-37.2' stage8-output/android-sdk-package-catalog.txt; then
+              echo "Required stable API 37 platform package is absent from the Android CLI catalog." >&2
+              exit 1
+            fi
+            if ! grep -Fq 'system-images/android-35/google_apis_ps16k/x86_64' stage8-output/android-sdk-package-catalog.txt; then
+              echo "Required API 35 Google APIs 16 KB x86_64 emulator image is absent from the Android SDK catalog." >&2
+              exit 1
+            fi
+            
+            set +o pipefail
+            yes | "$ANDROID_CLI" sdk install platform-tools
+            yes | "$ANDROID_CLI" sdk install platforms/android-37.2
+            yes | "$ANDROID_CLI" sdk install build-tools/37.0.0
+            yes | "$ANDROID_CLI" sdk install ndk/29.0.13113456
+            yes | "$ANDROID_CLI" sdk install emulator
+            yes | "$ANDROID_CLI" sdk install system-images/android-35/google_apis_ps16k/x86_64
+            set -o pipefail
+      - run:
+          name: Install pinned Rust toolchain and cargo-ndk
+          no_output_timeout: 20m
+          command: |
+            set -euo pipefail
+            if ! command -v rustup >/dev/null 2>&1; then
+              curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile minimal --default-toolchain none
+            fi
+            echo 'export PATH="$CARGO_HOME/bin:$PATH"' >> "$BASH_ENV"
+            source "$BASH_ENV"
+            rustup toolchain install 1.85.1 --profile minimal --component rustfmt \
+              --target aarch64-linux-android \
+              --target armv7-linux-androideabi \
+              --target x86_64-linux-android
+            rustup default 1.85.1
+            cargo install cargo-ndk --version 3.5.4 --locked
+      - run:
+          name: Run Rust dependency advisory audit
+          no_output_timeout: 15m
+          command: |
+            set -euo pipefail
+            rustup toolchain install stable --profile minimal
+            RUSTUP_TOOLCHAIN=stable cargo install cargo-audit --locked
+            RUSTUP_TOOLCHAIN=stable cargo audit
+      - run:
+          name: Build optimized release AAB and inspect manifest and native objects
+          command: |
+            set -euo pipefail
+            # Preserve concise compiler diagnostics even when Gradle exits before APK inspection.
+            trap 'if [ -f stage8-build.log ]; then grep -E "^e: file:|^w: file:|BUILD (FAILED|SUCCESSFUL)" stage8-build.log > stage8-output/kotlin-compiler-diagnostics.txt || true; fi' EXIT
+            cp gradle/verification-metadata.xml stage8-output/verification-metadata-before.xml
+            ./gradlew --no-daemon --no-configuration-cache --console=plain --stacktrace \
+              --write-verification-metadata sha256 \
+              :app:bundleRelease 2>&1 | tee stage8-build.log
+            
+            python3 - <<'PY'
+            import xml.etree.ElementTree as ET
+            
+            NS = {"v": "https://schema.gradle.org/dependency-verification"}
+            OLD = ET.parse("stage8-output/verification-metadata-before.xml").getroot()
+            NEW = ET.parse("gradle/verification-metadata.xml").getroot()
+            
+            def hashes(root):
+                result = set()
+                components = root.find("v:components", NS)
+                for component in components.findall("v:component", NS):
+                    coordinate = (
+                        component.get("group"),
+                        component.get("name"),
+                        component.get("version"),
+                    )
+                    for artifact in component.findall("v:artifact", NS):
+                        for digest in artifact:
+                            if digest.tag.endswith("sha256"):
+                                result.add((coordinate, artifact.get("name"), digest.get("value")))
+                return result
+            
+            old_hashes = hashes(OLD)
+            new_hashes = hashes(NEW)
+            added = new_hashes - old_hashes
+            removed = old_hashes - new_hashes
+            expected = {
+                (("com.android.tools.build", "aapt2", "9.4.0-15978811"),
+                 "aapt2-9.4.0-15978811-linux.jar"),
+                (("com.android.tools.build", "aapt2", "9.4.0-15978811"),
+                 "aapt2-9.4.0-15978811.pom"),
+            }
+            actual = {(coordinate, artifact) for coordinate, artifact, _ in added}
+            present = {(coordinate, artifact) for coordinate, artifact, _ in new_hashes}
+            expected_present = expected & present
+            report = [
+                "Gradle dependency-verification check for the Stage 8 release build",
+                "The two expected Google Maven AAPT2 9.4.0 artifacts must be present;",
+                "they may already be recorded by an earlier verified run.",
+                "",
+            ]
+            for coordinate, artifact, digest in sorted(added):
+                report.append(f"New: {':'.join(coordinate)} | {artifact} | sha256={digest}")
+            for coordinate, artifact, digest in sorted(new_hashes):
+                if (coordinate, artifact) in expected:
+                    report.append(f"Recorded: {':'.join(coordinate)} | {artifact} | sha256={digest}")
+            report.extend(["", f"New SHA-256 entries: {len(added)}",
+                           f"Removed or changed existing SHA-256 entries: {len(removed)}"])
+            open("stage8-output/gradle-verification-delta.txt", "w").write("\n".join(report) + "\n")
+            additions_valid = not actual or actual == expected
+            if removed or not additions_valid or expected_present != expected or len(added) not in (0, 2):
+                print("\n".join(report))
+                print(f"Unexpected verification delta: added={len(added)}, removed={len(removed)}")
+                raise SystemExit("Refusing to accept an unexpected dependency-verification metadata change.")
+            print("\n".join(report))
+            PY
+            cp gradle/verification-metadata.xml stage8-output/verified-gradle-verification-metadata.xml
+            python3 - <<'PY'
+            import pathlib, zipfile
+            aab = pathlib.Path("app/build/outputs/bundle/release/app-release.aab")
+            if not aab.is_file():
+                raise SystemExit("Release AAB was not generated.")
+            totals = {}
+            with zipfile.ZipFile(aab) as archive:
+                for item in archive.infolist():
+                    parts = item.filename.split("/")
+                    if len(parts) >= 4 and parts[0] == "base" and parts[1] == "lib":
+                        key = parts[2]
+                    else:
+                        key = "common-and-other"
+                    totals[key] = totals.get(key, 0) + item.compress_size
+            lines = [
+                "Release AAB package-size inventory",
+                f"AAB file size: {aab.stat().st_size} bytes",
+                "Compressed ZIP entry totals (not Play Console download estimates):",
+            ]
+            lines.extend(f"{key}: {value} bytes" for key, value in sorted(totals.items()))
+            pathlib.Path("stage8-output/release-aab-size.txt").write_text("\n".join(lines) + "\n")
+            print("\n".join(lines))
+            PY
+            # Keep the optimized release bundle for device-specific APK generation after emulator boot.
+            cp app/build/outputs/bundle/release/app-release.aab /tmp/caspian-release.aab
+            BUNDLETOOL=/tmp/bundletool-all-1.18.3.jar
+            curl -fsSL \
+              https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar \
+              -o "$BUNDLETOOL"
+            echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $BUNDLETOOL" \
+              | sha256sum -c -
+            java -jar "$BUNDLETOOL" dump manifest --bundle=/tmp/caspian-release.aab --module=base \
+              > stage8-output/merged-manifest.xml
+            
+            # Inventory every ABI directly from the AAB; no universal debug APK is created or installed.
+            python3 - <<'PY'
+            import pathlib, zipfile
+            aab = pathlib.Path("/tmp/caspian-release.aab")
+            output = pathlib.Path("stage8-output/native-libraries.txt")
+            with zipfile.ZipFile(aab) as archive:
+                entries = sorted(name for name in archive.namelist()
+                                 if name.startswith("base/lib/") and name.endswith(".so"))
+                output.write_text("\n".join(entries) + ("\n" if entries else ""))
+                for name in entries:
+                    target = pathlib.Path("/tmp/caspian-aab-libs") / name.removeprefix("base/lib/")
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(archive.read(name))
+            PY
+            find /tmp/caspian-aab-libs -type f -name '*.so' -print0 | while IFS= read -r -d '' library; do
+              echo "### ${library#/tmp/caspian-aab-libs/}"
+              readelf -lW "$library" | awk '$1 == "LOAD" { print "LOAD alignment: " $NF }'
+            done > stage8-output/native-elf-load-alignment.txt
+            grep -E 'MlKitInitProvider|FirebaseInitProvider|com\.google\.mlkit|com\.google\.firebase' \
+              stage8-output/merged-manifest.xml > stage8-output/google-provider-manifest-matches.txt || true
+            
+            # Record whether R8 mapping contains the dynamic Cefrium class-name targets.
+            python3 - <<'PY'
+            import pathlib
+            mapping = pathlib.Path("app/build/outputs/mapping/release/mapping.txt")
+            targets = [
+                "org.chromium.chrome.browser.xr.scenecore.XrModuleProviderImpl",
+                "org.chromium.chrome.modules.on_demand.OnDemandModuleEntryPointsImpl",
+                "org.chromium.chrome.modules.stack_unwinder.StackUnwinderModuleContentsImpl",
+                "org.chromium.chrome.features.dev_ui.DevUiImpl",
+            ]
+            lines = mapping.read_text(errors="replace").splitlines() if mapping.exists() else []
+            report = ["Cefrium R8 identifier-name target mapping inspection",
+                      "A missing target means it was not present as an R8 program class in this mapping."]
+            for target in targets:
+                matches = [line for line in lines if line.startswith(target + " ->")]
+                report.append(f"{target}: " + (matches[0] if matches else "not present in mapping"))
+            pathlib.Path("stage8-output/r8-cefrium-identifier-mapping.txt").write_text("\n".join(report) + "\n")
+            print("\n".join(report))
+            PY
+            
+            # Keep the AAB and verified bundletool; discard build caches and SDK bulk.
+            rm -rf "$HOME/.cargo" "$HOME/.rustup" "$HOME/.gradle" \
+              "$ANDROID_NDK_HOME" "$ANDROID_HOME/platforms" \
+              app/build rust/target /tmp/caspian-aab-libs
+            df -h "$HOME" | tee stage8-output/android-sdk-disk-after-build-cleanup.txt
+      - run:
+          name: Create clean API 35 16 KB Android emulator
+          no_output_timeout: 30m
+          command: |
+            set -euo pipefail
+            trap 'cp /tmp/caspian-emulator.log stage8-output/emulator.log 2>/dev/null || true; adb devices -l > stage8-output/emulator-adb-devices.txt 2>&1 || true' EXIT
+            echo "no" | avdmanager create avd --force --name caspian-stage8 \
+              --package "system-images;android-35;google_apis_ps16k;x86_64" \
+              --device "pixel_2"
+            # Keep the same 6 GiB userdata capacity while changing the API/image generation.
+            # This isolates the emulator platform variable without changing staging space.
+            AVD_CONFIG="$HOME/.android/avd/caspian-stage8.avd/config.ini"
+            python3 - "$AVD_CONFIG" <<'PY'
+            import pathlib, sys
+            path = pathlib.Path(sys.argv[1])
+            lines = [line for line in path.read_text().splitlines()
+                     if not line.startswith("disk.dataPartition.size=")]
+            lines.append("disk.dataPartition.size=6G")
+            path.write_text("\n".join(lines) + "\n")
+            PY
+            grep -Fx 'disk.dataPartition.size=6G' "$AVD_CONFIG" \
+              | tee stage8-output/android-avd-data-partition-config.txt
+            df -Pk "$HOME/.android/avd" | tee stage8-output/android-avd-disk-before-boot.txt
+            FREE_KB="$(df -Pk "$HOME/.android/avd" | awk 'NR==2 {print $4}')"
+            if [ "$FREE_KB" -lt $((8 * 1024 * 1024)) ]; then
+              echo "At least 8 GiB free is required before API 37 emulator boot; found $((FREE_KB / 1024)) MiB." >&2
+              exit 1
+            fi
+            if emulator -accel-check >/dev/null 2>&1; then
+              ACCEL=auto
+              echo "Hardware acceleration available; using emulator acceleration." \
+                | tee stage8-output/android-emulator-acceleration.txt
+            else
+              ACCEL=off
+              # GitHub-hosted Linux runners do not expose KVM. Recent emulator
+              # versions require this explicit opt-in for TCG software emulation.
+              export ANDROID_I_WANT_MY_TCG=yes
+              echo "Hardware acceleration unavailable; explicitly enabling TCG software emulation." \
+                | tee stage8-output/android-emulator-acceleration.txt
+            fi
+            nohup emulator -avd caspian-stage8 -no-window -no-audio -no-boot-anim \
+              -gpu swiftshader_indirect -no-snapshot -wipe-data -accel "$ACCEL" \
+              -cores 4 -memory 6144 -show-kernel -verbose \
+              > /tmp/caspian-emulator.log 2>&1 &
+            timeout 180 adb wait-for-device
+            for attempt in $(seq 1 300); do
+              BOOT_COMPLETED="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+              if [ "$BOOT_COMPLETED" = "1" ]; then
+                break
+              fi
+              if [ $((attempt % 12)) -eq 0 ]; then
+                {
+                  echo "poll=$attempt"
+                  echo "sys.boot_completed=$BOOT_COMPLETED"
+                  adb shell getprop dev.bootcomplete 2>/dev/null || true
+                  adb shell getprop init.svc.bootanim 2>/dev/null || true
+                  adb shell cat /proc/uptime 2>/dev/null || true
+                } >> stage8-output/android-emulator-boot-progress.txt
+              fi
+              sleep 5
+            done
+            test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1" || {
+              cat /tmp/caspian-emulator.log >&2
+              adb devices -l >&2 || true
+              exit 1
+            }
+            adb shell settings put global window_animation_scale 0
+            adb shell settings put global transition_animation_scale 0
+            adb shell settings put global animator_duration_scale 0
+      - run:
+          name: Capture first-launch HTTPS destinations without decrypting traffic
+          no_output_timeout: 35m
+          command: |
+            set -euo pipefail
+            cleanup() {
+              timeout 15 adb shell am force-stop com.revivelabs.caspianbrowser >/dev/null 2>&1 || true
+              if [ -n "${PROXY_PID:-}" ]; then kill "$PROXY_PID" 2>/dev/null || true; fi
+              timeout 15 adb shell settings put global http_proxy :0 >/dev/null 2>&1 || true
+            }
+            trap cleanup EXIT
+            probe_cmd() {
+              local label="$1"
+              local limit="$2"
+              shift 2
+              local started ended status
+              started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+              echo "PROBE_START $label timeout=${limit}s at=$started"
+              set +e
+              timeout --signal=TERM --kill-after=10 "${limit}" "$@"
+              status=$?
+              set -e
+              ended="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+              echo "PROBE_END $label status=$status at=$ended"
+              if [ "$status" -ne 0 ]; then
+                echo "PROBE_FAILURE $label status=$status" >&2
+                adb devices -l >&2 || true
+                return "$status"
+              fi
+            }
+            probe_cmd adb-wait-for-device 90 adb wait-for-device
+            probe_cmd adb-device-state 30 adb get-state
+            probe_cmd adb-emulator-boot-state 45 adb shell getprop sys.boot_completed
+            cat > /tmp/connect-proxy.py <<'PY'
+            import select
+            import socket
+            import socketserver
+            from datetime import datetime, timezone
+            
+            class Handler(socketserver.StreamRequestHandler):
+                def handle(self):
+                    line = self.rfile.readline(8192).decode("latin1", "replace").strip()
+                    if not line:
+                        return
+                    while True:
+                        raw = self.rfile.readline(8192)
+                        if not raw or raw in (b"\r\n", b"\n"):
+                            break
+                    method, target, _ = (line.split(" ", 2) + ["", ""])[:3]
+                    if method.upper() != "CONNECT":
+                        print(f"{datetime.now(timezone.utc).isoformat()} NON_CONNECT {method} {target}", flush=True)
+                        self.wfile.write(b"HTTP/1.1 501 CONNECT-only probe\r\nConnection: close\r\n\r\n")
+                        return
+                    host, _, port = target.rpartition(":")
+                    port = int(port or "443")
+                    print(f"{datetime.now(timezone.utc).isoformat()} CONNECT {host} {port}", flush=True)
+                    try:
+                        upstream = socket.create_connection((host.strip("[]"), port), timeout=15)
+                    except Exception as exc:
+                        print(f"CONNECT_FAIL {host} {type(exc).__name__}: {exc}", flush=True)
+                        self.wfile.write(b"HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n")
+                        return
+                    self.wfile.write(b"HTTP/1.1 200 Connection established\r\n\r\n")
+                    client = self.connection
+                    client.settimeout(30)
+                    upstream.settimeout(30)
+                    peers = {client: upstream, upstream: client}
+                    try:
+                        while True:
+                            readable, _, exceptional = select.select([client, upstream], [], [client, upstream], 30)
+                            if exceptional or not readable:
+                                break
+                            for source in readable:
+                                data = source.recv(65536)
+                                if not data:
+                                    return
+                                peers[source].sendall(data)
+                    except (OSError, TimeoutError):
+                        pass
+                    finally:
+                        upstream.close()
+            
+            class Server(socketserver.ThreadingTCPServer):
+                allow_reuse_address = True
+                daemon_threads = True
+            
+            with Server(("0.0.0.0", 8080), Handler) as server:
+                server.serve_forever()
+            PY
+            python3 -u /tmp/connect-proxy.py > stage8-output/https-destinations.log 2>&1 &
+            PROXY_PID=$!
+            sleep 2
+            probe_cmd set-proxy 45 adb shell settings put global http_proxy 10.0.2.2:8080
+            BUNDLETOOL=/tmp/bundletool-all-1.18.3.jar
+            # Read the booted emulator properties directly through ADB. bundletool's
+            # get-device-spec fails on this API 37.2 image while querying SDK level.
+            SDK_VERSION="$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
+            ABI_LIST="$(adb shell getprop ro.product.cpu.abilist | tr -d '\r')"
+            DENSITY="$(adb shell wm density | awk '/Physical density/ {print $3; exit}')"
+            LOCALE="$(adb shell getprop persist.sys.locale | tr -d '\r')"
+            test -n "$SDK_VERSION" && test -n "$ABI_LIST" && test -n "$DENSITY"
+            python3 - "$SDK_VERSION" "$ABI_LIST" "$DENSITY" "${LOCALE:-en-US}" <<'PY'
+            import json, pathlib, sys
+            spec = {
+                "sdkVersion": int(sys.argv[1]),
+                "supportedAbis": sys.argv[2].split(","),
+                "screenDensity": int(sys.argv[3]),
+                "supportedLocales": [sys.argv[4]],
+            }
+            pathlib.Path("stage8-output/android-emulator-device-spec.json").write_text(
+                json.dumps(spec, indent=2) + "\n"
+            )
+            print(json.dumps(spec, indent=2))
+            PY
+            keytool -genkeypair -noprompt -keystore /tmp/caspian-probe.keystore \
+              -storepass caspian-stage8-probe -keypass caspian-stage8-probe \
+              -alias caspian-probe -dname "CN=Caspian Stage 8 Probe" \
+              -keyalg RSA -keysize 2048 -validity 2
+            probe_cmd build-device-apks 240 java -jar "$BUNDLETOOL" build-apks \
+              --device-spec=stage8-output/android-emulator-device-spec.json \
+              --bundle=/tmp/caspian-release.aab \
+              --ks=/tmp/caspian-probe.keystore --ks-pass=pass:caspian-stage8-probe \
+              --ks-key-alias=caspian-probe --key-pass=pass:caspian-stage8-probe \
+              --output=/tmp/caspian-device.apks --overwrite
+            java -jar "$BUNDLETOOL" get-size total --apks=/tmp/caspian-device.apks \
+              --device-spec=stage8-output/android-emulator-device-spec.json \
+              > stage8-output/release-device-download-size.txt
+            python3 - <<'PY'
+            import pathlib, zipfile
+            apks = pathlib.Path("/tmp/caspian-device.apks")
+            with zipfile.ZipFile(apks) as archive:
+                master = next((name for name in archive.namelist()
+                               if name.endswith("base-master.apk")), None)
+                if master is None:
+                    raise SystemExit("Device APK set does not contain base-master.apk")
+                pathlib.Path("/tmp/caspian-base-master.apk").write_bytes(archive.read(master))
+                split_sizes = [(item.filename, item.file_size, item.compress_size)
+                               for item in archive.infolist() if item.filename.endswith(".apk")]
+            report = [f"Device-specific APK set archive: {apks.stat().st_size} bytes"]
+            report.extend(f"{name}: uncompressed={size} compressed={compressed} bytes"
+                          for name, size, compressed in split_sizes)
+            pathlib.Path("stage8-output/release-device-apk-size.txt").write_text("\n".join(report) + "\n")
+            print("\n".join(report))
+            PY
+            apkanalyzer dex packages --defined-only \
+              /tmp/caspian-base-master.apk \
+              | grep -Ei 'com\.google\.mlkit|com\.google\.firebase' \
+              > stage8-output/google-dex-package-matches.txt || true
+            mkdir -p /tmp/caspian-device-splits
+            python3 - <<'PY'
+            import pathlib, zipfile
+            with zipfile.ZipFile("/tmp/caspian-device.apks") as archive:
+                names = sorted(name for name in archive.namelist()
+                               if name.startswith("splits/") and name.endswith(".apk"))
+                if not names or not any(name.endswith("base-master.apk") for name in names):
+                    raise SystemExit("Device APK set is missing its base master APK.")
+                paths = []
+                for name in names:
+                    target = pathlib.Path("/tmp/caspian-device-splits") / pathlib.Path(name).name
+                    target.write_bytes(archive.read(name))
+                    paths.append(str(target))
+            pathlib.Path("/tmp/caspian-device-splits/install-paths.txt").write_text("\n".join(paths) + "\n")
+            PY
+            mapfile -t DEVICE_APKS < /tmp/caspian-device-splits/install-paths.txt
+            
+            # APK staging uses /data/local/tmp, not shared/emulated storage.
+            # API 37.2's emulated FUSE mount can time out independently of PackageInstaller;
+            # gating installation on /storage/emulated/0 would reject an otherwise usable
+            # clean emulator. Check the exact internal staging path instead.
+            STAGING_DIR=/data/local/tmp/caspian-stage8
+            STAGING_READY=0
+            STAGING_STABLE=0
+            STAGING_REPORT="stage8-output/android-emulator-staging-readiness.txt"
+            {
+              echo "Waiting for $STAGING_DIR to become writable."
+              echo "Required state: directory exists and is writable for three consecutive checks."
+            } > "$STAGING_REPORT"
+            for attempt in $(seq 1 12); do
+              STAGING_WRITABLE=0
+              if timeout 10 adb shell 'test -d /data/local/tmp && test -w /data/local/tmp'; then
+                STAGING_WRITABLE=1
+              fi
+              if [ "$STAGING_WRITABLE" -eq 1 ]; then
+                STAGING_STABLE=$((STAGING_STABLE + 1))
+              else
+                STAGING_STABLE=0
+              fi
+              echo "attempt=$attempt stable_checks=$STAGING_STABLE writable=$STAGING_WRITABLE" >> "$STAGING_REPORT"
+              if [ "$STAGING_STABLE" -ge 3 ]; then
+                STAGING_READY=1
+                break
+              fi
+              sleep 5
+            done
+            if [ "$STAGING_READY" -ne 1 ]; then
+              timeout 20 adb shell df -h /data > stage8-output/android-emulator-staging-disk-state.txt 2>&1 || true
+              timeout 20 adb shell mount > stage8-output/android-emulator-staging-mount-state.txt 2>&1 || true
+              echo "Internal APK staging path did not reach a stable writable state; refusing to start APK installation." >&2
+              exit 1
+            fi
+            echo "Internal staging readiness passed after $attempt checks." | tee -a "$STAGING_REPORT"
+            
+            # A writable /data/local/tmp does not mean Android's emulated primary
+            # storage service is ready. Run #68 showed VolumeInfo{emulated;0}
+            # remaining in CHECKING while PackageInstaller commit stalled and vold
+            # repeatedly reset/mounted FUSE. Do not start installation until Android
+            # reports the emulated volume mounted consistently.
+            VOLUME_REPORT="stage8-output/android-emulator-emulated-volume-readiness.txt"
+            VOLUME_READY=0
+            VOLUME_STABLE=0
+            {
+              echo "Waiting for emulated;0 to report mounted."
+              echo "Required state: mounted for three consecutive checks."
+            } > "$VOLUME_REPORT"
+            for attempt in $(seq 1 36); do
+              VOLUME_STATE="$(timeout 15 adb shell sm list-volumes all 2>&1 | tr -d '\r' || true)"
+              printf '%s\n' "$VOLUME_STATE" > stage8-output/android-emulator-volume-state-latest.txt
+              if printf '%s\n' "$VOLUME_STATE" | grep -Eq '^emulated;0[[:space:]]+mounted([[:space:]]|$)'; then
+                VOLUME_STABLE=$((VOLUME_STABLE + 1))
+              else
+                VOLUME_STABLE=0
+              fi
+              echo "attempt=$attempt stable_checks=$VOLUME_STABLE state=$(printf '%s' "$VOLUME_STATE" | tr '\n' ';')" >> "$VOLUME_REPORT"
+              if [ "$VOLUME_STABLE" -ge 3 ]; then
+                VOLUME_READY=1
+                break
+              fi
+              sleep 10
+            done
+            if [ "$VOLUME_READY" -ne 1 ]; then
+              timeout 30 adb shell dumpsys mount > stage8-output/android-emulator-volume-mount-state.txt 2>&1 || true
+              timeout 45 adb logcat -d -b all -v time > stage8-output/android-emulator-volume-readiness-logcat.txt 2>&1 || true
+              grep -Ei 'StorageManagerService|StorageSessionController|ExternalStorageService|vold|FUSE|emulated;0' \
+                stage8-output/android-emulator-volume-readiness-logcat.txt > stage8-output/android-emulator-volume-readiness-errors.txt || true
+              echo "Android emulated primary storage did not reach mounted state; refusing to start APK installation." >&2
+              exit 1
+            fi
+            echo "Emulated primary storage mounted consistently after $attempt checks." | tee -a "$VOLUME_REPORT"
+            
+            # Separate raw APK transfer from PackageInstaller session sealing/commit.
+            # This identifies whether the previous stall occurred while staging bytes or
+            # after all split APKs were already resident on the emulator.
+            STAGING_DIR=/data/local/tmp/caspian-stage8
+            probe_cmd prepare-device-staging 30 adb shell mkdir -p "$STAGING_DIR"
+            : > stage8-output/apk-staging-timings.txt
+            REMOTE_APKS=()
+            for apk in "${DEVICE_APKS[@]}"; do
+              name="$(basename "$apk")"
+              remote="$STAGING_DIR/$name"
+              size="$(stat -c '%s' "$apk")"
+              digest="$(sha256sum "$apk" | awk '{print $1}')"
+              started="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+              echo "STAGE_START file=$name bytes=$size sha256=$digest at=$started" \
+                | tee -a stage8-output/apk-staging-timings.txt
+              probe_cmd "push-$name" 240 adb push "$apk" "$remote"
+              remote_digest="$(timeout 180 adb shell sha256sum "$remote" | awk '{print $1}' | tr -d '\\r')"
+              if [ "$remote_digest" != "$digest" ]; then
+                echo "Staged APK checksum mismatch: $name host=$digest device=$remote_digest" >&2
+                exit 1
+              fi
+              ended="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+              echo "STAGE_END file=$name device_sha256=$remote_digest at=$ended" \
+                | tee -a stage8-output/apk-staging-timings.txt
+              REMOTE_APKS+=("$remote")
+            done
+            probe_cmd clear-install-logcat 45 adb logcat -c
+            
+            # The APKs are already on-device and checksum-verified. Do not pass the
+            # host paths to adb install-multiple: that silently transfers the 274 MB
+            # ABI split a second time. Use PackageInstaller's shell session API with
+            # the verified device paths, and time each phase independently.
+            INSTALL_SESSION_ID=""
+            collect_install_failure() {
+              echo "Device-side staged release split installation failed; collecting bounded Package Manager diagnostics."
+              if [ -n "$INSTALL_SESSION_ID" ]; then
+                timeout 15 adb shell pm install-abandon "$INSTALL_SESSION_ID" >/dev/null 2>&1 || true
+              fi
+              timeout 30 adb shell df -h /data > stage8-output/install-failure-data-space.txt 2>&1 || true
+              timeout 30 adb shell dumpsys diskstats > stage8-output/install-failure-diskstats.txt 2>&1 || true
+              timeout 30 adb shell ps -A > stage8-output/install-failure-processes.txt 2>&1 || true
+              timeout 45 adb logcat -d -b all -v time > stage8-output/install-failure-logcat.txt 2>&1 || true
+              grep -Ei 'PackageManager|PackageInstaller|installd|vold|dex2oat|artd|pm install|INSTALL_FAILED|FATAL EXCEPTION|low.?storage' \
+                stage8-output/install-failure-logcat.txt > stage8-output/install-failure-package-log.txt || true
+              timeout 30 adb shell dumpsys package \
+                > stage8-output/install-failure-package-state.txt 2>&1 || true
+              timeout 30 adb shell dumpsys activity processes \
+                > stage8-output/install-failure-activity-processes.txt 2>&1 || true
+              timeout 30 adb shell dumpsys package installer \
+                > stage8-output/install-failure-installer-state.txt 2>&1 || true
+              timeout 30 adb shell dumpsys activity lastanr \
+                > stage8-output/install-failure-last-anr.txt 2>&1 || true
+              timeout 15 adb shell rm -rf "$STAGING_DIR" >/dev/null 2>&1 || true
+              exit 1
+            }
+            
+            if ! probe_cmd create-install-session 90 bash -c \
+              'adb shell pm install-create -r | tee stage8-output/install-session-create.txt'; then
+              collect_install_failure
+            fi
+            INSTALL_SESSION_ID="$(sed -n 's/.*created install session \[\([0-9][0-9]*\)\].*/\1/p' \
+              stage8-output/install-session-create.txt | tail -n 1)"
+            if [ -z "$INSTALL_SESSION_ID" ]; then
+              echo "PackageInstaller did not return a usable session ID." >&2
+              collect_install_failure
+            fi
+            echo "PackageInstaller session created: $INSTALL_SESSION_ID"
+            
+            for apk in "${REMOTE_APKS[@]}"; do
+              name="$(basename "$apk")"
+              size="$(adb shell stat -c '%s' "$apk" | tr -d '\r')"
+              case "$name" in
+                base-master.apk) split_name=base ;;
+                base-*.apk) split_name="config.${name#base-}"; split_name="${split_name%.apk}" ;;
+                *) echo "Unexpected bundletool split name: $name" >&2; collect_install_failure ;;
+              esac
+              probe_cmd "write-install-session-$name" 300 adb shell pm install-write \
+                -S "$size" "$INSTALL_SESSION_ID" "$split_name" "$apk" || collect_install_failure
+            done
+            
+            # The previous API 37.2 Google APIs image under TCG stalled inside system_server
+            # while PackageManager committed the large native ABI split. This API 35
+            # 16 KB image run tests whether that emulator-generation variable matters.
+            probe_cmd commit-install-session 900 adb shell pm install-commit "$INSTALL_SESSION_ID" \
+              || collect_install_failure
+            echo "PackageInstaller session committed successfully: $INSTALL_SESSION_ID"
+            probe_cmd remove-staged-apks 30 adb shell rm -rf "$STAGING_DIR"
+            probe_cmd clear-app-data 60 adb shell pm clear com.revivelabs.caspianbrowser
+            probe_cmd clear-logcat 45 adb logcat -c
+            probe_cmd launch-app 90 adb shell monkey -p com.revivelabs.caspianbrowser 1
+            echo "PROBE_WAIT first-launch-observation duration=90s"
+            sleep 90
+            
+            # Navigate to a real page; launching the home screen alone does not test networking.
+            probe_cmd focus-address-bar 30 adb shell input tap 500 220
+            probe_cmd enter-example-url 30 adb shell input text https://example.com
+            probe_cmd submit-example-url 30 adb shell input keyevent 66
+            echo "PROBE_WAIT example-domain-navigation duration=45s"
+            for attempt in $(seq 1 23); do
+              if grep -Eq ' CONNECT example\.com 443$' stage8-output/https-destinations.log; then
+                echo "PROBE_SUCCESS example.com HTTPS CONNECT observed after attempt=$attempt"
+                break
+              fi
+              sleep 2
+            done
+            cp stage8-output/https-destinations.log stage8-output/https-destinations-before-cleanup.log
+            probe_cmd capture-browser-navigation-logcat 60 bash -c 'adb logcat -d -v time > stage8-output/browser-navigation-logcat.txt'
+            if ! grep -Eq ' CONNECT example\.com 443$' stage8-output/https-destinations.log; then
+              echo "No HTTPS CONNECT to example.com was observed after explicit browser navigation." >&2
+              exit 1
+            fi
+            probe_cmd capture-installed-package 60 bash -c 'adb shell dumpsys package com.revivelabs.caspianbrowser > stage8-output/installed-package.txt'
+            probe_cmd capture-runtime-logcat 60 bash -c 'adb logcat -d -v time > stage8-output/runtime-logcat.txt'
+            grep -Ei 'Caspian|Cefrium|MlKit|Firebase|FATAL EXCEPTION|AndroidRuntime' stage8-output/runtime-logcat.txt > stage8-output/filtered-runtime-logcat.txt || true
+            probe_cmd force-stop-app 45 adb shell am force-stop com.revivelabs.caspianbrowser
+            kill "$PROXY_PID" 2>/dev/null || true
+            probe_cmd reset-proxy 45 adb shell settings put global http_proxy :0
+      - run:
+          name: Record concise probe summary
+          when: always
+          command: |
+            mkdir -p stage8-output
+            {
+              echo "## Stage 8 manifest/runtime probe"
+              echo
+              if [ -f stage8-output/android-sdk-tools-version.txt ]; then
+                echo "### Android SDK command-line tools"
+                cat stage8-output/android-sdk-tools-version.txt
+              fi
+              if [ -f stage8-output/merged-manifest.xml ]; then
+                echo
+                echo "### Merged manifest providers"
+                grep -E 'MlKitInitProvider|FirebaseInitProvider' stage8-output/merged-manifest.xml || true
+                echo
+                echo "### Google SDK packages present in DEX"
+                cat stage8-output/google-dex-package-matches.txt 2>/dev/null || true
+                echo
+                echo "### Native libraries"
+                cat stage8-output/native-libraries.txt 2>/dev/null || true
+                echo
+                echo "### Native ELF LOAD alignment"
+                cat stage8-output/native-elf-load-alignment.txt 2>/dev/null || true
+              fi
+              echo
+              echo "### Explicit browser-navigation HTTPS CONNECT destinations"
+              cat stage8-output/https-destinations.log 2>/dev/null || true
+              echo
+              echo "### Browser navigation log"
+              grep -Ei 'Caspian|Cefrium|example\.com|FATAL EXCEPTION|AndroidRuntime' stage8-output/browser-navigation-logcat.txt 2>/dev/null || true
+              echo
+              echo "No TLS payloads were decrypted or retained. The probe explicitly navigates to https://example.com."
+            } > stage8-output/summary.md
+            if [ -f /tmp/caspian-emulator.log ]; then cp /tmp/caspian-emulator.log stage8-output/; fi
+      - store_artifacts:
+          path: stage8-output
+          destination: stage8-output
+
+workflows:
+  rust-safety:
+    jobs:
+      - rust-safety:
+          filters:
+            branches:
+              only: main
+  stage8:
+    when: << pipeline.parameters.run_stage8 >>
+    jobs:
+      - stage8-release-runtime-probe:
+          filters:
+            branches:
+              only: main
