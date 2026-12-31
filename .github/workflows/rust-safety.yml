@@ -28,9 +28,18 @@ jobs:
   test-and-audit:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # CircleCI's GitHub Actions compatibility runner may not allow writes
+      # under /usr/local. Keep Rust toolchains and installed Cargo tools
+      # inside the runner-provided writable temporary directory.
+      RUSTUP_HOME: ${{ runner.temp }}/rustup
+      CARGO_HOME: ${{ runner.temp }}/cargo
     steps:
       - name: Check out source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Add the job-local Cargo bin directory to PATH
+        run: echo "$CARGO_HOME/bin" >> "$GITHUB_PATH"
 
       - name: Install project-pinned Rust toolchain
         run: |
