@@ -6,7 +6,7 @@ The startup and memory-pressure source changes are merged into `main` in commit 
 
 ## Memory-safety remediation verification
 
-The 2026-12-30 boundary-audit remediations are committed to `main`: patched `bytes` dependency, pre-copy JNI/Kotlin string limits, bounded torrent metadata and magnet inputs, bounded checkpoint parsing, and a Rust string-length boundary unit test. Stage 8 now includes `cargo audit --locked`; a dedicated Rust safety workflow also runs `cargo test --locked --workspace` and `cargo audit --locked` on Rust/Cargo changes. These changes are source-complete but remain unverified until the current workflow runs finish. A green release build and emulator probe still do not replace malformed-input tests or physical-device validation. See [SECURITY.md](../SECURITY.md) for the exact limits and remaining native-boundary gaps.
+The 2026-12-30 boundary-audit remediations are committed to `main`: patched `bytes` dependency, pre-copy JNI/Kotlin string limits, bounded torrent metadata and magnet inputs, bounded checkpoint parsing, and a Rust string-length boundary unit test. Stage 8 includes `cargo audit --locked`. The Rust safety pipeline is being migrated from CircleCI's GitHub Actions compatibility mode to native CircleCI; the native configuration runs `cargo test --locked --workspace` and `cargo audit` once the CircleCI project config source is switched. These changes are source-complete but remain unverified until the native pipeline completes successfully. A green release build and emulator probe still do not replace malformed-input tests or physical-device validation. See [SECURITY.md](../SECURITY.md) for the exact limits and remaining native-boundary gaps.
 
 ## Verification principles
 
