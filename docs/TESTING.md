@@ -40,3 +40,9 @@ The 2026-12-30 boundary-audit remediations are committed to `main`: patched `byt
 ## Build policy
 
 Stage 8 is the authorized verification phase once implementation/source audits are complete. A successful build is not proof of runtime correctness. The current CI path builds the optimized release AAB, derives a device-specific APK set using checksum-pinned bundletool, and exercises that set on the Android API 35 Google APIs 16 KB x86_64 emulator (while compiling against the project's API 37.2 platform). This is a CI smoke test, not a substitute for installation and testing on the agreed physical Android device(s). Do not claim runtime verification until the app has launched and its relevant browser behavior has been exercised.
+
+## Rust safety CI
+
+The native CircleCI configuration is defined in [`.circleci/config.yml`](../.circleci/config.yml). It runs the Rust workspace tests with the repository-pinned Rust 1.85.1 toolchain and runs `cargo-audit` using stable Rust. Cargo registry and Git dependency data are cached using keys derived from `rust-toolchain.toml` and `Cargo.lock`.
+
+**Migration status (2026-12-31):** The native config has been added, but the CircleCI project must be switched from the GitHub Actions workflow-file config source to `.circleci/config.yml` in Project Settings → Project Setup. Keep the existing [GitHub Actions-compatible workflow](../.github/workflows/rust-safety.yml) until a native CircleCI run succeeds; remove the compatibility workflow only after that verification. Other GitHub Actions workflows are outside this Rust-safety migration and remain unchanged.

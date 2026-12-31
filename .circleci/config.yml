@@ -1,0 +1,53 @@
+version: 2.1
+
+jobs:
+  rust-safety:
+    docker:
+      - image: cimg/base:current
+    resource_class: small
+    working_directory: ~/project
+    environment:
+      RUSTUP_HOME: /home/circleci/.rustup
+      CARGO_HOME: /home/circleci/.cargo
+    steps:
+      - checkout
+
+      - restore_cache:
+          keys:
+            - rust-v1-{{ checksum "rust-toolchain.toml" }}-{{ checksum "Cargo.lock" }}
+            - rust-v1-{{ checksum "rust-toolchain.toml" }}-
+
+      - run:
+          name: Install pinned and stable Rust toolchains
+          command: |
+            if ! command -v rustup >/dev/null 2>&1; then
+              curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile minimal --default-toolchain none
+            fi
+            echo 'export PATH="$CARGO_HOME/bin:$PATH"' >> "$BASH_ENV"
+            source "$BASH_ENV"
+            rustup toolchain install 1.85.1 --profile minimal --component rustfmt
+            rustup toolchain install stable --profile minimal
+
+      - run:
+          name: Test Rust workspace
+          command: cargo +1.85.1 test --locked --workspace
+
+      - run:
+          name: Install cargo-audit and audit dependencies
+          command: |
+            cargo +stable install cargo-audit --locked
+            cargo +stable audit
+
+      - save_cache:
+          key: rust-v1-{{ checksum "rust-toolchain.toml" }}-{{ checksum "Cargo.lock" }}
+          paths:
+            - /home/circleci/.cargo/registry
+            - /home/circleci/.cargo/git
+
+workflows:
+  rust-safety:
+    jobs:
+      - rust-safety:
+          filters:
+            branches:
+              only: main
